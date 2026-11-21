@@ -1,0 +1,11 @@
+PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags
+00a01,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,e2e4 e7e5 g1f3,1050,80,90,500,opening short,https://lichess.org/abcd1234#1,Kings_Pawn_Game
+00a02,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,d2d4 d7d5 c2c4,1490,75,95,1200,opening advantage,https://lichess.org/abcd1235#1,Queens_Gambit Queens_Gambit_Accepted
+00a03,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,g1f3 g8f6 c2c4 c7c5,2399,90,80,300,middlegame long,https://lichess.org/abcd1236#1,
+00a04,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,e2e4 c7c5 g1f3,950,80,90,500,opening,https://lichess.org/abcd1237#1,Sicilian_Defense
+00a05,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,e2e4 c7c5 g1f3,2401,80,90,500,opening,https://lichess.org/abcd1238#1,Sicilian_Defense
+00a06,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,e2e5 e7e5,1500,80,90,500,opening,https://lichess.org/abcd1239#1,
+00a07,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,e2e4,1500,80,90,500,opening,https://lichess.org/abcd1240#1,
+00a08,"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","c2c4 e7e5 b1c3",1000,70,99,800,opening english,https://lichess.org/abcd1241#1,English_Opening
+00a09,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,c2c4 e7e5 b1c3,2400,70,-20,8,opening,https://lichess.org/abcd1242#1,English_Opening
+00a01,rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1,e2e4 e7e5 g1f3,1050,80,90,500,opening short,https://lichess.org/abcd1234#1,Kings_Pawn_Game

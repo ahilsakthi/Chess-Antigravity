@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "status": "PROPOSED — bands follow the BRD §3.10 example (\"clearly better\" = +1.0 to +2.0); sponsor may recalibrate",
+  "perspective": "WHITE",
+  "units": "centipawns from White's point of view, engine eval with best play; forced mate counts as ±mate_cp; band limits are inclusive",
+  "mate_cp": 1000,
+  "borderline_margin_cp": 15,
+  "bands": {
+    "equal": {
+      "text": "The position is roughly equal",
+      "phrases": ["the position is roughly equal", "chances are roughly equal", "the game is level"],
+      "min_cp": -35, "max_cp": 35
+    },
+    "white_slightly_better": {
+      "text": "White is slightly better",
+      "phrases": ["White is slightly better", "White has a small edge", "White has a slight edge"],
+      "min_cp": 35, "max_cp": 100
+    },
+    "white_clearly_better": {
+      "text": "White is clearly better",
+      "phrases": ["White is clearly better", "White has a clear advantage"],
+      "min_cp": 100, "max_cp": 200
+    },
+    "white_better": {
+      "text": "White is better (slight-to-clear edge)",
+      "phrases": ["White is better", "White keeps the better game"],
+      "min_cp": 35, "max_cp": 200
+    },
+    "white_winning": {
+      "text": "White is winning",
+      "phrases": ["White is winning", "White has a winning position", "decisive advantage for White"],
+      "min_cp": 200, "max_cp": null
+    },
+    "black_slightly_better": {
+      "text": "Black is slightly better",
+      "phrases": ["Black is slightly better", "Black has a small edge", "Black has a slight edge"],
+      "min_cp": -100, "max_cp": -35
+    },
+    "black_clearly_better": {
+      "text": "Black is clearly better",
+      "phrases": ["Black is clearly better", "Black has a clear advantage"],
+      "min_cp": -200, "max_cp": -100
+    },
+    "black_better": {
+      "text": "Black is better (slight-to-clear edge)",
+      "phrases": ["Black is better", "Black keeps the better game"],
+      "min_cp": -200, "max_cp": -35
+    },
+    "black_winning": {
+      "text": "Black is winning",
+      "phrases": ["Black is winning", "Black has a winning position", "decisive advantage for Black"],
+      "min_cp": null, "max_cp": -200
+    }
+  }
+}

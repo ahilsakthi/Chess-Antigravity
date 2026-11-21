@@ -1,0 +1,73 @@
+// Small shared UI building blocks.
+import { useState, type ReactNode } from 'react';
+
+export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
+  return (
+    <section className="screen" aria-label={title}>
+      <header className="screen-head">
+        <div><h1>{title}</h1>{subtitle && <p className="muted">{subtitle}</p>}</div>
+        {actions}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+export function Card({ title, children, footer, tone }: { title?: ReactNode; children?: ReactNode; footer?: ReactNode; tone?: 'warn' | 'ok' | 'danger' }) {
+  return (
+    <div className={`card${tone ? ` card-${tone}` : ''}`}>
+      {title && <h2 className="card-title">{title}</h2>}
+      {children}
+      {footer && <div className="card-foot">{footer}</div>}
+    </div>
+  );
+}
+
+export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { id: T; label: string }[]; value: T; onChange(v: T): void; label: string }) {
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {tabs.map((t) => (
+        <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={value === t.id ? 'tab active' : 'tab'} onClick={() => onChange(t.id)}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Loading({ what = 'Loading' }: { what?: string }) { return <p className="muted" role="status">{what}…</p>; }
+export function ErrorNote({ error }: { error: string | null }) { return error ? <p className="error" role="alert">{error}</p> : null; }
+
+/** "Lichess features need internet" (§5.2 queue rules, Invariant 6). */
+export function OfflineBanner({ online, feature = 'This feature' }: { online: boolean; feature?: string }) {
+  if (online) return null;
+  return <div className="banner banner-offline" role="status">📡 {feature} needs internet (Lichess). Everything else keeps working offline.</div>;
+}
+
+/** Two-step confirmation for destructive actions. */
+export function ConfirmButton({ label, confirmLabel, prompt, onConfirm, danger, requireText }: {
+  label: string; confirmLabel: string; prompt: string; onConfirm(): void | Promise<void>; danger?: boolean; requireText?: string;
+}) {
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState('');
+  if (!asking) return <button type="button" className={danger ? 'btn btn-danger' : 'btn'} onClick={() => setAsking(true)}>{label}</button>;
+  const ok = !requireText || typed.trim().toUpperCase() === requireText.toUpperCase();
+  return (
+    <div className="confirm" role="alertdialog" aria-label={prompt}>
+      <p>{prompt}</p>
+      {requireText && (
+        <label className="field">Type {requireText} to confirm
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label={`Type ${requireText} to confirm`} />
+        </label>
+      )}
+      <div className="row">
+        <button type="button" className="btn" onClick={() => { setAsking(false); setTyped(''); }}>Cancel</button>
+        <button type="button" className={danger ? 'btn btn-danger' : 'btn btn-primary'} disabled={!ok} onClick={() => { setAsking(false); setTyped(''); void onConfirm(); }}>{confirmLabel}</button>
+      </div>
+    </div>
+  );
+}
+
+export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+  return <div className="stat"><div className="stat-value">{value}</div><div className="stat-label">{label}</div>{hint && <div className="muted small">{hint}</div>}</div>;
+}

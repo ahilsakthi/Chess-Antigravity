@@ -1,0 +1,786 @@
+// Zero-takeback live-game service (BRD §5.1 "Arena & zero-takeback gameplay", Invariant 2, D-17, NFR-INTEGRITY).
+//
+// Guarantees:
+//  - A move is legality-checked (chessops) and written in a SQLite transaction BEFORE the engine is asked to reply.
+//  - commitMove is idempotent on clientMoveId (the stored result is rebuilt from the DB, so it also works after a kill).
+//  - Clocks are server-side: time is deducted from `clock_running_since`, never from client-reported time.
+//  - Clocks never run while the app is paused/killed; each pause writes a game_interruptions row.
+//  - Tournament modes never return evaluation data; COACHING returns an autopsy when ΔW ≥ 7 %; ENDGAME returns per-move feedback.
+//  - There is deliberately no API to revert, replace or remove moves of an active game (CI grep + DB triggers).
+import { Chess, isNormal, kingCastlesTo, makeUci, parseUci } from 'chessops';
+import type { NormalMove } from 'chessops';
+import { castlingSide, normalizeMove } from 'chessops/chess';
+import { INITIAL_FEN, makeFen, parseFen } from 'chessops/fen';
+import { makeSan } from 'chessops/san';
+import type { Db, IdSource, TimeSource } from '../shared/platform';
+import type {
+  AutopsyOutput, ClaimableDraw, CoachPort, EngineMoveProvider, EvaluateDrawState, GameCompletedHook, MoveDecision,
+} from '../shared/ports';
+import { MODE_TO_SOURCE, TOURNAMENT_MODES } from '../shared/types';
+import type { ClockState, Color, EngineImpl, EngineProfile, GameMode, GameSource, MistakeTier, TimeControl } from '../shared/types';
+import { AuditLogRepo } from '../data/repositories/auditLogRepo';
+import { AutopsiesRepo, type StoredAutopsy } from '../data/repositories/autopsiesRepo';
+import { GamesRepo, type GameRecord, type GameResult, type GameStatus } from '../data/repositories/gamesRepo';
+import { InterruptionsRepo, type InterruptionReason, type InterruptionRecord } from '../data/repositories/interruptionsRepo';
+import { MovesRepo, type MoveRecord } from '../data/repositories/movesRepo';
+import { PlayerProfileRepo } from '../data/repositories/playerProfileRepo';
+
+/** ΔW threshold (percentage points) used everywhere (BRD §3.1, D-15). */
+export const COACHING_DELTA_W_THRESHOLD = 7;
+
+// ------------------------------------------------------------------------------------------ errors
+export type GameServiceErrorCode =
+  | 'ACTIVE_GAME_EXISTS' | 'GAME_NOT_FOUND' | 'GAME_NOT_ACTIVE' | 'NOT_YOUR_TURN' | 'ILLEGAL_MOVE' | 'GAME_PAUSED'
+  | 'DRAW_NOT_CLAIMABLE' | 'REVIEW_UNAVAILABLE' | 'INVALID_FEN' | 'INVALID_TIME_CONTROL' | 'CLIENT_MOVE_ID_CONFLICT';
+
+export class GameServiceError extends Error {
+  constructor(readonly code: GameServiceErrorCode, message: string) {
+    super(message);
+    this.name = 'GameServiceError';
+  }
+}
+
+// ------------------------------------------------------------------------------------------ public types
+export interface GameServiceDeps {
+  db: Db;
+  time: TimeSource;
+  ids: IdSource;
+  drawRules: EvaluateDrawState;
+  engine: EngineMoveProvider;
+  coach?: CoachPort;
+  onGameCompleted?: GameCompletedHook;
+}
+
+export interface CreateGameInput {
+  mode: GameMode;
+  engineProfile: EngineProfile;
+  engineStrengthCap?: number;
+  playerColor: Color;
+  timeControl: TimeControl;
+  startingFen?: string;
+  /** Accepted for the §5.1 signature; enforced by the board UI (no per-game column exists in the schema). */
+  touchMoveStrict?: boolean;
+  opponentName?: string;
+  playerRatingAtStart?: number;
+}
+
+export interface CommitMoveInput {
+  gameId: string;
+  uci: string;
+  clientMoveId: string;
+  /** Telemetry only — never used for the clock. */
+  clientTimeSpentMs?: number;
+}
+
+export interface MoveView {
+  ply: number;
+  side: Color;
+  uci: string;
+  san: string;
+  fenAfter: string;
+  clockRemainingMs: number | null;
+  timeSpentMs: number | null;
+}
+
+export interface ActiveGameView {
+  gameId: string;
+  mode: GameMode | null;
+  source: GameSource;
+  playerColor: Color;
+  engineProfile: EngineProfile | null;
+  engineStrengthCap: number | null;
+  opponentName: string;
+  timeControl: TimeControl;
+  startingFen: string;
+  fen: string;
+  sideToMove: Color;
+  moves: Array<Pick<MoveView, 'ply' | 'side' | 'uci' | 'san'>>;
+  /** Stored clocks; the side to move has been running since `clock.runningSince` (null = frozen). */
+  clock: ClockState;
+  paused: boolean;
+  /** True when the engine owes a reply (e.g. after a kill between the player's commit and the reply). */
+  awaitingEngine: boolean;
+  /** COACHING: clock frozen while the autopsy overlay is shown; call resumeAfterCoaching(). */
+  coachingHold: boolean;
+  claimableDraws: ClaimableDraw[];
+  interruptionCount: number;
+  startedAt: string;
+}
+
+export interface CreateGameResult {
+  game: ActiveGameView;
+  engineReply: MoveView | null;
+  engineReplyPending: boolean;
+}
+
+interface CommitResultBase {
+  gameId: string;
+  /** The player's committed move; null when the flag fell before the move could be made. */
+  move: MoveView | null;
+  engineReply: MoveView | null;
+  /** Engine reply not yet committed (engine failed / illegal reply / still owed): call continueEngineTurn(). */
+  engineReplyPending: boolean;
+  clock: ClockState;
+  status: GameStatus;
+  result: GameResult;
+  terminationReason: string | null;
+  claimableDraws: ClaimableDraw[];
+  /** True when this clientMoveId had already been committed and the stored result is returned. */
+  duplicate: boolean;
+}
+/** Tournament modes: reply + clocks only — no evaluation fields exist on this type (FR-RULE-04). */
+export interface TournamentCommitResult extends CommitResultBase { mode: Exclude<GameMode, 'COACHING' | 'ENDGAME'> | null; }
+export interface CoachingCommitResult extends CommitResultBase {
+  mode: 'COACHING';
+  /** Present only when ΔW ≥ 7 % and the move is not a near-equal judgment call. */
+  autopsy: AutopsyOutput | null;
+  coachingHold: boolean;
+}
+export interface MoveFeedback {
+  tier: MistakeTier | null;
+  winProbDrop: number;
+  isNearEqual: boolean;
+  bestMoveSan: string | null;
+  autopsy: AutopsyOutput | null;
+}
+export interface EndgameCommitResult extends CommitResultBase { mode: 'ENDGAME'; feedback: MoveFeedback | null; }
+export type CommitMoveResult = TournamentCommitResult | CoachingCommitResult | EndgameCommitResult;
+
+export interface GameEndResult {
+  gameId: string;
+  status: GameStatus;
+  result: GameResult;
+  terminationReason: string | null;
+  clock: ClockState;
+}
+
+export interface GameReview {
+  game: GameRecord;
+  mode: GameMode | null;
+  moves: MoveRecord[];
+  interruptions: InterruptionRecord[];
+  autopsies: StoredAutopsy[];
+}
+
+// ------------------------------------------------------------------------------------------ helpers
+const SOURCE_TO_MODE = new Map<GameSource, GameMode>(
+  (Object.entries(MODE_TO_SOURCE) as Array<[GameMode, GameSource]>).map(([m, s]) => [s, m]),
+);
+const modeOf = (source: GameSource): GameMode | null => SOURCE_TO_MODE.get(source) ?? null;
+const isTournament = (mode: GameMode | null) => mode === null || TOURNAMENT_MODES.includes(mode);
+const toColor = (c: 'white' | 'black'): Color => (c === 'white' ? 'WHITE' : 'BLACK');
+const toCo = (c: Color): 'white' | 'black' => (c === 'WHITE' ? 'white' : 'black');
+const other = (c: Color): Color => (c === 'WHITE' ? 'BLACK' : 'WHITE');
+const fenKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
+
+function positionFromFen(fen: string): Chess {
+  const setup = parseFen(fen);
+  if (setup.isErr) throw new GameServiceError('INVALID_FEN', `Invalid FEN: ${fen}`);
+  const pos = Chess.fromSetup(setup.value);
+  if (pos.isErr) throw new GameServiceError('INVALID_FEN', `Illegal position: ${fen}`);
+  return pos.value;
+}
+
+/** Parses a UCI string, accepts both e1g1 and e1h1 castling, returns the chessops move + canonical UCI. */
+function resolveMove(pos: Chess, uci: string): { move: NormalMove; uci: string } | null {
+  const parsed = typeof uci === 'string' ? parseUci(uci.trim()) : undefined;
+  if (!parsed || !isNormal(parsed)) return null;
+  const move = normalizeMove(pos, parsed) as NormalMove;
+  if (!pos.isLegal(move)) return null;
+  const side = castlingSide(pos, move);
+  const canonical = side ? { from: move.from, to: kingCastlesTo(pos.turn, side) } : move;
+  return { move, uci: makeUci(canonical) };
+}
+
+const elapsedSince = (runningSince: string | null, nowMs: number): number =>
+  runningSince ? Math.max(0, nowMs - Date.parse(runningSince)) : 0;
+
+function clockMs(clock: ClockState, side: Color): number { return side === 'WHITE' ? clock.whiteMs : clock.blackMs; }
+function withSide(clock: ClockState, side: Color, ms: number): { whiteMs: number; blackMs: number } {
+  return side === 'WHITE' ? { whiteMs: ms, blackMs: clock.blackMs } : { whiteMs: clock.whiteMs, blackMs: ms };
+}
+
+const toMoveView = (m: MoveRecord): MoveView => ({
+  ply: m.ply, side: m.side, uci: m.uci, san: m.san, fenAfter: m.fenAfter, clockRemainingMs: m.clockRemainingMs, timeSpentMs: m.timeSpentMs,
+});
+
+function automaticResult(end: string, mover: Color): Exclude<GameResult, '*'> {
+  if (end === 'CHECKMATE') return mover === 'WHITE' ? '1-0' : '0-1';
+  return '1/2-1/2';
+}
+
+function isUniqueActiveViolation(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e);
+  return /UNIQUE constraint failed: games\.status|idx_one_active_game/i.test(msg);
+}
+
+interface ApplyOptions {
+  nowMs: number;
+  clientMoveId: string | null;
+  /** Elapsed time to charge the mover; defaults to now - runningSince. */
+  elapsedMs?: number;
+  engineImpl?: EngineImpl;
+  engineVersion?: string;
+  /** Leave the next clock frozen after this move (COACHING autopsy overlay). */
+  freezeAfter?: boolean;
+}
+interface ApplyOutcome { move: MoveRecord | null; completed: boolean; }
+
+interface EngineTurnOutcome { completedGameId: string | null; }
+
+// ------------------------------------------------------------------------------------------ service
+export class GameService {
+  private readonly db: Db;
+  private readonly time: TimeSource;
+  private readonly ids: IdSource;
+  private readonly drawRules: EvaluateDrawState;
+  private readonly engine: EngineMoveProvider;
+  private readonly coach?: CoachPort;
+  private readonly onGameCompleted?: GameCompletedHook;
+  private readonly games: GamesRepo;
+  private readonly moves: MovesRepo;
+  private readonly interruptions: InterruptionsRepo;
+  private readonly autopsies: AutopsiesRepo;
+  private readonly audit: AuditLogRepo;
+  private readonly profile: PlayerProfileRepo;
+
+  private queue: Promise<unknown> = Promise.resolve();
+  private recovered = false;
+  private readonly coachingHold = new Set<string>();
+  private readonly engineTurns = new Map<string, Promise<EngineTurnOutcome>>();
+
+  constructor(deps: GameServiceDeps) {
+    this.db = deps.db;
+    this.time = deps.time;
+    this.ids = deps.ids;
+    this.drawRules = deps.drawRules;
+    this.engine = deps.engine;
+    this.coach = deps.coach;
+    this.onGameCompleted = deps.onGameCompleted;
+    this.games = new GamesRepo(this.db);
+    this.moves = new MovesRepo(this.db);
+    this.interruptions = new InterruptionsRepo(this.db);
+    this.autopsies = new AutopsiesRepo(this.db);
+    this.audit = new AuditLogRepo(this.db);
+    this.profile = new PlayerProfileRepo(this.db);
+  }
+
+  // ---------------------------------------------------------------- public API
+
+  /** Starts a game. Fails if any game is ACTIVE (also enforced by idx_one_active_game). */
+  async createGame(input: CreateGameInput): Promise<CreateGameResult> {
+    const tc = input.timeControl;
+    if (!tc || !(tc.initialSec > 0) || !(tc.incrementSec >= 0) || !Number.isFinite(tc.initialSec) || !Number.isFinite(tc.incrementSec))
+      throw new GameServiceError('INVALID_TIME_CONTROL', 'Clocks are always on: initialSec must be > 0 and incrementSec >= 0');
+    const pos = positionFromFen(input.startingFen ?? INITIAL_FEN);
+    if (pos.isEnd()) throw new GameServiceError('INVALID_FEN', 'Starting position is already finished');
+    const startingFen = makeFen(pos.toSetup());
+    const source = MODE_TO_SOURCE[input.mode];
+    if (!source) throw new GameServiceError('INVALID_FEN', `Unknown mode ${String(input.mode)}`);
+
+    const gameId = await this.serial(async () => {
+      await this.ensureRecovered();
+      if (await this.games.getActive()) throw new GameServiceError('ACTIVE_GAME_EXISTS', 'A game is already active: finish, resign or claim a draw first');
+      const id = this.ids.newId();
+      const ms = Math.round(tc.initialSec * 1000);
+      try {
+        await this.games.insert({
+          id, source, engineProfile: input.engineProfile, engineStrengthCap: input.engineStrengthCap ?? null,
+          playerColor: input.playerColor, opponentName: input.opponentName ?? input.engineProfile,
+          opponentRating: input.engineStrengthCap ?? null, playerRatingAtStart: input.playerRatingAtStart ?? null,
+          timeControl: tc, startingFen, halfmoveClock: pos.halfmoves, startedAt: this.time.nowIso(),
+          clock: { whiteMs: ms, blackMs: ms, incrementMs: Math.round(tc.incrementSec * 1000), runningSince: this.time.nowIso() },
+        });
+      } catch (e) {
+        if (isUniqueActiveViolation(e)) throw new GameServiceError('ACTIVE_GAME_EXISTS', 'A game is already active');
+        throw e;
+      }
+      return id;
+    });
+
+    let engineReply: MoveView | null = null;
+    if (toColor(pos.turn) !== input.playerColor) {
+      await this.runEngineTurn(gameId, null);
+      const first = await this.moves.getByPly(gameId, 1);
+      engineReply = first ? toMoveView(first) : null;
+    }
+    const game = await this.viewOf(gameId);
+    return { game, engineReply, engineReplyPending: game.awaitingEngine };
+  }
+
+  /**
+   * Call on every app start/resume. Restores the exact FEN and clocks. On the first call of a new
+   * GameService instance (= process start) a clock left "running" by a killed process is frozen at its
+   * last checkpoint and an APP_KILLED interruption is logged (D-17).
+   */
+  async getActiveGame(): Promise<ActiveGameView | null> {
+    const id = await this.serial(async () => {
+      await this.ensureRecovered();
+      return (await this.games.getActive())?.id ?? null;
+    });
+    return id ? this.viewOf(id) : null;
+  }
+
+  /** App left the foreground: freeze the side-to-move clock and log an interruption. */
+  async onAppPause(reason: InterruptionReason = 'BACKGROUNDED'): Promise<ActiveGameView | null> {
+    const res = await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.games.getActive();
+      if (!g) return { id: null, completed: null };
+      const now = this.time.nowMs();
+      const side = this.sideToMove(g);
+      if (g.clock.runningSince !== null) {
+        const left = clockMs(g.clock, side) - elapsedSince(g.clock.runningSince, now);
+        if (left <= 0) { await this.completeOnTime(g, side); return { id: null, completed: g.id }; }
+        const c = withSide(g.clock, side, left);
+        await this.db.transaction(async () => {
+          await this.games.updateClock(g.id, c.whiteMs, c.blackMs, null);
+          if (!(await this.interruptions.getOpen(g.id))) await this.interruptions.open(this.ids.newId(), g.id, this.time.nowIso(), reason);
+        });
+      } else if (!(await this.interruptions.getOpen(g.id))) {
+        await this.interruptions.open(this.ids.newId(), g.id, this.time.nowIso(), reason);
+      }
+      return { id: g.id, completed: null };
+    });
+    if (res.completed) await this.fireCompleted(res.completed);
+    return res.id ? this.viewOf(res.id) : null;
+  }
+
+  /** App returned to the foreground: close open interruptions and restart the side-to-move clock. */
+  async onAppResume(): Promise<ActiveGameView | null> {
+    const id = await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.games.getActive();
+      if (!g) return null;
+      const nowIso = this.time.nowIso();
+      await this.db.transaction(async () => {
+        await this.interruptions.closeOpen(g.id, nowIso);
+        if (g.clock.runningSince === null && !this.coachingHold.has(g.id))
+          await this.games.updateClock(g.id, g.clock.whiteMs, g.clock.blackMs, nowIso);
+      });
+      return g.id;
+    });
+    return id ? this.viewOf(id) : null;
+  }
+
+  /** COACHING: the player closed the autopsy overlay ("Resume Live Game"); restart their clock. */
+  async resumeAfterCoaching(gameId: string): Promise<ActiveGameView> {
+    await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.requireActive(gameId);
+      this.coachingHold.delete(gameId);
+      if (g.clock.runningSince === null && !(await this.interruptions.getOpen(gameId)))
+        await this.games.updateClock(g.id, g.clock.whiteMs, g.clock.blackMs, this.time.nowIso());
+    });
+    return this.viewOf(gameId);
+  }
+
+  /**
+   * Periodic clock checkpoint (call every few seconds while the board is visible). Persists the running
+   * clock so a kill refunds at most one interval, and detects flag fall while a side is thinking.
+   */
+  async heartbeat(): Promise<ActiveGameView | GameEndResult | null> {
+    const res = await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.games.getActive();
+      if (!g) return { id: null, completed: null };
+      if (g.clock.runningSince === null) return { id: g.id, completed: null };
+      const side = this.sideToMove(g);
+      const left = clockMs(g.clock, side) - elapsedSince(g.clock.runningSince, this.time.nowMs());
+      if (left <= 0) { await this.completeOnTime(g, side); return { id: null, completed: g.id }; }
+      const c = withSide(g.clock, side, left);
+      await this.games.updateClock(g.id, c.whiteMs, c.blackMs, this.time.nowIso());
+      return { id: g.id, completed: null };
+    });
+    if (res.completed) { await this.fireCompleted(res.completed); return this.endResultOf(res.completed); }
+    return res.id ? this.viewOf(res.id) : null;
+  }
+
+  /**
+   * Commits the player's move (legality-checked, clock deducted from runningSince, written in a transaction),
+   * then asks the engine for its reply and commits that the same way. Idempotent on clientMoveId.
+   */
+  async commitMove(input: CommitMoveInput): Promise<CommitMoveResult> {
+    if (!input.clientMoveId) throw new GameServiceError('CLIENT_MOVE_ID_CONFLICT', 'clientMoveId is required');
+    const a = await this.serial(async () => {
+      await this.ensureRecovered();
+      const prev = await this.moves.getByClientMoveId(input.clientMoveId);
+      if (prev) {
+        if (prev.gameId !== input.gameId) throw new GameServiceError('CLIENT_MOVE_ID_CONFLICT', 'clientMoveId belongs to another game');
+        return { duplicate: true as const, move: prev, completed: false };
+      }
+      const g = await this.requireActive(input.gameId);
+      const pos = positionFromFen(g.currentFen);
+      if (toColor(pos.turn) !== g.playerColor) throw new GameServiceError('NOT_YOUR_TURN', 'It is not your move');
+      if (g.clock.runningSince === null) throw new GameServiceError('GAME_PAUSED', 'Game is paused — resume first');
+      const resolved = resolveMove(pos, input.uci);
+      if (!resolved) throw new GameServiceError('ILLEGAL_MOVE', `Illegal move: ${String(input.uci)}`);
+      const out = await this.applyMove(g, pos, resolved, { nowMs: this.time.nowMs(), clientMoveId: input.clientMoveId });
+      return { duplicate: false as const, ...out };
+    });
+    if (a.completed) await this.fireCompleted(input.gameId);
+
+    // Engine reply (also resumes a reply owed after a kill when a duplicate clientMoveId is retried).
+    if (a.move) {
+      const g = await this.games.getById(input.gameId);
+      const last = await this.moves.last(input.gameId);
+      if (g && g.status === 'ACTIVE' && last && last.id === a.move.id && this.sideToMove(g) !== g.playerColor) {
+        await this.runEngineTurn(input.gameId, last);
+      }
+    }
+    return this.buildCommitResult(input.gameId, a.move ? a.move.ply : null, a.duplicate);
+  }
+
+  /** Requests the engine's owed reply (after an engine failure, or after a kill/resume). No-op if not the engine's turn. */
+  async continueEngineTurn(gameId: string): Promise<CommitMoveResult> {
+    const playerPly = await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.requireGame(gameId);
+      const last = await this.moves.last(gameId);
+      return last && last.side === g.playerColor ? last.ply : null;
+    });
+    const playerMove = playerPly !== null ? await this.moves.getByPly(gameId, playerPly) : null;
+    await this.runEngineTurn(gameId, playerMove);
+    return this.buildCommitResult(gameId, playerPly, false);
+  }
+
+  /** Claims a FIFTY_MOVE or THREEFOLD draw; only succeeds when drawRules reports it claimable now. */
+  async claimDraw(input: { gameId: string; rule: ClaimableDraw }): Promise<GameEndResult> {
+    await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.requireActive(input.gameId);
+      const fens = await this.fensOf(g);
+      if (!this.drawRules(fens).claimable.includes(input.rule))
+        throw new GameServiceError('DRAW_NOT_CLAIMABLE', `${input.rule} draw cannot be claimed in this position`);
+      await this.finish(g, '1/2-1/2', `${input.rule}_CLAIM`);
+    });
+    await this.fireCompleted(input.gameId);
+    return this.endResultOf(input.gameId);
+  }
+
+  async resign(gameId: string): Promise<GameEndResult> {
+    await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.requireActive(gameId);
+      await this.finish(g, g.playerColor === 'WHITE' ? '0-1' : '1-0', 'RESIGNATION');
+    });
+    await this.fireCompleted(gameId);
+    return this.endResultOf(gameId);
+  }
+
+  /** Full game data for post-game review — only for COMPLETED games (FR-RULE-05). */
+  async getReview(gameId: string): Promise<GameReview> {
+    const g = await this.games.getById(gameId);
+    if (!g) throw new GameServiceError('GAME_NOT_FOUND', `Game ${gameId} not found`);
+    if (g.status !== 'COMPLETED') throw new GameServiceError('REVIEW_UNAVAILABLE', 'Review is available only after the game is completed');
+    const [moves, interruptions, autopsies] = await Promise.all([
+      this.moves.listByGame(gameId), this.interruptions.listByGame(gameId), this.autopsies.listByGame(gameId),
+    ]);
+    return { game: g, mode: modeOf(g.source), moves, interruptions, autopsies };
+  }
+
+  // ---------------------------------------------------------------- internals
+
+  /** Serialises state-changing sections of this instance (never call serial() from inside serial()). */
+  private serial<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(fn, fn);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  /** First operation of a new instance: freeze a clock left running by a killed process (D-17). */
+  private async ensureRecovered(): Promise<void> {
+    if (this.recovered) return;
+    const g = await this.games.getActive();
+    if (g && g.clock.runningSince !== null) {
+      const since = g.clock.runningSince;
+      await this.db.transaction(async () => {
+        await this.games.updateClock(g.id, g.clock.whiteMs, g.clock.blackMs, null);
+        if (!(await this.interruptions.getOpen(g.id))) await this.interruptions.open(this.ids.newId(), g.id, since, 'APP_KILLED');
+      });
+    }
+    this.recovered = true;
+  }
+
+  private async requireGame(gameId: string): Promise<GameRecord> {
+    const g = await this.games.getById(gameId);
+    if (!g) throw new GameServiceError('GAME_NOT_FOUND', `Game ${gameId} not found`);
+    return g;
+  }
+
+  private async requireActive(gameId: string): Promise<GameRecord> {
+    const g = await this.requireGame(gameId);
+    if (g.status !== 'ACTIVE') throw new GameServiceError('GAME_NOT_ACTIVE', `Game ${gameId} is ${g.status}`);
+    return g;
+  }
+
+  private sideToMove(g: GameRecord): Color { return g.currentFen.split(' ')[1] === 'b' ? 'BLACK' : 'WHITE'; }
+
+  private async fensOf(g: GameRecord, moves?: MoveRecord[]): Promise<string[]> {
+    const list = moves ?? (await this.moves.listByGame(g.id));
+    return [g.startingFen, ...list.map((m) => m.fenAfter)];
+  }
+
+  /** Applies a legal move for the side to move. Caller holds the serial lock. */
+  private async applyMove(g: GameRecord, pos: Chess, resolved: { move: NormalMove; uci: string }, o: ApplyOptions): Promise<ApplyOutcome> {
+    const mover = toColor(pos.turn);
+    const elapsed = Math.max(0, Math.round(o.elapsedMs ?? elapsedSince(g.clock.runningSince, o.nowMs)));
+    const left = clockMs(g.clock, mover) - elapsed;
+    if (left <= 0) {
+      await this.completeOnTime(g, mover);
+      return { move: null, completed: true };
+    }
+    const afterIncrement = left + g.clock.incrementMs;
+    const san = makeSan(pos, resolved.move);
+    const after = pos.clone();
+    after.play(resolved.move);
+    const fenAfter = makeFen(after.toSetup());
+    const prior = await this.moves.listByGame(g.id);
+    const fens = [...(await this.fensOf(g, prior)), fenAfter];
+    const draw = this.drawRules(fens);
+    const nowIso = new Date(o.nowMs).toISOString();
+    const runningSince = o.freezeAfter || g.clock.runningSince === null ? null : this.time.nowIso();
+    const c = withSide(g.clock, mover, afterIncrement);
+    const record = {
+      id: this.ids.newId(), gameId: g.id, ply: prior.length + 1, side: mover, fenBefore: g.currentFen, fenAfter,
+      uci: resolved.uci, san, clientMoveId: o.clientMoveId, clockRemainingMs: afterIncrement, timeSpentMs: elapsed,
+      engineName: o.engineImpl ?? null, engineVersion: o.engineVersion ?? null, createdAt: nowIso,
+    };
+    await this.db.transaction(async () => {
+      await this.moves.insert(record);
+      if (draw.automatic) {
+        const result = automaticResult(draw.automatic, mover);
+        await this.games.updateLiveState(g.id, {
+          currentFen: fenAfter, whiteMs: c.whiteMs, blackMs: c.blackMs, runningSince: null, halfmoveClock: after.halfmoves, engineImpl: o.engineImpl,
+        });
+        const pgn = await this.buildPgn(g, [...prior.map((m) => m.san), san], result, draw.automatic);
+        await this.games.complete(g.id, {
+          result, terminationReason: draw.automatic, completedAt: this.time.nowIso(), pgnFull: pgn, whiteMs: c.whiteMs, blackMs: c.blackMs,
+        });
+      } else {
+        await this.games.updateLiveState(g.id, {
+          currentFen: fenAfter, whiteMs: c.whiteMs, blackMs: c.blackMs, runningSince, halfmoveClock: after.halfmoves, engineImpl: o.engineImpl,
+        });
+      }
+    });
+    const stored = await this.moves.getByPly(g.id, record.ply);
+    return { move: stored, completed: draw.automatic !== null };
+  }
+
+  /** Flag fall: loss on time, unless the opponent has insufficient mating material (draw). */
+  private async completeOnTime(g: GameRecord, flagged: Color): Promise<void> {
+    const pos = positionFromFen(g.currentFen);
+    const opponentCannotMate = pos.hasInsufficientMaterial(toCo(other(flagged)));
+    const result: Exclude<GameResult, '*'> = opponentCannotMate ? '1/2-1/2' : flagged === 'WHITE' ? '0-1' : '1-0';
+    const reason = opponentCannotMate ? 'TIMEOUT_VS_INSUFFICIENT_MATERIAL' : 'TIME_FORFEIT';
+    const c = withSide(g.clock, flagged, 0);
+    const sans = (await this.moves.listByGame(g.id)).map((m) => m.san);
+    const pgn = await this.buildPgn(g, sans, result, reason);
+    await this.games.complete(g.id, { result, terminationReason: reason, completedAt: this.time.nowIso(), pgnFull: pgn, ...c });
+    this.coachingHold.delete(g.id);
+  }
+
+  /** Ends the game by claim/resignation; freezes clocks (a fallen flag takes precedence). */
+  private async finish(g: GameRecord, result: Exclude<GameResult, '*'>, reason: string): Promise<void> {
+    const side = this.sideToMove(g);
+    const left = clockMs(g.clock, side) - elapsedSince(g.clock.runningSince, this.time.nowMs());
+    if (left <= 0) { await this.completeOnTime(g, side); return; }
+    const c = withSide(g.clock, side, left);
+    const sans = (await this.moves.listByGame(g.id)).map((m) => m.san);
+    const pgn = await this.buildPgn(g, sans, result, reason);
+    await this.games.complete(g.id, { result, terminationReason: reason, completedAt: this.time.nowIso(), pgnFull: pgn, ...c });
+    this.coachingHold.delete(g.id);
+  }
+
+  /** Engine turn with in-flight de-duplication per game. */
+  private runEngineTurn(gameId: string, playerMove: MoveRecord | null): Promise<EngineTurnOutcome> {
+    const existing = this.engineTurns.get(gameId);
+    if (existing) return existing;
+    const p = this.engineTurnImpl(gameId, playerMove).finally(() => this.engineTurns.delete(gameId));
+    this.engineTurns.set(gameId, p);
+    return p.then(async (o) => { if (o.completedGameId) await this.fireCompleted(o.completedGameId); return o; });
+  }
+
+  private async engineTurnImpl(gameId: string, playerMove: MoveRecord | null): Promise<EngineTurnOutcome> {
+    // 1. Snapshot (locked).
+    const snap = await this.serial(async () => {
+      const g = await this.games.getById(gameId);
+      if (!g || g.status !== 'ACTIVE' || this.sideToMove(g) === g.playerColor) return null;
+      const moves = await this.moves.listByGame(gameId);
+      const engineSide = this.sideToMove(g);
+      const remainingMs = Math.max(0, clockMs(g.clock, engineSide) - elapsedSince(g.clock.runningSince, this.time.nowMs()));
+      return { g, fens: await this.fensOf(g, moves), expectedPly: moves.length + 1, remainingMs };
+    });
+    if (!snap) return { completedGameId: null };
+    const mode = modeOf(snap.g.source);
+
+    // 2. Engine decision (unlocked, so pause/heartbeat/resign can interleave).
+    let decision: MoveDecision | null = null;
+    let engineError: string | null = null;
+    try {
+      decision = await this.engine.chooseMove({
+        fen: snap.g.currentFen, profile: snap.g.engineProfile ?? 'LADDER_SPARRING_HUMANLIKE', mode: mode ?? 'SPARRING',
+        ...(snap.g.engineStrengthCap !== null ? { strengthCap: snap.g.engineStrengthCap } : {}),
+        history: snap.fens, remainingMs: snap.remainingMs,
+      });
+    } catch (e) {
+      engineError = e instanceof Error ? e.message : String(e);
+    }
+    const decisionAtMs = this.time.nowMs();
+
+    // 3. Teaching feedback for the player's move (never in tournament modes).
+    let autopsy: AutopsyOutput | null = null;
+    const wantFeedback = !isTournament(mode) && this.coach && playerMove && playerMove.winProbDrop === null && playerMove.side === snap.g.playerColor;
+    if (wantFeedback && playerMove && this.coach) {
+      const analysisAfter = decision?.analysis && fenKey(decision.analysis.fen) === fenKey(playerMove.fenAfter) ? decision.analysis : undefined;
+      try {
+        autopsy = await this.coach.autopsy({
+          fenBefore: playerMove.fenBefore, playedUci: playerMove.uci, moverColor: playerMove.side,
+          ...(analysisAfter ? { analysisAfter } : {}),
+        });
+      } catch (e) {
+        await this.safeAudit('COACH_AUTOPSY_FAILED', { gameId, ply: playerMove.ply, error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    const flagged = autopsy !== null && autopsy.factSheet.win_prob_drop >= COACHING_DELTA_W_THRESHOLD && !autopsy.factSheet.is_near_equal;
+
+    // 4. Commit feedback + engine reply (locked).
+    return this.serial(async () => {
+      if (autopsy && playerMove) {
+        const fs = autopsy.factSheet;
+        await this.db.transaction(async () => {
+          await this.moves.setFeedback(playerMove.id, {
+            winProbDrop: fs.win_prob_drop, mistakeTier: fs.error_tier ?? null, isNearEqual: !!fs.is_near_equal,
+            bestMoveSan: fs.best_move_san ?? null, phase: fs.phase ?? null,
+          });
+          if (flagged && !(await this.autopsies.getByMoveId(playerMove.id)))
+            await this.autopsies.insert(this.ids.newId(), playerMove.id, autopsy as AutopsyOutput, this.time.nowIso());
+        });
+      }
+      const g = await this.games.getById(gameId);
+      if (!g || g.status !== 'ACTIVE' || this.sideToMove(g) === g.playerColor) return { completedGameId: null };
+      const count = (await this.moves.listByGame(gameId)).length;
+      if (count + 1 !== snap.expectedPly) return { completedGameId: null };
+      if (!decision) {
+        await this.safeAudit('ENGINE_REPLY_FAILED', { gameId, ply: snap.expectedPly, error: engineError });
+        return { completedGameId: null };
+      }
+      const pos = positionFromFen(g.currentFen);
+      const resolved = resolveMove(pos, decision.uci);
+      if (!resolved) {
+        await this.safeAudit('ENGINE_ILLEGAL_MOVE', { gameId, ply: snap.expectedPly, uci: decision.uci, impl: decision.impl });
+        return { completedGameId: null };
+      }
+      const elapsedMs = g.clock.runningSince ? Math.max(0, decisionAtMs - Date.parse(g.clock.runningSince)) : 0;
+      const freezeAfter = mode === 'COACHING' && flagged;
+      const out = await this.applyMove(g, pos, resolved, {
+        nowMs: this.time.nowMs(), clientMoveId: null, elapsedMs, engineImpl: decision.impl,
+        ...(decision.analysis?.engineVersion ? { engineVersion: decision.analysis.engineVersion } : {}), freezeAfter,
+      });
+      if (freezeAfter && !out.completed) this.coachingHold.add(gameId);
+      return { completedGameId: out.completed ? gameId : null };
+    });
+  }
+
+  private async buildCommitResult(gameId: string, playerPly: number | null, duplicate: boolean): Promise<CommitMoveResult> {
+    const g = await this.requireGame(gameId);
+    const mode = modeOf(g.source);
+    const moves = await this.moves.listByGame(gameId);
+    const playerMove = playerPly !== null ? moves.find((m) => m.ply === playerPly) ?? null : null;
+    const replyCandidate = moves.find((m) => m.ply === (playerPly ?? 0) + 1) ?? null;
+    const engineReply = replyCandidate && replyCandidate.side !== g.playerColor ? replyCandidate : null;
+    const active = g.status === 'ACTIVE';
+    const base: CommitResultBase = {
+      gameId,
+      move: playerMove ? toMoveView(playerMove) : null,
+      engineReply: engineReply ? toMoveView(engineReply) : null,
+      engineReplyPending: active && this.sideToMove(g) !== g.playerColor,
+      clock: { ...g.clock },
+      status: g.status,
+      result: g.result,
+      terminationReason: g.terminationReason,
+      claimableDraws: active ? this.drawRules(await this.fensOf(g, moves)).claimable : [],
+      duplicate,
+    };
+    if (mode === 'COACHING') {
+      const stored = playerMove ? await this.autopsies.getByMoveId(playerMove.id) : null;
+      return { ...base, mode, autopsy: stored ? { factSheet: stored.factSheet, rendered: stored.rendered } : null, coachingHold: this.coachingHold.has(gameId) };
+    }
+    if (mode === 'ENDGAME') {
+      let feedback: MoveFeedback | null = null;
+      if (playerMove && playerMove.winProbDrop !== null) {
+        const stored = await this.autopsies.getByMoveId(playerMove.id);
+        feedback = {
+          tier: playerMove.mistakeTier, winProbDrop: playerMove.winProbDrop, isNearEqual: playerMove.isNearEqual,
+          bestMoveSan: playerMove.bestMoveSan, autopsy: stored ? { factSheet: stored.factSheet, rendered: stored.rendered } : null,
+        };
+      }
+      return { ...base, mode, feedback };
+    }
+    return { ...base, mode: mode as TournamentCommitResult['mode'] };
+  }
+
+  private async viewOf(gameId: string): Promise<ActiveGameView> {
+    const g = await this.requireGame(gameId);
+    const moves = await this.moves.listByGame(gameId);
+    const interruptions = await this.interruptions.listByGame(gameId);
+    const active = g.status === 'ACTIVE';
+    const side = this.sideToMove(g);
+    return {
+      gameId: g.id, mode: modeOf(g.source), source: g.source, playerColor: g.playerColor, engineProfile: g.engineProfile,
+      engineStrengthCap: g.engineStrengthCap, opponentName: g.opponentName, timeControl: g.timeControl,
+      startingFen: g.startingFen, fen: g.currentFen, sideToMove: side,
+      moves: moves.map((m) => ({ ply: m.ply, side: m.side, uci: m.uci, san: m.san })),
+      clock: { ...g.clock }, paused: g.clock.runningSince === null,
+      awaitingEngine: active && side !== g.playerColor && !this.engineTurns.has(gameId),
+      coachingHold: this.coachingHold.has(gameId),
+      claimableDraws: active ? this.drawRules(await this.fensOf(g, moves)).claimable : [],
+      interruptionCount: interruptions.length, startedAt: g.startedAt,
+    };
+  }
+
+  private async endResultOf(gameId: string): Promise<GameEndResult> {
+    const g = await this.requireGame(gameId);
+    return { gameId, status: g.status, result: g.result, terminationReason: g.terminationReason, clock: { ...g.clock } };
+  }
+
+  private async fireCompleted(gameId: string): Promise<void> {
+    this.coachingHold.delete(gameId);
+    if (!this.onGameCompleted) return;
+    try {
+      await this.onGameCompleted(gameId);
+    } catch (e) {
+      await this.safeAudit('GAME_COMPLETED_HOOK_FAILED', { gameId, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  private async safeAudit(event: string, detail: Record<string, unknown>): Promise<void> {
+    try { await this.audit.insert(this.ids.newId(), event, detail, this.time.nowIso()); } catch { /* audit must never break play */ }
+  }
+
+  private async buildPgn(g: GameRecord, sans: string[], result: string, termination: string): Promise<string> {
+    const player = (await this.profile.get())?.displayName ?? 'Player';
+    const [white, black] = g.playerColor === 'WHITE' ? [player, g.opponentName] : [g.opponentName, player];
+    const date = g.startedAt.slice(0, 10).replace(/-/g, '.');
+    const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    const headers: Array<[string, string]> = [
+      ['Event', `Grandmaster Forge ${modeOf(g.source) ?? g.source}`], ['Site', 'Grandmaster Forge (on-device)'], ['Date', date],
+      ['White', white], ['Black', black], ['Result', result],
+      ['TimeControl', `${g.timeControl.initialSec}+${g.timeControl.incrementSec}`], ['Termination', termination],
+    ];
+    if (g.startingFen !== INITIAL_FEN) headers.push(['SetUp', '1'], ['FEN', g.startingFen]);
+    const parts = g.startingFen.split(' ');
+    let fullmove = Number(parts[5] ?? '1') || 1;
+    let whiteToMove = parts[1] !== 'b';
+    const tokens: string[] = [];
+    sans.forEach((san, i) => {
+      if (whiteToMove) tokens.push(`${fullmove}.`);
+      else if (i === 0) tokens.push(`${fullmove}...`);
+      tokens.push(san);
+      if (!whiteToMove) fullmove++;
+      whiteToMove = !whiteToMove;
+    });
+    tokens.push(result);
+    return `${headers.map(([k, v]) => `[${k} "${esc(v)}"]`).join('\n')}\n\n${tokens.join(' ')}\n`;
+  }
+}

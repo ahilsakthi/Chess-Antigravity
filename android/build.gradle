@@ -1,0 +1,29 @@
+// Top-level build file. Versions are pinned here and in variables.gradle and recorded in docs/VERSIONS.md.
+// Capacitor 8.6.2 template defaults (AGP 8.13.0, Gradle 8.14.3, JDK 21) plus the Kotlin plugin for our own plugins.
+
+buildscript {
+    ext.kotlinVersion = '2.2.20'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+        // NOTE: google-services (Firebase) from the Capacitor template is intentionally removed:
+        // no Google/Firebase SDKs, no push, no analytics (BRD Invariant 1, NFR-PRIVACY).
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}

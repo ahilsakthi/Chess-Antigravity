@@ -1,0 +1,131 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// ---- Release signing (BRD §2.2): the keystore exists ONLY as GitHub Actions secrets. --------------
+// release.yml decodes it to a temp file and exports these variables; locally they are simply absent,
+// in which case assembleRelease produces an unsigned APK (never commit a keystore).
+def envOrNull = { String k -> def v = System.getenv(k); (v == null || v.isEmpty()) ? null : v }
+def releaseKeystorePath = envOrNull('GMF_KEYSTORE_PATH')
+
+// Monotonic versionCode for sideload updates: release.yml passes GITHUB_RUN_NUMBER-based values.
+def gmfVersionCode = (envOrNull('GMF_VERSION_CODE') ?: '1') as int
+def gmfVersionName = envOrNull('GMF_VERSION_NAME') ?: '0.1.0-dev'
+
+android {
+    namespace = "org.grandmasterforge.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    ndkVersion = rootProject.ext.ndkVersion
+
+    defaultConfig {
+        applicationId "org.grandmasterforge.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode gmfVersionCode
+        versionName gmfVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    // One APK per ABI (BRD NFR-PLATFORM): arm64-v8a for the player's phone, x86_64 for CI emulators only.
+    // Note: do not also set ndk.abiFilters — AGP rejects abiFilters together with ABI splits.
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'x86_64'
+            universalApk false
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (releaseKeystorePath != null) {
+                storeFile file(releaseKeystorePath)
+                storePassword envOrNull('GMF_KEYSTORE_PASSWORD')
+                keyAlias envOrNull('GMF_KEY_ALIAS')
+                keyPassword envOrNull('GMF_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            // R8 (BRD M8 "R8/proguard rules for plugins"); keep rules in proguard-rules.pro.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseKeystorePath != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // The engines are standalone executables shipped as lib*.so so the installer extracts them to
+            // applicationInfo.nativeLibraryDir, the only app location that is executable on Android 10+.
+            // useLegacyPackaging=true makes AGP emit android:extractNativeLibs="true" in the merged manifest.
+            useLegacyPackaging = true
+            // Do not strip the engine executables: their bytes must keep the SHA-256 recorded in docs/VERSIONS.md.
+            keepDebugSymbols.add('**/libstockfish.so')
+            keepDebugSymbols.add('**/liblc0.so')
+        }
+    }
+
+    buildFeatures {
+        buildConfig true   // BuildConfig.VERSION_NAME for the Lichess User-Agent
+    }
+
+    testOptions {
+        animationsDisabled = true
+    }
+
+    lint {
+        // lintVitalRelease (fatal issues only) still gates assembleRelease; the full lint report is advisory.
+        abortOnError false
+        checkReleaseBuilds true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Daily Lichess import (FR-LICH-02). Plain Worker API (no coroutines dependency).
+    implementation "androidx.work:work-runtime:$androidxWorkVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+
+    testImplementation "junit:junit:$junitVersion"
+
+    androidTestImplementation "androidx.test:runner:$androidxTestRunnerVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    androidTestImplementation "androidx.work:work-testing:$androidxWorkVersion"
+    // Same SQLite build that @capacitor-community/sqlite ships, so the json_valid smoke test (M1 gate)
+    // exercises the exact library the app uses at runtime.
+    androidTestImplementation "net.zetetic:sqlcipher-android:$sqlcipherAndroidVersion@aar"
+    androidTestImplementation "androidx.sqlite:sqlite:$androidxSqliteVersion"
+}
+
+apply from: 'capacitor.build.gradle'

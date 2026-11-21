@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only freshly written backup/report files in cache/share/ can ever be granted to another app. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

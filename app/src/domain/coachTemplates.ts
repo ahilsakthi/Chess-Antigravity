@@ -1,0 +1,294 @@
+// Deterministic 4-layer template renderer + post-render SAN legality guardrail (BRD §3.4 steps 3–4).
+// No LLM, no generative text: every sentence comes from a curated template in content/templates/,
+// and every move token in the output must come from the CoachingFactSheet whitelist.
+import tacticalFile from '../../../content/templates/tactical.json';
+import positionalFile from '../../../content/templates/positional.json';
+import judgmentFile from '../../../content/templates/judgment.json';
+import genericFile from '../../../content/templates/generic.json';
+import rootCauseFile from '../../../content/templates/rootcause.json';
+import type { CoachingFactSheet, MistakeTier, Phase, RenderedAutopsy } from '../shared/types';
+import type { Db, IdSource } from '../shared/platform';
+import { cryptoIds } from '../shared/platform';
+import { POSITIONAL_LAWS, TACTICAL_MOTIFS } from './featureExtractor';
+
+export type LayerNo = 1 | 2 | 3 | 4;
+export const LAYERS: readonly LayerNo[] = [1, 2, 3, 4];
+
+/** Pseudo-codes: NONE = no motif/law detected (normal template); GENERIC = per-layer fallback. */
+export const CODE_NONE = 'NONE';
+export const CODE_GENERIC = 'GENERIC';
+export const CODE_ANY = '*';
+
+export interface CoachTemplate {
+  id: string;
+  version: number;
+  source: string;
+  license: string;
+  layer: LayerNo | 'ROOT_CAUSE';
+  code: string;
+  tier: MistakeTier | '*';
+  phase: Phase | '*';
+  judgment?: boolean;
+  text: string;
+}
+export interface TemplateFile { id: string; version: number; source: string; license: string; templates: CoachTemplate[]; }
+export interface TemplateLibrary { templates: CoachTemplate[]; byId: Map<string, CoachTemplate>; }
+
+/** Placeholders a 4-layer template may use (all derived from the CoachingFactSheet). */
+export const LAYER_PLACEHOLDERS = [
+  'played_move_san', 'best_move_san', 'refutation_line', 'refutation_first_san', 'best_line', 'alternatives',
+  'threat_move_san', 'threat_square', 'win_prob_drop', 'tier_label', 'phase_label', 'played_is_best',
+] as const;
+/** Placeholders a root-cause template may use (all from game_moves records). */
+export const ROOT_CAUSE_PLACEHOLDERS = ['root_move_number', 'root_move_san', 'terminal_move_number', 'terminal_move_san'] as const;
+
+const ALLOWED_LICENSES = new Set(['GPL-3.0-or-later', 'CC0-1.0']);
+
+// ------------------------------------------------------------------ tiny {{placeholder}} renderer
+export type TemplateVars = Record<string, string | boolean | number | undefined>;
+const truthy = (v: unknown) => v !== undefined && v !== null && v !== false && v !== '' && v !== 0;
+
+/**
+ * Mustache-like subset: {{name}} inserts a value; {{#name}}...{{/name}} renders its body when the value is
+ * non-empty/true; {{^name}}...{{/name}} renders when empty/false. Sections may nest if names differ.
+ */
+export function renderTemplate(text: string, vars: TemplateVars): string {
+  let out = text;
+  const SECTION = /\{\{([#^])(\w+)\}\}([\s\S]*?)\{\{\/\2\}\}/g;
+  for (let guard = 0; guard < 20 && SECTION.test(out); guard++) {
+    SECTION.lastIndex = 0;
+    out = out.replace(SECTION, (_m, kind: string, name: string, body: string) => ((kind === '#') === truthy(vars[name]) ? body : ''));
+  }
+  out = out.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => {
+    const v = vars[name];
+    return v === undefined || typeof v === 'boolean' ? '' : String(v);
+  });
+  return out.replace(/[ \t]{2,}/g, ' ').replace(/ ([.,;:])/g, '$1').trim();
+}
+
+/** Every placeholder name used in a template text (values and sections). */
+export function placeholdersIn(text: string): string[] {
+  return [...new Set([...text.matchAll(/\{\{[#^/]?(\w+)\}\}/g)].map((m) => m[1]!))];
+}
+
+// ------------------------------------------------------------------ SAN guardrail
+/**
+ * SAN-shaped tokens: castling (O-O, O-O-O and the 0-0 spelling), piece moves (Nf3, Raxd1, Qh4+),
+ * pawn captures (exd5, exd8=Q) and bare pawn moves/squares (e4, e8=Q). Tokens are delimited by
+ * non-alphanumerics so ordinary English words never match.
+ */
+const SAN_RE = /(?<![A-Za-z0-9])(?:[O0]-[O0](?:-[O0])?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=?[QRBN])?|[a-h][1-8](?:=?[QRBN])?)[+#]?(?![A-Za-z0-9])/g;
+
+export function extractSanTokens(text: string): string[] { return [...text.matchAll(SAN_RE)].map((m) => m[0]); }
+const sanCore = (s: string) => s.replace(/[+#!?]+$/, '');
+
+/**
+ * Verifies every SAN token in `text` is in the whitelist (compared without check/mate suffixes).
+ * Bare square tokens (e.g. "f7") are additionally accepted if listed in `squares` (fact-sheet squares such as
+ * the threat target) — a square name and a pawn move are lexically identical in SAN.
+ */
+export function verifySan(text: string, whitelist: Iterable<string>, squares: Iterable<string> = []): { ok: boolean; violations: string[] } {
+  const allowed = new Set([...whitelist].map(sanCore));
+  const sqs = new Set(squares);
+  const violations = extractSanTokens(text).filter((t) => {
+    const core = sanCore(t);
+    if (allowed.has(core)) return false;
+    if (/^[a-h][1-8]$/.test(core) && sqs.has(core)) return false;
+    return true;
+  });
+  return { ok: violations.length === 0, violations };
+}
+
+/** Whitelisted SAN set of a fact sheet (BRD §3.4 step 4). */
+export function sanWhitelist(fs: CoachingFactSheet): Set<string> {
+  const s = new Set<string>([...fs.refutation_line_san, ...fs.best_line_san, ...fs.alternative_moves_san, fs.played_move_san, fs.best_move_san]);
+  if (fs.opponent_threat_before_move) s.add(fs.opponent_threat_before_move.san);
+  s.delete('');
+  return s;
+}
+/** Squares that may appear as plain square names in coaching text. */
+export function squareAllowlist(fs: CoachingFactSheet): string[] {
+  return [...fs.highlighted_squares, ...(fs.opponent_threat_before_move ? [fs.opponent_threat_before_move.target_square] : [])];
+}
+
+// ------------------------------------------------------------------ library
+function validateTemplate(t: CoachTemplate, fileId: string): void {
+  const where = `${fileId}/${t.id}`;
+  if (!t.id || typeof t.version !== 'number' || !t.text) throw new Error(`template ${where}: id, version and text are required`);
+  if (t.source !== 'Claude original' && !t.source) throw new Error(`template ${where}: source required`);
+  if (!ALLOWED_LICENSES.has(t.license)) throw new Error(`template ${where}: licence ${t.license} not allowed`);
+  const allowed: readonly string[] = t.layer === 'ROOT_CAUSE' ? ROOT_CAUSE_PLACEHOLDERS : LAYER_PLACEHOLDERS;
+  for (const p of placeholdersIn(t.text)) if (!allowed.includes(p)) throw new Error(`template ${where}: unknown placeholder {{${p}}}`);
+  const literal = t.text.replace(/\{\{[^}]*\}\}/g, ' ');
+  const sans = extractSanTokens(literal);
+  if (sans.length) throw new Error(`template ${where}: literal chess moves are not allowed (${sans.join(', ')})`);
+}
+
+/** Builds and validates a library. Throws on duplicate ids, bad licence, unknown placeholders, literal moves, missing generics. */
+export function loadLibrary(files: TemplateFile[]): TemplateLibrary {
+  const byId = new Map<string, CoachTemplate>();
+  const templates: CoachTemplate[] = [];
+  for (const f of files) {
+    if (!ALLOWED_LICENSES.has(f.license) || !f.source) throw new Error(`template file ${f.id}: source/licence missing`);
+    for (const t of f.templates) {
+      validateTemplate(t, f.id);
+      if (byId.has(t.id)) throw new Error(`duplicate template id ${t.id}`);
+      byId.set(t.id, t);
+      templates.push(t);
+    }
+  }
+  for (const layer of LAYERS) {
+    if (!templates.some((t) => t.layer === layer && t.code === CODE_GENERIC && !t.judgment)) throw new Error(`missing generic fallback for layer ${layer}`);
+  }
+  return { templates, byId };
+}
+
+export const BUNDLED_TEMPLATE_FILES: TemplateFile[] = [tacticalFile, positionalFile, judgmentFile, genericFile, rootCauseFile] as unknown as TemplateFile[];
+let defaultLib: TemplateLibrary | null = null;
+export function defaultLibrary(): TemplateLibrary { return (defaultLib ??= loadLibrary(BUNDLED_TEMPLATE_FILES)); }
+
+/** For each motif/law, the layers that have at least one (non-judgment) template. */
+export function templateCoverage(lib: TemplateLibrary = defaultLibrary()): Record<string, LayerNo[]> {
+  const out: Record<string, LayerNo[]> = {};
+  for (const code of [...TACTICAL_MOTIFS, ...POSITIONAL_LAWS]) {
+    out[code] = LAYERS.filter((l) => lib.templates.some((t) => t.layer === l && t.code === code && !t.judgment));
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ rendering
+const TIER_LABEL: Record<MistakeTier, string> = {
+  BEST: 'a top move', GOOD: 'a reasonable move', INACCURACY: 'an inaccuracy (a small slip)',
+  MISTAKE: 'a mistake', BLUNDER: 'a blunder (a serious error)',
+};
+
+/** Template variables, every one taken from the fact sheet. */
+export function factSheetVars(fs: CoachingFactSheet): TemplateVars {
+  return {
+    played_move_san: fs.played_move_san,
+    best_move_san: fs.best_move_san,
+    refutation_line: fs.refutation_line_san.join(' '),
+    refutation_first_san: fs.refutation_line_san[0] ?? '',
+    best_line: fs.best_line_san.join(' '),
+    alternatives: fs.alternative_moves_san.join(' or '),
+    threat_move_san: fs.opponent_threat_before_move?.san ?? '',
+    threat_square: fs.opponent_threat_before_move?.target_square ?? '',
+    win_prob_drop: (Math.round(fs.win_prob_drop * 10) / 10).toFixed(1),
+    tier_label: TIER_LABEL[fs.error_tier],
+    phase_label: fs.phase.toLowerCase(),
+    played_is_best: fs.played_move_san === fs.best_move_san,
+  };
+}
+
+export type TemplateEventKind = 'TEMPLATE_GAP' | 'TEMPLATE_VIOLATION';
+export interface TemplateEvent { event: TemplateEventKind; template_id: string | null; note: string; fact_sheet: CoachingFactSheet; }
+
+/** Fallback chain for one code: (tier,phase) → (tier,*) → (*,phase) → (*,*). */
+function pick(lib: TemplateLibrary, layer: LayerNo, code: string, tier: MistakeTier, phase: Phase, judgment: boolean): CoachTemplate | undefined {
+  const pool = lib.templates.filter((t) => t.layer === layer && !!t.judgment === judgment && t.code === code);
+  const order: Array<[string, string]> = [[tier, phase], [tier, '*'], ['*', phase], ['*', '*']];
+  for (const [ti, ph] of order) {
+    const hit = pool.find((t) => t.tier === ti && t.phase === ph);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+/** Code priority per layer: L1 tactics first, L2 laws first, L3/L4 primary (tactic-first) code. */
+function codesFor(layer: LayerNo, fs: CoachingFactSheet): string[] {
+  const m = fs.tactical_motifs_allowed, l = fs.positional_laws_broken;
+  return layer === 2 ? [...l, ...m] : [...m, ...l];
+}
+
+const FINAL_SAFE_TEXT = 'Compare your move with the engine line.';
+
+export interface RenderOptions { library?: TemplateLibrary; onEvent?: (e: TemplateEvent) => void; }
+
+/** Renders all 4 layers and returns the autopsy plus template QA events (gaps, violations). */
+export function renderAutopsy(fs: CoachingFactSheet, opts: RenderOptions = {}): { rendered: RenderedAutopsy; events: TemplateEvent[] } {
+  const lib = opts.library ?? defaultLibrary();
+  const events: TemplateEvent[] = [];
+  const emit = (e: Omit<TemplateEvent, 'fact_sheet'>) => { const ev = { ...e, fact_sheet: fs }; events.push(ev); opts.onEvent?.(ev); };
+  const vars = factSheetVars(fs);
+  const whitelist = sanWhitelist(fs);
+  const squares = squareAllowlist(fs);
+  const texts: string[] = [];
+  const ids: string[] = [];
+  let usedGeneric = false;
+
+  for (const layer of LAYERS) {
+    let chosen: CoachTemplate | undefined;
+    if (fs.is_near_equal) {
+      chosen = pick(lib, layer, CODE_ANY, fs.error_tier, fs.phase, true);
+      if (!chosen) emit({ event: 'TEMPLATE_GAP', template_id: null, note: `layer ${layer}: no judgment-call template` });
+    } else {
+      const codes = codesFor(layer, fs);
+      for (const code of codes) {
+        const t = pick(lib, layer, code, fs.error_tier, fs.phase, false);
+        if (!t) emit({ event: 'TEMPLATE_GAP', template_id: null, note: `layer ${layer}: no template for ${code} (${fs.error_tier}, ${fs.phase})` });
+        else chosen ??= t;
+      }
+      if (!codes.length) {
+        chosen = pick(lib, layer, CODE_NONE, fs.error_tier, fs.phase, false);
+        if (!chosen) emit({ event: 'TEMPLATE_GAP', template_id: null, note: `layer ${layer}: no ${CODE_NONE} template` });
+      }
+    }
+    let text = chosen ? renderTemplate(chosen.text, vars) : '';
+    if (chosen) {
+      const v = verifySan(text, whitelist, squares);
+      if (!v.ok) {
+        emit({ event: 'TEMPLATE_VIOLATION', template_id: chosen.id, note: `layer ${layer}: non-whitelisted SAN ${v.violations.join(', ')}` });
+        chosen = undefined;
+      }
+    }
+    if (!chosen) {
+      chosen = pick(lib, layer, CODE_GENERIC, fs.error_tier, fs.phase, false)!;
+      text = renderTemplate(chosen.text, vars);
+      usedGeneric = true;
+      const v = verifySan(text, whitelist, squares);
+      if (!v.ok) {
+        emit({ event: 'TEMPLATE_VIOLATION', template_id: chosen.id, note: `generic layer ${layer}: ${v.violations.join(', ')}` });
+        text = FINAL_SAFE_TEXT;
+      }
+    }
+    texts.push(text);
+    ids.push(chosen.id);
+  }
+  return {
+    rendered: {
+      layer1_tactical_refutation: texts[0]!,
+      layer2_positional_cause: texts[1]!,
+      layer3_missed_prophylaxis: texts[2]!,
+      layer4_superior_plan: texts[3]!,
+      template_ids: ids,
+      generation_source: usedGeneric ? 'GENERIC_FALLBACK_TEMPLATE' : 'DETERMINISTIC_TEMPLATE',
+    },
+    events,
+  };
+}
+
+/** render(factSheet) → RenderedAutopsy. Use `onEvent` (or renderAutopsy) to collect QA events. */
+export function render(fs: CoachingFactSheet, opts: RenderOptions = {}): RenderedAutopsy {
+  return renderAutopsy(fs, opts).rendered;
+}
+
+/** Writes template QA events to `template_events` (BRD §4). */
+export async function persistTemplateEvents(db: Db, events: TemplateEvent[], ids: IdSource = cryptoIds): Promise<void> {
+  if (!events.length) return;
+  await db.transaction(async () => {
+    for (const e of events) {
+      await db.run(
+        'INSERT INTO template_events (id, event, note, template_id, fact_sheet) VALUES (?, ?, ?, ?, ?)',
+        [ids.newId(), e.event, e.note, e.template_id, JSON.stringify(e.fact_sheet)],
+      );
+    }
+  });
+}
+
+/** Root-cause chain template for a structural law (falls back to the generic root-cause template). */
+export function rootCauseTemplate(code: string | null, lib: TemplateLibrary = defaultLibrary()): CoachTemplate {
+  const pool = lib.templates.filter((t) => t.layer === 'ROOT_CAUSE');
+  const t = (code && pool.find((x) => x.code === code)) || pool.find((x) => x.code === CODE_GENERIC);
+  if (!t) throw new Error('missing generic root-cause template');
+  return t;
+}

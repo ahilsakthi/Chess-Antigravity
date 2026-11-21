@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Grandmaster Forge</string>
+    <string name="title_activity_main">Grandmaster Forge</string>
+    <string name="package_name">org.grandmasterforge.app</string>
+    <string name="custom_url_scheme">org.grandmasterforge.app</string>
+    <string name="analysis_channel_name">Game analysis</string>
+    <string name="analysis_channel_description">Shows progress while your games are analysed in the background.</string>
+    <string name="analysis_default_title">Analysing your game</string>
+    <string name="analysis_cancel">Cancel</string>
+    <string name="analysis_cancelling">Stopping…</string>
+    <string name="backup_share_title">Save backup file</string>
+</resources>

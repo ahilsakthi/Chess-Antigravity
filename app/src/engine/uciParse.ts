@@ -17,3 +17,17 @@ export function parseInfoLine(line: string): PvLine | null {
   const pi = t.indexOf('pv');
   return { moves: t.slice(pi + 1), cp, mate, depth, multipv };
 }
+
+/** Extracts `nodes N` from any UCI info line (null if absent). */
+export function parseNodes(line: string): number | null {
+  if (!line.startsWith('info')) return null;
+  const m = / nodes (\d+)/.exec(line);
+  return m ? Number(m[1]) : null;
+}
+
+/** Parses "bestmove e2e4 [ponder ...]" → "e2e4"; "(none)"/"0000" → null; non-bestmove → undefined. */
+export function parseBestMove(line: string): string | null | undefined {
+  if (!line.startsWith('bestmove')) return undefined;
+  const mv = line.split(/\s+/)[1];
+  return !mv || mv === '(none)' || mv === '0000' ? null : mv;
+}

@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import type { AutopsyOutput } from '../../shared/ports';
+import type { ExplanationReport } from '../../ui/services';
+import { errorText } from '../../ui/hooks';
+import { explainTerms, Term } from '../common/Term';
+
+const TIER_TERM: Record<string, string> = { INACCURACY: 'inaccuracy', MISTAKE: 'mistake', BLUNDER: 'blunder' };
+const TIER_LABEL: Record<string, string> = { BEST: 'Best move', GOOD: 'Good move', INACCURACY: 'Inaccuracy', MISTAKE: 'Mistake', BLUNDER: 'Blunder' };
+
+/** 4-layer explanation from templates (§3.4). Every term is explained on first use; every card can be reported. */
+export function AutopsyCard({ output, san, ply, moveId, onReport }: {
+  output: AutopsyOutput; san?: string; ply?: number; moveId?: string; onReport?(r: ExplanationReport): Promise<void>;
+}) {
+  const fs = output.factSheet;
+  const r = output.rendered;
+  const tier = fs.error_tier;
+  const moveLabel = san ?? fs.played_move_san;
+  const moveNo = ply ? `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '…'} ` : '';
+  return (
+    <article className={`autopsy tier-${tier.toLowerCase()}`} aria-label={`Explanation for ${moveNo}${moveLabel}`}>
+      <header className="autopsy-head">
+        <span className="tier-badge">{TIER_TERM[tier] ? <Term id={TIER_TERM[tier]!}>{TIER_LABEL[tier]}</Term> : TIER_LABEL[tier]}</span>
+        <strong>{moveNo}{moveLabel}</strong>
+        <span className="muted small">−{fs.win_prob_drop.toFixed(0)}% winning chances</span>
+      </header>
+      {fs.is_near_equal && (
+        <p className="judgment">Judgment call: <strong>{fs.played_move_san}</strong> and <strong>{fs.best_move_san}</strong> are almost equally good here.</p>
+      )}
+      <ol className="layers">
+        <li><span className="layer-name">What it allows</span> {explainTerms(r.layer1_tactical_refutation)}</li>
+        <li><span className="layer-name">Why it's wrong</span> {explainTerms(r.layer2_positional_cause)}</li>
+        <li><span className="layer-name">What to ask first</span> {explainTerms(r.layer3_missed_prophylaxis)}</li>
+        <li><span className="layer-name">Better plan</span> {explainTerms(r.layer4_superior_plan)}</li>
+      </ol>
+      {fs.best_line_san.length > 0 && <p className="small">Best line: <code>{fs.best_line_san.join(' ')}</code></p>}
+      {r.generation_source === 'GENERIC_FALLBACK_TEMPLATE' && <p className="muted small">General explanation (no specific template matched yet).</p>}
+      {onReport && <ReportExplanation templateIds={r.template_ids} moveId={moveId} onReport={onReport} />}
+    </article>
+  );
+}
+
+const REASONS = ['The move or claim looks wrong', 'Hard to understand', 'Other'];
+
+export function ReportExplanation({ templateIds, moveId, onReport }: { templateIds: string[]; moveId?: string; onReport(r: ExplanationReport): Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState(REASONS[0]!);
+  const [note, setNote] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState<string | null>(null);
+  if (state === 'sent') return <p className="ok small" role="status">Thanks — report saved on this phone. You can share reports from Settings.</p>;
+  if (!open) return <button type="button" className="btn btn-small" onClick={() => setOpen(true)}>Report this explanation</button>;
+  return (
+    <form className="report-form" onSubmit={async (e) => {
+      e.preventDefault();
+      setState('sending');
+      try { await onReport({ moveId, templateIds, note: note ? `${reason}: ${note}` : reason }); setState('sent'); }
+      catch (err) { setError(errorText(err)); setState('idle'); }
+    }}>
+      <fieldset>
+        <legend>What's wrong with this explanation?</legend>
+        {REASONS.map((r) => (
+          <label key={r} className="radio"><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} /> {r}</label>
+        ))}
+      </fieldset>
+      <label className="field">Details (optional)<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} /></label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="row">
+        <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>Send report</button>
+      </div>
+    </form>
+  );
+}

@@ -1,0 +1,94 @@
+// Live game screen: IronChessboard in LIVE/COACHING mode, clocks, pause overlay (D-17), resign, result.
+// Invariant 2: there is no move-reversal control anywhere on this screen.
+import { useEffect, useState } from 'react';
+import type { ClaimableDraw } from '../../shared/ports';
+import { turnOf } from '../../ui/chess';
+import { errorText, newClientId, useAppLifecycle, useKeepAwake } from '../../ui/hooks';
+import { useServices } from '../../ui/ServicesContext';
+import { useNav } from '../../ui/stores';
+import type { CoachingPause, LiveGameView } from '../../ui/services';
+import { IronChessboard } from '../../components/board/IronChessboard';
+import { Clocks } from '../../components/board/Clocks';
+import { PauseOverlay } from '../../components/board/PauseOverlay';
+import { EngineFallbackBanner } from '../../components/board/EngineFallbackBanner';
+import { ConfirmButton } from '../../components/common/ui';
+import { Term } from '../../components/common/Term';
+
+const RESULT_TEXT: Record<string, string> = {
+  CHECKMATE: 'Checkmate', STALEMATE: 'Stalemate', INSUFFICIENT_MATERIAL: 'Draw — not enough pieces to mate', RESIGNATION: 'Resigned',
+  THREEFOLD_CLAIM: 'Draw claimed (threefold repetition)', FIFTY_MOVE_CLAIM: 'Draw claimed (50-move rule)', FIVEFOLD: 'Draw — fivefold repetition',
+  SEVENTY_FIVE_MOVE: 'Draw — 75-move rule', TIME_FORFEIT: 'Lost on time',
+};
+
+export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit(): void }) {
+  const s = useServices();
+  const go = useNav((n) => n.go);
+  const setLocked = useNav((n) => n.setLocked);
+  const [game, setGame] = useState(initial);
+  const [coaching, setCoaching] = useState<CoachingPause | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resync, setResync] = useState(0);
+  const active = game.status === 'ACTIVE';
+  // Frozen clock on an active game (after backgrounding or an app restart) ⇒ show the pause overlay.
+  const paused = active && !game.clock.runningSince;
+
+  useEffect(() => { setLocked(active); return () => setLocked(false); }, [active, setLocked]);
+  useKeepAwake(active);
+  useAppLifecycle({
+    onBackground: () => { if (active && game.clock.runningSince) void s.gameService.pause(game.id, 'BACKGROUNDED').then(setGame, () => undefined); },
+    onForeground: () => { void s.gameService.getActiveGame().then((g) => { if (g && g.id === game.id) setGame(g); }, () => undefined); },
+  }, active);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true); setError(null);
+    try { await fn(); } catch (e) { setError(errorText(e)); setResync((n) => n + 1); } finally { setBusy(false); }
+  };
+
+  const onMove = (uci: string) => run(async () => {
+    const r = await s.gameService.commitMove({ gameId: game.id, uci, clientMoveId: newClientId(), clientTimeSpentMs: 0 });
+    setGame(r.game);
+    if (r.coaching) setCoaching(r.coaching);
+  });
+  const onClaim = (rule: ClaimableDraw) => run(async () => setGame(await s.gameService.claimDraw(game.id, rule)));
+  const onResign = () => run(async () => setGame(await s.gameService.resign(game.id)));
+  const onResume = () => run(async () => setGame(await s.gameService.resume(game.id)));
+
+  const last = game.moves[game.moves.length - 1];
+  const turn = turnOf(game.fen);
+  const isCoaching = game.mode === 'COACHING';
+
+  return (
+    <div className="live-game">
+      <EngineFallbackBanner active={game.engineFallback || game.engineImpl === 'STOCKFISH_WASM'} />
+      <div className="live-head small muted">
+        {isCoaching ? 'Coaching Mode — the coach stops you after inaccuracies, mistakes and blunders.' : 'Tournament rules: no hints, no evaluation, no take-backs.'}
+      </div>
+      <Clocks clock={game.clock} turn={turn} playerColor={game.playerColor} status={game.status} opponentName={game.opponentName} />
+      <IronChessboard mode={isCoaching ? 'COACHING' : 'LIVE'} fen={game.fen} playerColor={game.playerColor}
+        interactive={active && !paused && !busy && !coaching} lastMove={last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined}
+        onMove={(u) => void onMove(u)} resyncKey={resync} touchMoveStrict={game.touchMoveStrict}
+        claimable={active ? game.claimable : []} onClaimDraw={(r) => void onClaim(r)}
+        coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => setCoaching(null)}
+        onReport={(r) => s.coach.reportExplanation(r)} />
+      {error && <p className="error" role="alert">{error}</p>}
+      {active && !coaching && (
+        <div className="row live-actions">
+          <ConfirmButton label="Resign" confirmLabel="Yes, resign" prompt="Resign this game? It counts as a loss." onConfirm={onResign} danger />
+        </div>
+      )}
+      {!active && (
+        <div className="card result" role="status" aria-label="Game result">
+          <h2>{game.result === '1/2-1/2' ? 'Draw' : (game.result === '1-0') === (game.playerColor === 'WHITE') ? 'You won' : 'You lost'} · {game.result}</h2>
+          <p>{RESULT_TEXT[game.terminationReason ?? ''] ?? game.terminationReason}</p>
+          <p className="small muted">Your game is being analysed on the phone. Every <Term id="inaccuracy" />, <Term id="mistake" /> and <Term id="blunder" /> becomes a review puzzle.</p>
+          <div className="row">
+            <button type="button" className="btn btn-primary" onClick={() => go('review', { gameId: game.id })}>Review this game</button>
+            <button type="button" className="btn" onClick={onExit}>Back to the Arena</button>
+          </div>
+        </div>
+      )}
+      {paused && <PauseOverlay onResume={() => void onResume()} />}
+    </div>
+  );
+}

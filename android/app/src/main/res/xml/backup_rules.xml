@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and lower (fullBackupContent). allowBackup is false, so this is defence in depth only:
+  the Keystore-encrypted secret store must never leave the device (BRD Invariant 4). Keystore keys are
+  not exportable, so a restored ciphertext would be useless anyway; SecureStorePlugin discards it.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="gmf_secure_store.xml" />
+    <exclude domain="sharedpref" path="gmf_lichess_sync.xml" />
+    <exclude domain="file" path="lichess_staging/" />
+</full-backup-content>

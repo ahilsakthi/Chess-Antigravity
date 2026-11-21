@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ (dataExtractionRules). Cloud backup and device-to-device transfer never include the
+  secret store (Lichess OAuth token, BRD Invariant 4) or Lichess sync state. Training data is moved
+  between phones with the in-app backup file instead (FR-DATA-01).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="gmf_secure_store.xml" />
+        <exclude domain="sharedpref" path="gmf_lichess_sync.xml" />
+        <exclude domain="file" path="lichess_staging/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="gmf_secure_store.xml" />
+        <exclude domain="sharedpref" path="gmf_lichess_sync.xml" />
+        <exclude domain="file" path="lichess_staging/" />
+    </device-transfer>
+</data-extraction-rules>

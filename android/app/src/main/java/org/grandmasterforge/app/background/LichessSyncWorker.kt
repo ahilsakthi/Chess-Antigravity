@@ -1,0 +1,142 @@
+package org.grandmasterforge.app.background
+
+import android.content.Context
+import android.util.Log
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import org.grandmasterforge.app.AppVisibility
+import org.grandmasterforge.app.BuildConfig
+import org.grandmasterforge.app.secure.SecureStore
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.File
+import java.io.IOException
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/**
+ * Daily background Lichess import (FR-LICH-02, BRD 5.2 "Game import").
+ *
+ * DESIGN (staging hand-off): the worker never touches SQLite. It downloads the player's new games as
+ * NDJSON (GET lichess.org/api/games/user/{username}?since=...) into
+ * files/lichess_staging/games-<epochMs>.ndjson (written as .part, then atomically renamed) and advances
+ * its "since" cursor. The next time the app opens, JS (app/src/platform/syncStaging.ts) lists the staged
+ * files, feeds each NDJSON line to the Lichess ingest code (idempotent on Lichess game id), and deletes the
+ * file. Benefits: one writer to SQLite (the app), no schema logic duplicated in Kotlin, and an import that
+ * survives the app being closed for days.
+ *
+ * Fair-use: when the app is in the foreground the worker does nothing, because JS then owns the single
+ * global Lichess request queue (FR-LICH-06). HTTP 429 -> Result.retry() with >= 2 min exponential backoff.
+ * The token (optional for public game export) is read from SecureStore and is never logged or staged.
+ */
+class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
+
+    override fun doWork(): Result {
+        val ctx = applicationContext
+        val cfg = LichessSyncConfig.load(ctx)
+        val username = cfg.username
+        if (!cfg.enabled || username == null || !LichessSyncConfig.USERNAME.matches(username)) {
+            return finish(cfg, "DISABLED", 0, Result.success())
+        }
+        if (AppVisibility.isForeground) return finish(cfg, "SKIPPED_APP_OPEN", 0, Result.success())
+
+        val dir = LichessSyncConfig.stagingDir(ctx)
+        val pending = dir.listFiles { f -> LichessSyncConfig.STAGED_NAME.matches(f.name) }?.size ?: 0
+        if (pending >= MAX_PENDING_FILES) return finish(cfg, "SKIPPED_BACKLOG", 0, Result.success())
+
+        val token = cfg.tokenKey?.takeIf { SecureStore.NAME_PATTERN.matches(it) }?.let { SecureStore.get(ctx, it) }
+        val url = URL(
+            API_BASE + "/api/games/user/" + URLEncoder.encode(username, "UTF-8") +
+                "?since=" + cfg.sinceMs + "&max=" + MAX_GAMES_PER_RUN +
+                "&clocks=true&evals=true&opening=true&sort=dateAsc",
+        )
+        val conn = url.openConnection() as HttpURLConnection
+        conn.connectTimeout = 20_000
+        conn.readTimeout = 60_000
+        conn.instanceFollowRedirects = false
+        conn.setRequestProperty("Accept", "application/x-ndjson")
+        conn.setRequestProperty("User-Agent", "GrandmasterForge/" + BuildConfig.VERSION_NAME + " (Android)")
+        if (!token.isNullOrEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
+        try {
+            val code = conn.responseCode
+            return when {
+                code == HttpURLConnection.HTTP_OK -> stage(cfg, dir, conn)
+                code == 429 -> finish(cfg, "RATE_LIMITED", 0, Result.retry())
+                code == HttpURLConnection.HTTP_UNAUTHORIZED -> finish(cfg, "UNAUTHORIZED", 0, Result.success())
+                code == HttpURLConnection.HTTP_NOT_FOUND -> finish(cfg, "USER_NOT_FOUND", 0, Result.success())
+                code >= 500 -> finish(cfg, "SERVER_$code", 0, retryOrGiveUp())
+                else -> finish(cfg, "HTTP_$code", 0, Result.success())
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "network error during Lichess sync: ${e.javaClass.simpleName}")
+            return finish(cfg, "NETWORK_ERROR", 0, retryOrGiveUp())
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun retryOrGiveUp(): Result = if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
+
+    @Throws(IOException::class)
+    private fun stage(cfg: LichessSyncConfig, dir: File, conn: HttpURLConnection): Result {
+        val now = System.currentTimeMillis()
+        val part = File(dir, "games-$now.ndjson.part")
+        var count = 0
+        var bytes = 0L
+        var maxCreatedAt = cfg.sinceMs - 1
+        BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
+            part.bufferedWriter(Charsets.UTF_8).use { out ->
+                while (!isStopped) {
+                    val line = reader.readLine() ?: break
+                    if (line.isBlank()) continue
+                    try {
+                        val createdAt = JSONObject(line).optLong("createdAt", 0L)
+                        if (createdAt > maxCreatedAt) maxCreatedAt = createdAt
+                    } catch (_: JSONException) {
+                        continue // never stage a malformed line
+                    }
+                    out.write(line)
+                    out.write("\n")
+                    count++
+                    bytes += line.length + 1
+                    if (bytes > MAX_BYTES_PER_RUN) break
+                }
+            }
+        }
+        if (isStopped) {
+            part.delete()
+            return Result.retry()
+        }
+        if (count == 0) {
+            part.delete()
+            return finish(cfg, "NO_NEW_GAMES", 0, Result.success())
+        }
+        val staged = File(dir, "games-$now.ndjson")
+        if (!part.renameTo(staged)) {
+            part.delete()
+            throw IOException("could not finalise staging file")
+        }
+        // Advance only after the file is safely in place; the next run continues after the newest game.
+        cfg.sinceMs = maxCreatedAt + 1
+        return finish(cfg, "STAGED", count, Result.success())
+    }
+
+    private fun finish(cfg: LichessSyncConfig, status: String, games: Int, result: Result): Result {
+        cfg.lastRunAt = System.currentTimeMillis()
+        cfg.lastResult = status
+        cfg.lastGameCount = games
+        return result
+    }
+
+    companion object {
+        private const val TAG = "GMF-LichessSync"
+        private const val API_BASE = "https://lichess.org"
+        private const val MAX_GAMES_PER_RUN = 300
+        private const val MAX_BYTES_PER_RUN = 25L * 1024 * 1024
+        private const val MAX_PENDING_FILES = 30
+        private const val MAX_ATTEMPTS = 3
+    }
+}
