@@ -1,0 +1,125 @@
+// Shared domain types — the single contract every module builds against.
+// Changing this file requires updating all dependants. Spec: docs/BRD.md.
+
+export type Color = 'WHITE' | 'BLACK';
+export type Phase = 'OPENING' | 'MIDDLEGAME' | 'ENDGAME';
+export type MistakeTier = 'BEST' | 'GOOD' | 'INACCURACY' | 'MISTAKE' | 'BLUNDER';
+export type TimeFlag = 'NORMAL' | 'IMPULSIVE_BLITZ' | 'TIME_SINKHOLE';
+
+/** BRD §5.1 game modes. */
+export type GameMode =
+  | 'SPARRING' | 'COACHING' | 'TORTURE' | 'BRIDGE' | 'FATIGUE' | 'CALIBRATION'
+  | 'CHAOS' | 'ENDGAME' | 'LINE_TEST' | 'SWINDLE' | 'CONVERSION';
+
+/** Modes where all feedback is locked until the game ends (FR-RULE-04). */
+export const TOURNAMENT_MODES: readonly GameMode[] = [
+  'SPARRING', 'TORTURE', 'FATIGUE', 'BRIDGE', 'CALIBRATION', 'CHAOS', 'LINE_TEST', 'SWINDLE', 'CONVERSION',
+] as const;
+/** Modes with immediate feedback (teaching contexts). */
+export const TEACHING_MODES: readonly GameMode[] = ['COACHING', 'ENDGAME'] as const;
+
+export type GameSource =
+  | 'IN_APP_SPARRING' | 'IN_APP_COACHING' | 'IN_APP_TORTURE' | 'IN_APP_BRIDGE' | 'IN_APP_FATIGUE'
+  | 'IN_APP_CALIBRATION' | 'IN_APP_CHAOS' | 'IN_APP_ENDGAME' | 'IN_APP_LINE_TEST' | 'IN_APP_SWINDLE'
+  | 'IN_APP_CONVERSION' | 'LICHESS_IMPORT' | 'LICHESS_BOT_BRIDGE' | 'OTB_PGN_UPLOAD';
+
+export const MODE_TO_SOURCE: Record<GameMode, GameSource> = {
+  SPARRING: 'IN_APP_SPARRING', COACHING: 'IN_APP_COACHING', TORTURE: 'IN_APP_TORTURE',
+  BRIDGE: 'IN_APP_BRIDGE', FATIGUE: 'IN_APP_FATIGUE', CALIBRATION: 'IN_APP_CALIBRATION',
+  CHAOS: 'IN_APP_CHAOS', ENDGAME: 'IN_APP_ENDGAME', LINE_TEST: 'IN_APP_LINE_TEST',
+  SWINDLE: 'IN_APP_SWINDLE', CONVERSION: 'IN_APP_CONVERSION',
+};
+
+export type EngineProfile =
+  | 'LADDER_SPARRING_HUMANLIKE' | 'LADDER_CLUB_PLUS' | 'LADDER_MASTER' | 'LADDER_HARD_APEX'
+  | 'BOA' | 'PRACTICAL_NIGHTMARE' | 'LICHESS_BOT' | 'HUMAN_OPPONENT';
+
+export type EngineImpl = 'STOCKFISH_NATIVE' | 'STOCKFISH_WASM' | 'LC0_MAIA' | 'LC0' | 'STOCKFISH_LIMITED';
+
+// ---------------------------------------------------------------- engine I/O
+export interface SearchLimits {
+  depth?: number;
+  movetimeMs?: number;
+  nodes?: number;
+  multiPv?: number;
+}
+
+export interface PvLine {
+  /** UCI moves of the principal variation, first move first. */
+  moves: string[];
+  /** Centipawns from the SIDE TO MOVE's perspective; null when mate is set. */
+  cp: number | null;
+  /** Moves to mate from side to move's perspective (+ = side to move mates); null otherwise. */
+  mate: number | null;
+  depth: number;
+  multipv: number;
+}
+
+export interface AnalysisResult {
+  fen: string;
+  lines: PvLine[]; // sorted by multipv ascending (1 = best)
+  depth: number;
+  engine: EngineImpl;
+  engineVersion?: string;
+}
+
+/** Low-level UCI engine (native plugin, WASM, or Node test engine). */
+export interface UciEngine {
+  readonly impl: EngineImpl;
+  init(): Promise<void>;
+  setOption(name: string, value: string | number | boolean): Promise<void>;
+  newGame(): Promise<void>;
+  analyse(fen: string, limits: SearchLimits): Promise<AnalysisResult>;
+  stop(): Promise<void>;
+  quit(): Promise<void>;
+}
+
+export interface DeviceBudgets {
+  /** Per-mode search limits chosen by the benchmark (BRD §3.8, §3.9). */
+  perMode: Partial<Record<GameMode | 'ANALYSIS' | 'COACH_LIVE' | 'NIGHTMARE', SearchLimits>>;
+  threads: number;
+  hashMb: number;
+  lc0Enabled: boolean;
+  benchmarkNps?: number;
+  measuredAt: string;
+}
+
+// ---------------------------------------------------------------- coaching
+export interface BoardArrow { orig: string; dest: string; brush: 'red' | 'green' | 'blue' | 'yellow'; }
+
+export interface CoachingFactSheet {
+  error_tier: MistakeTier;
+  win_prob_drop: number;
+  played_move_san: string;
+  best_move_san: string;
+  is_near_equal: boolean;
+  alternative_moves_san: string[];
+  tactical_motifs_allowed: string[];
+  positional_laws_broken: string[];
+  opponent_threat_before_move: { uci: string; san: string; target_square: string } | null;
+  refutation_line_san: string[];
+  best_line_san: string[];
+  board_arrows: BoardArrow[];
+  highlighted_squares: string[];
+  phase: Phase;
+}
+
+export interface RenderedAutopsy {
+  layer1_tactical_refutation: string;
+  layer2_positional_cause: string;
+  layer3_missed_prophylaxis: string;
+  layer4_superior_plan: string;
+  template_ids: string[];
+  generation_source: 'DETERMINISTIC_TEMPLATE' | 'GENERIC_FALLBACK_TEMPLATE';
+}
+
+// ---------------------------------------------------------------- clock
+export interface ClockState {
+  whiteMs: number;
+  blackMs: number;
+  incrementMs: number;
+  /** ISO timestamp while the side-to-move clock runs in the foreground; null when frozen (D-17). */
+  runningSince: string | null;
+}
+
+export interface TimeControl { initialSec: number; incrementSec: number; preset?: string; }
