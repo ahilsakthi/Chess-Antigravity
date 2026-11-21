@@ -1,0 +1,96 @@
+{
+  "id": "coach-templates-generic",
+  "version": 1,
+  "source": "Claude original",
+  "license": "GPL-3.0-or-later",
+  "templates": [
+    {
+      "id": "none.l1",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 1,
+      "code": "NONE",
+      "tier": "*",
+      "phase": "*",
+      "text": "{{played_move_san}} was {{tier_label}}. This cost about {{win_prob_drop}}% of your winning chances. {{#refutation_line}}The engine's best reply: {{refutation_line}}.{{/refutation_line}}"
+    },
+    {
+      "id": "none.l2",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 2,
+      "code": "NONE",
+      "tier": "*",
+      "phase": "*",
+      "text": "This one is not a standard pattern. The difference comes from concrete moves, so compare the two lines carefully: which pieces become more active, and which squares change hands?"
+    },
+    {
+      "id": "none.l3",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 3,
+      "code": "NONE",
+      "tier": "*",
+      "phase": "*",
+      "text": "Before moving, run the safety check: what are my opponent's checks, captures and threats? {{#threat_move_san}}Here your opponent was planning {{threat_move_san}}, aimed at {{threat_square}}.{{/threat_move_san}}"
+    },
+    {
+      "id": "none.l4",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 4,
+      "code": "NONE",
+      "tier": "*",
+      "phase": "*",
+      "text": "Better was {{best_move_san}}. {{#best_line}}The engine's line: {{best_line}}.{{/best_line}}"
+    },
+    {
+      "id": "generic.l1",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 1,
+      "code": "GENERIC",
+      "tier": "*",
+      "phase": "*",
+      "text": "{{played_move_san}} was {{tier_label}}. {{#refutation_line}}Engine reply: {{refutation_line}}.{{/refutation_line}}"
+    },
+    {
+      "id": "generic.l2",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 2,
+      "code": "GENERIC",
+      "tier": "*",
+      "phase": "*",
+      "text": "Compare your move with the engine's choice to see which pieces and squares it affects."
+    },
+    {
+      "id": "generic.l3",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 3,
+      "code": "GENERIC",
+      "tier": "*",
+      "phase": "*",
+      "text": "Before each move, check your opponent's checks, captures and threats."
+    },
+    {
+      "id": "generic.l4",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 4,
+      "code": "GENERIC",
+      "tier": "*",
+      "phase": "*",
+      "text": "The engine preferred {{best_move_san}}. {{#best_line}}Line: {{best_line}}.{{/best_line}}"
+    }
+  ]
+}

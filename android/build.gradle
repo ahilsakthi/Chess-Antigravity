@@ -22,6 +22,16 @@ allprojects {
         google()
         mavenCentral()
     }
+    // Align every Kotlin stdlib artifact to one version. Plugins pull mixed stdlib versions
+    // (e.g. stdlib 1.8.22 + stdlib-jdk7/jdk8 1.6.21), which causes "Duplicate class kotlin.*" errors.
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.jetbrains.kotlin' && details.requested.name.startsWith('kotlin-stdlib')) {
+                details.useVersion(rootProject.ext.kotlinVersion)
+                details.because('Align Kotlin stdlib versions across all plugins')
+            }
+        }
+    }
 }
 
 tasks.register('clean', Delete) {

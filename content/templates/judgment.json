@@ -1,0 +1,56 @@
+{
+  "id": "coach-templates-judgment",
+  "version": 1,
+  "source": "Claude original",
+  "license": "GPL-3.0-or-later",
+  "templates": [
+    {
+      "id": "judg.l1",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 1,
+      "code": "*",
+      "tier": "*",
+      "phase": "*",
+      "judgment": true,
+      "text": "{{#played_is_best}}{{played_move_san}} was the engine's top choice.{{/played_is_best}}{{^played_is_best}}{{played_move_san}} is not a mistake: it and {{best_move_san}} are almost equal in value.{{/played_is_best}} There is no tactical problem to fix here."
+    },
+    {
+      "id": "judg.l2",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 2,
+      "code": "*",
+      "tier": "*",
+      "phase": "*",
+      "judgment": true,
+      "text": "This is a judgment call: a position where more than one move is good, and the choice depends on your plan and style. {{#alternatives}}Other moves of similar value: {{alternatives}}.{{/alternatives}}"
+    },
+    {
+      "id": "judg.l3",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 3,
+      "code": "*",
+      "tier": "*",
+      "phase": "*",
+      "judgment": true,
+      "text": "Nothing urgent was missed. {{#threat_move_san}}Keep an eye on your opponent's idea {{threat_move_san}}, aimed at {{threat_square}}.{{/threat_move_san}}"
+    },
+    {
+      "id": "judg.l4",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": 4,
+      "code": "*",
+      "tier": "*",
+      "phase": "*",
+      "judgment": true,
+      "text": "{{^played_is_best}}The engine slightly prefers {{best_move_san}}{{#best_line}}, for example {{best_line}}{{/best_line}}, but both plans are playable.{{/played_is_best}}{{#played_is_best}}Keep following your plan{{#best_line}}; the engine expects {{best_line}}{{/best_line}}.{{/played_is_best}} Pick the plan you understand best."
+    }
+  ]
+}

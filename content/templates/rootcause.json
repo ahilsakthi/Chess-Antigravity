@@ -1,0 +1,74 @@
+{
+  "id": "coach-templates-rootcause",
+  "version": 1,
+  "source": "Claude original",
+  "license": "GPL-3.0-or-later",
+  "templates": [
+    {
+      "id": "rc.generic",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": "ROOT_CAUSE",
+      "code": "GENERIC",
+      "tier": "*",
+      "phase": "*",
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): that move made your position harder to defend, and the later collapse grew from it."
+    },
+    {
+      "id": "rc.isolated",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": "ROOT_CAUSE",
+      "code": "ISOLATED_PAWN_CREATED",
+      "tier": "*",
+      "phase": "*",
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it left you with an isolated pawn (a pawn with no friendly pawns beside it), and that weakness was where the trouble began."
+    },
+    {
+      "id": "rc.backward",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": "ROOT_CAUSE",
+      "code": "BACKWARD_PAWN_CREATED",
+      "tier": "*",
+      "phase": "*",
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it left you with a backward pawn (a pawn its neighbours have moved past), and that weakness became a target."
+    },
+    {
+      "id": "rc.openfile",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": "ROOT_CAUSE",
+      "code": "OPEN_FILE_SURRENDERED",
+      "tier": "*",
+      "phase": "*",
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it handed your opponent an open file (a column with no pawns), and their rooks used it to get into your position."
+    },
+    {
+      "id": "rc.castling",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": "ROOT_CAUSE",
+      "code": "CASTLING_RIGHTS_LOST",
+      "tier": "*",
+      "phase": "*",
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it gave up your right to castle, so your king stayed in the centre where it was easier to attack."
+    },
+    {
+      "id": "rc.shelter",
+      "version": 1,
+      "source": "Claude original",
+      "license": "GPL-3.0-or-later",
+      "layer": "ROOT_CAUSE",
+      "code": "KING_SHELTER_WEAKENED",
+      "tier": "*",
+      "phase": "*",
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it weakened the pawn shield in front of your king, and that opened the door for the attack."
+    }
+  ]
+}
