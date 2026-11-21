@@ -1,0 +1,107 @@
+// Typed handles for the app's own Kotlin plugins (android/app/src/main/java/org/grandmasterforge/app/**)
+// and for optional official plugins that are used only when present (feature detection).
+// Only modules under app/src/platform may import @capacitor/core (AGENTS.md: domain code never imports Capacitor).
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+
+export type { PluginListenerHandle };
+
+export interface EngineAvailability { available: boolean; reason?: string; abi?: string; binary?: string; weights?: string }
+export interface EngineExitEvent { code: number; crashed: boolean; willRestart: boolean }
+
+/** StockfishPlugin.kt / Lc0Plugin.kt — UCI over stdin/stdout of a native child process. */
+export interface NativeUciPlugin {
+  isAvailable(opts?: { weights?: string }): Promise<EngineAvailability>;
+  start(opts?: { weights?: string }): Promise<{ running: boolean }>;
+  send(opts: { command: string }): Promise<void>;
+  stop(): Promise<void>;
+  quit(): Promise<void>;
+  kill?(): Promise<void>;
+  isRunning(): Promise<{ running: boolean }>;
+  addListener(event: 'output', fn: (e: { lines: string[] }) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'exit', fn: (e: EngineExitEvent) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'restarted', fn: () => void): Promise<PluginListenerHandle>;
+}
+
+/** SecureStorePlugin.kt — Android Keystore AES-GCM. */
+export interface SecureStorePlugin {
+  get(opts: { key: string }): Promise<{ value: string | null }>;
+  set(opts: { key: string; value: string }): Promise<void>;
+  remove(opts: { key: string }): Promise<void>;
+  clear(): Promise<void>;
+}
+
+export type NotificationPermission = 'granted' | 'denied' | 'prompt' | 'prompt-with-rationale';
+
+/** AnalysisServicePlugin.kt — foreground service with progress notification. */
+export interface AnalysisServicePlugin {
+  start(opts: { title?: string; text?: string; progress?: number; total?: number }): Promise<void>;
+  update(opts: { title?: string; text?: string; progress?: number; total?: number }): Promise<void>;
+  stop(): Promise<void>;
+  isRunning(): Promise<{ running: boolean }>;
+  checkNotificationPermission(): Promise<{ notifications: NotificationPermission }>;
+  requestNotificationPermission(): Promise<{ notifications: NotificationPermission }>;
+  addListener(event: 'cancelRequested' | 'timeout', fn: () => void): Promise<PluginListenerHandle>;
+}
+
+export interface LichessSyncStatus {
+  enabled: boolean;
+  username: string | null;
+  sinceMs: number;
+  requireUnmetered: boolean;
+  lastRunAt: number | null;
+  lastResult: string | null;
+  lastGameCount: number;
+}
+
+/** LichessSyncPlugin.kt — WorkManager daily import + staging files. */
+export interface LichessSyncPlugin {
+  configure(opts: { enabled?: boolean; username?: string; sinceMs?: number; tokenKey?: string; requireUnmetered?: boolean }): Promise<LichessSyncStatus>;
+  setCursor(opts: { sinceMs: number }): Promise<LichessSyncStatus>;
+  status(): Promise<LichessSyncStatus>;
+  runNow(): Promise<void>;
+  listStaged(): Promise<{ files: { name: string; bytes: number }[] }>;
+  readStaged(opts: { name: string }): Promise<{ ndjson: string }>;
+  deleteStaged(opts: { name: string }): Promise<void>;
+  reset(): Promise<void>;
+}
+
+/** KeepAwakePlugin.kt */
+export interface KeepAwakePlugin {
+  keepAwake(): Promise<void>;
+  allowSleep(): Promise<void>;
+  isKeptAwake(): Promise<{ isKeptAwake: boolean }>;
+}
+
+/** BackupFilePlugin.kt — SAF save/open + share sheet. `data` is Base64. */
+export interface BackupFilePlugin {
+  saveAs(opts: { fileName: string; mimeType?: string; data: string }): Promise<{ saved: boolean; uri?: string }>;
+  share(opts: { fileName: string; mimeType?: string; data: string }): Promise<{ shared: boolean }>;
+  pick(opts?: { mimeTypes?: string[] }): Promise<{ cancelled: true } | { cancelled: false; name: string | null; size: number; data: string }>;
+}
+
+// ---- optional official plugins (proposed in the ANDROID hand-off; used only if installed) ----------------
+/** Subset of @capacitor/app. */
+export interface AppPluginLike {
+  addListener(event: 'appStateChange', fn: (s: { isActive: boolean }) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'appUrlOpen', fn: (e: { url: string }) => void): Promise<PluginListenerHandle>;
+  getLaunchUrl(): Promise<{ url: string } | undefined>;
+}
+/** Subset of @capacitor/network. */
+export interface NetworkPluginLike {
+  getStatus(): Promise<{ connected: boolean; connectionType: string }>;
+  addListener(event: 'networkStatusChange', fn: (s: { connected: boolean; connectionType: string }) => void): Promise<PluginListenerHandle>;
+}
+
+export const isNative = (): boolean => Capacitor.isNativePlatform();
+/** True when the named plugin is implemented natively in this build. */
+export const hasNativePlugin = (name: string): boolean => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable(name);
+
+export const Stockfish = registerPlugin<NativeUciPlugin>('Stockfish');
+export const Lc0 = registerPlugin<NativeUciPlugin>('Lc0');
+export const SecureStore = registerPlugin<SecureStorePlugin>('SecureStore');
+export const AnalysisService = registerPlugin<AnalysisServicePlugin>('AnalysisService');
+export const LichessSync = registerPlugin<LichessSyncPlugin>('LichessSync');
+export const KeepAwake = registerPlugin<KeepAwakePlugin>('KeepAwake');
+export const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
+export const AppPlugin = registerPlugin<AppPluginLike>('App');
+export const NetworkPlugin = registerPlugin<NetworkPluginLike>('Network');

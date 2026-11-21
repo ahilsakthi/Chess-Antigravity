@@ -1,0 +1,200 @@
+// Opening Warfare Lab: arsenals ×4 per colour (FR-OPEN-01), SRS session (FR-OPEN-04), debrief & line-test (FR-OPEN-06),
+// Novelty Lab (FR-OPEN-08, online), Scouting (FR-OPEN-09).
+import { useState } from 'react';
+import type { Color } from '../../shared/types';
+import { errorText, useAsync, useOnline } from '../../ui/hooks';
+import { useServices } from '../../ui/ServicesContext';
+import { useStartGame } from '../../ui/useStartGame';
+import type { ArsenalSummary, Coverage, Dossier, NoveltyLine, SrsCard } from '../../ui/services';
+import { DrillBoard } from '../../components/board/DrillBoard';
+import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
+import { Term } from '../../components/common/Term';
+
+type Tab = 'arsenals' | 'srs' | 'debrief' | 'novelty' | 'scouting';
+const ARSENAL_NAME = { CLASSICAL_PRIMARY: 'Main (Classical)', SHARP_MUST_WIN: 'Aggressive (must-win)', BULLETPROOF_SOLID: 'Safe (solid)', SURPRISE_SIDELINE: 'Surprise' } as const;
+const COVERAGE_NAME: Record<Coverage, string> = { WHITE_ALL: 'all first moves', BLACK_VS_E4: 'vs 1.e4', BLACK_VS_D4_C4_NF3: 'vs 1.d4 / 1.c4 / 1.Nf3' };
+
+export function OpeningsScreen() {
+  const [tab, setTab] = useState<Tab>('arsenals');
+  return (
+    <Screen title="Openings" subtitle="Your four opening sets per colour, drilled with spaced repetition.">
+      <Tabs<Tab> label="Openings sections" value={tab} onChange={setTab} tabs={[
+        { id: 'arsenals', label: 'Arsenals' }, { id: 'srs', label: 'Drill' }, { id: 'debrief', label: 'Debrief' },
+        { id: 'novelty', label: 'Novelty Lab' }, { id: 'scouting', label: 'Scouting' },
+      ]} />
+      {tab === 'arsenals' && <Arsenals />}
+      {tab === 'srs' && <SrsSessionView />}
+      {tab === 'debrief' && <Debrief />}
+      {tab === 'novelty' && <NoveltyLab />}
+      {tab === 'scouting' && <Scouting />}
+    </Screen>
+  );
+}
+
+function Arsenals() {
+  const s = useServices();
+  const list = useAsync(() => s.training.repertoire.list(), []);
+  if (list.loading) return <Loading />;
+  const by = (c: Color) => (list.data ?? []).filter((a) => a.color === c);
+  const group = (c: Color) => {
+    const types = Object.keys(ARSENAL_NAME) as (keyof typeof ARSENAL_NAME)[];
+    return types.map((t) => {
+      const items = by(c).filter((a) => a.arsenalType === t);
+      return (
+        <Card key={`${c}-${t}`} title={ARSENAL_NAME[t]}>
+          {items.length === 0 && <p className="muted small">Empty — import a PGN to start.</p>}
+          {items.map((a) => <ArsenalRow key={a.id} a={a} />)}
+        </Card>
+      );
+    });
+  };
+  return (
+    <>
+      <ErrorNote error={list.error} />
+      <h2 className="section-title">White</h2>{group('WHITE')}
+      <h2 className="section-title">Black</h2>{group('BLACK')}
+    </>
+  );
+}
+
+function ArsenalRow({ a }: { a: ArsenalSummary }) {
+  return (
+    <div className="arsenal-row">
+      <div><strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span></div>
+      <div className="small muted">{a.lineCount} lines · retention {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due · v{a.version}</div>
+      <div className="meter" aria-label={`Retention ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></div>
+    </div>
+  );
+}
+
+function SrsSessionView() {
+  const s = useServices();
+  const sess = useAsync(() => s.training.srs.buildSession(), []);
+  const [queue, setQueue] = useState<SrsCard[] | null>(null);
+  const [briefed, setBriefed] = useState<Set<string>>(new Set());
+  const [bridge, setBridge] = useState<{ fen: string; color: Color } | null>(null);
+  const [requeue, setRequeue] = useState(false);
+  const [seq, setSeq] = useState(0);
+  const { start } = useStartGame();
+  if (sess.loading) return <Loading />;
+  if (!sess.data) return <ErrorNote error={sess.error} />;
+  const q = queue ?? sess.data.cards;
+  const card = q[0];
+  if (!card) {
+    return (
+      <Card title="Session complete" tone="ok">
+        <p>All due lines reviewed.</p>
+        {bridge && <button type="button" className="btn" onClick={() => void start({ mode: 'BRIDGE', engineProfile: 'LADDER_CLUB_PLUS', playerColor: bridge.color, timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' }, startingFen: bridge.fen })}>Play on from the end of the line (Bridge)</button>}
+        <button type="button" className="btn" onClick={() => { setQueue(null); sess.reload(); }}>New session</button>
+      </Card>
+    );
+  }
+  if (card.briefing && card.firstTime && !briefed.has(card.nodeId)) {
+    return (
+      <Card title="Before you drill this line">
+        <p>{card.briefing}</p>
+        <button type="button" className="btn btn-primary" onClick={() => setBriefed(new Set([...briefed, card.nodeId]))}>Got it — drill it</button>
+      </Card>
+    );
+  }
+  return (
+    <DrillBoard key={`${card.nodeId}-${seq}`} fen={card.fen} playerColor={card.playerColor}
+      header={<p className="small muted">{q.length} left · <Term id="srs" /> · <Term id="shock">surprise sidelines</Term> {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play. No take-backs.</p>}
+      onAnswer={async (uci) => {
+        const r = await s.training.srs.review(card.nodeId, uci);
+        if (r.offerBridgeFen) setBridge({ fen: r.offerBridgeFen, color: card.playerColor });
+        setRequeue(r.requeued);
+        return { correct: r.correct, text: r.explanation ?? `Repertoire move: ${r.expectedSan}` };
+      }}
+      onNext={() => { setQueue(requeue ? [...q.slice(1), { ...card, firstTime: false }] : q.slice(1)); setRequeue(false); setSeq(seq + 1); }} />
+  );
+}
+
+function Debrief() {
+  const s = useServices();
+  const d = useAsync(() => s.training.openings.debriefs(), []);
+  const lt = useAsync(() => s.training.openings.lineTestOptions(), []);
+  const { start, error } = useStartGame();
+  return (
+    <>
+      <Card title="Opening debriefs">
+        {d.data?.length === 0 && <p className="muted">No games to debrief yet.</p>}
+        <ul className="list">
+          {d.data?.map((x) => (
+            <li key={x.gameId} className="list-static">
+              {x.exitPly === null ? 'Stayed in book.' : <>Left the book at move {Math.ceil(x.exitPly / 2)}: {x.deviatedBy === 'PLAYER' ? 'you' : 'opponent'} played <strong>{x.playedSan}</strong>{x.bookSan && <> (book: <strong>{x.bookSan}</strong>)</>}. <span className="small">{x.idea}</span></>}
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card title="Blitz line test">
+        <p className="small">Play a repertoire line at speed against the engine; the app reports the first deviation.</p>
+        {lt.data?.map((l) => (
+          <button key={l.lineId} type="button" className="btn" onClick={() => void start({ mode: 'LINE_TEST', engineProfile: 'LADDER_CLUB_PLUS', playerColor: l.playerColor, timeControl: { initialSec: 180, incrementSec: 2, preset: '3+2' }, startingFen: l.startingFen })}>
+            Test: {l.name}
+          </button>
+        ))}
+        <ErrorNote error={error} />
+      </Card>
+    </>
+  );
+}
+
+function NoveltyLab() {
+  const s = useServices();
+  const online = useOnline();
+  const [eco, setEco] = useState('C50');
+  const [res, setRes] = useState<NoveltyLine[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Card title="Human-Killer Novelty Lab">
+      <OfflineBanner online={online} feature="The Novelty Lab" />
+      <p className="small">Finds sound lines (within ±0.20) that score over 60% in human games around your level, inside an <Term id="eco" /> family. Runs in the background.</p>
+      <form className="row" onSubmit={async (e) => {
+        e.preventDefault(); setBusy(true); setError(null);
+        try { setRes(await s.training.openings.noveltyScan(eco)); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
+      }}>
+        <label className="field">ECO code<input value={eco} onChange={(e) => setEco(e.target.value.toUpperCase())} /></label>
+        <button type="submit" className="btn" disabled={!online || busy}>{busy ? 'Scanning…' : 'Scan'}</button>
+      </form>
+      <ErrorNote error={error} />
+      {res && (res.length === 0 ? <p className="muted">No lines passed the filters.</p> : (
+        <ul className="list">{res.map((l, i) => <li key={i} className="list-static"><code>{l.sanLine.join(' ')}</code> <span className="small">eval {(l.evalCp / 100).toFixed(2)} · scores {l.scorePct}% · {l.games} games</span></li>)}</ul>
+      ))}
+    </Card>
+  );
+}
+
+function Scouting() {
+  const s = useServices();
+  const online = useOnline();
+  const [name, setName] = useState('');
+  const [user, setUser] = useState('');
+  const [pgn, setPgn] = useState('');
+  const [dossier, setDossier] = useState<Dossier | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Card title="Opponent scouting">
+      <p className="small">Lichess username needs internet; a pasted PGN works offline. You get a 30-minute pre-round drill set.</p>
+      <form onSubmit={async (e) => {
+        e.preventDefault(); setError(null);
+        try { setDossier(await s.training.scouting.buildDossier({ opponentName: name || user || 'Opponent', lichessUsername: user || undefined, pgnText: pgn || undefined })); } catch (err) { setError(errorText(err)); }
+      }}>
+        <label className="field">Opponent name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="field">Lichess username (online)<input value={user} onChange={(e) => setUser(e.target.value)} disabled={!online} /></label>
+        {!online && <OfflineBanner online={online} feature="Username lookup" />}
+        <label className="field">…or paste their games (PGN)<textarea rows={3} value={pgn} onChange={(e) => setPgn(e.target.value)} /></label>
+        <button type="submit" className="btn btn-primary" disabled={!user && !pgn}>Build dossier</button>
+      </form>
+      <ErrorNote error={error} />
+      {dossier && (
+        <div className="card card-ok">
+          <h3>{dossier.opponentName}</h3>
+          <ul>{dossier.summary.map((l) => <li key={l}>{l}</li>)}</ul>
+          <p className="small">{dossier.drillCount} drills · about {dossier.minutes} minutes</p>
+        </div>
+      )}
+    </Card>
+  );
+}

@@ -1,0 +1,68 @@
+# Pinned versions (BRD §2.2 "Version pinning")
+
+Every tool and engine used to build Grandmaster Forge is pinned here. CI reads the rows whose first
+column is a `KEY` in backticks (`android/scripts/fetch_stockfish.sh`). **Hashes are never guessed**: a value
+of `TO FILL IN CI ON FIRST RUN` means "not pinned yet". The build/emulator workflows then print the
+computed value as a warning (copy it here in a commit); the release workflow refuses to run until it is
+filled in. A filled-in value that does not match always fails CI.
+
+## Engines
+
+| Key | Value | Notes |
+| :--- | :--- | :--- |
+| `SF_TAG` | sf_19 | Official Stockfish release tag (Stockfish 19, Sept 2026). |
+| `SF_COMMIT` | TO FILL IN CI ON FIRST RUN | Git commit of `SF_TAG`; checked after cloning the source for the x86_64 (and any arm64 fallback) NDK build. |
+| `SF_ARM64_ASSET_SHA256` | TO FILL IN CI ON FIRST RUN | SHA-256 of the official Android armv8 release asset (archive). Also checked against GitHub's own published asset digest. |
+| `SF_ARM64_SO_SHA256` | TO FILL IN CI ON FIRST RUN | SHA-256 of the extracted arm64 executable shipped as `libstockfish.so` (AGP is told not to strip it). |
+| x86_64 Stockfish | built from `SF_COMMIT` with NDK below, `ARCH=x86-64-sse41-popcnt COMP=ndk` | Emulator testing only (NFR-PLATFORM). Binary hash recorded in the CI job summary, not enforced (input is pinned by commit). |
+| stockfish.wasm fallback | npm `stockfish` 19.0.1 | Pinned in `package.json` / `package-lock.json` (ENGINE workstream). |
+| Lc0 / Maia | not bundled | Decided by the M1 feasibility spike; `Lc0Plugin` reports `unavailable` until a binary + weights (with licence + SHA-256 rows here) are added. |
+
+## Build toolchain
+
+| Item | Version | Where pinned |
+| :--- | :--- | :--- |
+| Node.js | 22.20.0 | `NODE_VERSION` in `.github/workflows/*.yml` (a root `.nvmrc`, if added, takes precedence) |
+| npm | bundled with Node 22.20.0; lockfile `package-lock.json` | `npm ci` |
+| Capacitor (core, android, cli) | 8.6.2 | `package.json` |
+| @capacitor-community/sqlite | 8.1.1 (bundles SQLCipher for Android 4.17.0) | `package.json`, `android/variables.gradle` |
+| @capacitor/preferences | 8.0.1 | `package.json` |
+| JDK | Temurin 21 | `JAVA_VERSION` in workflows |
+| Gradle (wrapper) | 8.14.3 | `android/gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin | 8.13.0 | `android/build.gradle` |
+| Kotlin Gradle Plugin | 2.2.20 | `android/build.gradle` |
+| compileSdk / targetSdk | 36 / 36 | `android/variables.gradle` |
+| minSdk | 29 (Android 10, D-19) | `android/variables.gradle` |
+| Android NDK | 27.3.13750724 (r27d) | `android/variables.gradle`, `ANDROID_NDK_VERSION` in workflows |
+| androidx.work | 2.10.1 | `android/variables.gradle` |
+| androidx core / appcompat / activity / webkit | 1.17.0 / 1.7.1 / 1.11.0 / 1.14.0 | `android/variables.gradle` (Capacitor 8.6.2 defaults) |
+| androidx.test runner / ext.junit / espresso | 1.7.0 / 1.3.0 / 3.7.0 | `android/variables.gradle` |
+
+## CI runners and actions
+
+| Item | Version |
+| :--- | :--- |
+| Runner image | `ubuntu-24.04` |
+| actions/checkout | v5.0.0 |
+| actions/setup-node | v5.0.0 |
+| actions/setup-java | v5.0.0 |
+| actions/cache | v4.2.3 |
+| actions/upload-artifact | v4.6.2 |
+| reactivecircus/android-emulator-runner | v2.35.0 |
+| Emulator images | `system-images;android-29;default;x86_64` (4 GB RAM, low-end profile), `system-images;android-36;google_apis;x86_64` (high-end profile) |
+
+## Release signing (BRD §2.2)
+
+The release keystore is generated **once**, kept by the sponsor (one backup copy, e.g. his Google Drive), and
+stored only as encrypted GitHub Actions secrets — never in the repository:
+
+| Secret | Content |
+| :--- | :--- |
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 release.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+
+One-time generation (any computer with a JDK):
+`keytool -genkeypair -v -keystore release.jks -alias gmf -keyalg RSA -keysize 4096 -validity 36500`.
+Losing this key means future updates cannot be installed over the old app (uninstall = data loss unless backed up).

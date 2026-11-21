@@ -23,7 +23,7 @@ export function Card({ title, children, footer, tone }: { title?: ReactNode; chi
   );
 }
 
-export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { id: T; label: string }[]; value: T; onChange(v: T): void; label: string }) {
+export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { id: NoInfer<T>; label: string }[]; value: T; onChange(v: T): void; label: string }) {
   return (
     <div className="tabs" role="tablist" aria-label={label}>
       {tabs.map((t) => (

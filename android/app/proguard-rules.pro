@@ -1,21 +1,16 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 rules for release builds (BRD M8 "R8/proguard rules for plugins").
+# Capacitor's consumer rules already keep @CapacitorPlugin classes, @PluginMethod methods and
+# @ActivityCallback/@PermissionCallback methods (found by reflection). We keep our plugins explicitly
+# as defence in depth, plus WorkManager workers (instantiated by class name) and our service.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+-keep class org.grandmasterforge.app.** extends com.getcapacitor.Plugin { *; }
+-keep class org.grandmasterforge.app.background.LichessSyncWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep class org.grandmasterforge.app.background.AnalysisService { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# @capacitor-community/sqlite + SQLCipher use JNI and reflection.
+-keep class net.zetetic.** { *; }
+-keep class com.getcapacitor.community.database.sqlite.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep line numbers for readable crash reports the player can share.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

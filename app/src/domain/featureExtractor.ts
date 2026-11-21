@@ -496,11 +496,15 @@ function heavyReachesFile(board: Board, c: Color, f: number): boolean {
   return false;
 }
 
+/** Counts only pawns that have left their starting rank (unmoved pawns rarely hem a bishop in). */
 function badBishopColour(board: Board, c: Color, light: boolean): boolean {
   const lightSq = SquareSet.lightSquares();
   let same = 0, other = 0;
-  for (const p of pawnsOf(board, c)) { if (lightSq.has(p) === light) same++; else other++; }
-  return same >= 4 && same >= other + 2;
+  for (const p of pawnsOf(board, c)) {
+    if (relRank(c, p) < 2) continue;
+    if (lightSq.has(p) === light) same++; else other++;
+  }
+  return same >= 3 && same >= other + 2;
 }
 
 /** Outpost squares for `forColor` inside the opponent's half (see OUTPOST_GIVEN). */
@@ -538,7 +542,8 @@ function isCastle(ctx: Ctx): boolean { return ctx.playedRole === 'king' && castl
  *                           and the opponent has a rook/queen on f (or can slide onto f while the mover can't);
  *                           before the move the mover had a rook/queen on f or f was not open.
  *  BAD_BISHOP             — the mover owns a bishop of a square colour on which, after the move but not
- *                           before, it has >= 4 own pawns and at least 2 more than on the other colour.
+ *                           before, it has >= 3 ADVANCED own pawns (off their starting rank) and at least 2
+ *                           more advanced pawns there than on the other colour.
  *  CASTLING_RIGHTS_LOST   — mover loses at least one castling right with a move that is not castling.
  *  PIECE_UNDEVELOPED      — fullmove <= 15, mover still has >= 2 minor pieces on their home squares, and the
  *                           move is a non-capturing, non-developing move: queen, rook, non-castling king move,

@@ -37,8 +37,10 @@ async function tableDigest(db: Db, table: string): Promise<string> {
   return sha256Hex(new TextEncoder().encode(lines.join('\n')));
 }
 
+let instance = 0;
 async function makeService(db: Db, secrets = new MemorySecretStore(), time = new FakeTime()) {
-  return new BackupService({ db, secretStore: secrets, time, ids: seqIds('b'), openBytes: (b) => openSqlJsDb(b) });
+  // Distinct id prefix per instance (production uses UUIDs; restored audit rows must not collide).
+  return new BackupService({ db, secretStore: secrets, time, ids: seqIds(`b${++instance}`), openBytes: (b) => openSqlJsDb(b) });
 }
 
 describe('BackupService', () => {

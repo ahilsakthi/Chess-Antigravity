@@ -1,0 +1,105 @@
+# Lint, unit tests, content verification, web build and debug APKs on every push / PR (BRD 2.2, 2.3, D-20).
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.20.0'          # used only when .nvmrc is absent; mirrored in docs/VERSIONS.md
+  JAVA_VERSION: '21'
+  ANDROID_PLATFORM: 'platforms;android-36'
+  ANDROID_NDK_VERSION: '27.3.13750724'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5.0.0
+
+      - name: Setup Node (.nvmrc)
+        if: hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Setup Node (pinned)
+        if: hashFiles('.nvmrc') == ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Invariant guard (no LLM libs, no takeback APIs, host allowlist)
+        run: node tools/check_forbidden.mjs
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests (vitest)
+        run: npm test
+
+      - name: Verify curated content (BRD 3.10)
+        run: npm run verify:content
+        continue-on-error: false
+
+      - name: Web build (Vite)
+        run: npx vite build
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5.0.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install Android SDK platform + NDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "$ANDROID_PLATFORM" "ndk;$ANDROID_NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4.2.3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Fetch + verify Stockfish binaries (SHA-256 from docs/VERSIONS.md)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABIS: arm64-v8a x86_64
+          STRICT: '0'
+        run: bash android/scripts/fetch_stockfish.sh
+
+      - name: Assemble debug APKs
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: grandmaster-forge-debug-apks
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

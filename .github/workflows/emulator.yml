@@ -1,0 +1,126 @@
+# Android instrumented tests on KVM-accelerated x86_64 emulators (BRD 2.2, 10 M1 gate):
+# low-end profile = Android 10 (API 29) with 4 GB RAM; high-end = latest stable image (API 36).
+# Arm64-only checks (real Stockfish speed on the phone) are in docs/SMOKE_TEST.md.
+name: emulator
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.20.0'
+  JAVA_VERSION: '21'
+  ANDROID_PLATFORM: 'platforms;android-36'
+  ANDROID_NDK_VERSION: '27.3.13750724'
+
+jobs:
+  instrumented:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: low-end
+            api-level: 29
+            target: default
+            ram-size: 4096M
+          - profile: high-end
+            api-level: 36
+            target: google_apis
+            ram-size: 6144M
+    name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5.0.0
+
+      - name: Setup Node (.nvmrc)
+        if: hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Setup Node (pinned)
+        if: hashFiles('.nvmrc') == ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Web build (Vite)
+        run: npx vite build
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5.0.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install Android SDK platform + NDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "$ANDROID_PLATFORM" "ndk;$ANDROID_NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4.2.3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Build x86_64 Stockfish for the emulator
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABIS: x86_64
+          STRICT: '0'
+        run: bash android/scripts/fetch_stockfish.sh
+
+      - name: Pre-build test APKs (outside the emulator time budget)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run instrumented tests (Stockfish bestmove, SQLite json_valid, SecureStore, worker, plugin registry)
+        uses: reactivecircus/android-emulator-runner@v2.35.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          ram-size: ${{ matrix.ram-size }}
+          disk-size: 4096M
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
+          disable-animations: true
+          script: cd android && ./gradlew --no-daemon connectedDebugAndroidTest
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: androidTest-reports-api${{ matrix.api-level }}
+          path: android/app/build/reports/androidTests/
+          if-no-files-found: warn

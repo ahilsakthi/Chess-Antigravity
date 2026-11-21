@@ -196,10 +196,17 @@ export function checkSchema(doc: ContentItemDoc): string[] {
 interface MoveScore { ok: boolean; dW: number; cpMove: number; cpBest: number; rank: number | null }
 
 async function scoreMove(an: Analyser, depth: number, fen: string, analysis: AnalysisResult, uci: string): Promise<MoveScore> {
-  const pv1 = analysis.lines[0];
+  let pv1 = analysis.lines[0];
   if (!pv1) return { ok: false, dW: 100, cpMove: 0, cpBest: 0, rank: null };
+  let rank = analysis.lines.findIndex((l) => l.moves[0] === uci);
+  if (rank < 0) {
+    // Score the move inside one wider search of the SAME position and depth (consistent comparison);
+    // only if it is not among the top 6 fall back to searching the position after the move.
+    const wide = await an.analyse(fen, { depth, multiPv: 6 });
+    const r = wide.lines.findIndex((l) => l.moves[0] === uci);
+    if (r >= 0 && wide.lines[0]) { analysis = wide; pv1 = wide.lines[0]; rank = r; }
+  }
   const cpBest = lineCp(pv1);
-  const rank = analysis.lines.findIndex((l) => l.moves[0] === uci);
   let cpMove: number;
   if (rank >= 0) cpMove = lineCp(analysis.lines[rank]!);
   else {
@@ -470,11 +477,27 @@ export async function defaultTemplateCoverage(contentDir: string, repoRoot: stri
   try {
     const { ensureTsResolveHook } = await import('./lib/engine.ts');
     ensureTsResolveHook();
-    const mod = (await import(pathToFileURL(hook).href)) as { checkTemplateCoverage?: (dir: string) => unknown };
-    if (typeof mod.checkTemplateCoverage !== 'function') return soft('coachTemplates.ts does not export checkTemplateCoverage(templatesDir)');
-    const r = (await mod.checkTemplateCoverage(tdir)) as { ok: boolean; gaps?: string[] };
-    return r.ok ? { status: 'PASS', messages: ['all motifs/laws have a template per layer'] }
-      : { status: 'FAIL', messages: (r.gaps ?? ['coverage gaps reported']).map((g) => `template gap: ${g}`) };
+    const mod = (await import(pathToFileURL(hook).href)) as {
+      checkTemplateCoverage?: (dir: string) => unknown;
+      templateCoverage?: (lib?: unknown) => Record<string, number[]>;
+      loadLibrary?: (files: unknown[]) => unknown;
+      LAYERS?: readonly number[];
+    };
+    if (typeof mod.checkTemplateCoverage === 'function') {
+      const r = (await mod.checkTemplateCoverage(tdir)) as { ok: boolean; gaps?: string[] };
+      return r.ok ? { status: 'PASS', messages: ['all motifs/laws have a template per layer'] }
+        : { status: 'FAIL', messages: (r.gaps ?? ['coverage gaps reported']).map((g) => `template gap: ${g}`) };
+    }
+    if (typeof mod.templateCoverage !== 'function' || typeof mod.loadLibrary !== 'function')
+      return soft('coachTemplates.ts exports neither checkTemplateCoverage(dir) nor templateCoverage()+loadLibrary()');
+    // Build the library from the files actually present in content/templates (not a bundled copy).
+    const { readFileSync } = await import('node:fs');
+    const filesJson = files.filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(tdir, f), 'utf8')) as unknown);
+    const cov = mod.templateCoverage(mod.loadLibrary(filesJson));
+    const layers = mod.LAYERS ?? [1, 2, 3, 4];
+    const gaps = Object.entries(cov).flatMap(([code, have]) => layers.filter((l) => !have.includes(l)).map((l) => `${code} has no layer-${l} template`));
+    return gaps.length ? { status: 'FAIL', messages: gaps.map((g) => `template gap: ${g}`) }
+      : { status: 'PASS', messages: [`${Object.keys(cov).length} motifs/laws × ${layers.length} layers covered (${filesJson.length} template files)`] };
   } catch (e) {
     return { status: 'FAIL', messages: [`template coverage hook threw: ${(e as Error).message}`] };
   }

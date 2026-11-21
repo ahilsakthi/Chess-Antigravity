@@ -14,3 +14,15 @@ export async function resolve(specifier, context, nextResolve) {
     throw err;
   }
 }
+
+// App modules import JSON without `with { type: 'json' }` (fine under Vite). Under plain Node, serve such
+// imports as an ES module exporting the parsed JSON so the import-attribute check is not triggered.
+import { readFile } from 'node:fs/promises';
+export async function load(url, context, nextLoad) {
+  if (url.startsWith('file:') && url.endsWith('.json') && context.importAttributes?.type !== 'json') {
+    const text = await readFile(new URL(url), 'utf8');
+    JSON.parse(text); // fail loudly on invalid JSON
+    return { format: 'module', source: `export default ${text};`, shortCircuit: true };
+  }
+  return nextLoad(url, context);
+}

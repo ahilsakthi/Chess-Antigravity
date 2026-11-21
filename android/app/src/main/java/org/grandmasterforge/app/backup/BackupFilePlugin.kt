@@ -144,7 +144,7 @@ class BackupFilePlugin : Plugin() {
                 ?: throw IOException("provider returned no stream")
             call.resolve(JSObject().apply {
                 put("cancelled", false)
-                put("name", name ?: JSObject.NULL)
+                put("name", name ?: org.json.JSONObject.NULL)
                 put("size", bytes.size)
                 put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
             })
