@@ -52,6 +52,9 @@ export function SettingsScreen() {
             <button type="button" className="btn btn-primary" disabled={!online} onClick={() => void act(async () => { lichess.setData(await s.lichess.signIn()); })}>Sign in with Lichess</button>
           </>
         )}
+        {prefs.data && (
+          <label className="toggle"><input type="checkbox" checked={prefs.data.botSparring} onChange={(e) => void update({ botSparring: e.target.checked })} /> Lichess bot sparring (asks Lichess for permission to play bot games at your next sign-in; your account is never turned into a bot)</label>
+        )}
       </Card>
 
       <Card title="Backup & restore">

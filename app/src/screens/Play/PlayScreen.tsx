@@ -4,7 +4,8 @@ import type { Color, EngineProfile, GameMode } from '../../shared/types';
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
-import type { LiveGameView } from '../../ui/services';
+import type { BotGameView, LiveGameView } from '../../ui/services';
+import { BotGame, BotSparringCard } from './BotGame';
 import { Card, ErrorNote, Loading, Screen } from '../../components/common/ui';
 import { LiveGame } from './LiveGame';
 import { TIME_PRESETS } from './timeControls';
@@ -23,16 +24,21 @@ const TORTURE_FEN_BLACK = 'r1bqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 
 export function PlayScreen() {
   const s = useServices();
   const [active, setActive] = useState<LiveGameView | null | undefined>(undefined);
+  const [bot, setBot] = useState<BotGameView | null>(null);
   const load = () => s.gameService.getActiveGame().then(setActive, () => setActive(null));
   // On mount (and on every return to this tab) lock the player into an active game (§6.1.1).
-  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void load();
+    void s.lichess.bot.current().then((b) => setBot(b && b.ongoing ? b : null), () => setBot(null));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (active === undefined) return <Screen title="Play"><Loading /></Screen>;
   if (active) return <LiveGame key={active.id} initial={active} onExit={() => setActive(null)} />;
-  return <GameSetup onStarted={() => void load()} />;
+  if (bot) return <BotGame key={bot.lichessGameId} initial={bot} onExit={() => setBot(null)} />;
+  return <GameSetup onStarted={() => void load()} onBotStarted={setBot} />;
 }
 
-function GameSetup({ onStarted }: { onStarted(): void }) {
+function GameSetup({ onStarted, onBotStarted }: { onStarted(): void; onBotStarted(v: BotGameView): void }) {
   const s = useServices();
   const engine = useAsync(() => s.settings.engineStatus(), []);
   const cal = useAsync(() => s.training.calibration.status(), []);
@@ -141,6 +147,7 @@ function GameSetup({ onStarted }: { onStarted(): void }) {
       </Card>
       <ErrorNote error={error ?? engine.error} />
       <button type="button" className="btn btn-primary btn-block btn-big" disabled={busy} onClick={() => void onStart()}>Start game</button>
+      <BotSparringCard onStarted={onBotStarted} />
     </Screen>
   );
 }

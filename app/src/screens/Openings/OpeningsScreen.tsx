@@ -5,7 +5,7 @@ import type { Color } from '../../shared/types';
 import { errorText, useAsync, useOnline } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
-import type { ArsenalSummary, Coverage, Dossier, NoveltyLine, SrsCard } from '../../ui/services';
+import type { ArsenalSummary, Coverage, Dossier, NoveltyLine, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
 import { Term } from '../../components/common/Term';
@@ -53,7 +53,50 @@ function Arsenals() {
       <ErrorNote error={list.error} />
       <h2 className="section-title">White</h2>{group('WHITE')}
       <h2 className="section-title">Black</h2>{group('BLACK')}
+      <StudySync arsenals={list.data ?? []} />
     </>
+  );
+}
+
+/** FR-OPEN-11 / FR-LICH-08: two-way repertoire ↔ Lichess study sync; conflicts are shown, never overwritten silently. */
+function StudySync({ arsenals }: { arsenals: ArsenalSummary[] }) {
+  const s = useServices();
+  const online = useOnline();
+  const [arsenalId, setArsenalId] = useState('');
+  const [studyId, setStudyId] = useState('');
+  const [view, setView] = useState<StudySyncView | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const id = arsenalId || arsenals[0]?.id || '';
+  const run = async (fn: () => Promise<StudySyncView>) => {
+    setBusy(true); setError(null);
+    try { setView(await fn()); } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
+  };
+  const study = studyId.trim().replace(/^https?:\/\/lichess\.org\/study\//, '').split(/[/?#]/)[0] ?? '';
+  return (
+    <Card title="Sync with Lichess study">
+      <OfflineBanner online={online} feature="Study sync" />
+      <p className="small">Keep an arsenal and one of your Lichess studies in step. If both changed, you choose which to keep.</p>
+      {arsenals.length === 0 ? <p className="muted small">Import an arsenal first.</p> : (
+        <>
+          <label className="field">Arsenal
+            <select value={id} onChange={(e) => { setArsenalId(e.target.value); setView(null); }}>
+              {arsenals.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
+            </select>
+          </label>
+          <label className="field">Study link or id<input value={studyId} onChange={(e) => { setStudyId(e.target.value); setView(null); }} placeholder="https://lichess.org/study/abcd1234" /></label>
+          <div className="row">
+            <button type="button" className="btn" disabled={!online || !study || busy} onClick={() => void run(() => s.lichess.studies.status(id, study))}>Check</button>
+            <button type="button" className="btn" disabled={!online || !study || busy || (view !== null && !view.canPush)} onClick={() => void run(() => s.lichess.studies.push(id, study, view?.state === 'CONFLICT' || view?.state === 'REMOTE_AHEAD'))}>
+              {view?.state === 'CONFLICT' || view?.state === 'REMOTE_AHEAD' ? 'Push (keep mine)' : 'Push'}</button>
+            <button type="button" className="btn" disabled={!online || !study || busy || (view !== null && !view.canPull)} onClick={() => void run(() => s.lichess.studies.pull(id, study, view?.state === 'CONFLICT'))}>
+              {view?.state === 'CONFLICT' ? 'Pull (merge Lichess lines)' : 'Pull'}</button>
+          </div>
+        </>
+      )}
+      {view && <p className={`small ${view.state === 'CONFLICT' ? 'banner banner-warn' : ''}`} role="status">{view.message}</p>}
+      <ErrorNote error={error} />
+    </Card>
   );
 }
 
@@ -122,15 +165,18 @@ function Debrief() {
         <ul className="list">
           {d.data?.map((x) => (
             <li key={x.gameId} className="list-static">
-              {x.exitPly === null ? 'Stayed in book.' : <>Left the book at move {Math.ceil(x.exitPly / 2)}: {x.deviatedBy === 'PLAYER' ? 'you' : 'opponent'} played <strong>{x.playedSan}</strong>{x.bookSan && <> (book: <strong>{x.bookSan}</strong>)</>}. <span className="small">{x.idea}</span></>}
+              {x.lineTest && <span className="chip-static">Line test</span>}{' '}
+              {x.exitPly === null ? (x.lineTest?.completedLine ? 'Played the whole line correctly.' : 'Stayed in book.') : <>Left the book at move {Math.ceil(x.exitPly / 2)}: {x.deviatedBy === 'PLAYER' ? 'you' : 'opponent'} played <strong>{x.playedSan}</strong>{x.bookSan && <> (book: <strong>{x.bookSan}</strong>)</>}. <span className="small">{x.idea}</span></>}
             </li>
           ))}
         </ul>
       </Card>
       <Card title="Blitz line test">
-        <p className="small">Play a repertoire line at speed against the engine; the app reports the first deviation.</p>
+        <p className="small">Play a repertoire line at speed: the engine follows the line while you do, and the app reports the first deviation.</p>
+        {lt.data?.length === 0 && <p className="muted small">Import an arsenal to get lines to test.</p>}
+        <ErrorNote error={lt.error} />
         {lt.data?.map((l) => (
-          <button key={l.lineId} type="button" className="btn" onClick={() => void start({ mode: 'LINE_TEST', engineProfile: 'LADDER_CLUB_PLUS', playerColor: l.playerColor, timeControl: { initialSec: 180, incrementSec: 2, preset: '3+2' }, startingFen: l.startingFen })}>
+          <button key={l.lineId} type="button" className="btn" onClick={() => void start({ mode: 'LINE_TEST', engineProfile: 'LADDER_CLUB_PLUS', playerColor: l.playerColor, timeControl: { initialSec: 180, incrementSec: 2, preset: '3+2' }, startingFen: l.startingFen, lineTestId: l.lineId })}>
             Test: {l.name}
           </button>
         ))}

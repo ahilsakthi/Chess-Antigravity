@@ -22,6 +22,8 @@ export interface CreateGameOptions {
   timeControl: TimeControl;
   startingFen?: string;
   touchMoveStrict?: boolean;
+  /** LINE_TEST only: the repertoire line (leaf node id) the engine follows while the game stays in book (FR-OPEN-06). */
+  lineTestId?: string;
 }
 
 export interface MoveView { ply: number; san: string; uci: string; side: Color; }
@@ -150,19 +152,44 @@ export interface SrsReviewResult { correct: boolean; expectedSan: string; explan
 export interface OpeningDebrief {
   gameId: string; exitPly: number | null; deviatedBy: 'PLAYER' | 'OPPONENT' | 'NONE';
   playedSan?: string; bookSan?: string; idea?: string;
+  /** Set for blitz Line-Test games: the result is measured against the chosen line. */
+  lineTest?: { lineId: string; completedLine: boolean };
 }
 
-export interface NoveltyLine { sanLine: string[]; evalCp: number; scorePct: number; games: number; }
+/** evalCp / scorePct are from `playerColor`'s point of view (the side making the novelty). */
+export interface NoveltyLine { sanLine: string[]; evalCp: number; scorePct: number; games: number; playerColor?: Color; }
 export interface Dossier { id: string; opponentName: string; summary: string[]; drillCount: number; minutes: number; }
 
+export type MiddlegameKind = 'PILLAR' | 'BLIND' | 'SOLITAIRE' | 'ONLY_MOVE' | 'STRUCTURE' | 'CHAOS' | 'ASSESSMENT';
 export interface MiddlegameExercise {
-  id: string; kind: 'PILLAR' | 'BLIND' | 'SOLITAIRE' | 'ONLY_MOVE' | 'STRUCTURE';
+  id: string; kind: MiddlegameKind;
   title: string; fen: string; prompt: string; playerColor: Color; pillar?: string; plies?: number;
+  difficulty?: number; structure?: string | null; eco?: string | null;
+  /** Blind exercises: moves to play in your head from `fen` before answering (from `solveFen`). */
+  announcedSan?: string[];
+  /** Position the answer is played from (= fen unless moves are announced). */
+  solveFen?: string;
+  /** Number of your moves needed before grading (blind trees: the whole line). */
+  requiredMoves?: number;
+  onlyMove?: boolean;
+  prophylaxisPrompt?: string | null;
 }
-export interface ExerciseResult { correct: boolean; expectedSan: string; explanation: string; }
+export interface ExerciseResult {
+  correct: boolean; expectedSan: string; explanation: string;
+  solutionSan?: string[]; alignment?: number; acceptedBy?: 'SOLUTION' | 'ENGINE_NEAR_EQUAL' | null;
+}
+export interface MiddlegameAnswer { uciLine: string[]; plan?: string; blind?: boolean; fading?: boolean; timeMs?: number; assessment?: boolean; }
+export interface WeeklyMiddlegameAssessment {
+  attempts: number; passRate: number | null; weakestPillar: string | null; needsWork: boolean; blindAccuracy: number | null;
+  byPillar: { pillar: string; attempts: number; passRate: number }[];
+}
+export interface StructurePlaybook { id: string; title: string; structure: string; summary: string; plansWhite: string[]; plansBlack: string[]; ecoCodes: string[]; }
 
-export interface Puzzle { id: string; fen: string; rating: number; themes: string[]; playerColor: Color; blind?: boolean; }
+/** `moves` = how many of your moves the solution needs (opponent replies are played automatically). */
+export interface Puzzle { id: string; fen: string; rating: number; themes: string[]; playerColor: Color; blind?: boolean; moves?: number; }
 export interface PuzzleResult { correct: boolean; solutionSan: string[]; newRating?: number; }
+/** Auto-played opponent reply in a multi-move drill; done = grade the line now. */
+export interface DrillReply { replyUci: string | null; done: boolean; }
 
 export interface WoodpeckerState {
   setId: string | null; size: number; cycle: number; cycleDays: number; solved: number;
@@ -176,9 +203,18 @@ export interface JournalItem {
 
 export interface EndgamePosition {
   id: string; title: string; fen: string; playerColor: Color; goal: 'WIN' | 'DRAW';
+  /** TABLEBASE only with a real Syzygy result; everything else is engine/literature-verified (FR-END-01). */
   verification: 'TABLEBASE' | 'ENGINE' | 'LITERATURE'; pieces: number;
+  explanation?: string; level?: string; theme?: string;
+  /** Decomposition drills (FR-END-03). */
+  step?: { sourceId: string; index: number; total: number; label: string; stripped: string[] };
 }
 export interface TablebaseProbe { wdl: number; dtz: number | null; category: string; bestSan: string[]; }
+export interface TortureEntry extends EndgamePosition { available: boolean; reason?: string | null; }
+export interface TortureFeedbackView { available: boolean; message: string; source: 'LIVE' | 'PRE_VERIFIED' | null; resultKept?: boolean; dtz?: number | null; fiftyMoveWarning?: boolean; }
+export interface EndgameSparringView {
+  games: number; conversionRate: number | null; avgConversionMoves: number | null; fortressRate: number | null; fiftyMoveIncidents: number; fiftyMoveClaims: number;
+}
 
 export interface CalibrationStatus {
   benchmarkDone: boolean;
@@ -198,7 +234,8 @@ export interface TrainingServices {
     runBenchmark(): Promise<DeviceBudgets>;
     start(type: 'INITIAL' | 'MONTHLY'): Promise<CalibrationStatus>;
     puzzleTest(): Promise<Puzzle[]>;
-    submitPuzzleTest(answers: { puzzleId: string; uci: string; timeMs: number }[]): Promise<CalibrationStatus>;
+    /** Each answer is the full submitted line (your moves + the auto-played replies); `uci` = first move only (legacy). */
+    submitPuzzleTest(answers: { puzzleId: string; uci?: string; uciLine?: string[]; timeMs: number }[]): Promise<CalibrationStatus>;
     complete(): Promise<CalibrationStatus>;
   };
   repertoire: {
@@ -212,16 +249,24 @@ export interface TrainingServices {
   openings: {
     debriefs(): Promise<OpeningDebrief[]>;
     lineTestOptions(): Promise<{ lineId: string; name: string; startingFen: string; playerColor: Color }[]>;
+    /** Online only (Lichess Explorer + engine); rejects with a clear message offline / signed out. */
     noveltyScan(ecoRoot: string): Promise<NoveltyLine[]>;
   };
   scouting: { buildDossier(input: { opponentName: string; lichessUsername?: string; pgnText?: string }): Promise<Dossier>; };
   middlegame: {
-    list(kind: MiddlegameExercise['kind'], pillar?: string): Promise<MiddlegameExercise[]>;
-    submit(exerciseId: string, answer: { uciLine: string[]; plan?: string }): Promise<ExerciseResult>;
+    list(kind: MiddlegameKind, pillar?: string, filter?: { structure?: string; minDifficulty?: number; maxDifficulty?: number }): Promise<MiddlegameExercise[]>;
+    /** Opponent reply for multi-move (blind) trees; never reveals whether the line is right. */
+    reply(exerciseId: string, uciLine: string[]): Promise<DrillReply>;
+    submit(exerciseId: string, answer: MiddlegameAnswer): Promise<ExerciseResult>;
     pillars(): Promise<{ id: string; name: string; plain: string; done: number; total: number }[]>;
+    weeklyAssessment(): Promise<WeeklyMiddlegameAssessment>;
+    playbooks(): Promise<StructurePlaybook[]>;
   };
   tactics: {
     nextPuzzle(mode: 'LADDER' | 'WARMUP' | 'FAILED'): Promise<Puzzle | null>;
+    /** Next opponent reply of the solution. silent (blind / calibration) = no early stop on a wrong move. */
+    reply(puzzleId: string, uciLine: string[], opts?: { silent?: boolean }): Promise<DrillReply>;
+    /** uciLine = the whole line from the puzzle position (your moves + replies). */
     submit(puzzleId: string, uciLine: string[], timeMs: number): Promise<PuzzleResult>;
     rating(): Promise<number>;
     failedPuzzles(): Promise<Puzzle[]>;
@@ -237,14 +282,44 @@ export interface TrainingServices {
   };
   endgames: {
     curriculum(): Promise<EndgamePosition[]>;
-    /** null when offline (Syzygy torture needs internet for new positions). */
+    /** Online: Lichess tablebase. Offline: only positions with a stored (pre-verified) result, else null. */
     probe(fen: string): Promise<TablebaseProbe | null>;
-    decompositionNext(): Promise<EndgamePosition | null>;
+    /** Syzygy Torture list: online all ≤ 7-piece positions; offline only pre-verified ones are available. */
+    torture(): Promise<{ online: boolean; positions: TortureEntry[] }>;
+    /** Exact feedback for the last move of an ENDGAME practice game (teaching drill only). */
+    tortureFeedback(gameId: string): Promise<TortureFeedbackView>;
+    decompositionNext(sourceId?: string): Promise<EndgamePosition | null>;
+    sparring(): Promise<EndgameSparringView>;
   };
 }
 
 // ---------------------------------------------------------------- lichess
 export interface LichessStatus { signedIn: boolean; username: string | null; online: boolean; lastSyncAt: string | null; }
+
+/** FR-LICH-09 bot sparring. While `ongoing`, all in-app analysis is locked. There is no takeback. */
+export interface BotGameView {
+  lichessGameId: string; botName: string; playerColor: Color | null; startingFen: string; fen: string; moves: MoveView[];
+  whiteMs: number; blackMs: number; status: string; ongoing: boolean; result: GameResult; message?: string;
+}
+export interface BotSparringService {
+  /** Whether bot sparring can be used here (needs sign-in with bot scopes, internet and a streaming client). */
+  availability(): Promise<{ available: boolean; reason: string | null }>;
+  challenge(input: { botUsername: string; initialSec: number; incrementSec: number; color?: Color | 'RANDOM' }): Promise<BotGameView>;
+  current(): Promise<BotGameView | null>;
+  /** Committed to SQLite before it is sent (Invariant 2). */
+  move(uci: string): Promise<BotGameView>;
+  resign(): Promise<BotGameView>;
+  subscribe(cb: (v: BotGameView) => void): () => void;
+}
+export type StudySyncState = 'IN_SYNC' | 'LOCAL_AHEAD' | 'REMOTE_AHEAD' | 'CONFLICT';
+export interface StudySyncView { arsenalId: string; studyId: string; state: StudySyncState; message: string; canPush: boolean; canPull: boolean; }
+export interface StudySyncService {
+  status(arsenalId: string, studyId: string): Promise<StudySyncView>;
+  /** force = "keep my repertoire" over remote changes (conflicts are never overwritten silently). */
+  push(arsenalId: string, studyId: string, force?: boolean): Promise<StudySyncView>;
+  /** takeRemote = "use the Lichess version" when both sides changed. */
+  pull(arsenalId: string, studyId: string, takeRemote?: boolean): Promise<StudySyncView>;
+}
 export interface LichessService {
   status(): Promise<LichessStatus>;
   isOnline(): Promise<boolean>;
@@ -252,6 +327,8 @@ export interface LichessService {
   /** Also erases the Keystore token. */
   signOut(): Promise<LichessStatus>;
   syncGames(): Promise<{ imported: number }>;
+  bot: BotSparringService;
+  studies: StudySyncService;
 }
 
 // ---------------------------------------------------------------- plans
@@ -285,7 +362,8 @@ export interface WarRoomData {
 }
 export interface AnalyticsService {
   warRoom(days: number): Promise<WarRoomData>;
-  selfReport(format: 'pdf' | 'md'): Promise<{ fileName: string; mime: string; data: string }>;
+  /** md → text; pdf → PDF 1.4 bytes. */
+  selfReport(format: 'pdf' | 'md'): Promise<{ fileName: string; mime: string; data: string | Uint8Array }>;
 }
 
 // ---------------------------------------------------------------- backup
@@ -309,6 +387,8 @@ export interface AppSettings {
   shockPct: number;
   backupReminderWeekly: boolean;
   keepAwake: boolean;
+  /** Ask for board:play + challenge:write at Lichess sign-in (FR-LICH-09). */
+  botSparring: boolean;
 }
 export interface Licence { name: string; licence: string; url?: string; }
 export interface SettingsService {

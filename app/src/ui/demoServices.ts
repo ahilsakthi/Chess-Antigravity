@@ -2,6 +2,7 @@
 // The integrator replaces this with the real services. Demo "engine" = random legal moves (captures first).
 // Demo coaching text is a fixed placeholder template — never generated text (D-02).
 import type { AutopsyOutput, ClaimableDraw } from '../shared/ports';
+import { buildPdf, type PdfBlock } from '../services/pdfWriter';
 import type { ClockState, Color, DeviceBudgets, PvLine } from '../shared/types';
 import {
   START_FEN, applyUci, isGameOver, legalUciMoves, pieceCount, turnOf, uciLineToSan,
@@ -73,7 +74,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
 
   const games = new Map<string, StoredGame>();
   const reports: (ExplanationReport & { exported: boolean; at: string })[] = [];
-  let settings: AppSettings = { theme: 'system', touchMoveDefault: false, fadingBoardDefault: false, shockPct: 28, backupReminderWeekly: true, keepAwake: true };
+  let settings: AppSettings = { theme: 'system', touchMoveDefault: false, fadingBoardDefault: false, shockPct: 28, backupReminderWeekly: true, keepAwake: true, botSparring: false };
   let lichess: LichessStatus = { signedIn: false, username: null, online: online(), lastSyncAt: null };
   let calibration: CalibrationStatus = {
     benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, puzzleTestDone: false,
@@ -411,7 +412,11 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         async start() { return { ...calibration }; },
         async puzzleTest() { return puzzles.map(({ solution: _s, mate: _m, ...p }) => p); },
         async submitPuzzleTest(answers) {
-          const correct = answers.filter((a) => puzzles.find((p) => p.id === a.puzzleId)?.solution[0] === a.uci).length;
+          const correct = answers.filter((a) => {
+            const sol = puzzles.find((p) => p.id === a.puzzleId)?.solution ?? [];
+            const line = a.uciLine ?? (a.uci ? [a.uci] : []);
+            return sol.length > 0 && line.length >= sol.length && sol.every((u, i) => line[i] === u);
+          }).length;
           calibration = { ...calibration, puzzleTestDone: true, puzzleRating: 1400 + correct * 80 };
           return { ...calibration };
         },
@@ -451,10 +456,15 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       },
       middlegame: {
         async list(kind, pillar) { return exercises.filter((e) => e.kind === kind && (!pillar || e.pillar === pillar)).map(({ solution: _s, why: _w, ...e }) => e); },
+        async reply() { return { replyUci: null, done: true }; },
         async submit(id, answer) {
           const ex = exercises.find((e) => e.id === id)!;
           const correct = answer.uciLine[0] === ex.solution[0];
-          return { correct, expectedSan: uciLineToSan(ex.fen, ex.solution).join(' '), explanation: ex.why };
+          return { correct, expectedSan: uciLineToSan(ex.fen, ex.solution).join(' '), explanation: ex.why, solutionSan: uciLineToSan(ex.fen, ex.solution) };
+        },
+        async weeklyAssessment() { return { attempts: 6, passRate: 0.5, weakestPillar: 'PROPHYLAXIS', needsWork: true, blindAccuracy: 0.4, byPillar: [{ pillar: 'PROPHYLAXIS', attempts: 3, passRate: 0.33 }] }; },
+        async playbooks() {
+          return [{ id: 'structure-carlsbad', title: 'Carlsbad', structure: 'CARLSBAD', summary: 'White has a queenside minority; Black has the e-file and kingside chances.', plansWhite: ['Minority attack with b4–b5.'], plansBlack: ['Use the e-file and the e4 square.'], ecoCodes: ['D36'] }];
         },
         async pillars() {
           return [
@@ -472,9 +482,15 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           const p = puzzles[puzzleIdx++ % puzzles.length]!;
           return strip(p);
         },
+        async reply(id, uciLine) {
+          const p = puzzles.find((x) => x.id === id)!;
+          const onTrack = uciLine.every((u, i) => p.solution[i] === u);
+          if (!onTrack || uciLine.length >= p.solution.length) return { replyUci: null, done: true };
+          return { replyUci: p.solution[uciLine.length] ?? null, done: !p.solution[uciLine.length] };
+        },
         async submit(id, uciLine) {
           const p = puzzles.find((x) => x.id === id)!;
-          const correct = uciLine[0] === p.solution[0];
+          const correct = uciLine.length >= p.solution.length && p.solution.every((u, i) => uciLine[i] === u);
           if (!correct) failed.add(id); else failed.delete(id);
           puzzleRating += correct ? 8 : -8;
           return { correct, solutionSan: uciLineToSan(p.fen, p.solution), newRating: puzzleRating };
@@ -516,7 +532,13 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           if (!online() || pieceCount(fen) > 7) return null;
           return { wdl: 2, dtz: 9, category: 'win', bestSan: uciLineToSan(fen, legalUciMoves(fen).slice(0, 1)) };
         },
-        async decompositionNext() { return endgames[2] ? { ...endgames[2], title: 'From your Caro-Kann: king and pawn ending' } : null; },
+        async torture() {
+          const on = online();
+          return { online: on, positions: endgames.filter((e) => e.pieces <= 7).map((e) => ({ ...e, available: on || e.verification === 'TABLEBASE', reason: on || e.verification === 'TABLEBASE' ? null : 'Needs internet' })) };
+        },
+        async tortureFeedback() { return { available: false, message: 'Exact feedback appears after your moves in endgame practice.', source: null }; },
+        async decompositionNext() { return endgames[2] ? { ...endgames[2], title: 'From your Caro-Kann: king and pawn ending', step: { sourceId: 'sample-1:60', index: 0, total: 2, label: 'Kings and pawns only', stripped: ['rooks'] } } : null; },
+        async sparring() { return { games: 3, conversionRate: 0.5, avgConversionMoves: 24, fortressRate: 1, fiftyMoveIncidents: 0, fiftyMoveClaims: 0 }; },
       },
     },
 
@@ -533,6 +555,28 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         if (!online()) throw new Error('Lichess features need internet');
         lichess = { ...lichess, lastSyncAt: iso(now()) };
         return { imported: 0 };
+      },
+      bot: {
+        async availability() { return { available: false, reason: 'Bot sparring runs only in the Android app (demo build).' }; },
+        async challenge() { throw new Error('Bot sparring runs only in the Android app (demo build).'); },
+        async current() { return null; },
+        async move() { throw new Error('No bot game in progress'); },
+        async resign() { throw new Error('No bot game in progress'); },
+        subscribe() { return () => undefined; },
+      },
+      studies: {
+        async status(arsenalId, studyId) {
+          if (!online()) throw new Error('Lichess features need internet');
+          return { arsenalId, studyId, state: 'LOCAL_AHEAD' as const, message: 'You changed the arsenal since the last sync: push it to the study.', canPush: true, canPull: false };
+        },
+        async push(arsenalId, studyId) {
+          if (!online()) throw new Error('Lichess features need internet');
+          return { arsenalId, studyId, state: 'IN_SYNC' as const, message: 'Arsenal pushed to the Lichess study.', canPush: false, canPull: false };
+        },
+        async pull(arsenalId, studyId) {
+          if (!online()) throw new Error('Lichess features need internet');
+          return { arsenalId, studyId, state: 'IN_SYNC' as const, message: 'Your arsenal and the Lichess study match.', canPush: false, canPull: false };
+        },
       },
     },
 
@@ -603,7 +647,10 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       async selfReport(format) {
         const d = await svc.analytics.warRoom(30);
         const md = ['# Grandmaster Forge — self-report', '', `Readiness: ${d.readiness}/100`, '', '## KPIs', ...d.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? 'set at day 30'})`)].join('\n');
-        return format === 'md' ? { fileName: 'self-report.md', mime: 'text/markdown', data: md } : { fileName: 'self-report.pdf', mime: 'application/pdf', data: md };
+        if (format === 'md') return { fileName: 'self-report.md', mime: 'text/markdown', data: md };
+        const blocks: PdfBlock[] = [{ kind: 'h1', text: 'Grandmaster Forge — self-report' }, { kind: 'p', text: `Readiness: ${d.readiness}/100` },
+          { kind: 'table', header: ['KPI', 'Measure', 'Now', 'Target'], rows: d.kpis.map((k) => [k.id, k.label, String(k.current ?? '—'), String(k.target ?? 'day 30')]) }];
+        return { fileName: 'self-report.pdf', mime: 'application/pdf', data: buildPdf(blocks, { title: 'Grandmaster Forge self-report' }) };
       },
     },
 

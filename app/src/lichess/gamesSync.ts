@@ -220,6 +220,23 @@ export class LichessGamesSync {
   }
 }
 
+// ------------------------------------------------------------------ opponent scouting download (FR-OPEN-09)
+export class UnknownLichessUserError extends Error { constructor(u: string) { super(`No Lichess player named "${u}" was found`); this.name = 'UnknownLichessUserError'; } }
+
+/**
+ * Downloads an opponent's recent finished games as PGN through the single global queue (games export endpoint,
+ * BRD §5.2). Ongoing games are never requested (the export excludes them by default; Invariant 5).
+ */
+export async function fetchUserGamesPgn(queue: LichessQueue, username: string, opts: { max?: number; token?: string | null } = {}): Promise<string> {
+  const url = withQuery(GAMES_EXPORT_URL(username), { max: opts.max ?? 60, clocks: true, opening: true, ongoing: false, finished: true });
+  const res = await queue.send({
+    method: 'GET', url, headers: { Accept: 'application/x-chess-pgn', ...(opts.token ? bearer(opts.token) : {}) }, timeoutMs: 90_000,
+  }, { priority: 'INTERACTIVE', timeoutMs: 90_000 });
+  if (res.status === 404) throw new UnknownLichessUserError(username);
+  if (res.status !== 200) throw new LichessHttpError(res.status, safePath(url));
+  return res.body;
+}
+
 // ------------------------------------------------------------------ OTB PGN import (FR-LICH-05)
 export interface ImportPgnOptions {
   /** Name as written in the PGN White/Black headers (case-insensitive). */

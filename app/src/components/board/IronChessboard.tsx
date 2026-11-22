@@ -46,6 +46,8 @@ export interface IronChessboardProps {
   // BLIND
   fading?: boolean;
   fadeAfterMs?: number;
+  /** BLIND: position the typed move is played from when it differs from the shown board (announced moves). */
+  inputFen?: string;
   children?: ReactNode;
 }
 
@@ -91,7 +93,9 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
   const { mode, fen, orientation } = props;
   const playerColor = props.playerColor ?? orientation;
   const blind = mode === 'BLIND';
-  const canMove = (props.interactive ?? true) && turnOf(fen) === playerColor;
+  const logicFen = blind && props.inputFen ? props.inputFen : fen;
+  const keypadOnly = logicFen !== fen;
+  const canMove = (props.interactive ?? true) && turnOf(logicFen) === playerColor;
   const fullDests = useMemo(() => legalDests(fen), [fen]);
 
   // Touch-move (FR-RULE-02): first touched piece with a legal move becomes the only movable piece.
@@ -121,7 +125,7 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
 
   return (
     <div className="iron-board" data-mode={mode}>
-      <BoardSurface fen={fen} orientation={orientation} movableColor={canMove ? playerColor : null} dests={dests}
+      <BoardSurface fen={fen} orientation={orientation} movableColor={canMove && !keypadOnly ? playerColor : null} dests={dests}
         draggable={!blind} showDests={!blind} lastMove={blind ? undefined : props.lastMove} arrows={props.arrows}
         hidePieces={blind && hidden} onMove={onBoardMove} onSelect={onSelect} resyncKey={props.resyncKey}
         label={blind ? 'Blind board' : 'Game board'} />
@@ -131,7 +135,7 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
         </p>
       )}
       {blind && hidden && <p className="small muted" role="status">The pieces have faded. Picture the board in your head.</p>}
-      {blind && <BlindKeypad fen={fen} disabled={!canMove} onSubmit={(uci) => props.onMove?.(uci)} />}
+      {blind && <BlindKeypad fen={logicFen} disabled={!canMove} onSubmit={(uci) => props.onMove?.(uci)} />}
       {claimable.length > 0 && (
         <div className="draw-claim row">
           {claimable.map((rule) => (

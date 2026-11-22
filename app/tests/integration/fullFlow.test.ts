@@ -153,25 +153,32 @@ describe('real services: full on-device flow', () => {
     H.dispose();
   }, 120000);
 
-  it('every NotImplemented method throws NotImplementedError (no fake data)', async () => {
+  it('nothing is left NotImplemented: seeded content backs middlegame, endgames, openings and the PDF report', async () => {
+    expect(NOT_IMPLEMENTED_METHODS).toEqual([]);
+    void NotImplementedError;
     const db = await freshDb();
     const H = await createRealServices({ ...harness(db, eng, new FakeTime()).deps, analyseOnStart: false });
     const s = H.services;
-    const calls: Record<(typeof NOT_IMPLEMENTED_METHODS)[number], () => Promise<unknown>> = {
-      'training.openings.lineTestOptions': () => s.training.openings.lineTestOptions(),
-      'training.openings.noveltyScan': () => s.training.openings.noveltyScan('C50'),
-      'training.middlegame.list': () => s.training.middlegame.list('PILLAR'),
-      'training.middlegame.submit': () => s.training.middlegame.submit('x', { uciLine: [] }),
-      'training.middlegame.pillars': () => s.training.middlegame.pillars(),
-      'training.endgames.curriculum': () => s.training.endgames.curriculum(),
-      'training.endgames.decompositionNext': () => s.training.endgames.decompositionNext(),
-      'analytics.selfReport(pdf)': () => s.analytics.selfReport('pdf'),
-    };
-    for (const m of NOT_IMPLEMENTED_METHODS) await expect(calls[m]()).rejects.toBeInstanceOf(NotImplementedError);
+    // Content seeded on first launch (only verified, published items).
+    expect((await s.training.middlegame.pillars()).every((p) => p.total > 0)).toBe(true);
+    expect((await s.training.middlegame.list('BLIND')).length).toBeGreaterThan(0);
+    const curriculum = await s.training.endgames.curriculum();
+    expect(curriculum.length).toBeGreaterThan(0);
+    // No real tablebase result shipped with this build: nothing may claim exactness (FR-END-01).
+    expect(curriculum.every((p) => p.verification === 'ENGINE')).toBe(true);
+    expect(await s.training.openings.lineTestOptions()).toEqual([]); // no repertoire yet
+    await expect(s.training.openings.noveltyScan('C50')).rejects.toThrow(/Sign in with Lichess/); // online but signed out
+    expect(await s.training.endgames.decompositionNext()).toBeNull();
+    const pdf = await s.analytics.selfReport('pdf');
+    expect(pdf.mime).toBe('application/pdf');
+    expect(new TextDecoder('latin1').decode((pdf.data as Uint8Array).slice(0, 8))).toBe('%PDF-1.4');
     // Markdown self-report and the War Room work on an empty database.
     expect((await s.analytics.selfReport('md')).mime).toBe('text/markdown');
     expect((await s.analytics.warRoom(30)).kpis.length).toBeGreaterThan(0);
     expect((await s.plans.today()).steps.length).toBeGreaterThanOrEqual(0);
+    // Delete all data wipes the shipped tables and re-seeds them.
+    await s.backup.deleteAllData();
+    expect((await s.training.endgames.curriculum()).length).toBe(curriculum.length);
     H.dispose();
   }, 60000);
 });

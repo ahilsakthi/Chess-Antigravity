@@ -13,6 +13,7 @@
 //   event day EVENT. BUILD rests at 21 days out, SHARPEN at 10 days out (instead of Sunday).
 import type { Db, IdSource, TimeSource } from '../shared/platform';
 import { DAY_MS, parseJson, readSettings, updateSettings, type TournamentSetting } from './calibration';
+import { weeklyAssessment } from './middlegame';
 
 export type PlanModule = 'OPENING' | 'MIDDLEGAME' | 'TACTICS' | 'ENDGAME' | 'STAMINA';
 export const PLAN_MODULES: readonly PlanModule[] = ['OPENING', 'MIDDLEGAME', 'TACTICS', 'ENDGAME', 'STAMINA'];
@@ -163,9 +164,14 @@ export async function weeklyPhaseAcpl(db: Db, time: TimeSource): Promise<{ openi
   return { opening, middlegame };
 }
 
+/**
+ * FR-MID-07: the weekly middlegame assessment (trailing 7 days of middlegame exercises) feeds the plan — a week that
+ * "needs work" (>= 5 attempts, pass rate < 60%, PROPOSED) keeps the middlegame boost even when its ACPL looks stable.
+ */
 export async function assessStability(db: Db, time: TimeSource): Promise<{ opening: boolean; middlegame: boolean }> {
   const w = await weeklyPhaseAcpl(db, time);
-  return { opening: isPhaseStable(w.opening), middlegame: isPhaseStable(w.middlegame) };
+  const mg = await weeklyAssessment(db, time);
+  return { opening: isPhaseStable(w.opening), middlegame: isPhaseStable(w.middlegame) && !mg.needsWork };
 }
 
 export interface TrainingPlanRow { id: string; week_start: string; phase_weights: string; tournament_target_date: string | null; tournament_name: string | null; plan_items: string }

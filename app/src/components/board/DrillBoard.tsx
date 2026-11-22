@@ -1,37 +1,90 @@
-// One-move teaching drill (SRS, puzzles, journal, middlegame). The answer is committed before feedback;
-// there is no retry/take-back of a committed answer (FR-OPEN-04, FR-MID-03).
+// Teaching drill board (SRS, puzzles, journal, middlegame). Answers are committed before feedback; there is no
+// retry/take-back of a committed answer (FR-OPEN-04, FR-MID-03).
+//  * single-move drills: `onAnswer(uci)`;
+//  * multi-move drills (puzzles, blind trees): `onStep(line)` after each of your moves returns the opponent reply to
+//    auto-play (or done), then `onComplete(line)` grades the whole line (FR-TAC-04 blind submission, §3.7).
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Color } from '../../shared/types';
-import { applyUci } from '../../ui/chess';
+import { applyUci, isGameOver, uciLineToSan } from '../../ui/chess';
 import { errorText } from '../../ui/hooks';
+import type { DrillReply } from '../../ui/services';
 import { IronChessboard } from './IronChessboard';
 
 /** correct: null = answer recorded without grading (e.g. calibration test). */
 export interface DrillFeedback { correct: boolean | null; text: ReactNode; }
 
-export function DrillBoard({ fen, playerColor, blind, fading, onAnswer, onNext, nextLabel = 'Next', header }: {
-  fen: string; playerColor: Color; blind?: boolean; fading?: boolean;
-  onAnswer(uci: string): Promise<DrillFeedback>;
+function playAll(fen: string, line: readonly string[]): string {
+  let cur = fen;
+  for (const u of line) cur = applyUci(cur, u)?.fen ?? cur;
+  return cur;
+}
+
+function numbered(startFen: string, sans: string[]): string {
+  const black = startFen.split(' ')[1] === 'b';
+  let n = Number(startFen.split(' ')[5] ?? '1') || 1;
+  const out: string[] = [];
+  sans.forEach((s, i) => {
+    const whiteMove = black ? i % 2 === 1 : i % 2 === 0;
+    if (whiteMove) out.push(`${n}.${s}`);
+    else { out.push(i === 0 ? `${n}...${s}` : s); n++; }
+  });
+  return out.join(' ');
+}
+
+export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswer, onStep, onComplete, onNext, nextLabel = 'Next', header }: {
+  fen: string;
+  /** Position the answer is played from when it differs from the shown board (blind trees with announced moves). */
+  answerFen?: string;
+  playerColor: Color; blind?: boolean; fading?: boolean;
+  onAnswer?(uci: string): Promise<DrillFeedback>;
+  onStep?(line: string[]): Promise<DrillReply>;
+  onComplete?(line: string[]): Promise<DrillFeedback>;
   onNext?(): void; nextLabel?: string; header?: ReactNode;
 }) {
+  const start = answerFen ?? fen;
+  const hiddenTree = blind && answerFen !== undefined && answerFen !== fen;
+  const [line, setLine] = useState<string[]>([]);
   const [shownFen, setShownFen] = useState(fen);
   const [feedback, setFeedback] = useState<DrillFeedback | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { setShownFen(fen); setFeedback(null); setError(null); }, [fen]);
+  useEffect(() => { setShownFen(fen); setLine([]); setFeedback(null); setError(null); }, [fen, answerFen]);
+
+  const logicFen = playAll(start, line);
+  const multi = !!onStep;
 
   const answer = async (uci: string) => {
     setBusy(true); setError(null);
-    const after = applyUci(fen, uci);
-    if (after) setShownFen(after.fen);
-    try { setFeedback(await onAnswer(uci)); } catch (e) { setError(errorText(e)); setShownFen(fen); } finally { setBusy(false); }
+    const after = applyUci(logicFen, uci);
+    if (!after && multi) { setBusy(false); setError('That move is not legal here.'); return; }
+    if (after && !hiddenTree) setShownFen(after.fen);
+    try {
+      if (!multi) {
+        if (!onAnswer) throw new Error('No answer handler');
+        setFeedback(await onAnswer(uci));
+        return;
+      }
+      let next = [...line, uci];
+      const r = await onStep!(next);
+      if (!r.done && r.replyUci) {
+        next = [...next, r.replyUci];
+        if (!hiddenTree) setShownFen(playAll(start, next));
+      }
+      setLine(next);
+      if (r.done || isGameOver(playAll(start, next))) setFeedback(onComplete ? await onComplete(next) : { correct: null, text: 'Saved.' });
+    } catch (e) {
+      setError(errorText(e));
+      if (!hiddenTree) setShownFen(multi ? playAll(start, line) : fen);
+    } finally { setBusy(false); }
   };
 
+  const sans = line.length ? uciLineToSan(start, line) : [];
   return (
     <div className="drill">
       {header}
-      <IronChessboard mode={blind ? 'BLIND' : 'LIVE'} fen={shownFen} playerColor={playerColor} interactive={!feedback && !busy}
-        onMove={(u) => void answer(u)} fading={fading} />
+      <IronChessboard mode={blind ? 'BLIND' : 'LIVE'} fen={hiddenTree ? fen : shownFen} playerColor={playerColor} interactive={!feedback && !busy}
+        onMove={(u) => void answer(u)} fading={fading} {...(hiddenTree ? { inputFen: logicFen } : {})} />
+      {multi && sans.length > 0 && <p className="small" aria-label="Your line">Your line: {numbered(start, sans)}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {feedback && (
         <div className={`feedback ${feedback.correct === null ? '' : feedback.correct ? 'ok' : 'bad'}`} role="status">

@@ -1,0 +1,74 @@
+// Multi-move drills (puzzles / blind trees) and the new screen entry points.
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
+import { DrillBoard } from '../../src/components/board/DrillBoard';
+import { EndgamesScreen } from '../../src/screens/Endgames/EndgamesScreen';
+import { MiddlegameScreen } from '../../src/screens/Middlegame/MiddlegameScreen';
+import { OpeningsScreen } from '../../src/screens/Openings/OpeningsScreen';
+import { PlayScreen } from '../../src/screens/Play/PlayScreen';
+import { createDemoServices } from '../../src/ui/demoServices';
+import { resetUiStores } from '../../src/ui/stores';
+import { recorder, renderUi } from './helpers';
+
+beforeEach(() => resetUiStores());
+
+const PZ = '2r3k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 1 2';
+
+describe('DrillBoard multi-move', () => {
+  test('replies are auto-played and the whole line is graded at the end', async () => {
+    const rec = recorder();
+    const onStep = vi.fn(async (line: string[]) => (line.length === 1 ? { replyUci: 'c8d8', done: false } : { replyUci: null, done: true }));
+    const onComplete = vi.fn(async (line: string[]) => ({ correct: line.join(' ') === 'd2d8 c8d8 d1d8', text: 'graded' }));
+    renderUi(<DrillBoard fen={PZ} playerColor="WHITE" onStep={onStep} onComplete={onComplete} />, { adapter: rec.factory });
+    await act(async () => { rec.last().movable!.events!.after!('d2' as never, 'd8' as never, {} as never); });
+    await waitFor(() => expect(onStep).toHaveBeenCalledWith(['d2d8']));
+    await waitFor(() => expect(screen.getByLabelText('Your line').textContent).toMatch(/Rd8\+ Rxd8/));
+    expect(onComplete).not.toHaveBeenCalled();
+    await act(async () => { rec.last().movable!.events!.after!('d1' as never, 'd8' as never, {} as never); });
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(['d2d8', 'c8d8', 'd1d8']));
+    expect(await screen.findByText('✓ Correct')).toBeTruthy();
+  });
+
+  test('blind tree: the board stays on the start position, the keypad answers from the solve position', async () => {
+    const start = '5k2/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1';
+    const solve = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 2 2';
+    const onComplete = vi.fn(async () => ({ correct: true, text: 'ok' }));
+    const rec = recorder();
+    renderUi(<DrillBoard fen={start} answerFen={solve} blind playerColor="WHITE" onStep={async () => ({ replyUci: null, done: true })} onComplete={onComplete} />, { adapter: rec.factory });
+    expect(rec.last().movable?.color).toBeUndefined(); // keypad only
+    fireEvent.change(screen.getByLabelText('Move in algebraic notation'), { target: { value: 'Rd8#' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit move' }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(['d1d8']));
+    expect(rec.last().fen).toBe(start);
+  });
+});
+
+describe('screen entry points', () => {
+  test('Play offers "Spar a Lichess bot" with a clear availability message', async () => {
+    renderUi(<PlayScreen />);
+    expect(await screen.findByText('Spar a Lichess bot')).toBeTruthy();
+    expect(await screen.findByText(/only in the Android app/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Challenge bot' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  test('Openings → Arsenals has "Sync with Lichess study"', async () => {
+    const s = createDemoServices({ online: () => true });
+    renderUi(<OpeningsScreen />, { services: s });
+    expect(await screen.findByText('Sync with Lichess study')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Study link or id'), { target: { value: 'https://lichess.org/study/abcd1234' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(await screen.findByText(/push it to the study/)).toBeTruthy();
+  });
+
+  test('Middlegame shows structure playbooks and the weekly check; Endgames shows sparring results', async () => {
+    renderUi(<MiddlegameScreen />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Structures' }));
+    expect(await screen.findByText('Carlsbad')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Weekly check' }));
+    expect(await screen.findByText(/extra middlegame work planned/)).toBeTruthy();
+    resetUiStores();
+    renderUi(<EndgamesScreen />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Your results' }));
+    expect(await screen.findByText('Wins converted')).toBeTruthy();
+  });
+});

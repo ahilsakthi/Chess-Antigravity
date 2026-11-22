@@ -6,7 +6,8 @@ import { turnOf } from '../../ui/chess';
 import { errorText, newClientId, useAppLifecycle, useKeepAwake } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
-import type { CoachingPause, LiveGameView } from '../../ui/services';
+import type { CoachingPause, LiveGameView, TortureFeedbackView } from '../../ui/services';
+import { pieceCount } from '../../ui/chess';
 import { IronChessboard } from '../../components/board/IronChessboard';
 import { Clocks } from '../../components/board/Clocks';
 import { PauseOverlay } from '../../components/board/PauseOverlay';
@@ -29,6 +30,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resync, setResync] = useState(0);
+  const [tb, setTb] = useState<TortureFeedbackView | null>(null);
   const active = game.status === 'ACTIVE';
   // Frozen clock on an active game (after backgrounding or an app restart) ⇒ show the pause overlay.
   // The COACHING autopsy hold also freezes the clock, but then the autopsy overlay (not the pause overlay) is shown.
@@ -50,6 +52,10 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
     const r = await s.gameService.commitMove({ gameId: game.id, uci, clientMoveId: newClientId(), clientTimeSpentMs: 0 });
     setGame(r.game);
     if (r.coaching) setCoaching(r.coaching);
+    // Endgame practice is a teaching drill: exact tablebase feedback after each move (FR-END-02). Never in tournament modes.
+    if (r.game.mode === 'ENDGAME' && pieceCount(r.game.fen) <= 7) {
+      void s.training.endgames.tortureFeedback(r.game.id).then(setTb, () => setTb(null));
+    }
   });
   const onClaim = (rule: ClaimableDraw) => run(async () => setGame(await s.gameService.claimDraw(game.id, rule)));
   const onResign = () => run(async () => setGame(await s.gameService.resign(game.id)));
@@ -73,6 +79,11 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
         coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => void run(async () => { setGame(await s.gameService.resume(game.id)); setCoaching(null); })}
         onReport={(r) => s.coach.reportExplanation(r)} />
       {error && <p className="error" role="alert">{error}</p>}
+      {game.mode === 'ENDGAME' && tb && (
+        <p className={`small ${tb.available ? (tb.resultKept === false ? 'error' : '') : 'muted'}`} role="status" aria-label="Tablebase feedback">
+          <Term id="tablebase" />: {tb.message}
+        </p>
+      )}
       {active && !coaching && (
         <div className="row live-actions">
           <ConfirmButton label="Resign" confirmLabel="Yes, resign" prompt="Resign this game? It counts as a loss." onConfirm={onResign} danger />

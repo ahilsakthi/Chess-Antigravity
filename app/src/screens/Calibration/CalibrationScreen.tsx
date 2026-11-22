@@ -69,7 +69,7 @@ function PuzzleTest({ onDone }: { onDone(c: CalibrationStatus): void }) {
   const s = useServices();
   const pz = useAsync(() => s.training.calibration.puzzleTest(), []);
   const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<{ puzzleId: string; uci: string; timeMs: number }[]>([]);
+  const [answers, setAnswers] = useState<{ puzzleId: string; uciLine: string[]; timeMs: number }[]>([]);
   const [t0, setT0] = useState(() => Date.now());
   if (!pz.data) return <Screen title="Puzzle test">{pz.loading ? <Loading /> : <ErrorNote error={pz.error} />}</Screen>;
   const p = pz.data[i];
@@ -78,7 +78,8 @@ function PuzzleTest({ onDone }: { onDone(c: CalibrationStatus): void }) {
   return (
     <Screen title="Puzzle test" subtitle={`Puzzle ${i + 1} of ${pz.data.length} — ${p.playerColor === 'WHITE' ? 'White' : 'Black'} to move. Answers are scored at the end.`}>
       <DrillBoard key={p.id} fen={p.fen} playerColor={p.playerColor}
-        onAnswer={async (uci) => { setAnswers((a) => [...a, { puzzleId: p.id, uci, timeMs: Date.now() - t0 }]); return { correct: null, text: 'Your answer is recorded.' }; }}
+        onStep={(line) => s.training.tactics.reply(p.id, line, { silent: true })}
+        onComplete={async (line) => { setAnswers((a) => [...a, { puzzleId: p.id, uciLine: line, timeMs: Date.now() - t0 }]); return { correct: null, text: 'Your answer is recorded.' }; }}
         onNext={() => { setI(i + 1); setT0(Date.now()); }} nextLabel={i + 1 < pz.data.length ? 'Next puzzle' : 'Finish'} />
     </Screen>
   );

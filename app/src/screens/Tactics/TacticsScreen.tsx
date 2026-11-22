@@ -37,9 +37,12 @@ function PuzzleRunner({ mode }: { mode: 'LADDER' | 'WARMUP' | 'FAILED' }) {
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
-      header={<p className="small muted">Rating {p.rating} · your rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move · themes: {p.themes.join(', ')}</p>}
-      onAnswer={async (uci) => {
-        const r = await s.training.tactics.submit(p.id, [uci], Date.now() - t0);
+      header={<p className="small muted">Rating {p.rating} · your rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move
+        {p.moves && p.moves > 1 ? ` · ${p.moves}-move combination (replies are played for you)` : ''} · themes: {p.themes.join(', ')}
+        {p.blind && <> · <strong>Blind submission</strong>: give the whole line; it is graded only at the end.</>}</p>}
+      onStep={(line) => s.training.tactics.reply(p.id, line, { silent: !!p.blind })}
+      onComplete={async (line) => {
+        const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
         if (r.newRating) rating.setData(r.newRating);
         return { correct: r.correct, text: r.correct ? `Solution: ${r.solutionSan.join(' ')}` : `Solution: ${r.solutionSan.join(' ')}. Added to your failed set.` };
       }}

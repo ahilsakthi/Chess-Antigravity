@@ -1,20 +1,25 @@
 // Real adapters for the UI's training / plans / analytics contracts over TRAINING's domain modules.
 // Methods without a backend throw the injected NotImplementedError (never fake data).
 import type { Db, IdSource, TimeSource } from '../shared/platform';
-import type { Color, DeviceBudgets, MistakeTier, Phase, TimeFlag } from '../shared/types';
-import type { TablebasePort } from '../shared/ports';
+import type { Color, DeviceBudgets, MistakeTier, Phase, SearchLimits, TimeFlag } from '../shared/types';
+import type { AnalysisProvider, ExplorerPort, TablebasePort } from '../shared/ports';
+import * as mg from '../domain/middlegame';
+import * as eg from '../domain/endgames';
+import * as lab from '../domain/openingsLab';
+import { attachOpeningBriefings } from '../data/seedContent';
+import { buildPdf, type PdfBlock } from '../services/pdfWriter';
 import * as cal from '../domain/calibration';
 import * as wp from '../domain/woodpecker';
 import * as plan from '../domain/planGenerator';
 import { KPI_SPECS } from '../domain/readinessEngine';
 import { getWeeklyPlan } from '../domain/planGenerator';
 import { getNode, type SrsSession, type SessionItem } from '../domain/srsScheduler';
-import { detectPhase, uciLineToSan } from '../domain/featureExtractor';
+import { detectPhase, positionFromFen, uciLineToSan } from '../domain/featureExtractor';
 import { playUci } from '../domain/drawRules';
 import type { TrainingServices as CoreTraining } from '../services/trainingServices';
 import type {
-  AnalyticsService, ArsenalSummary, CalibrationStatus, JournalItem, PlansService, Puzzle, SessionStepKind, SrsCard,
-  TodayPlan, Tournament, TrainingServices, WarRoomData, WoodpeckerState, RouteName,
+  AnalyticsService, ArsenalSummary, CalibrationStatus, DrillReply, EndgamePosition, JournalItem, MiddlegameExercise, MiddlegameKind, OpeningDebrief,
+  PlansService, Puzzle, SessionStepKind, SrsCard, TodayPlan, Tournament, TrainingServices, WarRoomData, WoodpeckerState, RouteName,
 } from '../ui/services';
 
 type NotImpl = (method: string, why: string) => Error;
@@ -25,18 +30,96 @@ const json = <T>(t: unknown, fb: T): T => { try { return t == null ? fb : (JSON.
 function toPuzzle(p: wp.PuzzleRow, blindThreshold: number): Puzzle {
   const moves = json<string[]>(p.moves_uci, []);
   const fen = moves[0] ? playUci(p.fen, moves[0]) : p.fen;
-  return { id: p.puzzle_id, fen, rating: p.rating, themes: json<string[]>(p.themes, []), playerColor: turnOf(fen), blind: wp.isBlindPuzzle(p.rating, blindThreshold) };
+  return {
+    id: p.puzzle_id, fen, rating: p.rating, themes: json<string[]>(p.themes, []), playerColor: turnOf(fen), blind: wp.isBlindPuzzle(p.rating, blindThreshold),
+    moves: Math.max(1, Math.ceil((moves.length - 1) / 2)),
+  };
 }
 
-/** The Tactics/Calibration UI submits the player's first move only: grade it on that move (see hand-off report). */
-function expandFirstMove(p: wp.PuzzleRow, submitted: string[]): string[] {
-  const solution = json<string[]>(p.moves_uci, []).slice(1);
-  if (submitted.length > 0 && submitted.length < solution.length && submitted.every((u, i) => u === solution[i])) return solution;
-  return submitted;
+/** Plays a UCI line from `fen`; null when any move is illegal. */
+function playLine(fen: string, line: readonly string[]): string | null {
+  let cur = fen;
+  for (const u of line) {
+    try { cur = playUci(cur, u); } catch { return null; }
+    if (!cur) return null;
+  }
+  return cur;
+}
+
+function firstLegalUci(fen: string): string | null {
+  const pos = positionFromFen(fen);
+  for (const [from, dests] of pos.allDests()) {
+    for (const to of dests) {
+      const sq = (s: number) => 'abcdefgh'[s & 7]! + String((s >> 3) + 1);
+      const promo = pos.board.get(from)?.role === 'pawn' && ((to >> 3) === 7 || (to >> 3) === 0) ? 'q' : '';
+      return sq(from) + sq(to) + promo;
+    }
+  }
+  return null;
+}
+
+/**
+ * Multi-move puzzle driver (FR-TAC-04, §3.7): after each player move, the solution's forced reply is auto-played.
+ * Normal puzzles stop as soon as the player leaves the solution (immediate feedback). Silent mode (blind submissions at
+ * or above the threshold, and the calibration test) never reveals correctness: off the solution the engine answers
+ * ("branching engine replies") and the whole line is graded at the end.
+ */
+export async function puzzleReply(p: wp.PuzzleRow, line: readonly string[], silent: boolean, analysis: AnalysisProvider | null, limits: SearchLimits): Promise<DrillReply> {
+  const moves = json<string[]>(p.moves_uci, []);
+  const start = moves[0] ? playUci(p.fen, moves[0]) : p.fen;
+  const solution = moves.slice(1);
+  const fen = playLine(start, line);
+  if (!fen) throw new Error('Illegal move');
+  if (line.length % 2 === 0) return { replyUci: null, done: false };
+  const onTrack = line.every((u, i) => u === solution[i]);
+  const needed = Math.ceil(solution.length / 2);
+  if (positionFromFen(fen).isEnd()) return { replyUci: null, done: true };
+  if (!silent) {
+    if (!onTrack || line.length >= solution.length) return { replyUci: null, done: true };
+    return { replyUci: solution[line.length]!, done: false };
+  }
+  if (Math.ceil(line.length / 2) >= needed) return { replyUci: null, done: true };
+  if (onTrack && solution[line.length]) return { replyUci: solution[line.length]!, done: false };
+  if (analysis) {
+    const r = await analysis.analyse(fen, { ...limits, multiPv: 1 });
+    const mv = r.bestMove ?? r.lines[0]?.moves[0];
+    if (mv) return { replyUci: mv, done: false };
+  }
+  const any = firstLegalUci(fen);
+  return any ? { replyUci: any, done: false } : { replyUci: null, done: true };
+}
+
+function exerciseView(e: mg.Exercise, kind: MiddlegameKind): MiddlegameExercise {
+  const side = e.tree.solver_side === 'WHITE' ? 'White' : 'Black';
+  const announced = e.tree.announced_san;
+  let prompt = e.prompt || `${side} to move. Find the best move.`;
+  if (announced.length) prompt += ` First play these moves in your head: ${lab.formatSanLine(e.tree.start_fen, announced, 20)}. Then give ${side}'s best line.`;
+  if (e.prophylaxis_prompt) prompt = `${e.prophylaxis_prompt} ${prompt}`;
+  return {
+    id: e.id, kind, title: e.title, fen: e.fen, prompt, playerColor: e.tree.solver_side,
+    pillar: mg.ELITE_PILLARS.find((p) => p.pillar === e.pillar)?.id ?? e.pillar.toLowerCase(),
+    ...(e.calc_depth_plies !== null ? { plies: e.calc_depth_plies } : {}), difficulty: e.difficulty_rating, structure: e.structure_tag, eco: e.eco_code,
+    announcedSan: announced, solveFen: e.tree.solve_fen, requiredMoves: mg.requiredSolverMoves(e), onlyMove: e.tree.only_move,
+    prophylaxisPrompt: e.prophylaxis_prompt,
+  };
+}
+
+function endgameView(p: eg.CurriculumPosition): EndgamePosition {
+  return { id: p.id, title: p.title, fen: p.fen, playerColor: p.playerColor, goal: p.goal, verification: p.verification, pieces: p.pieces,
+    explanation: p.explanation, level: p.level, theme: p.theme };
 }
 
 export interface RealTrainingDeps {
   db: Db; time: TimeSource; ids: IdSource; training: CoreTraining; tablebase: TablebasePort;
+  /** On-device engine (grading alternatives, blind replies, novelty soundness). */
+  analysis?: AnalysisProvider | null;
+  explorer?: ExplorerPort | null;
+  /** True when a Lichess token is present (Explorer needs it). */
+  hasLichessToken?(): Promise<boolean>;
+  /** Downloads an opponent's recent games as PGN through the Lichess queue (games export endpoint). */
+  fetchOpponentPgn?(username: string): Promise<string>;
+  /** Throws while a live game (in-app tournament game or Lichess bot game) forbids engine output (Invariant 5, FR-LICH-09). */
+  assertAnalysisAllowed?(what: string, opts?: { allowEndgameGameId?: string }): Promise<void>;
   isOnline(): Promise<boolean>;
   runBenchmark(): Promise<DeviceBudgets>;
   budgets(): DeviceBudgets | undefined;
@@ -47,6 +130,13 @@ export interface RealTrainingDeps {
 export function createRealTraining(d: RealTrainingDeps): TrainingServices {
   const { db, time, ids, training } = d;
   let session: SrsSession | null = null;
+  const allowed = async (what: string) => { await d.assertAnalysisAllowed?.(what); };
+  /** Engine for grading, or null while a live game forbids engine use. */
+  const engineIfAllowed = async (): Promise<AnalysisProvider | null> => {
+    if (!d.analysis) return null;
+    try { await allowed('Engine checks'); return d.analysis; } catch { return null; }
+  };
+  const limits = (): SearchLimits => d.budgets()?.perMode.COACH_LIVE ?? { depth: 14 };
   const puzzleMode = new Map<string, 'LADDER' | 'WARMUP' | 'FAILED_SET'>();
 
   const openRun = () => db.get<cal.CalibrationRunRow>('SELECT * FROM calibration_runs WHERE completed_at IS NULL ORDER BY rowid DESC LIMIT 1');
@@ -118,8 +208,9 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
         for (const a of answers) {
           const p = await puzzleRow(a.puzzleId);
           if (!p) continue;
-          const sub = expandFirstMove(p, [a.uci]);
-          graded.push({ puzzleId: p.puzzle_id, puzzleRating: p.rating, correct: wp.gradePuzzleLine(p.fen, json<string[]>(p.moves_uci, []), sub).correct, submittedMoves: [a.uci], timeSpentMs: a.timeMs });
+          // The whole line is graded (your moves + the auto-played replies); a lone first move only solves one-move puzzles.
+          const sub = a.uciLine ?? (a.uci ? [a.uci] : []);
+          graded.push({ puzzleId: p.puzzle_id, puzzleRating: p.rating, correct: wp.gradePuzzleLine(p.fen, json<string[]>(p.moves_uci, []), sub).correct, submittedMoves: sub, timeSpentMs: a.timeMs });
         }
         await training.calibration.submitPuzzleTest(run, graded);
         return status();
@@ -136,6 +227,7 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
       list: repertoireSummaries,
       async importPgn(arsenalId, pgn) {
         await training.repertoire.importPgn(arsenalId, pgn);
+        await attachOpeningBriefings(db); // FR-OPEN-02: shipped briefings attach by FEN / ECO
         const s = (await repertoireSummaries()).find((a) => a.id === arsenalId);
         if (!s) throw new Error('Unknown arsenal');
         return s;
@@ -176,20 +268,51 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
       async debriefs() {
         const rows = await db.all<{ id: string; repertoire_exit_ply: number | null; repertoire_exit_by: 'PLAYER' | 'OPPONENT' | 'NONE' }>(
           'SELECT id, repertoire_exit_ply, repertoire_exit_by FROM games WHERE repertoire_exit_by IS NOT NULL ORDER BY started_at DESC LIMIT 20');
-        const out = [];
+        const out: OpeningDebrief[] = [];
         for (const r of rows) {
+          const lineId = await lab.lineTestFor(db, r.id);
+          if (lineId) {
+            const rep = await lab.lineTestReport(db, r.id, lineId);
+            out.push({ gameId: r.id, exitPly: rep.exitPly, deviatedBy: rep.deviatedBy, ...(rep.playedSan ? { playedSan: rep.playedSan } : {}),
+              ...(rep.bookSan ? { bookSan: rep.bookSan } : {}), ...(rep.idea ? { idea: rep.idea } : {}), lineTest: { lineId, completedLine: rep.completedLine } });
+            continue;
+          }
           const m = r.repertoire_exit_ply ? await db.get<{ san: string }>('SELECT san FROM game_moves WHERE game_id = ? AND ply = ?', [r.id, r.repertoire_exit_ply]) : undefined;
           out.push({ gameId: r.id, exitPly: r.repertoire_exit_ply, deviatedBy: r.repertoire_exit_by, ...(m ? { playedSan: m.san } : {}) });
         }
         return out;
       },
-      async lineTestOptions() { throw d.notImplemented('training.openings.lineTestOptions', 'Line-Test presets are not built from the repertoire yet'); },
-      async noveltyScan() { throw d.notImplemented('training.openings.noveltyScan', 'no novelty-scan module exists yet'); },
+      async lineTestOptions() {
+        return (await lab.lineTestOptions(db)).map((o) => ({ lineId: o.lineId, name: o.name, startingFen: o.startingFen, playerColor: o.playerColor }));
+      },
+      async noveltyScan(ecoRoot) {
+        if (!(await d.isOnline())) throw new Error('The Novelty Lab needs internet (it reads the Lichess Opening Explorer). Nothing was scanned; your training is unaffected.');
+        if (!d.explorer || !(await d.hasLichessToken?.())) throw new Error('Sign in with Lichess first: the Opening Explorer needs your free Lichess account.');
+        await allowed('The Novelty Lab');
+        const root = lab.resolveEcoRoot(ecoRoot);
+        const rep = await lab.noveltyScan(ecoRoot, {
+          explorer: d.explorer, analysis: d.analysis ?? null, playerRating: await cal.currentRating(db),
+          playerColor: await lab.repertoireColorAt(db, root.fen), limits: d.budgets()?.perMode.ANALYSIS ?? { depth: 14 },
+        });
+        if (rep.lookups <= 1 && !rep.complete && rep.lines.length === 0) throw new Error('Lichess did not answer (offline, signed out or rate-limited). Try the scan again later.');
+        return rep.lines.map((l) => ({ sanLine: l.sanLine, evalCp: l.evalCp, scorePct: l.scorePct, games: l.games, playerColor: l.playerColor }));
+      },
     },
     scouting: {
       async buildDossier(i) {
-        if (!i.pgnText) throw new Error('Downloading an opponent\'s Lichess games is not available yet: paste their games as PGN instead.');
-        const dz = await training.scouting.buildDossier({ opponentName: i.opponentName, lichessUsername: i.lichessUsername ?? null, pgnText: i.pgnText });
+        let pgnText = i.pgnText ?? '';
+        const user = i.lichessUsername?.trim();
+        if (user) {
+          if (!(await d.isOnline())) {
+            if (!pgnText) throw new Error('Looking up a Lichess username needs internet. Offline, paste their games as PGN instead.');
+          } else if (d.fetchOpponentPgn) {
+            pgnText = `${await d.fetchOpponentPgn(user)}\n\n${pgnText}`.trim();
+          } else if (!pgnText) {
+            throw new Error('Lichess downloads are not available on this device; paste their games as PGN instead.');
+          }
+        }
+        if (!pgnText.trim()) throw new Error('Give a Lichess username (online) or paste their games as PGN.');
+        const dz = await training.scouting.buildDossier({ opponentName: i.opponentName, lichessUsername: user ?? null, pgnText });
         const summary = [
           `${dz.gamesAnalyzed} games analysed.`,
           ...dz.weakestLines.map((w) => `As ${w.opponentColor === 'WHITE' ? 'White' : 'Black'} they score ${Math.round(w.opponentScorePct)}% after ${w.sanLine.join(' ')} (${w.games} games).`),
@@ -198,9 +321,31 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
       },
     },
     middlegame: {
-      async list() { throw d.notImplemented('training.middlegame.list', 'no middlegame exercise service exists yet (content is still being built)'); },
-      async submit() { throw d.notImplemented('training.middlegame.submit', 'no middlegame exercise grading exists yet'); },
-      async pillars() { throw d.notImplemented('training.middlegame.pillars', 'no middlegame progress service exists yet'); },
+      async list(kind, pillar, filter) {
+        const rows = await mg.listExercises(db, { kind, ...(pillar ? { pillar } : {}), ...(filter ?? {}), rating: await cal.currentRating(db) });
+        return rows.map((e) => exerciseView(e, kind));
+      },
+      async reply(exerciseId, uciLine) {
+        const ex = await mg.getExercise(db, exerciseId);
+        if (!ex) throw new Error('Unknown exercise');
+        return mg.exerciseReply(ex, uciLine, { analysis: await engineIfAllowed(), limits: limits() });
+      },
+      async submit(exerciseId, answer) {
+        const r = await mg.submitAttempt(db, ids, time, { exerciseId, ...answer }, { analysis: await engineIfAllowed(), limits: limits() });
+        return { correct: r.correct, expectedSan: r.expectedSan, explanation: r.explanation, solutionSan: r.solutionSan, alignment: r.alignment, acceptedBy: r.acceptedBy };
+      },
+      pillars: () => mg.pillarProgress(db),
+      async weeklyAssessment() {
+        const w = await mg.weeklyAssessment(db, time);
+        return { attempts: w.attempts, passRate: w.passRate, weakestPillar: w.weakestPillar, needsWork: w.needsWork, blindAccuracy: w.blindAccuracy, byPillar: w.byPillar };
+      },
+      async playbooks() {
+        const rows = await db.all<{ id: string; title: string; body: string }>("SELECT id, title, body FROM content_items WHERE content_type = 'STRUCTURE_GUIDE' AND published = 1 ORDER BY title");
+        return rows.map((r) => {
+          const b = json<{ structure_tag?: string; summary?: string; plans?: { white?: string[]; black?: string[] }; eco_codes?: string[] }>(r.body, {});
+          return { id: r.id, title: r.title, structure: b.structure_tag ?? '', summary: b.summary ?? '', plansWhite: b.plans?.white ?? [], plansBlack: b.plans?.black ?? [], ecoCodes: b.eco_codes ?? [] };
+        });
+      },
     },
     tactics: {
       async nextPuzzle(mode) {
@@ -215,10 +360,16 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
         puzzleMode.set(row.puzzle_id, mode === 'FAILED' ? 'FAILED_SET' : mode);
         return toPuzzle(row, await blindThreshold());
       },
+      async reply(puzzleId, uciLine, opts) {
+        const p = await puzzleRow(puzzleId);
+        if (!p) throw new Error('Unknown puzzle');
+        const silent = !!opts?.silent || wp.isBlindPuzzle(p.rating, await blindThreshold());
+        return puzzleReply(p, uciLine, silent, silent ? await engineIfAllowed() : null, limits());
+      },
       async submit(puzzleId, uciLine, timeMs) {
         const p = await puzzleRow(puzzleId);
         if (!p) throw new Error('Unknown puzzle');
-        const r = await training.tactics.submit({ puzzleId, mode: puzzleMode.get(puzzleId) ?? 'LADDER', submittedMoves: expandFirstMove(p, uciLine), timeSpentMs: timeMs });
+        const r = await training.tactics.submit({ puzzleId, mode: puzzleMode.get(puzzleId) ?? 'LADDER', submittedMoves: uciLine, timeSpentMs: timeMs });
         const moves = json<string[]>(p.moves_uci, []);
         const start = moves[0] ? playUci(p.fen, moves[0]) : p.fen;
         return { correct: r.correct, solutionSan: uciLineToSan(start, r.solution), newRating: r.ratingAfter };
@@ -265,13 +416,34 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
       },
     },
     endgames: {
-      async curriculum() { throw d.notImplemented('training.endgames.curriculum', 'endgame lessons are not loaded into the app database yet (no content seeding)'); },
+      async curriculum() { return (await eg.curriculum(db)).map(endgameView); },
       async probe(fen) {
-        if (!(await d.isOnline())) return null;
+        await allowed('Tablebase lookups');
+        // Offline the port answers only from tablebase_verified (pre-verified / previously probed positions).
         const r = await d.tablebase.probe(fen, { interactive: true });
         return r ? { wdl: r.wdl, dtz: r.dtz, category: r.category, bestSan: uciLineToSan(fen, r.bestMoves.slice(0, 1)) } : null;
       },
-      async decompositionNext() { throw d.notImplemented('training.endgames.decompositionNext', 'no endgame decomposition module exists yet'); },
+      async torture() {
+        const online = await d.isOnline();
+        return { online, positions: (await eg.tortureList(db, online)).map((p) => ({ ...endgameView(p), available: p.available, reason: p.reason })) };
+      },
+      async tortureFeedback(gameId) {
+        await d.assertAnalysisAllowed?.('Tablebase feedback', { allowEndgameGameId: gameId });
+        const f = await eg.tortureFeedback(db, d.tablebase, await d.isOnline(), gameId);
+        return { available: f.available, message: f.message, source: f.source, ...(f.resultKept !== undefined ? { resultKept: f.resultKept } : {}),
+          ...(f.dtzAfter !== undefined ? { dtz: f.dtzAfter } : {}), ...(f.fiftyMoveWarning !== undefined ? { fiftyMoveWarning: f.fiftyMoveWarning } : {}) };
+      },
+      async decompositionNext(sourceId) {
+        const st = await eg.decompositionNext(db, sourceId);
+        if (!st) return null;
+        return {
+          id: `${st.sourceId}#${st.index}`, title: `From your game: ${st.label} (step ${st.index + 1} of ${st.total})`, fen: st.fen, playerColor: st.playerColor,
+          goal: st.goal, verification: 'ENGINE', pieces: st.pieces,
+          explanation: st.stripped.length ? `Removed for now: ${st.stripped.join(', ')}. Master the simpler ending, then the pieces come back.` : 'The full ending from your game.',
+          step: { sourceId: st.sourceId, index: st.index, total: st.total, label: st.label, stripped: st.stripped },
+        };
+      },
+      sparring: () => eg.sparringSummary(db),
     },
   };
 }
@@ -401,14 +573,40 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
   return {
     warRoom,
     async selfReport(format) {
-      if (format === 'pdf') throw d.notImplemented('analytics.selfReport(pdf)', 'no on-device PDF renderer is bundled; export Markdown instead');
       const w = await warRoom(30);
+      const date = time.nowIso().slice(0, 10);
+      const mgA = await mg.weeklyAssessment(db, time);
+      const egS = await eg.sparringSummary(db);
+      const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
+      const kpiRows = w.kpis.map((k) => [k.id, k.label, k.current === null ? '—' : `${k.current}${k.unit === '%' ? '%' : ` ${k.unit}`}`, k.target === null ? 'day 30' : String(k.target)]);
+      const leakRows = w.pareto.map((p) => [p.theme, String(p.count), String(p.pointsLost)]);
+      const phaseRows = w.phaseMatrix.map((r) => [r.phase.toLowerCase(), r.quiet === null ? '—' : `${r.quiet}%`, r.sharp === null ? '—' : `${r.sharp}%`]);
+      if (format === 'pdf') {
+        const blocks: PdfBlock[] = [
+          { kind: 'h1', text: 'Grandmaster Forge — self-report' },
+          { kind: 'small', text: `Generated ${date} on the phone from your own training data (last 30 days). Numbers are reported honestly; no app can promise results.` },
+          { kind: 'p', text: `Readiness: ${w.readiness}/100${w.baselineDay !== null ? ` · baseline day ${w.baselineDay} of 30 (measuring, not judging)` : ''}` },
+          { kind: 'h2', text: 'Targets (KPIs)' },
+          { kind: 'table', header: ['KPI', 'Measure', 'Now', 'Target'], rows: kpiRows, widths: [1, 4, 1.5, 1.5] },
+          { kind: 'h2', text: 'Biggest leaks (Root-Cause Pareto)' },
+          ...(leakRows.length ? [{ kind: 'table' as const, header: ['Theme', 'Times', 'Points lost'], rows: leakRows, widths: [4, 1, 1.5] }] : [{ kind: 'p' as const, text: 'No analysed mistakes yet.' }]),
+          { kind: 'h2', text: 'Accuracy by phase' },
+          { kind: 'table', header: ['Phase', 'Quiet positions', 'Sharp positions'], rows: phaseRows },
+          { kind: 'h2', text: 'Middlegame (this week)' },
+          { kind: 'p', text: `${mgA.attempts} exercises · pass rate ${pct(mgA.passRate)} · blind accuracy ${pct(mgA.blindAccuracy)}${mgA.weakestPillar ? ` · weakest: ${mgA.weakestPillar.toLowerCase().replace(/_/g, ' ')}` : ''}${mgA.needsWork ? ' · flagged for extra middlegame work next week' : ''}` },
+          { kind: 'h2', text: 'Endgame sparring' },
+          { kind: 'p', text: `${egS.games} games · conversion ${pct(egS.conversionRate)}${egS.avgConversionMoves !== null ? ` (avg ${egS.avgConversionMoves} moves)` : ''} · fortress/hold ${pct(egS.fortressRate)} · 50-move incidents ${egS.fiftyMoveIncidents}` },
+        ];
+        return { fileName: `self-report-${date}.pdf`, mime: 'application/pdf', data: buildPdf(blocks, { title: 'Grandmaster Forge self-report', footer: `Grandmaster Forge self-report ${date}`, creationDate: new Date(time.nowMs()) }) };
+      }
       const md = [
-        '# Grandmaster Forge — self-report', '', `Generated: ${time.nowIso().slice(0, 10)}`, `Readiness: ${w.readiness}/100`, '',
+        '# Grandmaster Forge — self-report', '', `Generated: ${date}`, `Readiness: ${w.readiness}/100`, '',
         '## KPIs', ...w.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? '—'})`), '',
-        '## Biggest leaks', ...(w.pareto.length ? w.pareto.map((p) => `- ${p.theme}: ${p.count} times`) : ['- No analysed mistakes yet.']),
+        '## Biggest leaks', ...(w.pareto.length ? w.pareto.map((p) => `- ${p.theme}: ${p.count} times`) : ['- No analysed mistakes yet.']), '',
+        '## Middlegame (this week)', `- ${mgA.attempts} exercises, pass rate ${pct(mgA.passRate)}${mgA.needsWork ? ' (needs work)' : ''}`, '',
+        '## Endgame sparring', `- ${egS.games} games, conversion ${pct(egS.conversionRate)}, hold ${pct(egS.fortressRate)}`,
       ].join('\n');
-      return { fileName: `self-report-${time.nowIso().slice(0, 10)}.md`, mime: 'text/markdown', data: md };
+      return { fileName: `self-report-${date}.md`, mime: 'text/markdown', data: md };
     },
   };
 }
