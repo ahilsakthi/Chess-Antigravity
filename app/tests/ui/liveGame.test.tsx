@@ -61,3 +61,24 @@ test('engine fallback banner is shown when the WASM engine took over', () => {
   renderUi(<LiveGame initial={g} onExit={() => undefined} />, { services: s });
   expect(screen.getByText(/backup engine took over/i)).toBeTruthy();
 });
+
+test('COACHING: the autopsy overlay replaces the pause overlay; "Resume live game" calls resume() to restart the clock', async () => {
+  const { s, g } = servicesWithGame({ mode: 'COACHING' });
+  const { recorder } = await import('./helpers');
+  const rec = recorder();
+  const demo = createDemoServices({ coachingEvery: 1 });
+  const frozen = { ...g, clock: { ...g.clock, runningSince: null }, coachingHold: true };
+  s.gameService.commitMove = vi.fn(async (i) => {
+    const r = await demo.gameService.commitMove({ ...i, gameId: (await demo.gameService.createGame({ mode: 'COACHING', engineProfile: 'LADDER_CLUB_PLUS', playerColor: 'WHITE', timeControl: { initialSec: 900, incrementSec: 10 } })).id });
+    return { game: frozen, coaching: r.coaching };
+  });
+  renderUi(<LiveGame initial={g} onExit={() => undefined} />, { services: s, adapter: rec.factory });
+  const after = [...rec.configs].reverse().find((c) => c.movable?.events?.after)?.movable?.events?.after;
+  expect(after).toBeTruthy();
+  await act(async () => { after!('e2', 'e4', {} as never); });
+  expect(await screen.findByRole('button', { name: /resume live game/i })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /paused — tap to resume/i })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /resume live game/i }));
+  await waitFor(() => expect(s.gameService.resume).toHaveBeenCalledWith('g1'));
+  await waitFor(() => expect(screen.queryByRole('button', { name: /resume live game/i })).toBeNull());
+});

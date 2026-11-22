@@ -53,3 +53,10 @@ export const cryptoIds: IdSource = { newId: () => crypto.randomUUID() };
 
 /** Optional connectivity probe used to pause Lichess features offline. */
 export interface Connectivity { isOnline(): Promise<boolean>; }
+
+/**
+ * Long-lived NDJSON GET (Lichess Board API game streams). The HttpClient returns whole bodies only, so the platform
+ * provides a streaming implementation. Game streams are exempt from the single-flight Lichess queue.
+ */
+export interface LineStream { close(): void; readonly done: Promise<void>; }
+export interface NdjsonStreamClient { open(req: HttpRequest, onLine: (line: string) => void): LineStream; }

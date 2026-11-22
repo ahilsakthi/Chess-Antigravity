@@ -34,7 +34,12 @@ export type EngineProfile =
   | 'LADDER_SPARRING_HUMANLIKE' | 'LADDER_CLUB_PLUS' | 'LADDER_MASTER' | 'LADDER_HARD_APEX'
   | 'BOA' | 'PRACTICAL_NIGHTMARE' | 'LICHESS_BOT' | 'HUMAN_OPPONENT';
 
-export type EngineImpl = 'STOCKFISH_NATIVE' | 'STOCKFISH_WASM' | 'LC0_MAIA' | 'LC0' | 'STOCKFISH_LIMITED';
+/**
+ * Engine implementations. LICHESS_CLOUD marks analysis served by the Lichess cloud-eval API (post-game analysis
+ * only; never used to choose moves, so the games.engine_impl CHECK constraint deliberately does not list it —
+ * fen_eval_cache.source does).
+ */
+export type EngineImpl = 'STOCKFISH_NATIVE' | 'STOCKFISH_WASM' | 'LC0_MAIA' | 'LC0' | 'STOCKFISH_LIMITED' | 'LICHESS_CLOUD';
 
 // ---------------------------------------------------------------- engine I/O
 export interface SearchLimits {
@@ -61,6 +66,10 @@ export interface AnalysisResult {
   depth: number;
   engine: EngineImpl;
   engineVersion?: string;
+  /** The engine's actual `bestmove` (differs from PV1 under UCI_LimitStrength / Skill Level); null = none. */
+  bestMove?: string | null;
+  /** Nodes searched (benchmark NPS). */
+  nodes?: number;
 }
 
 /** Low-level UCI engine (native plugin, WASM, or Node test engine). */
@@ -122,4 +131,34 @@ export interface ClockState {
   runningSince: string | null;
 }
 
-export interface TimeControl { initialSec: number; incrementSec: number; preset?: string; }
+/** One extra period of a multi-period control: after a side's `afterMove`-th move, `addSec` is added to its clock. */
+export interface TimeControlStage { afterMove: number; addSec: number; }
+
+export interface TimeControl {
+  initialSec: number;
+  /** Per-move increment, from move 1 (also during later stages). */
+  incrementSec: number;
+  preset?: string;
+  /** Optional multi-period stages, e.g. 90/40+30+30 = 5400 s, +30 s/move, stages [{ afterMove: 40, addSec: 1800 }]. */
+  stages?: TimeControlStage[];
+}
+
+/** Registered multi-period presets (the schema stores only `time_control_preset`; stages are rebuilt from it). */
+export const TIME_CONTROL_STAGE_PRESETS: Readonly<Record<string, readonly TimeControlStage[]>> = {
+  '90/40+30+30': [{ afterMove: 40, addSec: 1800 }],
+};
+
+// ---------------------------------------------------------------- evaluation perspective (binding convention)
+/**
+ * Stored evaluation conventions (integration decision; every module reads/writes these the same way):
+ *  - PvLine.cp / PvLine.mate: centipawns / mate distance from the SIDE TO MOVE in the analysed position.
+ *  - game_moves.eval_before_cp: best-line eval of fen_before, centipawns from the MOVER's perspective
+ *    (the side that played this move). Mate is stored as ±1000 (CP_CLAMP).
+ *  - game_moves.eval_after_cp: eval of fen_after (after the move was played), still from the MOVER's perspective
+ *    (i.e. the negated side-to-move eval of fen_after). ΔW = max(0, W(eval_before_cp) − W(eval_after_cp)).
+ *  - games.eval_at_move_15: PAWNS (not centipawns) from the PLAYER's perspective, taken from the position after
+ *    White's and Black's 15th moves (30 plies after the starting position); null when the game was shorter.
+ *  - games.clock_reserve_pct_move_15: the player's remaining clock after his 15th move, 0..100 % of the initial time.
+ *  - [%eval] in exported PGN: White's perspective (Lichess convention), converted from the mover's view on export.
+ */
+export const EVAL_CONVENTION = { moveEvalPerspective: 'MOVER', moveEvalUnit: 'CP', gameEval15Perspective: 'PLAYER', gameEval15Unit: 'PAWNS' } as const;

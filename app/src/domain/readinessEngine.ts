@@ -1,8 +1,8 @@
 // TRAINING workstream — KPIs BO-01..BO-10, baseline period, Day-30 recalibration and Readiness Index
 // (BRD §1.3, §3.8, §6.3, D-06, FR-STAT-*).
 //
-// Unit assumptions (to confirm with DATA): games.eval_at_move_15 is in PAWNS from the player's side;
-// clock_reserve_pct_move_15 is 0..100. "Rapid/Classical" = time_control_initial_sec >= 600.
+// Units (binding convention, shared/types.ts EVAL_CONVENTION): games.eval_at_move_15 is in PAWNS from the player's
+// side; clock_reserve_pct_move_15 is 0..100 (both written by services/analysisPipeline.ts). "Rapid/Classical" = time_control_initial_sec >= 600.
 //
 // Day-30 rule (BRD §3.8, PROPOSED): target = baseline improved by the KPI's proposed relative % and bounded by its
 // proposed absolute value. Higher-is-better: baseline >= bound ? baseline (hold) : min(bound, baseline * (1 + r)).

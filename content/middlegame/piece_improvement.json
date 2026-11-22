@@ -1,0 +1,234 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "pi-knight-to-e5",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Carlsbad: occupy e5",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Which of your pieces can find a better square?",
+      "explanation": "Ne5 puts the knight on a strong central square where no black pawn can easily attack it. From there it eyes the kingside and supports a later f4. Slower moves like a rook move to e1 are less active.",
+      "structure_tag": "CARLSBAD",
+      "eco_code": "D36",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bqr1k1/pp2bppp/2p2nn1/3p2B1/3P4/2NBPN1P/PPQ2PP1/R4RK1 w - - 1 12",
+          "side_to_move": "WHITE",
+          "best_move": "Ne5"
+        }
+      ]
+    },
+    {
+      "id": "pi-benoni-knight-route",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Benoni: the knight heads for e5",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. Your queen's knight is still at home. Where does it belong?",
+      "explanation": "Nbd7 starts the knight's journey to e5, its best square in the Benoni: there it blocks White's e-pawn and eyes c4, d3 and g4. Preparing with b6 is a reasonable alternative.",
+      "structure_tag": "BENONI",
+      "eco_code": "A77",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rnbqr1k1/1p3pbp/p2p1np1/2pP4/P3P3/2N5/1P1NBPPP/R1BQ1RK1 b - - 0 11",
+          "side_to_move": "BLACK",
+          "best_move": "Nbd7",
+          "accepted_moves": [
+            "b6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pi-keep-the-bishop",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Retreat to the right square",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. The a4-pawn attacks your bishop. Where should it go?",
+      "explanation": "Bc2 keeps the bishop alive and still aimed at the kingside. Bd5 runs into Nxd5, giving up the bishop pair for nothing, and d4 is a bad pawn push here that loses material.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/2p2pp1/2np1n1p/1pb1p3/p3P3/1BPP1N1P/PP1N1PP1/R1BQR1K1 w - - 0 11",
+          "side_to_move": "WHITE",
+          "best_move": "Bc2",
+          "wrong_moves": [
+            "Bd5",
+            "d4"
+          ],
+          "alternatives": [
+            [
+              "Bd5",
+              "Nxd5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pi-bishop-to-b7",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Develop with pressure",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. Which piece is doing nothing, and where would it be active?",
+      "explanation": "The c8-bishop has no job yet. Bb7 develops it with pressure on the d5-pawn, which is already attacked by the b4-knight. In positions with opposite-side castling, every active piece counts.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/p3ppbp/1p3np1/3P4/1n5P/1NN1BP2/PPPQ2P1/2KR1B1R b - - 0 12",
+          "side_to_move": "BLACK",
+          "best_move": "Bb7"
+        }
+      ]
+    },
+    {
+      "id": "pi-challenge-the-bishop",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Challenge the best enemy piece",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. White's bishop on e5 dominates. What can you do about it?",
+      "explanation": "The e5-bishop is White's best piece, eyeing the black king and the queenside. Nd7 challenges it at once: White must either trade it or retreat. Other plans leave the bishop in charge.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q2k1/1p3pp1/1bp2n1p/p2bB3/P7/5N1P/1PQ2PP1/3RR1K1 b - - 5 30",
+          "side_to_move": "BLACK",
+          "best_move": "Nd7"
+        }
+      ]
+    },
+    {
+      "id": "pi-pin-with-the-bishop",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Activate the bishop with a pin",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Your c1-bishop is still at home. Where is its best square?",
+      "explanation": "Bg5 develops the bishop with a pin: the f6-knight is tied to the queen on e7. The pin adds pressure and makes Black's freeing moves harder to arrange.",
+      "structure_tag": "BENONI",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b1r1k1/1p2qpb1/p2p1n2/2pPn2p/P1N1P1p1/RPN4P/2Q1BPP1/2B2RK1 w - - 0 17",
+          "side_to_move": "WHITE",
+          "best_move": "Bg5"
+        }
+      ]
+    },
+    {
+      "id": "pi-iqp-develop-bishop",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "IQP: activate the last minor piece",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. You have the isolated d4-pawn. Which piece should come into play first?",
+      "explanation": "With an isolated pawn, White needs active pieces. Bf4 develops the last minor piece to a good square, controlling e5. Bg5 and Bb1 (preparing a queen-and-bishop battery) are reasonable alternatives.",
+      "structure_tag": "IQP",
+      "eco_code": "B14",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/p3bppp/1pn1pn2/8/3P4/P1NB1N2/1P3PPP/R1BQR1K1 w - - 0 12",
+          "side_to_move": "WHITE",
+          "best_move": "Bf4",
+          "accepted_moves": [
+            "Bg5",
+            "Bb1"
+          ],
+          "origin_line": [
+            "e4",
+            "c6",
+            "d4",
+            "d5",
+            "exd5",
+            "cxd5",
+            "c4",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "Nf3",
+            "Be7",
+            "cxd5",
+            "Nxd5",
+            "Bd3",
+            "Nc6",
+            "O-O",
+            "O-O",
+            "Re1",
+            "Nf6",
+            "a3",
+            "b6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pi-italian-knight-tour",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Italian: the knight manoeuvre",
+      "pillar": "PIECE_IMPROVEMENT",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. The knight on d2 blocks your c1-bishop. Where is it heading?",
+      "explanation": "Nf1 continues the classic Italian manoeuvre: the knight goes to g3 (or e3), where it supports f5 and the kingside, and the c1-bishop is free to develop.",
+      "eco_code": "C54",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/bpp2pp1/p1np1n1p/4p3/4P3/1BPP1N2/PP1N1PPP/R1BQR1K1 w - - 0 10",
+          "side_to_move": "WHITE",
+          "best_move": "Nf1",
+          "origin_line": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bc4",
+            "Bc5",
+            "c3",
+            "Nf6",
+            "d3",
+            "d6",
+            "O-O",
+            "O-O",
+            "Nbd2",
+            "a6",
+            "Bb3",
+            "Ba7",
+            "Re1",
+            "h6"
+          ]
+        }
+      ]
+    }
+  ]
+}

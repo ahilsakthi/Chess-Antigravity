@@ -73,13 +73,32 @@ describe('BackupService', () => {
     expect(await tablesContaining(dst, TOKEN)).toEqual([]);
   });
 
-  it('restores an in-progress game exactly (new phone) and reports it', async () => {
+  it('export REFUSES while a game is ACTIVE (backup-then-restore would be a takeback) and works after resigning', async () => {
     const time = new FakeTime();
     const src = await freshDb();
     const gameId = await seed(src, time, { finishGame: false });
-    const backup = await (await makeService(src)).exportBackup();
+    const svc = await makeService(src);
+    await expect(svc.exportBackup()).rejects.toMatchObject({ code: 'ACTIVE_GAME_IN_PROGRESS', message: expect.stringMatching(/finish or resign the game first/i) });
+    const rej = await src.all<{ event: string; detail: string }>("SELECT event, detail FROM audit_log WHERE event = 'BACKUP_EXPORT_REJECTED'");
+    expect(rej).toHaveLength(1);
+    expect(JSON.parse(rej[0]!.detail)).toMatchObject({ reason: 'ACTIVE_GAME_IN_PROGRESS', gameId });
+    expect(await src.get("SELECT COUNT(*) AS c FROM audit_log WHERE event = 'BACKUP_EXPORTED'")).toEqual({ c: 0 });
+    const games = new GameService({ db: src, time, ids: seqIds('r'), drawRules: fakeDrawRules(), engine: new FakeEngine(time) });
+    await games.resign(gameId);
+    const backup = await svc.exportBackup();
     const dst = await freshDb();
-    const r = await (await makeService(dst)).restoreBackup(backup.bytes);
+    const r = await (await makeService(dst)).restoreBackup(backup.bytes, backup.manifest);
+    expect(r.restoredActiveGameId).toBeNull();
+    expect(await tableDigest(dst, 'games')).toBe(await tableDigest(src, 'games'));
+  });
+
+  it('a legacy backup that still contains an ACTIVE game restores it exactly (new phone) and reports it', async () => {
+    const time = new FakeTime();
+    const src = await freshDb();
+    const gameId = await seed(src, time, { finishGame: false });
+    const bytes = await src.exportBytes(); // raw file, bypassing the export guard (pre-guard backup)
+    const dst = await freshDb();
+    const r = await (await makeService(dst)).restoreBackup(bytes);
     expect(r.restoredActiveGameId).toBe(gameId);
     expect(await tableDigest(dst, 'games')).toBe(await tableDigest(src, 'games'));
   });

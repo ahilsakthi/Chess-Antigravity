@@ -1,0 +1,292 @@
+{
+  "tool": "verify_endgames",
+  "generated_at": "2026-11-22T04:26:19.156Z",
+  "mode": "offline",
+  "summary": {
+    "positions": 31,
+    "match": 0,
+    "mismatch": 0,
+    "pending": 31
+  },
+  "results": [
+    {
+      "item_id": "eg-q-mate-in-one",
+      "position_id": "p1",
+      "fen_normalized": "k7/8/1K6/8/8/8/8/2Q5 w - -",
+      "expected": "WIN",
+      "best_move_uci": "c1c8",
+      "status": "PENDING",
+      "note": "offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-r-mate-in-one",
+      "position_id": "p1",
+      "fen_normalized": "k7/8/1K6/8/8/8/8/7R w - -",
+      "expected": "WIN",
+      "best_move_uci": "h1h8",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-q-stalemate-trap",
+      "position_id": "p1",
+      "fen_normalized": "k7/2Q5/8/1K6/8/8/8/8 w - -",
+      "expected": "WIN",
+      "best_move_uci": "c7g7",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-kq-v-k",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/4k3/8/8/8/4K2Q w - -",
+      "expected": "WIN",
+      "best_move_uci": "h1c6",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-kr-v-k",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/4k3/8/8/8/R3K3 w - -",
+      "expected": "WIN",
+      "best_move_uci": "e1e2",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-two-rooks-ladder",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/4k3/8/8/8/RR2K3 w - -",
+      "expected": "WIN",
+      "best_move_uci": "a1a6",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-two-bishops",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/4k3/8/8/8/2B1KB2 w - -",
+      "expected": "WIN",
+      "best_move_uci": "e1e2",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-bishop-knight",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/4k3/8/8/8/1N2KB2 w - -",
+      "expected": "WIN",
+      "best_move_uci": "f1e2",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-king-in-front-6th",
+      "position_id": "p1",
+      "fen_normalized": "4k3/8/4K3/4P3/8/8/8/8 w - -",
+      "expected": "WIN",
+      "best_move_uci": "e6d6",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-key-squares",
+      "position_id": "p1",
+      "fen_normalized": "8/4k3/8/8/4K3/8/4P3/8 w - -",
+      "expected": "WIN",
+      "best_move_uci": "e4d5",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-distant-approach",
+      "position_id": "p1",
+      "fen_normalized": "4k3/8/8/8/8/8/4P3/4K3 w - -",
+      "expected": "WIN",
+      "best_move_uci": "e1d2",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-opposition-defence",
+      "position_id": "p1",
+      "fen_normalized": "8/8/4k3/8/8/4K3/4P3/8 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "e6e5",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-rook-pawn-corner",
+      "position_id": "p1",
+      "fen_normalized": "8/2k5/8/P7/1K6/8/8/8 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "c7b7",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-square-of-pawn",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/8/P4k2/8/8/7K b - -",
+      "expected": "DRAW",
+      "best_move_uci": "f4e5",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-reti-manoeuvre",
+      "position_id": "p1",
+      "fen_normalized": "7K/8/k1P5/7p/8/8/8/8 w - -",
+      "expected": "DRAW",
+      "best_move_uci": "h8g7",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-outside-passed-pawn",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/p1k5/P7/2K5/6P1/8 w - -",
+      "expected": "WIN",
+      "best_move_uci": "g2g4",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-protected-passed-pawn",
+      "position_id": "p1",
+      "fen_normalized": "8/8/2k5/1pP5/1P6/8/3K4/8 w - -",
+      "expected": "WIN",
+      "best_move_uci": "d2e3",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-connected-pawns",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/8/3k4/8/5PP1/6K1 w - -",
+      "expected": "WIN",
+      "best_move_uci": "g2g4",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-right-bishop",
+      "position_id": "p1",
+      "fen_normalized": "7k/8/5K1P/8/8/8/8/4B3 w - -",
+      "expected": "WIN",
+      "best_move_uci": "f6g6",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-wrong-bishop",
+      "position_id": "p1",
+      "fen_normalized": "7k/8/5K1P/8/8/8/8/3B4 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "h8g8",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-opposite-bishops",
+      "position_id": "p1",
+      "fen_normalized": "8/b3k3/8/8/2B1PK2/8/8/8 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "a7b8",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-two-knights",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/4k3/8/8/8/1N2K1N1 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "e5d5",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-q-v-knight-pawn",
+      "position_id": "p1",
+      "fen_normalized": "7Q/6K1/8/8/8/8/1pk5/8 w - -",
+      "expected": "WIN",
+      "best_move_uci": "h8h7",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-q-v-rook-pawn",
+      "position_id": "p1",
+      "fen_normalized": "8/8/8/8/8/1Q6/p7/1k5K b - -",
+      "expected": "DRAW",
+      "best_move_uci": "b1a1",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-q-v-rook",
+      "position_id": "p1",
+      "fen_normalized": "7Q/8/8/3k4/8/8/2r5/K7 w - -",
+      "expected": "WIN",
+      "best_move_uci": "a1b1",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-lucena",
+      "position_id": "p1",
+      "fen_normalized": "2K5/2P1k3/8/8/8/8/1r6/3R4 w - -",
+      "expected": "WIN",
+      "best_move_uci": "d1d7",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-lucena-b-pawn",
+      "position_id": "p1",
+      "fen_normalized": "1K6/1P1k4/8/8/8/8/r7/2R5 w - -",
+      "expected": "WIN",
+      "best_move_uci": "c1d1",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-philidor-third-rank",
+      "position_id": "p1",
+      "fen_normalized": "4k3/R7/1r6/4PK2/8/8/8/8 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "b6c6",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-philidor-checks-from-behind",
+      "position_id": "p1",
+      "fen_normalized": "4k3/R7/4PK2/8/8/8/8/1r6 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "b1f1",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-rook-in-front-of-pawn",
+      "position_id": "p1",
+      "fen_normalized": "8/8/R7/P5k1/8/8/6K1/r7 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "g5f5",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    },
+    {
+      "item_id": "eg-rook-v-bishop-safe-corner",
+      "position_id": "p1",
+      "fen_normalized": "7k/8/6K1/8/2b5/8/8/R7 b - -",
+      "expected": "DRAW",
+      "best_move_uci": "c4d5",
+      "status": "PENDING",
+      "note": "network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+    }
+  ]
+}

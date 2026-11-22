@@ -29,7 +29,7 @@ export function ReviewScreen() {
           <li key={g.id}>
             <button type="button" className="list-item" disabled={g.status !== 'COMPLETED'} onClick={() => setSelected(g.id)}>
               <span><strong>{g.opponentName}</strong> · {g.playerColor === 'WHITE' ? 'White' : 'Black'} · {RESULT_FOR(g)}</span>
-              <span className="small muted">{g.openingName ?? g.mode.toLowerCase()} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · review unlocks after the game ends' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
+              <span className="small muted">{g.openingName ?? (g.mode ?? (g.source === 'OTB_PGN_UPLOAD' ? 'OTB game' : 'Lichess game')).toLowerCase()} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · review unlocks after the game ends' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
             </button>
           </li>
         ))}

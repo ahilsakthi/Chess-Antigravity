@@ -7,7 +7,7 @@ import { LICHESS_HOST, normalizeFen, withQuery } from './common';
 import type { LichessQueue } from './queue';
 
 export const CLOUD_EVAL_URL = `${LICHESS_HOST}/api/cloud-eval`;
-/** EngineImpl has no LICHESS_CLOUD member (shared type); results carry this engineVersion + `source`. */
+/** engineVersion recorded for cloud results (engine = 'LICHESS_CLOUD'). */
 export const CLOUD_ENGINE_VERSION = 'lichess-cloud';
 
 export type CloudEvalResult = AnalysisResult & { source: 'LICHESS_CLOUD'; knodes?: number };
@@ -86,6 +86,6 @@ export class LichessCloudEval {
   }
 
   private result(fen: string, lines: PvLine[], depth: number): CloudEvalResult {
-    return { fen, lines, depth, engine: 'STOCKFISH_WASM', engineVersion: CLOUD_ENGINE_VERSION, source: 'LICHESS_CLOUD' };
+    return { fen, lines, depth, engine: 'LICHESS_CLOUD', engineVersion: CLOUD_ENGINE_VERSION, source: 'LICHESS_CLOUD' };
   }
 }

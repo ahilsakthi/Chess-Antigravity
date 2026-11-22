@@ -1,0 +1,265 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "bv-long-diagonal-check",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: the long diagonal",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "After the announced moves the black king sits on h8 and the long diagonal is open. Bd4+ checks, and Black has to block; in the main line Rg7 is met by Rxg7 and White wins material. Taking on c8 first with Qxc8+ throws the advantage away.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "2rq1rk1/1QnB3p/8/p2p1p2/5P2/4B2P/P5P1/2b2RK1 w - - 0 25",
+          "side_to_move": "WHITE",
+          "best_move": "Bd4+",
+          "prelude": [
+            "Bc5",
+            "Qxd7",
+            "Rf3",
+            "Rf7",
+            "Rg3+",
+            "Kh8"
+          ],
+          "line": [
+            "Bd4+",
+            "Rg7",
+            "Rxg7"
+          ],
+          "wrong_moves": [
+            "Qxc8+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-discovered-attack",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: discovered attack on the queen",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "In the final position White's queen on d2 stands between the d1-rook and Black's queen on d8. Qg5+ moves it with check, so the rook suddenly attacks the queen. Black must deal with the check, and Rxd8 wins the queen.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q1r2/pb2ppkp/1p3np1/3n4/7P/1NN2P2/PPPQ2P1/2KR1B1R w - - 0 15",
+          "side_to_move": "WHITE",
+          "best_move": "Qg5+",
+          "prelude": [
+            "h5",
+            "Nc7",
+            "Nd4",
+            "e5",
+            "Nf5+",
+            "gxf5"
+          ],
+          "line": [
+            "Qg5+",
+            "Kh8",
+            "Rxd8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-mate-in-two",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: mate in two",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "After the announced moves the white king is on b1 with a rook on d1 in front of it, and Black's rook on e1 pins that rook. Qa1+ forces Kc2, and Qxd1# is mate because the e1-rook protects the queen.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4rk2/pQ1R2b1/8/2p2Pp1/2B4p/2q5/P4PP1/3K3R b - - 3 27",
+          "side_to_move": "BLACK",
+          "best_move": "Qa1+",
+          "prelude": [
+            "Qa1+",
+            "Kc2",
+            "Qc3+",
+            "Kb1",
+            "Re1+",
+            "Rd1"
+          ],
+          "line": [
+            "Qa1+",
+            "Kc2",
+            "Qxd1#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-rook-on-the-file",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: count the attackers",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "In the final position Black has both rooks on the d-file, while White's d1-rook is defended only once. Rxd1 wins material: two black attackers against one white defender.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r6k/pp3pb1/q3b1pP/4p1Q1/3rB2P/5P2/1PP5/3RK2R b - - 3 24",
+          "side_to_move": "BLACK",
+          "best_move": "Rxd1",
+          "prelude": [
+            "Qa5+",
+            "Ke2",
+            "Rad8",
+            "h5",
+            "Bc4+",
+            "Kf2"
+          ],
+          "line": [
+            "Rxd1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-knight-joins-attack",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: bring in the last attacker",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1800,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "At the end of the sequence Black's queen and rook already surround the white king. Ne4 brings the knight to join them, threatening knight checks on f2 and g3. The threats are so strong that White's best defence is to give up the queen with Qd6, after which Nxd6 leaves Black winning.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "6k1/1p3p1n/p6Q/P4P2/2pP4/2P3qP/4r1P1/6RK b - - 0 33",
+          "side_to_move": "BLACK",
+          "best_move": "Ne4",
+          "prelude": [
+            "Qe3",
+            "Qb6",
+            "Kg7",
+            "Qxb7",
+            "Nf6",
+            "Qxa6"
+          ],
+          "line": [
+            "Ne4",
+            "Qd6",
+            "Nxd6"
+          ],
+          "eval_after_line": "black_winning"
+        }
+      ]
+    },
+    {
+      "id": "bv-open-diagonal",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: the diagonal opens",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "During the announced moves Black's f6-knight disappears from the long diagonal. In the final position nothing stands between the g7-bishop and the a1-rook, so Bxa1 wins the exchange.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1r1k/1p4bp/3p1np1/1QpPpn2/P1P1p3/4BP2/4BNPP/R2N1RK1 b - - 3 19",
+          "side_to_move": "BLACK",
+          "best_move": "Bxa1",
+          "prelude": [
+            "exf3",
+            "Bxf3",
+            "e4",
+            "Be2",
+            "Nxd5",
+            "cxd5"
+          ],
+          "line": [
+            "Bxa1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-loose-rook",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: a loose piece",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1400,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "At the end of the sequence a black rook stands on e4, attacked by White's queen and protected by nothing. Qxe4 simply wins it. Blind training is mostly about not losing track of which pieces are defended.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "1r4k1/1P3p2/p2p1bN1/3P1P2/3r2Q1/2p1R1B1/7p/7K w - - 4 38",
+          "side_to_move": "WHITE",
+          "best_move": "Qxe4",
+          "prelude": [
+            "Re4",
+            "Rxe4",
+            "Nf4+",
+            "Kf8",
+            "Ne6+",
+            "Ke7"
+          ],
+          "line": [
+            "Qxe4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-queen-still-hanging",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: the block does not save the queen",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "In the announced moves White's bishop arrives on b3, attacking Black's queen on e6, and Black answers with Bf7, which defends the queen and breaks the pin. But the queen is still attacked, so Bxe6 wins the queen for a bishop.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4b1k1/4qp1p/3Rp1p1/p3P1r1/1p6/4Q1PP/P4P1K/3B4 w - - 3 32",
+          "side_to_move": "WHITE",
+          "best_move": "Bxe6",
+          "prelude": [
+            "g4",
+            "f6",
+            "Rxe6",
+            "Qxe6",
+            "Bb3",
+            "Bf7"
+          ],
+          "line": [
+            "Bxe6"
+          ]
+        }
+      ]
+    }
+  ]
+}

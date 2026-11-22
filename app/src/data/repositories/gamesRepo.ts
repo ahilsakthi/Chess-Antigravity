@@ -1,5 +1,6 @@
 import type { Db } from '../../shared/platform';
-import type { ClockState, Color, EngineImpl, EngineProfile, GameSource, TimeControl } from '../../shared/types';
+import { TIME_CONTROL_STAGE_PRESETS } from '../../shared/types';
+import type { ClockState, Color, EngineImpl, EngineProfile, GameSource, TimeControl, TimeControlStage } from '../../shared/types';
 import { numOrNull, parseJsonOrNull, strOrNull, toJson } from './json';
 
 export type GameStatus = 'ACTIVE' | 'COMPLETED' | 'ABORTED_SYSTEM';
@@ -78,6 +79,40 @@ export interface CompletionUpdate {
 
 type Row = Record<string, unknown>;
 
+// ---- multi-period time controls (the schema stores only time_control_preset) ------------------------------------
+const STAGE_SEP = '|stages:';
+
+/** Stages encoded in a stored preset: a registered preset name, or "<label>|stages:40:1800,60:900". */
+export function stagesFromPreset(preset: string | null | undefined): TimeControlStage[] | undefined {
+  if (!preset) return undefined;
+  const reg = TIME_CONTROL_STAGE_PRESETS[preset];
+  if (reg) return reg.map((x) => ({ ...x }));
+  const i = preset.indexOf(STAGE_SEP);
+  if (i < 0) return undefined;
+  const out: TimeControlStage[] = [];
+  for (const part of preset.slice(i + STAGE_SEP.length).split(',')) {
+    const [a, b] = part.split(':').map(Number);
+    if (Number.isInteger(a) && a! > 0 && Number.isFinite(b) && b! > 0) out.push({ afterMove: a!, addSec: b! });
+  }
+  return out.length ? out : undefined;
+}
+
+/** Effective stages of a time control: explicit `stages`, else the registered preset's. */
+export function resolveStages(tc: TimeControl): TimeControlStage[] {
+  return (tc.stages ?? stagesFromPreset(tc.preset) ?? []).map((x) => ({ ...x }));
+}
+
+/** Preset string to store so that stages survive a round trip through the DB. */
+export function presetForStorage(tc: TimeControl): string | null {
+  const stages = tc.stages;
+  if (!stages || stages.length === 0) return tc.preset ?? null;
+  const fromPreset = stagesFromPreset(tc.preset);
+  const same = fromPreset && fromPreset.length === stages.length && fromPreset.every((x, i) => x.afterMove === stages[i]!.afterMove && x.addSec === stages[i]!.addSec);
+  if (same) return tc.preset!;
+  const label = (tc.preset ?? `${tc.initialSec}+${tc.incrementSec}`).split(STAGE_SEP)[0];
+  return `${label}${STAGE_SEP}${stages.map((x) => `${x.afterMove}:${x.addSec}`).join(',')}`;
+}
+
 export function mapGameRow(r: Row): GameRecord {
   return {
     id: String(r.id),
@@ -90,11 +125,16 @@ export function mapGameRow(r: Row): GameRecord {
     opponentName: String(r.opponent_name),
     opponentRating: numOrNull(r.opponent_rating),
     playerRatingAtStart: numOrNull(r.player_rating_at_start),
-    timeControl: {
-      initialSec: Number(r.time_control_initial_sec),
-      incrementSec: Number(r.time_control_increment_sec),
-      ...(r.time_control_preset != null ? { preset: String(r.time_control_preset) } : {}),
-    },
+    timeControl: ((): TimeControl => {
+      const preset = r.time_control_preset != null ? String(r.time_control_preset) : undefined;
+      const stages = stagesFromPreset(preset);
+      return {
+        initialSec: Number(r.time_control_initial_sec),
+        incrementSec: Number(r.time_control_increment_sec),
+        ...(preset !== undefined ? { preset } : {}),
+        ...(stages ? { stages } : {}),
+      };
+    })(),
     startingFen: String(r.starting_fen),
     currentFen: String(r.current_fen),
     clock: {
@@ -136,7 +176,7 @@ export class GamesRepo {
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE', '*', ?)`,
       [g.id, g.source, g.engineProfile, g.engineImpl ?? null, g.engineStrengthCap ?? null, g.playerColor, g.opponentName,
         g.opponentRating ?? null, g.playerRatingAtStart ?? null, g.timeControl.initialSec, g.timeControl.incrementSec,
-        g.timeControl.preset ?? null, g.startingFen, g.startingFen, g.clock.whiteMs, g.clock.blackMs, g.clock.runningSince,
+        presetForStorage(g.timeControl), g.startingFen, g.startingFen, g.clock.whiteMs, g.clock.blackMs, g.clock.runningSince,
         g.halfmoveClock, g.startedAt],
     );
   }
@@ -177,6 +217,21 @@ export class GamesRepo {
          white_clock_ms = ?, black_clock_ms = ?, clock_running_since = NULL WHERE id = ? AND status = 'ACTIVE'`,
       [c.result, c.terminationReason, c.completedAt, c.pgnFull, c.whiteMs, c.blackMs, id],
     );
+  }
+
+  async setAnalysisStatus(id: string, status: GameRecord['analysisStatus']): Promise<void> {
+    await this.db.run('UPDATE games SET analysis_status = ? WHERE id = ?', [status, id]);
+  }
+
+  /** Post-game summary columns written by the analysis pipeline (eval_at_move_15 in PAWNS, player's view). */
+  async setAnalysisSummary(id: string, s: {
+    openingAcpl: number | null; middlegameAcpl: number | null; endgameAcpl: number | null; middlegameBlunders: number | null;
+    evalAtMove15: number | null; clockReservePctMove15: number | null;
+  }): Promise<void> {
+    await this.db.run(
+      `UPDATE games SET opening_acpl = ?, middlegame_acpl = ?, endgame_acpl = ?, middlegame_blunders = ?, eval_at_move_15 = ?,
+         clock_reserve_pct_move_15 = ? WHERE id = ?`,
+      [s.openingAcpl, s.middlegameAcpl, s.endgameAcpl, s.middlegameBlunders, s.evalAtMove15, s.clockReservePctMove15, id]);
   }
 
   async setResistanceMetrics(id: string, metrics: unknown): Promise<void> {

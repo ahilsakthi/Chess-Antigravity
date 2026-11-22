@@ -353,3 +353,32 @@ describe('GameService: draws, resignation, review', () => {
     expect(await n(db, "SELECT COUNT(*) c FROM audit_log WHERE event = 'GAME_COMPLETED_HOOK_FAILED'")).toBe(1);
   });
 });
+
+describe('GameService: multi-period time controls (FR-RULE-03 90/40+30+30)', () => {
+  it('adds the stage time to each side after ITS N-th move; increment applies from move 1; stages survive the DB', async () => {
+    const { svc, relaunch } = await make();
+    const { game } = await svc.createGame(base({ timeControl: { initialSec: 60, incrementSec: 2, stages: [{ afterMove: 2, addSec: 100 }] } }));
+    const r1 = await svc.commitMove({ gameId: game.gameId, uci: 'e2e4', clientMoveId: 't1' });
+    expect(r1.move!.clockRemainingMs).toBe(62_000);
+    expect(r1.engineReply!.clockRemainingMs).toBe(62_000);
+    const r2 = await svc.commitMove({ gameId: game.gameId, uci: 'd2d4', clientMoveId: 't2' });
+    expect(r2.move!.clockRemainingMs).toBe(164_000);           // 62 s + 2 s + 100 s stage
+    expect(r2.engineReply!.clockRemainingMs).toBe(164_000);    // Black's 2nd move gets it too
+    const r3 = await svc.commitMove({ gameId: game.gameId, uci: 'g1f3', clientMoveId: 't3' });
+    expect(r3.move!.clockRemainingMs).toBe(166_000);           // only once
+    const view = await relaunch().getActiveGame();
+    expect(view!.timeControl.stages).toEqual([{ afterMove: 2, addSec: 100 }]);
+  });
+
+  it('the 90/40+30+30 preset resolves to +30 min after move 40 with +30 s increment', async () => {
+    const { svc } = await make();
+    const { game } = await svc.createGame(base({ timeControl: { initialSec: 5400, incrementSec: 30, preset: '90/40+30+30' } }));
+    expect(game.timeControl).toMatchObject({ preset: '90/40+30+30', stages: [{ afterMove: 40, addSec: 1800 }] });
+  });
+
+  it('rejects malformed stages', async () => {
+    const { svc } = await make();
+    await expect(svc.createGame(base({ timeControl: { initialSec: 60, incrementSec: 0, stages: [{ afterMove: 0, addSec: 10 }] } })))
+      .rejects.toMatchObject({ code: 'INVALID_TIME_CONTROL' });
+  });
+});

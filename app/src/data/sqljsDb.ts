@@ -1,9 +1,11 @@
-// sql.js adapter implementing Db — used by tests and by tools (Node). Production uses capacitorDb.ts.
-import initSqlJs, { type Database } from 'sql.js';
+// sql.js adapter implementing Db — used by tests, tools (Node) and, on the device, to open backup bytes for restore
+// (BackupService.openBytes). The live production database uses capacitorDb.ts.
+import initSqlJs, { type Database, type SqlJsConfig } from 'sql.js';
 import type { Db } from '../shared/platform';
 
-export async function openSqlJsDb(bytes?: Uint8Array): Promise<Db> {
-  const SQL = await initSqlJs();
+/** `config.locateFile` points the browser build at its bundled .wasm (see integration/nativeBootstrap.ts). */
+export async function openSqlJsDb(bytes?: Uint8Array, config?: Partial<SqlJsConfig>): Promise<Db> {
+  const SQL = await initSqlJs(config as SqlJsConfig | undefined);
   const db: Database = bytes ? new SQL.Database(bytes) : new SQL.Database();
   db.exec('PRAGMA foreign_keys = ON;');
   let depth = 0;

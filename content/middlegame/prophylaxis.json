@@ -1,0 +1,334 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "px-benoni-stop-b5",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Benoni: stop the queenside expansion",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. Before making your own plans, ask what Black wants to do.",
+      "explanation": "Black has just played ...a6 to prepare ...b5, gaining space and chasing the c3-knight. a4 stops that for good. After it, Black's queenside majority stays stuck and White can calmly regroup.",
+      "structure_tag": "BENONI",
+      "eco_code": "A77",
+      "prophylaxis_prompt": "What is Black's next useful pawn move?",
+      "prophylaxis_answer": "Black wants ...b5 to grab queenside space and kick the c3-knight; a4 prevents it.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rnbqr1k1/1p3pbp/p2p1np1/2pP4/4P3/2N5/PP1NBPPP/R1BQ1RK1 w - - 0 11",
+          "side_to_move": "WHITE",
+          "best_move": "a4",
+          "origin_line": [
+            "d4",
+            "Nf6",
+            "c4",
+            "c5",
+            "d5",
+            "e6",
+            "Nc3",
+            "exd5",
+            "cxd5",
+            "d6",
+            "e4",
+            "g6",
+            "Nf3",
+            "Bg7",
+            "Be2",
+            "O-O",
+            "O-O",
+            "Re8",
+            "Nd2",
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "px-stop-b5-again",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Stop ...b5 before it happens",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Black's rook on b8 and knight on c7 are not there by accident. What are they preparing?",
+      "explanation": "Both black pieces support ...b5. With a4, White makes that push much harder; if Black prepares it again with ...a6, White can even answer with a5 and fix the queenside.",
+      "prophylaxis_prompt": "What are the b8-rook and c7-knight preparing?",
+      "prophylaxis_answer": "The ...b5 pawn break; a4 stops it.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "1rbq1rk1/ppn1ppbp/3p1np1/2pP4/4PP2/2NB1N2/PPP3PP/R1BQ1R1K w - - 3 10",
+          "side_to_move": "WHITE",
+          "best_move": "a4"
+        }
+      ]
+    },
+    {
+      "id": "px-guard-c5-and-d6",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Two jobs with one pawn move",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. White's knight on e4 is very active. What is it eyeing?",
+      "explanation": "The knight would love to land on d6 with check, and it is also attacking the c5-pawn. d6 deals with both problems: it protects c5 and takes the d6 square away. Castling long instead lets the knight simply take on c5.",
+      "prophylaxis_prompt": "Which squares and pawns is the e4-knight aiming at?",
+      "prophylaxis_answer": "The d6 square (with check) and the c5-pawn; d6 covers both.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r3k2r/p1pp1p1p/b5p1/2p5/1nP1N2P/1P6/PR3PP1/4KB1R b Kkq - 1 16",
+          "side_to_move": "BLACK",
+          "best_move": "d6",
+          "alternatives": [
+            [
+              "O-O-O",
+              "Nxc5"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "px-carlsbad-h3",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Carlsbad: take g4 away",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. Before starting the minority attack, look at Black's pieces. Which square do they want?",
+      "explanation": "Black's light-squared bishop and f6-knight would both like the g4 square — the bishop to pin the f3-knight, the knight to swap off White's g5-bishop. h3 takes g4 away, and only then does White turn to the queenside.",
+      "structure_tag": "CARLSBAD",
+      "eco_code": "D36",
+      "prophylaxis_prompt": "Which square would Black's minor pieces like to use?",
+      "prophylaxis_answer": "g4: the bishop would pin the f3-knight there and the knight could exchange White's g5-bishop; h3 prevents both.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/R4RK1 w - - 9 11",
+          "side_to_move": "WHITE",
+          "best_move": "h3",
+          "origin_line": [
+            "d4",
+            "d5",
+            "c4",
+            "e6",
+            "Nc3",
+            "Nf6",
+            "cxd5",
+            "exd5",
+            "Bg5",
+            "c6",
+            "e3",
+            "Be7",
+            "Bd3",
+            "Nbd7",
+            "Qc2",
+            "O-O",
+            "Nf3",
+            "Re8",
+            "O-O",
+            "Nf8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "px-najdorf-h5",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Najdorf: stop the g-pawn",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "Black to move. White has played f3 and the queen is on d2. Which pawn wants to march next?",
+      "explanation": "In this set-up White plans g4 and g5 to kick the f6-knight away from d5 and start a kingside attack. h5 stops g4 for now.",
+      "eco_code": "B90",
+      "prophylaxis_prompt": "What is White's main attacking idea?",
+      "prophylaxis_answer": "g4-g5 to chase the f6-knight and attack; h5 makes g4 hard to play.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rn1qk2r/1p2bppp/p2pbn2/4p3/4P3/1NN1BP2/PPPQ2PP/R3KB1R b KQkq - 0 9",
+          "side_to_move": "BLACK",
+          "best_move": "h5",
+          "origin_line": [
+            "e4",
+            "c5",
+            "Nf3",
+            "d6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "Nf6",
+            "Nc3",
+            "a6",
+            "Be3",
+            "e5",
+            "Nb3",
+            "Be6",
+            "Qd2",
+            "Be7",
+            "f3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "px-scheveningen-a4",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Scheveningen: slow down ...b5",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. Black has just played ...a6. What is the idea behind it?",
+      "explanation": "...a6 prepares ...b5, gaining space and threatening ...b4 to kick the c3-knight away from e4. a4 stops this before White commits to a kingside attack.",
+      "structure_tag": "SCHEVENINGEN",
+      "eco_code": "B85",
+      "prophylaxis_prompt": "What does ...a6 prepare?",
+      "prophylaxis_answer": "...b5 and ...b4 to chase the c3-knight; a4 prevents it.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/1p2bppp/p1nppn2/8/3NPP2/2N1B3/PPP1B1PP/R2Q1RK1 w - - 0 10",
+          "side_to_move": "WHITE",
+          "best_move": "a4",
+          "origin_line": [
+            "e4",
+            "c5",
+            "Nf3",
+            "d6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "Be2",
+            "Be7",
+            "O-O",
+            "O-O",
+            "f4",
+            "Nc6",
+            "Be3",
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "px-scheveningen-kh1",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Step off the dangerous diagonal",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. Look at the diagonal from a7 to g1. Who stands on it, and why could that matter?",
+      "explanation": "The white king on g1 sits on the same diagonal as the e3-bishop and the d4-knight. If the centre opens (for example after a black ...d5 or ...e5 and some exchanges), checks and pins on that diagonal could appear. Kh1 is a quiet safety move before the play gets sharp. Qd2 is an equally good alternative.",
+      "structure_tag": "SCHEVENINGEN",
+      "eco_code": "B85",
+      "prophylaxis_prompt": "Which of White's pieces could be pinned or checked along the a7-g1 diagonal?",
+      "prophylaxis_answer": "The king on g1 (with the e3-bishop and d4-knight in front of it); Kh1 takes the king off that diagonal.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b2rk1/1pq1bppp/p1nppn2/8/P2NPP2/2N1B3/1PP1B1PP/R2Q1RK1 w - - 1 11",
+          "side_to_move": "WHITE",
+          "best_move": "Kh1",
+          "accepted_moves": [
+            "Qd2"
+          ],
+          "origin_line": [
+            "e4",
+            "c5",
+            "Nf3",
+            "d6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "Be2",
+            "Be7",
+            "O-O",
+            "O-O",
+            "f4",
+            "Nc6",
+            "Be3",
+            "a6",
+            "a4",
+            "Qc7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "px-spanish-a3",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Spanish: keep the knight out of b4",
+      "pillar": "PROPHYLAXIS",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. Black's knight has come back to c6. Where would it like to jump next?",
+      "explanation": "From c6 the knight wants b4, where it would hit the c2-bishop and the d3 square. a3 takes b4 away, so White keeps the strong bishop and can decide later whether to close the centre with d5.",
+      "structure_tag": "CLOSED_SPANISH",
+      "eco_code": "C99",
+      "prophylaxis_prompt": "Which square does the c6-knight want?",
+      "prophylaxis_answer": "b4, to attack the c2-bishop; a3 prevents it.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b2rk1/2q1bppp/p1np1n2/1p2p3/3PP3/5N1P/PPBN1PP1/R1BQR1K1 w - - 1 14",
+          "side_to_move": "WHITE",
+          "best_move": "a3",
+          "origin_line": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Na5",
+            "Bc2",
+            "c5",
+            "d4",
+            "Qc7",
+            "Nbd2",
+            "cxd4",
+            "cxd4",
+            "Nc6"
+          ]
+        }
+      ]
+    }
+  ]
+}

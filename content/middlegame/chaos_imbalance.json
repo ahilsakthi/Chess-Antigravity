@@ -1,0 +1,220 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "ch-queen-fork-vs-rooks",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Queen against two rooks: the fork",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1300,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "White to move. A queen against two rooks — but one rook is loose. Find the double attack.",
+      "explanation": "Qd5+ checks the king along one diagonal and attacks the a8-rook along the other. After the king moves, Qxa8+ wins a rook. Loose pieces are the queen's favourite targets.",
+      "imbalance": "Q v 2R",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r5k1/p5pp/8/8/8/8/2r2PPP/3Q2K1 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Qd5+",
+          "line": [
+            "Qd5+",
+            "Kf8",
+            "Qxa8+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-doubled-rooks-mate",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Two rooks against a queen: back-rank mate",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1200,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "White to move. Black's queen threatens your back rank — but it is your move.",
+      "explanation": "Re8# is mate: the black king is trapped by its own pawns, and the d7-rook covers the seventh rank. Rd8# works just as well. Always check whether you can strike first before defending.",
+      "imbalance": "2R v Q",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "6k1/3RRppp/8/8/8/8/1q3PPP/6K1 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Re8#",
+          "accepted_moves": [
+            "Rd8#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-knight-fork-vs-queen",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Rook and knight against a queen: the fork",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1200,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "White to move. Your rook and knight face a queen. Find the knight jump.",
+      "explanation": "Ne7+ forks the king on g8 and the queen on c8. After the king moves, Nxc8 wins the queen and White is a whole rook up.",
+      "imbalance": "R+N v Q",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "2q3k1/p4ppp/8/3N4/8/8/P4PPP/3R2K1 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Ne7+",
+          "line": [
+            "Ne7+",
+            "Kf8",
+            "Nxc8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-rook-bishop-back-rank",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Rook and bishop against a queen: strike first",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1200,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "White to move. Black's queen is attacking your rook on d1. Do you have to save it?",
+      "explanation": "No — Rd8# is mate. The black king is shut in by its own pawns and the queen cannot block in time. Before reacting to an attack on your piece, look for your own checks.",
+      "imbalance": "R+B v Q",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "6k1/5ppp/8/7q/8/8/1B3PPP/3R2K1 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Rd8#"
+        }
+      ]
+    },
+    {
+      "id": "ch-knight-fork-vs-queen-black",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Rook and knight against a queen: the counter-fork",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1300,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "Black to move. You have a rook and knight against the queen. Find the winning jump.",
+      "explanation": "Nf3+ forks the king on g1 and the queen on d2. Without a pawn on g2, nothing guards f3. After the king moves, Nxd2 wins the queen.",
+      "imbalance": "R+N v Q",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4r1k1/5ppp/8/4n3/8/6P1/P2Q1P1P/6K1 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Nf3+",
+          "line": [
+            "Nf3+",
+            "Kg2",
+            "Nxd2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-two-rooks-back-rank",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Two rooks against a queen: force the back rank",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1300,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "Black to move. Your two rooks face White's queen. White has no escape square for the king.",
+      "explanation": "Ra1+ forces the queen to block on e1, and Rxe1# is mate: the white king is boxed in by its own pawns. Two rooks are very strong against a queen when the enemy king is weak.",
+      "imbalance": "2R v Q",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r4rk1/5ppp/8/8/4Q3/8/5PPP/6K1 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Ra1+",
+          "line": [
+            "Ra1+",
+            "Qe1",
+            "Rxe1#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-queen-vs-rooks-safety-first",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Queen against two rooks: king safety first",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "White to move. Black threatens a rook check on your back rank. What is your priority?",
+      "explanation": "Black threatens Rb1+, which would be mate. h4 makes an escape square for the king on h2 and keeps the queen free to attack. Checking with the queen (for example Qg5+ or Qd5+) is also fine, but ignoring the threat with a move like Qe7 loses at once to Rb1+.",
+      "imbalance": "Q v 2R",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rr4k1/7p/8/4Q3/8/8/6PP/7K w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "h4",
+          "accepted_moves": [
+            "Qg5+",
+            "Qd5+"
+          ],
+          "wrong_moves": [
+            "Qe7"
+          ],
+          "alternatives": [
+            [
+              "Qe7",
+              "Rb1+"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-queen-checks-pick-up-rook",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Queen against two rooks: checks then capture",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
+      "prompt": "White to move. One black rook is far from its partner and its king. How do you win it?",
+      "explanation": "The b2-rook is undefended. A queen check drives the king away, and the next check also attacks the rook: Qc4+ Ke5 Qc3+ Kd5 Qxb2. Qh3+ and Qe4+ work in a similar way.",
+      "imbalance": "Q v 2R",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "6r1/8/4k3/8/P7/3Q4/1r3PPP/6K1 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Qc4+",
+          "line": [
+            "Qc4+",
+            "Ke5",
+            "Qc3+",
+            "Kd5",
+            "Qxb2"
+          ],
+          "accepted_moves": [
+            "Qh3+",
+            "Qe4+"
+          ]
+        }
+      ]
+    }
+  ]
+}

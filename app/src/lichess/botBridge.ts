@@ -9,7 +9,7 @@
 //   GET  /api/board/game/stream/{gameId}            NDJSON: gameFull, gameState, chatLine, opponentGone
 //   POST /api/board/game/{gameId}/move/{uci}
 //   POST /api/board/game/{gameId}/resign | /abort
-import type { Db, HttpRequest } from '../shared/platform';
+import type { Db, HttpRequest, LineStream, NdjsonStreamClient } from '../shared/platform';
 import { LICHESS_HOST, LichessError, LichessHttpError, NotSignedInError, bearer, formEncode, safePath } from './common';
 import type { LichessQueue } from './queue';
 
@@ -33,8 +33,7 @@ export class LiveGameAnalysisBlockedError extends LichessError {
  * streaming implementation. Game streams are exempt from the single-flight queue (they stay open for
  * the whole game); every other bridge call (moves, challenge, resign) goes through the queue.
  */
-export interface LineStream { close(): void; readonly done: Promise<void>; }
-export interface NdjsonStreamClient { open(req: HttpRequest, onLine: (line: string) => void): LineStream; }
+export type { LineStream, NdjsonStreamClient };
 
 // ------------------------------------------------------------------ live-game guard
 export interface LiveGameContext {

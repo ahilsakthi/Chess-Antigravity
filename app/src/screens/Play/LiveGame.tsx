@@ -31,7 +31,8 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
   const [resync, setResync] = useState(0);
   const active = game.status === 'ACTIVE';
   // Frozen clock on an active game (after backgrounding or an app restart) ⇒ show the pause overlay.
-  const paused = active && !game.clock.runningSince;
+  // The COACHING autopsy hold also freezes the clock, but then the autopsy overlay (not the pause overlay) is shown.
+  const paused = active && !game.clock.runningSince && !coaching;
 
   useEffect(() => { setLocked(active); return () => setLocked(false); }, [active, setLocked]);
   useKeepAwake(active);
@@ -69,7 +70,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
         interactive={active && !paused && !busy && !coaching} lastMove={last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined}
         onMove={(u) => void onMove(u)} resyncKey={resync} touchMoveStrict={game.touchMoveStrict}
         claimable={active ? game.claimable : []} onClaimDraw={(r) => void onClaim(r)}
-        coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => setCoaching(null)}
+        coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => void run(async () => { setGame(await s.gameService.resume(game.id)); setCoaching(null); })}
         onReport={(r) => s.coach.reportExplanation(r)} />
       {error && <p className="error" role="alert">{error}</p>}
       {active && !coaching && (

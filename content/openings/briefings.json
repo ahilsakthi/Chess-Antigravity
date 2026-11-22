@@ -1,0 +1,400 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "briefing-ruy-lopez-closed",
+      "kind": "OPENING_BRIEFING",
+      "title": "Ruy Lopez (Spanish), Closed — White",
+      "opening_name": "Ruy Lopez, Closed",
+      "eco_codes": ["C84-C99"],
+      "player_side": "WHITE",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified move shown is claimed as good.",
+      "structure_links": ["structure-closed-spanish"],
+      "concept_briefing": {
+        "pawn_breaks": ["d2-d4 (build the big centre, prepared by c3 and h3)", "a2-a4 (challenges Black's b5-pawn)", "d4-d5 later, to close the centre and gain space"],
+        "ideal_piece_squares": ["light-squared bishop: b3 then c2, aimed at the black king", "queen's knight: d2-f1-g3", "rook: e1 behind the e4-pawn"],
+        "good_trades": ["Trading Black's light-squared bishop if it lands on e6 or g4 and becomes annoying", "Swapping on d4 when it opens the e-file for your rook"],
+        "bad_trades": ["Giving up your Spanish bishop cheaply: it is your best attacking piece", "Trading on e5 early, which releases all the tension for free"],
+        "opponent_threats": ["A bishop pin on g4 against the f3-knight (that is why h3 matters)", "The a5-knight jump hitting the b3-bishop", "Central strikes with ...d5 or a capture on d4 if your centre is loose"],
+        "king_safety": "Castle short early. The h3 pawn move stops piece pins and gives the king an escape square later.",
+        "target_endgame": "Endgames where Black's queenside pawns (a6, b5) have become targets after a2-a4, or where your knight beats a passive black bishop."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Main position of the Closed Spanish. White to move.",
+          "fen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 w - - 1 9",
+          "side_to_move": "WHITE",
+          "origin_line": ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7", "Re1", "b5", "Bb3", "d6", "c3", "O-O"],
+          "best_move": "h3",
+          "note": "h3 takes the g4 square away from Black's bishop before White builds the centre with d4."
+        }
+      ]
+    },
+    {
+      "id": "briefing-italian-giuoco-piano",
+      "kind": "OPENING_BRIEFING",
+      "title": "Italian Game (Giuoco Piano, slow d3 lines) — White",
+      "opening_name": "Italian Game, Giuoco Pianissimo",
+      "eco_codes": ["C50", "C53", "C54"],
+      "player_side": "WHITE",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": [],
+      "concept_briefing": {
+        "pawn_breaks": ["d3-d4 (when your pieces are ready)", "b2-b4 and a2-a4 (queenside space)", "f2-f4 (rare, only with the king safe)"],
+        "ideal_piece_squares": ["light-squared bishop: b3 or c2 (out of reach of ...d5 and of a knight jump to a5)", "queen's knight: d2-f1-g3", "rook: e1"],
+        "good_trades": ["Offering the dark-squared bishop trade on e3 when it weakens Black's structure", "Exchanging on e6 if Black's recapture leaves a weak e-pawn"],
+        "bad_trades": ["Giving up the light-squared bishop for a knight without reason", "Trading on c5 when it repairs Black's pawns"],
+        "opponent_threats": ["...d5 central break while your bishop is still on c4", "A knight jump to a5 to trade off your light-squared bishop", "Bishop pins on g4 (prepare h3)"],
+        "king_safety": "Castle short. Keep the f-pawn and g-pawn at home until the knight reaches g3.",
+        "target_endgame": "Slow positions where your better-placed pieces and the d4 break give a small, lasting edge."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Slow Italian, White to move: begin the knight manoeuvre.",
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 2 7",
+          "side_to_move": "WHITE",
+          "origin_line": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6", "d3", "d6", "O-O", "O-O"],
+          "best_move": "Nbd2",
+          "line": ["Nbd2", "a6", "Bb3", "Ba7", "Re1", "h6", "Nf1"],
+          "note": "Nbd2, Bb3, Re1 and Nf1: the bishop leaves c4 before ...d5 can hit it, and the knight heads for g3."
+        }
+      ]
+    },
+    {
+      "id": "briefing-sicilian-najdorf",
+      "kind": "OPENING_BRIEFING",
+      "title": "Sicilian Najdorf (English Attack set-up) — Black",
+      "opening_name": "Sicilian Defence, Najdorf Variation",
+      "eco_codes": ["B90-B99"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": [],
+      "concept_briefing": {
+        "pawn_breaks": ["...d5 (the dream break: if it works, Black is fine)", "...b5-b4 (queenside attack, kicks the c3-knight)", "...h5 (stops White's g4 push)"],
+        "ideal_piece_squares": ["light-squared bishop: e6 (fights for d5)", "dark-squared bishop: e7", "knight: d7 then b6 or c5"],
+        "good_trades": ["Trading White's knight when it lands on d5", "Exchanging on e6 or d5 only when it does not leave a hole on d5"],
+        "bad_trades": ["Giving up the e6-bishop for a knight on d5 when White recaptures with the e-pawn and fixes d6", "Swapping the f6-knight that guards d5 and h7"],
+        "opponent_threats": ["A white knight landing on d5", "g2-g4-g5 kicking the f6-knight", "Castling long and storming with pawns"],
+        "king_safety": "Often castle short, but only after the centre is stable; with ...h5 you may keep the king in the centre a while.",
+        "target_endgame": "Endgames where ...d5 has been achieved; avoid endgames with a fixed d6-pawn and a white knight on d5."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "After the knight retreat to b3. Black to move: fight for d5.",
+          "fen": "rnbqkb1r/1p3ppp/p2p1n2/4p3/4P3/1NN1B3/PPP2PPP/R2QKB1R b KQkq - 1 7",
+          "side_to_move": "BLACK",
+          "origin_line": ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6", "Be3", "e5", "Nb3"],
+          "best_move": "Be6",
+          "line": ["Be6", "Qd2", "Be7"],
+          "note": "Be6 is the natural square: the bishop guards d5 and supports ...d5 later."
+        }
+      ]
+    },
+    {
+      "id": "briefing-accelerated-dragon-maroczy",
+      "kind": "OPENING_BRIEFING",
+      "title": "Accelerated Dragon vs Maroczy Bind — Black",
+      "opening_name": "Sicilian Defence, Accelerated Dragon, Maroczy Bind",
+      "eco_codes": ["B36-B38"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": ["structure-maroczy"],
+      "concept_briefing": {
+        "pawn_breaks": ["...b5 (hits c4)", "...f5 (hits e4)", "...a5 to fix White's queenside"],
+        "ideal_piece_squares": ["dark-squared bishop: g7 on the long diagonal", "light-squared bishop: c6 after trading on d4", "knight: d7 then c5"],
+        "good_trades": ["Trading knights on d4 (you are cramped: trades help you)", "Exchanging dark-squared bishops on d4 when the queen recaptures awkwardly"],
+        "bad_trades": ["Giving up the g7-bishop for a knight", "Allowing White to trade your active pieces while keeping the bind"],
+        "opponent_threats": ["A white knight on d5", "f2-f4-f5 kingside expansion", "c4-c5 breaking open your d6-pawn"],
+        "king_safety": "Castle short behind the fianchetto; keep the g7-bishop at home as the king's guard.",
+        "target_endgame": "Minor-piece endgames where White's c4 and e4 pawns have become fixed targets on light squares."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: trade the strong d4-knight.",
+          "fen": "r1bq1rk1/pp2ppbp/2np1np1/8/2PNP3/2N1B3/PP2BPPP/R2Q1RK1 b - - 1 9",
+          "side_to_move": "BLACK",
+          "origin_line": ["e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "g6", "c4", "Bg7", "Be3", "Nf6", "Nc3", "O-O", "Be2", "d6", "O-O"],
+          "best_move": "Nxd4",
+          "line": ["Nxd4", "Bxd4", "Bd7"],
+          "note": "Nxd4 trades White's best piece; then the bishop goes to d7 and c6 to press on e4."
+        }
+      ]
+    },
+    {
+      "id": "briefing-french-advance",
+      "kind": "OPENING_BRIEFING",
+      "title": "French Defence, Advance Variation — Black",
+      "opening_name": "French Defence, Advance Variation",
+      "eco_codes": ["C02"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the engine-verified move shown is claimed as good.",
+      "structure_links": ["structure-french-advance"],
+      "concept_briefing": {
+        "pawn_breaks": ["...c5 (attack the base d4)", "...f6 (attack the head e5)", "...c4 only when it gains something on the queenside"],
+        "ideal_piece_squares": ["queen: b6 (hits d4 and b2)", "knights: c6 and f5", "light-squared bishop: d7, later b5 to trade"],
+        "good_trades": ["Trading your light-squared bishop for White's light-squared bishop", "Exchanging on d4 when White must recapture with a piece"],
+        "bad_trades": ["Trading your dark-squared bishop: it guards the holes on d6 and f6", "Releasing the pressure on d4 for nothing"],
+        "opponent_threats": ["A kingside attack with the bishop on d3 and the queen coming to g4 or h5", "b2-b4 against a pawn on c4", "Knight landing on d6 or f6 if those squares weaken"],
+        "king_safety": "Your king is safest after ...f6 has freed the position or on the queenside in sharp lines; do not castle short into a ready attack.",
+        "target_endgame": "Endgames where d4 has fallen or White's e5-pawn has become a target after ...f6."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: add pressure to d4.",
+          "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5",
+          "side_to_move": "BLACK",
+          "origin_line": ["e4", "e6", "d4", "d5", "e5", "c5", "c3", "Nc6", "Nf3"],
+          "best_move": "Qb6",
+          "accepted_moves": ["Bd7"],
+          "note": "Qb6 hits d4 a third time and also eyes b2. Bd7 is a calm alternative of similar value."
+        }
+      ]
+    },
+    {
+      "id": "briefing-caro-kann-classical",
+      "kind": "OPENING_BRIEFING",
+      "title": "Caro-Kann Defence, Classical Variation — Black",
+      "opening_name": "Caro-Kann Defence, Classical Variation",
+      "eco_codes": ["B18", "B19"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the engine-verified move shown is claimed as good.",
+      "structure_links": ["structure-caro-slav"],
+      "concept_briefing": {
+        "pawn_breaks": ["...c5 (main freeing break)", "...e5 (second freeing break)"],
+        "ideal_piece_squares": ["queen: c7", "knights: d7 and f6", "dark-squared bishop: e7 or d6"],
+        "good_trades": ["Trading White's knights from e4 and e5", "The light-squared bishop trade on d3 (White's best attacker leaves)"],
+        "bad_trades": ["Giving up the f6-knight when it opens lines to your king", "Letting White trade into a position with a strong knight on e5 against your bishop"],
+        "opponent_threats": ["Castling long and pushing g4-g5 against your king", "A knight sacrifice on e6 or f7 if your pieces get uncoordinated", "d4-d5 to open the centre"],
+        "king_safety": "Often castle long when White's h-pawn is far advanced; short castling is fine when the kingside is calm.",
+        "target_endgame": "Solid endgames where your pawn structure is better and White's advanced h5-pawn becomes weak."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move after the bishop trade on d3.",
+          "fen": "r2qkbnr/pp1nppp1/2p4p/7P/3P4/3Q1NN1/PPP2PP1/R1B1K2R b KQkq - 0 10",
+          "side_to_move": "BLACK",
+          "origin_line": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6", "h4", "h6", "Nf3", "Nd7", "h5", "Bh7", "Bd3", "Bxd3", "Qxd3"],
+          "best_move": "e6",
+          "accepted_moves": ["Ngf6"],
+          "note": "e6 opens the way for the dark-squared bishop and builds the solid c6-e6 wall."
+        }
+      ]
+    },
+    {
+      "id": "briefing-qgd-exchange",
+      "kind": "OPENING_BRIEFING",
+      "title": "Queen's Gambit Declined, Exchange Variation — White",
+      "opening_name": "Queen's Gambit Declined, Exchange Variation",
+      "eco_codes": ["D35", "D36"],
+      "player_side": "WHITE",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the engine-verified move shown is claimed as good.",
+      "structure_links": ["structure-carlsbad"],
+      "concept_briefing": {
+        "pawn_breaks": ["b2-b4-b5 (minority attack)", "e3-e4 (central break with f3 support)"],
+        "ideal_piece_squares": ["dark-squared bishop: g5 (pins the f6-knight)", "light-squared bishop: d3", "rook: b1 for the minority attack"],
+        "good_trades": ["Trading dark-squared bishops to make e5 a stronger square", "Swapping on c6 after b5 to leave Black a weak pawn"],
+        "bad_trades": ["Allowing Black's light-squared bishop to trade itself for yours on f5", "Trading knights on e4 without a plan"],
+        "opponent_threats": ["The light-squared bishop coming to f5 to swap off your best bishop", "A knight jump to e4 to trade pieces", "A kingside attack with the knight coming to g6"],
+        "king_safety": "Castle short in minority-attack lines; castling long is a sharper option.",
+        "target_endgame": "Endgames where Black has a weak c6 or d5 pawn after the minority attack."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "White to move after the exchange on d5.",
+          "fen": "rnbqkb1r/ppp2ppp/5n2/3p4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 5",
+          "side_to_move": "WHITE",
+          "origin_line": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "cxd5", "exd5"],
+          "best_move": "Bg5",
+          "note": "Bg5 develops with a pin on the f6-knight before Black can free the light-squared bishop."
+        }
+      ]
+    },
+    {
+      "id": "briefing-slav-main-line",
+      "kind": "OPENING_BRIEFING",
+      "title": "Slav Defence, Main Line with 4...dxc4 — Black",
+      "opening_name": "Slav Defence, Czech Variation",
+      "eco_codes": ["D17", "D18"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": ["structure-caro-slav"],
+      "concept_briefing": {
+        "pawn_breaks": ["...c5 (frees the queenside)", "...e5 (central break)"],
+        "ideal_piece_squares": ["light-squared bishop: f5 (developed before ...e6)", "dark-squared bishop: b4 (pins the c3-knight)", "queen's knight: d7"],
+        "good_trades": ["Trading your b4-bishop for the c3-knight when it hurts White's structure", "Exchanging White's knight when it reaches e5"],
+        "bad_trades": ["Letting White trade your f5-bishop with a knight from h4 for free", "Giving up the centre with an early ...c5 before castling"],
+        "opponent_threats": ["Knight to h4 to chase or trade your f5-bishop", "e3-e4 to gain the centre with tempo", "Queen to e2 and e4 push"],
+        "king_safety": "Castle short promptly; the position is solid once the king is tucked away.",
+        "target_endgame": "Endgames where your queenside majority (after ...c5) or better structure counts."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: tuck the king away first.",
+          "fen": "rn1qk2r/pp3ppp/2p1pn2/5b2/PbBP4/2N1PN2/1P3PPP/R1BQ1RK1 b kq - 2 8",
+          "side_to_move": "BLACK",
+          "origin_line": ["d4", "d5", "c4", "c6", "Nf3", "Nf6", "Nc3", "dxc4", "a4", "Bf5", "e3", "e6", "Bxc4", "Bb4", "O-O"],
+          "best_move": "O-O",
+          "line": ["O-O", "Nh4", "Nbd7"],
+          "note": "O-O first, then Nbd7. If White chases the f5-bishop with Nh4, Black calmly finishes development."
+        }
+      ]
+    },
+    {
+      "id": "briefing-kings-indian-classical",
+      "kind": "OPENING_BRIEFING",
+      "title": "King's Indian Defence, Classical (Mar del Plata) — Black",
+      "opening_name": "King's Indian Defence, Classical Variation",
+      "eco_codes": ["E97", "E98", "E99"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": ["structure-kid-closed"],
+      "concept_briefing": {
+        "pawn_breaks": ["...f5 (main break)", "...f4 and ...g5-g4 (kingside pawn storm)", "...c6 (rarely, to challenge d5)"],
+        "ideal_piece_squares": ["knights: e8 or d7 (to free the f-pawn), later g6 and f6", "dark-squared bishop: g7 or f6", "rook: f7 or f6 for the attack"],
+        "good_trades": ["Trading White's dark-squared bishop", "Exchanging on e4 only when it opens the f-file for your rooks"],
+        "bad_trades": ["Giving up your light-squared bishop: you need it for the kingside attack", "Opening the queenside yourself"],
+        "opponent_threats": ["c4-c5 opening the c-file", "A knight landing on c4 or b5 hitting d6 and c7", "f2-f3 and g2-g4 to block your attack"],
+        "king_safety": "Your king is behind the g7-bishop; keep it there and attack — passive defence loses this race.",
+        "target_endgame": "Few endgames arise; if they do, a good dark-squared bishop and the e5 square favour Black."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: clear the way for the f-pawn.",
+          "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 2 9",
+          "side_to_move": "BLACK",
+          "origin_line": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5", "O-O", "Nc6", "d5", "Ne7", "Ne1"],
+          "best_move": "Ne8",
+          "accepted_moves": ["Nd7"],
+          "line": ["Ne8", "f3", "f5"],
+          "note": "Ne8 (or Nd7) steps out of the way so the f-pawn can advance with f5."
+        }
+      ]
+    },
+    {
+      "id": "briefing-nimzo-indian-rubinstein",
+      "kind": "OPENING_BRIEFING",
+      "title": "Nimzo-Indian Defence, Rubinstein (4.e3) — Black",
+      "opening_name": "Nimzo-Indian Defence, Rubinstein Variation",
+      "eco_codes": ["E50-E59"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": ["structure-iqp"],
+      "concept_briefing": {
+        "pawn_breaks": ["...c5 and ...dxc4 (often leaves White with an isolated d-pawn)", "...e5 (in lines where White keeps the centre closed)"],
+        "ideal_piece_squares": ["dark-squared bishop: b4 (pins the c3-knight)", "knights: c6 and f6", "light-squared bishop: b7 or d7"],
+        "good_trades": ["Taking on c3 when it gives White doubled c-pawns", "Trading pieces against an isolated d-pawn"],
+        "bad_trades": ["Giving up the b4-bishop when White's doubled pawns would not be weak", "Exchanging your f6-knight, the guard of your king and of d5"],
+        "opponent_threats": ["A kingside attack with the bishop on d3 and a knight on e5 (IQP positions)", "The d4-d5 break", "Gaining the bishop pair for free"],
+        "king_safety": "Castle short early; it is the base of all main lines.",
+        "target_endgame": "Endgames against White's isolated d-pawn or doubled c-pawns."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: release the central tension.",
+          "fen": "rnbq1rk1/pp3ppp/4pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 1 7",
+          "side_to_move": "BLACK",
+          "origin_line": ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "e3", "O-O", "Bd3", "d5", "Nf3", "c5", "O-O"],
+          "best_move": "dxc4",
+          "line": ["dxc4", "Bxc4", "cxd4", "exd4"],
+          "note": "dxc4 and cxd4 leave White with an isolated d-pawn — see the IQP playbook for what comes next."
+        }
+      ]
+    },
+    {
+      "id": "briefing-modern-benoni",
+      "kind": "OPENING_BRIEFING",
+      "title": "Modern Benoni, Classical — Black",
+      "opening_name": "Modern Benoni, Classical Variation",
+      "eco_codes": ["A70-A79"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": ["structure-benoni"],
+      "concept_briefing": {
+        "pawn_breaks": ["...b5 (queenside majority)", "...f5 (occasionally, against e4)"],
+        "ideal_piece_squares": ["dark-squared bishop: g7", "knight: e5", "rook: e8 on the half-open e-file"],
+        "good_trades": ["Trading your light-squared bishop for White's f3-knight (it controls e5)", "Swapping White's knight that reaches c4"],
+        "bad_trades": ["Giving up the g7-bishop", "Trading the knight on e5 if White's e-pawn then advances"],
+        "opponent_threats": ["e4-e5 break", "f2-f4 to support e5", "A knight on c4 attacking d6"],
+        "king_safety": "Castle short behind the fianchetto; the g7-bishop protects the dark squares around the king.",
+        "target_endgame": "Endgames where your queenside majority produces a passed pawn."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: deal with the knight that controls e5.",
+          "fen": "rnbqk2r/pp3pbp/3p1np1/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 3 8",
+          "side_to_move": "BLACK",
+          "origin_line": ["d4", "Nf6", "c4", "c5", "d5", "e6", "Nc3", "exd5", "cxd5", "d6", "e4", "g6", "Nf3", "Bg7", "Be2"],
+          "best_move": "Bg4",
+          "line": ["Bg4", "Bf4", "Bxf3", "Bxf3"],
+          "note": "Bg4 and Bxf3 remove the f3-knight, White's best guard of e5."
+        }
+      ]
+    },
+    {
+      "id": "briefing-dutch-stonewall",
+      "kind": "OPENING_BRIEFING",
+      "title": "Dutch Defence, Stonewall — Black",
+      "opening_name": "Dutch Defence, Stonewall Variation",
+      "eco_codes": ["A90"],
+      "player_side": "BLACK",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Original prose; only the short engine-verified line shown is claimed as good.",
+      "structure_links": ["structure-stonewall"],
+      "concept_briefing": {
+        "pawn_breaks": ["...g5-g4 (kingside attack)", "...c5 or ...e5 (rare, to free the position)"],
+        "ideal_piece_squares": ["knight: e4", "queen: e7 or e8 then h5", "light-squared bishop: b7 after ...b6"],
+        "good_trades": ["Trading White's knight when it reaches e5", "Keeping your dark-squared bishop by avoiding White's Ba3 trade where possible"],
+        "bad_trades": ["Exchanging dark-squared bishops (it makes e5 a permanent hole)", "Trading your e4-knight with nothing to follow"],
+        "opponent_threats": ["A white knight on e5", "Bishop to a3 to swap off your good bishop", "Opening the c-file by exchanging on d5"],
+        "king_safety": "Castle short; the f5-pawn shields the king, but watch the long light diagonal.",
+        "target_endgame": "Avoid endgames with a bad light-squared bishop against a knight on e5; aim for ones where your e4-knight dominates."
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "caption": "Black to move: finish development.",
+          "fen": "rnbqk2r/pp4pp/2pbpn2/3p1p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 b kq - 0 7",
+          "side_to_move": "BLACK",
+          "origin_line": ["d4", "f5", "g3", "Nf6", "Bg2", "e6", "Nf3", "d5", "O-O", "Bd6", "c4", "c6", "b3"],
+          "best_move": "O-O",
+          "line": ["O-O", "Ba3", "b6"],
+          "note": "O-O first. If White offers the bishop trade with Ba3, Black continues with b6 to bring out the light-squared bishop."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "ps-french-support-c4",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "French: support the advanced pawn",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. White's b3 attacks the c4-pawn. How do you keep your queenside chain?",
+      "explanation": "Black's c4-pawn is under attack from b3. b5 supports it with another pawn and keeps the queenside closed, where Black has more space. Taking on b3 instead would release the tension and give up the chain.",
+      "structure_tag": "FRENCH_ADVANCE",
+      "eco_code": "C02",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b1kb1r/ppq2ppp/2n1p2n/3pP3/2pP4/PPP2N2/3N1PPP/1RBQKB1R b Kkq - 0 9",
+          "side_to_move": "BLACK",
+          "best_move": "b5"
+        }
+      ]
+    },
+    {
+      "id": "ps-kid-f5-break",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "King's Indian: the f5 break",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "Black to move. The centre is locked. Where should Black play?",
+      "explanation": "With the centre closed, Black's play is on the kingside, and f5 is the key break: it attacks White's e4-pawn and prepares to push on with f4 and g5. Exchanging on b4 first is also fine, but Black must not forget the kingside.",
+      "structure_tag": "KID_CLOSED",
+      "eco_code": "E99",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bqnrk1/1pp1npbp/3p2p1/p2Pp3/1PP1P3/P1N2N2/4BPPP/1RBQ1RK1 b - - 0 11",
+          "side_to_move": "BLACK",
+          "best_move": "f5",
+          "accepted_moves": [
+            "axb4"
+          ],
+          "origin_line": [
+            "d4",
+            "Nf6",
+            "c4",
+            "g6",
+            "Nc3",
+            "Bg7",
+            "e4",
+            "d6",
+            "Nf3",
+            "O-O",
+            "Be2",
+            "e5",
+            "O-O",
+            "Nc6",
+            "d5",
+            "Ne7",
+            "a3",
+            "a5",
+            "Rb1",
+            "Ne8",
+            "b4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-carlsbad-b4",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Carlsbad: start the minority attack",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. The rook is on b1. What was it waiting for?",
+      "explanation": "The rook on b1 supports b4, the first step of the minority attack: two queenside pawns against three, aiming for b5 to swap on c6 and leave Black with a weak pawn.",
+      "structure_tag": "CARLSBAD",
+      "eco_code": "D36",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bqr1k1/pp2bppp/2p2nn1/3p2B1/3P4/2NBPN2/PPQ2PPP/1R3RK1 w - - 11 12",
+          "side_to_move": "WHITE",
+          "best_move": "b4",
+          "origin_line": [
+            "d4",
+            "d5",
+            "c4",
+            "e6",
+            "Nc3",
+            "Nf6",
+            "cxd5",
+            "exd5",
+            "Bg5",
+            "c6",
+            "e3",
+            "Be7",
+            "Bd3",
+            "Nbd7",
+            "Qc2",
+            "O-O",
+            "Nf3",
+            "Re8",
+            "O-O",
+            "Nf8",
+            "Rab1",
+            "Ng6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-central-pawn-fork",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "A central break that forks",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. The h3-pawn is attacking your knight. Is there something better than retreating?",
+      "explanation": "e4 is a pawn fork: it attacks the bishop on d3 and the knight on f3 at the same time. Black lets White take the g4-knight: after hxg4 Bxg3 the e4-pawn still attacks both the d3-bishop and the f3-knight, so Black wins the material back with a good position.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/pp3ppp/2nb4/3pp3/3P2n1/2PB1NBP/PP1NQPP1/R3K2R b KQ - 0 11",
+          "side_to_move": "BLACK",
+          "best_move": "e4",
+          "line": [
+            "e4",
+            "hxg4",
+            "Bxg3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-scheveningen-e5",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Scheveningen: gain space with ...e5",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "Black to move. White's bishop has just recaptured on d4. Which pawn move hits it?",
+      "explanation": "e5 attacks the d4-bishop and gains central space. After the bishop retreats, Black can take on f4 and use the e5 square. Passive moves let White build up the kingside attack undisturbed.",
+      "structure_tag": "SCHEVENINGEN",
+      "eco_code": "B85",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b1r1k1/1pq1bppp/p2ppn2/8/P2BPP2/2N5/1PP1B1PP/R3QR1K b - - 0 13",
+          "side_to_move": "BLACK",
+          "best_move": "e5",
+          "origin_line": [
+            "e4",
+            "c5",
+            "Nf3",
+            "d6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "Be2",
+            "Be7",
+            "O-O",
+            "O-O",
+            "f4",
+            "Nc6",
+            "Be3",
+            "a6",
+            "a4",
+            "Qc7",
+            "Kh1",
+            "Re8",
+            "Qe1",
+            "Nxd4",
+            "Bxd4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-caro-c5",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Caro-Kann: the freeing c5 break",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "Black to move. You have a solid but cramped position. How do you free it?",
+      "explanation": "c5 is Black's main freeing break in this structure: it challenges White's d4-pawn and opens lines for Black's pieces. Waiting passively lets White build a kingside attack with the g-pawn.",
+      "structure_tag": "CARO_SLAV",
+      "eco_code": "B19",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q1rk1/pp1nbpp1/2p1pn1p/7P/3PN3/3Q1N2/PPPB1PP1/1K1R3R b - - 7 14",
+          "side_to_move": "BLACK",
+          "best_move": "c5",
+          "origin_line": [
+            "e4",
+            "c6",
+            "d4",
+            "d5",
+            "Nc3",
+            "dxe4",
+            "Nxe4",
+            "Bf5",
+            "Ng3",
+            "Bg6",
+            "h4",
+            "h6",
+            "Nf3",
+            "Nd7",
+            "h5",
+            "Bh7",
+            "Bd3",
+            "Bxd3",
+            "Qxd3",
+            "e6",
+            "Bd2",
+            "Ngf6",
+            "O-O-O",
+            "Be7",
+            "Kb1",
+            "O-O",
+            "Ne4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-spanish-close-centre",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Spanish: close the centre with gain of time",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. There is tension between your d4-pawn and Black's e5-pawn. Should you keep it, release it or close it?",
+      "explanation": "d5 closes the centre and attacks the c6-knight, which must retreat (usually to b8 or a5). White gains space, and with the centre locked White can plan a kingside attack while the knight needs time to come back.",
+      "structure_tag": "CLOSED_SPANISH",
+      "eco_code": "C99",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r4rk1/2qbbppp/p1np1n2/1p2p3/3PP3/P4N1P/1PBN1PP1/R1BQR1K1 w - - 1 15",
+          "side_to_move": "WHITE",
+          "best_move": "d5",
+          "origin_line": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Na5",
+            "Bc2",
+            "c5",
+            "d4",
+            "Qc7",
+            "Nbd2",
+            "cxd4",
+            "cxd4",
+            "Nc6",
+            "a3",
+            "Bd7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ps-kid-f3-hold-e4",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "King's Indian: keep the kingside closed",
+      "pillar": "PAWN_STRUCTURE",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position reached by a standard opening move order (no game attribution); original prose.",
+      "prompt": "White to move. Black has played ...f5. How do you meet it?",
+      "explanation": "f3 supports the e4-pawn so that the centre and kingside stay closed, and Black's attack has fewer open lines. The queenside break c5 is White's other main idea and is also playable.",
+      "structure_tag": "KID_CLOSED",
+      "eco_code": "E99",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bqnrk1/2p1n1bp/1p1p2p1/p2Ppp2/1PP1P3/P1N5/3NBPPP/1RBQ1RK1 w - - 0 13",
+          "side_to_move": "WHITE",
+          "best_move": "f3",
+          "accepted_moves": [
+            "c5"
+          ],
+          "origin_line": [
+            "d4",
+            "Nf6",
+            "c4",
+            "g6",
+            "Nc3",
+            "Bg7",
+            "e4",
+            "d6",
+            "Nf3",
+            "O-O",
+            "Be2",
+            "e5",
+            "O-O",
+            "Nc6",
+            "d5",
+            "Ne7",
+            "a3",
+            "a5",
+            "Rb1",
+            "Ne8",
+            "b4",
+            "f5",
+            "Nd2",
+            "b6"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -152,6 +152,18 @@ export class LichessGamesSync {
     return out;
   }
 
+  /**
+   * Ingests one Lichess game JSON (e.g. a line staged by the background WorkManager job). Idempotent on the Lichess
+   * game id. Ongoing games and non-standard variants are never imported (Invariant 5). Returns the new game id or null.
+   */
+  async ingestGameJson(json: string | LichessGameJson): Promise<string | null> {
+    const g = typeof json === 'string' ? (JSON.parse(json) as LichessGameJson) : json;
+    if (ONGOING_STATUSES.has(g.status) || !FINISHED_STATUSES.has(g.status)) return null;
+    if (g.variant && g.variant !== 'standard' && g.variant !== 'fromPosition') return null;
+    const { username } = await this.link();
+    return this.importLichessGame(g, username);
+  }
+
   private async importLichessGame(g: LichessGameJson, username: string): Promise<string | null> {
     const me = username.toLowerCase();
     const isWhite = g.players.white.user?.id?.toLowerCase() === me || g.players.white.user?.name?.toLowerCase() === me;

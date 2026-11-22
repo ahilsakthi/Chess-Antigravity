@@ -6,32 +6,16 @@ import { parseFen, makeFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
 import { opposite } from 'chessops/util';
 import type { AnalysisProvider, AutopsyInput, AutopsyOutput, CoachPort } from '../shared/ports';
-import type { AnalysisResult, BoardArrow, CoachingFactSheet, MistakeTier, PvLine } from '../shared/types';
+import type { AnalysisResult, BoardArrow, CoachingFactSheet, PvLine } from '../shared/types';
 import type { Db, IdSource } from '../shared/platform';
 import { cryptoIds } from '../shared/platform';
 import { detectPhase, extractFeatures, positionFromFen, uciLineToSan, uciToMove } from '../domain/featureExtractor';
 import { persistTemplateEvents, renderAutopsy, type TemplateLibrary } from '../domain/coachTemplates';
+import { CP_CLAMP, lineCp, tierForDeltaW, winProb } from '../domain/complexityIndex';
 
-// ---------------------------------------------------------------- local maths (BRD §3.1)
-// TODO(consolidate): ENGINE owns app/src/domain/complexityIndex.ts (WinProb / ClassifyMove). These private
-// copies exist only because that module was written in parallel; switch to it at integration.
-const CLAMP = 1000;
-function winProb(cp: number): number {
-  const c = Math.max(-CLAMP, Math.min(CLAMP, cp));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
-}
-/** Line score in centipawns from the side to move; mate in n → ±1000. */
-function lineCp(l: PvLine): number {
-  if (l.mate !== null) return l.mate > 0 ? CLAMP : -CLAMP;
-  return Math.max(-CLAMP, Math.min(CLAMP, l.cp ?? 0));
-}
-function tierOf(deltaW: number): MistakeTier {
-  if (deltaW >= 22) return 'BLUNDER';
-  if (deltaW >= 12) return 'MISTAKE';
-  if (deltaW >= 7) return 'INACCURACY';
-  if (deltaW >= 3) return 'GOOD';
-  return 'BEST';
-}
+// ---------------------------------------------------------------- maths (BRD §3.1) — single source: domain/complexityIndex.ts
+const CLAMP = CP_CLAMP;
+const tierOf = tierForDeltaW;
 export const NEAR_EQUAL_PCT = 3.0;
 /** Threat from the null-move probe is reported only if the free move gains the opponent >= this many W points. */
 export const THREAT_MIN_GAIN_PCT = 7.0;
@@ -204,5 +188,5 @@ export class CoachService implements CoachPort {
   }
 }
 
-/** Exposed for tests and for later consolidation with ENGINE's complexityIndex. */
+/** Re-exported from domain/complexityIndex (kept for existing importers). */
 export const _math = { winProb, lineCp, tierOf };

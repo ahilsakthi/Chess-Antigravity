@@ -125,8 +125,19 @@ export class BackupService {
     this.audit = new AuditLogRepo(deps.db);
   }
 
-  /** Whole-database backup. Throws TOKEN_IN_DATABASE if the Lichess token appears anywhere in the file. */
+  /**
+   * Whole-database backup. Throws TOKEN_IN_DATABASE if the Lichess token appears anywhere in the file, and
+   * ACTIVE_GAME_IN_PROGRESS while a game is ACTIVE: a mid-game backup restored later would be a takeback
+   * (Invariant 2), so the only way to get a backup is to finish or resign first.
+   */
   async exportBackup(): Promise<BackupFile> {
+    const active = await this.db.get<{ id: string }>("SELECT id FROM games WHERE status = 'ACTIVE'");
+    if (active) {
+      try {
+        await this.audit.insert(this.ids.newId(), 'BACKUP_EXPORT_REJECTED', { reason: 'ACTIVE_GAME_IN_PROGRESS', gameId: active.id }, this.time.nowIso());
+      } catch { /* never mask the real error */ }
+      throw new BackupError('ACTIVE_GAME_IN_PROGRESS', 'Finish or resign the game first: backups are not allowed while a game is in progress');
+    }
     const token = await this.secretStore.get(LICHESS_TOKEN_KEY);
     if (token) {
       const hits = await tablesContaining(this.db, token);

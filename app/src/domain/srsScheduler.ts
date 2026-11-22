@@ -9,6 +9,7 @@
 //   srs_next_review_at / last_reviewed_at = due / last review.
 // Wrong answer (BRD §3.6): FSRS "Again" updates stability/difficulty, then lapses+1, interval forced to 1 day,
 // and the card is re-queued in the same session. There is no undo path.
+import { winProb } from './complexityIndex';
 import { Chess, normalizeMove, type Position } from 'chessops/chess';
 import { makeFen, parseFen } from 'chessops/fen';
 import { makeSan, parseSan } from 'chessops/san';
@@ -102,11 +103,8 @@ export function mainlinePlies(game: Game<PgnNodeData>): PgnPly[] {
   return out;
 }
 
-/** Lichess win-probability model, BRD §3.1 (cp from the mover's perspective, clamped to ±1000). */
-export function winProb(cp: number): number {
-  const c = Math.max(-1000, Math.min(1000, cp));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
-}
+/** Lichess win-probability model, BRD §3.1 — single source: domain/complexityIndex.ts (re-exported). */
+export { winProb } from './complexityIndex';
 
 // =================================================================== repertoire CRUD
 export type Coverage = 'WHITE_ALL' | 'BLACK_VS_E4' | 'BLACK_VS_D4_C4_NF3';

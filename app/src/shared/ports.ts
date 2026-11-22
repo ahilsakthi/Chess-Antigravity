@@ -29,6 +29,11 @@ export interface MoveRequest {
 export interface MoveDecision { uci: string; impl: EngineImpl; analysis?: AnalysisResult; }
 export interface EngineMoveProvider { chooseMove(req: MoveRequest): Promise<MoveDecision>; }
 
+/** Optional on-device Lc0 (Maia weights for human-like Sparring, standard net for Boa). Implemented by ANDROID. */
+export interface Lc0Port {
+  chooseMove(fen: string, opts: { style: 'MAIA' | 'BOA'; targetElo?: number; limits: SearchLimits }): Promise<string>;
+}
+
 /** Generic analysis service (post-game, coaching). Implemented by ENGINE (engineBridge). */
 export interface AnalysisProvider { analyse(fen: string, limits: SearchLimits): Promise<AnalysisResult>; }
 

@@ -1,0 +1,262 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "om-block-the-battery",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Stop the mate on h7",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1300,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. White threatens something terrible. Find the only defence.",
+      "explanation": "White's queen on e4 and bishop on d3 line up against h7 and threaten Qxh7#. The pawn move g6 blocks the line. Other tries fail: after Re8 White still takes on h7 with check, and h5 allows Qh7# at once.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "2rq1rk1/pp1b1ppp/2n1pb2/3n4/3PQ3/2NB1N2/PP1B1PPP/R3R1K1 b - - 11 13",
+          "side_to_move": "BLACK",
+          "best_move": "g6",
+          "wrong_moves": [
+            "Re8",
+            "h5"
+          ],
+          "alternatives": [
+            [
+              "Re8",
+              "Qxh7+"
+            ],
+            [
+              "h5",
+              "Qh7#"
+            ]
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-pin-the-queen",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Pin the queen to the king",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1600,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Slow moves lose. Find the move that changes everything.",
+      "explanation": "Bb3 pins the black queen on e6 to the king on g8 along the diagonal. The queen cannot step away, so Black's best is to give it up for the bishop with Qxb3, and Qxb3+ leaves White a queen for a rook. A slow move like f4 lets Black hit back with Rxe5.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4b1k1/7p/4qpp1/p3P1r1/1p4P1/4Q2P/P4P1K/3B4 w - - 0 34",
+          "side_to_move": "WHITE",
+          "best_move": "Bb3",
+          "line": [
+            "Bb3",
+            "Qxb3",
+            "Qxb3+"
+          ],
+          "wrong_moves": [
+            "f4"
+          ],
+          "alternatives": [
+            [
+              "f4",
+              "Rxe5"
+            ]
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-guard-g2",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Defend g2",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1300,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Black threatens mate in one. Find the only defence.",
+      "explanation": "Black threatens Qxg2#: the queen on g3 and the rook on e2 both hit g2. Rg1 adds a defender. Desperate checks do not help: Qh8+ is met by Kxh8 and Qh7+ by Nxh7, and the mate threat is still there.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "5nk1/1p3p2/p6Q/5P2/P1pP4/2P3qP/4r1P1/5R1K w - - 3 32",
+          "side_to_move": "WHITE",
+          "best_move": "Rg1",
+          "wrong_moves": [
+            "Qh8+",
+            "Qh7+"
+          ],
+          "alternatives": [
+            [
+              "Qh8+",
+              "Kxh8"
+            ],
+            [
+              "Qh7+",
+              "Nxh7"
+            ],
+            [
+              "d5",
+              "Qxg2#"
+            ]
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-desperado-fork",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "The attacked knight strikes first",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. The knight on h4 is attacked by a pawn. Retreating is not the best answer.",
+      "explanation": "Nxg6+ takes a pawn with check and forks the king on h8 and the rook on f8. After Kh7 the knight takes the rook with Nxf8+. A piece that is attacked anyway should try to do damage before it goes.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rnk/6b1/3p2p1/PRpP1pp1/P1P1p2N/6P1/3BBP1P/3QR1K1 w - - 0 22",
+          "side_to_move": "WHITE",
+          "best_move": "Nxg6+",
+          "line": [
+            "Nxg6+",
+            "Kh7",
+            "Nxf8+"
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-trade-the-queens",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Trade queens before the fork",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Your queen is attacked and Black has a knight jump in mind. What now?",
+      "explanation": "Black's knight on b4 is eyeing c2, where it would fork the king and the a1-rook. Qxe7 trades queens at once, so White keeps everything together and can deal with the knight next. Moving the queen away instead loses: after Qh3 Black plays exf4+, opening a discovered check from the e7-queen.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r4rk1/p2Qq1p1/2p4p/n1b1p3/1n3P2/8/PPPB2PP/RN2KB1R w KQ - 0 19",
+          "side_to_move": "WHITE",
+          "best_move": "Qxe7",
+          "line": [
+            "Qxe7",
+            "Bxe7"
+          ],
+          "wrong_moves": [
+            "Qh3"
+          ],
+          "alternatives": [
+            [
+              "Qh3",
+              "exf4+"
+            ]
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-guard-f2",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Guard f2",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1400,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "White to move. Black's queen and bishop aim at one square. Find the only good defence.",
+      "explanation": "Black threatens Qf2#: the queen on d4 and the bishop on c5 both hit f2, and only the king defends it. Rf1 brings the rook over to guard f2. Moves like Ng4 ignore the threat and lose heavily, and a random move such as a3 allows Qf2# at once.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b1k2r/p4pp1/2p2n1p/n1b1N3/3qpP2/8/PPPPB1PP/RNBQK2R w KQkq - 1 12",
+          "side_to_move": "WHITE",
+          "best_move": "Rf1",
+          "wrong_moves": [
+            "Ng4"
+          ],
+          "alternatives": [
+            [
+              "a3",
+              "Qf2#"
+            ]
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-queen-escape",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Find the queen's safe square",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1500,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. The queen is attacked by a pawn. Where does it go?",
+      "explanation": "The b4-pawn attacks the queen. Several retreats run into White's pieces — b6, for example, is covered by the d5-knight. Qa7 is the safe square, and from there the queen still eyes f2. Trying to win something back with axb4 or Bxd5 just loses the queen.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4rrk1/1p3pbp/2bp1pp1/p1qN4/1PP1P3/P5P1/2Q2P1P/R2R1BK1 b - - 0 20",
+          "side_to_move": "BLACK",
+          "best_move": "Qa7",
+          "wrong_moves": [
+            "axb4",
+            "Bxd5"
+          ],
+          "only_move": true
+        }
+      ]
+    },
+    {
+      "id": "om-check-and-trap",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Check the king into a net",
+      "pillar": "ONLY_MOVE_GAUNTLET",
+      "difficulty_rating": 1800,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "prompt": "Black to move. The white king is short of squares. Find the winning check.",
+      "explanation": "Bc4+ forces the king to move; in the main line it goes to e1, and Re2+ keeps it trapped between the rook and the queen. Blocking the first check with Qe2 does not help either: Bxe2+ wins the queen.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "6k1/pp3ppp/4p3/1P1b4/P2P3P/4QP2/1qr3P1/3R1K1R b - - 0 25",
+          "side_to_move": "BLACK",
+          "best_move": "Bc4+",
+          "line": [
+            "Bc4+",
+            "Ke1",
+            "Re2+"
+          ],
+          "alternatives": [
+            [
+              "Bc4+",
+              "Qe2",
+              "Bxe2+"
+            ]
+          ],
+          "only_move": true
+        }
+      ]
+    }
+  ]
+}

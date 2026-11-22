@@ -5,7 +5,7 @@ import type {
   AutopsyOutput, ClaimableDraw, AutomaticEnd,
 } from '../shared/ports';
 import type {
-  BoardArrow, ClockState, Color, DeviceBudgets, EngineImpl, EngineProfile, GameMode, MistakeTier, Phase, PvLine,
+  BoardArrow, ClockState, Color, DeviceBudgets, EngineImpl, EngineProfile, GameMode, GameSource, MistakeTier, Phase, PvLine,
   TimeControl, TimeFlag,
 } from '../shared/types';
 
@@ -49,6 +49,8 @@ export interface LiveGameView {
   /** True when the native engine crashed and the WASM fallback took over (§6.1.5). */
   engineFallback: boolean;
   opponentName: string;
+  /** COACHING: the clock is frozen while the autopsy overlay is shown; `resume()` restarts it. */
+  coachingHold?: boolean;
 }
 
 /** COACHING mode pause payload (§6.1.2). */
@@ -64,7 +66,8 @@ export interface CommitMoveInput { gameId: string; uci: string; clientMoveId: st
 export interface CommitMoveResult { game: LiveGameView; coaching?: CoachingPause; }
 
 export interface GameSummary {
-  id: string; mode: GameMode; engineProfile: EngineProfile; playerColor: Color; opponentName: string;
+  /** null for imported games (Lichess / OTB), which have no in-app mode; see `source`. */
+  id: string; mode: GameMode | null; source?: GameSource; engineProfile: EngineProfile; playerColor: Color; opponentName: string;
   result: GameResult; status: GameStatus; startedAt: string; completedAt?: string;
   openingName?: string; analysisStatus: 'PENDING' | 'RUNNING' | 'DONE' | 'FAILED';
 }
@@ -103,7 +106,7 @@ export interface GameService {
   resign(gameId: string): Promise<LiveGameView>;
   /** D-17: freeze clocks + log interruption. */
   pause(gameId: string, reason: InterruptionReason): Promise<LiveGameView>;
-  /** D-17: restart the side-to-move clock. */
+  /** D-17: restart the side-to-move clock (also ends a COACHING autopsy hold). */
   resume(gameId: string): Promise<LiveGameView>;
   /** Rejects unless the game is COMPLETED (FR-RULE-05). */
   getReview(gameId: string): Promise<ReviewView>;

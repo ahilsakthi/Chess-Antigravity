@@ -4,12 +4,8 @@
 import type { AnalysisResult, EngineImpl, PvLine, SearchLimits, UciEngine } from '../shared/types';
 import { parseBestMove, parseInfoLine, parseNodes } from './uciParse';
 
-/**
- * AnalysisResult plus fields the shared type does not (yet) carry. `bestMove` is the engine's
- * actual `bestmove` (differs from PV1 under UCI_LimitStrength / Skill Level). Requested as an
- * optional addition to `AnalysisResult` in shared/types.ts (see hand-off report).
- */
-export interface EngineAnalysis extends AnalysisResult { bestMove?: string | null; nodes?: number }
+/** Kept as an alias: `bestMove` / `nodes` now live on the shared AnalysisResult. */
+export type EngineAnalysis = AnalysisResult;
 
 export interface UciTransport {
   send(cmd: string): void;

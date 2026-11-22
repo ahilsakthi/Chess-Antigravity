@@ -59,8 +59,8 @@ const NAG_FOR_TIER: Record<string, number | undefined> = { INACCURACY: 6, MISTAK
 
 export interface ExportOptions {
   /**
-   * Perspective of game_moves.eval_after_cp. Default 'MOVER' (BRD §3.1 convention); converted to
-   * White's view for [%eval]. Confirm with DATA/ENGINE which convention they store.
+   * Perspective of game_moves.eval_after_cp. Default 'MOVER' — the binding convention (shared/types.ts
+   * EVAL_CONVENTION, written by services/analysisPipeline.ts); converted to White's view for [%eval].
    */
   evalPerspective?: 'MOVER' | 'WHITE';
   playerName?: string;

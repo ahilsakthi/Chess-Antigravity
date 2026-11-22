@@ -13,7 +13,7 @@ import type { Position } from 'chessops/chess';
 import { normalizeMove } from 'chessops/chess';
 import { parseUci } from 'chessops/util';
 import type {
-  EngineMoveProvider, ExplorerPort, ExplorerResult, MoveDecision, MoveRequest, TablebasePort, TablebaseResult,
+  EngineMoveProvider, ExplorerPort, Lc0Port, ExplorerResult, MoveDecision, MoveRequest, TablebasePort, TablebaseResult,
 } from '../shared/ports';
 import type { DeviceBudgets, GameMode, SearchLimits } from '../shared/types';
 import { computePci, lineCp, winProb } from '../domain/complexityIndex';
@@ -24,10 +24,8 @@ import type { EngineAnalysis } from './uciEngine';
 export const SF_MIN_UCI_ELO = 1320;
 export const SF_MAX_UCI_ELO = 3190;
 
-/** Optional on-device Lc0 (Maia weights for human-like Sparring, standard net for Boa). */
-export interface Lc0Port {
-  chooseMove(fen: string, opts: { style: 'MAIA' | 'BOA'; targetElo?: number; limits: SearchLimits }): Promise<string>;
-}
+/** Lc0Port moved to shared/ports.ts; re-exported for existing importers. */
+export type { Lc0Port } from '../shared/ports';
 
 export interface NightmareConfig {
   k: number; soundCp: number; soundWinPct: number;

@@ -20,7 +20,7 @@ import { MODE_TO_SOURCE, TOURNAMENT_MODES } from '../shared/types';
 import type { ClockState, Color, EngineImpl, EngineProfile, GameMode, GameSource, MistakeTier, TimeControl } from '../shared/types';
 import { AuditLogRepo } from '../data/repositories/auditLogRepo';
 import { AutopsiesRepo, type StoredAutopsy } from '../data/repositories/autopsiesRepo';
-import { GamesRepo, type GameRecord, type GameResult, type GameStatus } from '../data/repositories/gamesRepo';
+import { GamesRepo, resolveStages, type GameRecord, type GameResult, type GameStatus } from '../data/repositories/gamesRepo';
 import { InterruptionsRepo, type InterruptionReason, type InterruptionRecord } from '../data/repositories/interruptionsRepo';
 import { MovesRepo, type MoveRecord } from '../data/repositories/movesRepo';
 import { PlayerProfileRepo } from '../data/repositories/playerProfileRepo';
@@ -272,6 +272,10 @@ export class GameService {
     const tc = input.timeControl;
     if (!tc || !(tc.initialSec > 0) || !(tc.incrementSec >= 0) || !Number.isFinite(tc.initialSec) || !Number.isFinite(tc.incrementSec))
       throw new GameServiceError('INVALID_TIME_CONTROL', 'Clocks are always on: initialSec must be > 0 and incrementSec >= 0');
+    for (const st of resolveStages(tc)) {
+      if (!Number.isInteger(st.afterMove) || st.afterMove < 1 || !(st.addSec > 0) || !Number.isFinite(st.addSec))
+        throw new GameServiceError('INVALID_TIME_CONTROL', 'Each time-control stage needs afterMove >= 1 and addSec > 0');
+    }
     const pos = positionFromFen(input.startingFen ?? INITIAL_FEN);
     if (pos.isEnd()) throw new GameServiceError('INVALID_FEN', 'Starting position is already finished');
     const startingFen = makeFen(pos.toSetup());
@@ -530,12 +534,16 @@ export class GameService {
       await this.completeOnTime(g, mover);
       return { move: null, completed: true };
     }
-    const afterIncrement = left + g.clock.incrementMs;
     const san = makeSan(pos, resolved.move);
     const after = pos.clone();
     after.play(resolved.move);
     const fenAfter = makeFen(after.toSetup());
     const prior = await this.moves.listByGame(g.id);
+    // Increment from move 1; multi-period stages (e.g. 90/40+30+30) add time after this side's N-th move.
+    const moverMoveNo = prior.filter((m) => m.side === mover).length + 1;
+    const stageBonusMs = resolveStages(g.timeControl)
+      .filter((st) => st.afterMove === moverMoveNo).reduce((n, st) => n + Math.round(st.addSec * 1000), 0);
+    const afterIncrement = left + g.clock.incrementMs + stageBonusMs;
     const fens = [...(await this.fensOf(g, prior)), fenAfter];
     const draw = this.drawRules(fens);
     const nowIso = new Date(o.nowMs).toISOString();

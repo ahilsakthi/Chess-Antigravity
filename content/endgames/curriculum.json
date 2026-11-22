@@ -1,0 +1,858 @@
+{
+  "schema": "gmf-content/1",
+  "items": [
+    {
+      "id": "eg-q-mate-in-one",
+      "kind": "ENDGAME_LESSON",
+      "title": "Queen mate in one: the box",
+      "order": 1,
+      "level": "beginner",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The black king is stuck in the corner. Qc8# is mate: the queen checks along the eighth rank and covers b8, while your king on b6 covers a7 and b7. Always look for the move that checks AND takes away every escape square.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "k7/8/1K6/8/8/8/8/2Q5 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Qc8#",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-r-mate-in-one",
+      "kind": "ENDGAME_LESSON",
+      "title": "Rook mate in one: back rank",
+      "order": 2,
+      "level": "beginner",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Rh8# is mate. The rook checks along the back rank; your king on b6 takes away a7, b7 and the other flight squares. In rook mates the king does half the work.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "k7/8/1K6/8/8/8/8/7R w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Rh8#",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-q-stalemate-trap",
+      "kind": "ENDGAME_LESSON",
+      "title": "Queen v king: avoid stalemate",
+      "order": 3,
+      "level": "beginner",
+      "theme": "stalemate awareness",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The black king has no legal move right now, so any quiet move that does not give it a square is stalemate — a draw. Kb6 looks natural but it is stalemate. Qg7 first gives the king the b8 square; after the king steps there your own king comes to b6 and the queen mates. Before every quiet move in a won ending, ask: can my opponent still move?",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "k7/2Q5/8/1K6/8/8/8/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Qg7",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Qg7",
+            "Kb8",
+            "Kb6"
+          ],
+          "wrong_moves": [
+            "Kb6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-kq-v-k",
+      "kind": "ENDGAME_LESSON",
+      "title": "King and queen against king",
+      "order": 4,
+      "level": "beginner",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Use the queen to shrink the black king's box (a knight's move away from the king is a good distance), then walk your own king up. The mate always needs your king close by. Qc6 cuts the black king off from half the board; then Ke2 starts the king's walk. Watch out for stalemate when the box gets small.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/4K2Q w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Qc6",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Qc6",
+            "Kd4",
+            "Ke2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-kr-v-k",
+      "kind": "ENDGAME_LESSON",
+      "title": "King and rook against king",
+      "order": 5,
+      "level": "beginner",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "With only a rook, the method is: cut the king off, then bring your own king up to help. Rd1 fences the black king off from the d-file and everything to the left of it. Next your king walks towards the centre, the rook keeps a safe distance from the enemy king, and you push the black king back one rank at a time with checks once the two kings face each other.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Rd1",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-two-rooks-ladder",
+      "kind": "ENDGAME_LESSON",
+      "title": "Two rooks: the ladder",
+      "order": 6,
+      "level": "beginner",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Two rooks mate without help from the king. One rook cuts the king off along a rank, the other gives check on the next rank, and they leapfrog towards the edge like the steps of a ladder. Ra6 starts by fencing the king off from the sixth rank. Keep the rooks far from the enemy king so it cannot attack them.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/RR2K3 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Ra6",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-two-bishops",
+      "kind": "ENDGAME_LESSON",
+      "title": "Two bishops against king",
+      "order": 7,
+      "level": "intermediate",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Two bishops side by side make a wall the king cannot cross. Bring your king up first (Ke2), then use the bishops on neighbouring diagonals to herd the black king into a corner. Mate comes in a corner, with your king close.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Ke2",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-bishop-knight",
+      "kind": "ENDGAME_LESSON",
+      "title": "Bishop and knight against king",
+      "order": 8,
+      "level": "advanced",
+      "theme": "basic mates",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "This is the hardest basic mate: you can only mate in a corner of the same colour as your bishop (here a light-squared bishop, so a8 or h1). Centralise everything first — Be2 is a quiet start — then drive the king to the edge and over to the right corner. It takes up to about 33 moves with perfect play, so practise it until it is automatic.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/1N2KB2 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Be2",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-king-in-front-6th",
+      "kind": "ENDGAME_LESSON",
+      "title": "King on the sixth rank in front of the pawn",
+      "order": 9,
+      "level": "beginner",
+      "theme": "king and pawn",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "When your king stands on the sixth rank in front of its pawn, you win no matter who is to move. Kd6 keeps the king ahead of the pawn; the pawn follows with e6+ and queens. Kd5 would be a mistake: it lets the black king take the opposition and the game is drawn.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Kd6",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Kd6",
+            "Kf7",
+            "e6+"
+          ],
+          "wrong_moves": [
+            "Kd5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-key-squares",
+      "kind": "ENDGAME_LESSON",
+      "title": "Key squares",
+      "order": 10,
+      "level": "beginner",
+      "theme": "king and pawn",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "For a pawn that has not crossed the middle, the key squares are the three squares two ranks in front of it (here d4, e4 and f4). If your king stands on a key square, the pawn will queen. Your king is already on e4, so keep it in front: Kd5 goes forward first, and the pawn only follows when the king has made room.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/4k3/8/8/4K3/8/4P3/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Kd5",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Kd5",
+            "Kf6",
+            "e4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-distant-approach",
+      "kind": "ENDGAME_LESSON",
+      "title": "Getting to the key squares in time",
+      "order": 11,
+      "level": "intermediate",
+      "theme": "king and pawn",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The pawn is still on e2, so the key squares are d4, e4 and f4. Walk the king up diagonally with Kd2 and reach a key square before the black king can stop you. Kd1 is too slow: Black gets there first and holds the draw. In king-and-pawn endings, count the moves before you play.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Kd2",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Kd2",
+            "Kd7",
+            "Kd3"
+          ],
+          "wrong_moves": [
+            "Kd1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-opposition-defence",
+      "kind": "ENDGAME_LESSON",
+      "title": "Defending with the opposition",
+      "order": 12,
+      "level": "beginner",
+      "theme": "king and pawn",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Black to move must stop the white king reaching d4, e4 or f4. Ke5 takes the opposition: the kings face each other with one square between them and it is White to move, so White's king cannot go forward. Kd5 or Kd6 are mistakes because White reaches a key square and wins.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/4k3/8/8/4K3/4P3/8 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Ke5",
+          "tablebase": {
+            "expected": "DRAW"
+          },
+          "wrong_moves": [
+            "Kd5",
+            "Kd6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-rook-pawn-corner",
+      "kind": "ENDGAME_LESSON",
+      "title": "The rook's pawn: run to the corner",
+      "order": 13,
+      "level": "beginner",
+      "theme": "king and pawn",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "A pawn on the a- or h-file cannot be queened if the defending king reaches the corner in front of it, because White can never push the king out without stalemating. Kb7 heads straight for a8. Once there, Black simply moves between the corner squares.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/2k5/8/P7/1K6/8/8/8 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Kb7",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-square-of-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "The square of the pawn",
+      "order": 14,
+      "level": "beginner",
+      "theme": "king and pawn",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Draw an imaginary square from the pawn to its queening square (a4 to a8, so the square runs across to the e-file). If the defending king can step inside it, the king catches the pawn. Ke5 steps in; if the pawn runs with a5, Kd6 follows and the king arrives in time. Ke3 walks away from the square and loses the race.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/8/P4k2/8/8/7K b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Ke5",
+          "tablebase": {
+            "expected": "DRAW"
+          },
+          "wrong_moves": [
+            "Ke3"
+          ],
+          "alternatives": [
+            [
+              "Ke5",
+              "a5",
+              "Kd6"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-reti-manoeuvre",
+      "kind": "ENDGAME_LESSON",
+      "title": "The Réti manoeuvre",
+      "order": 15,
+      "level": "advanced",
+      "theme": "king and pawn",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "It looks hopeless: White's king is far from both pawns. But Kg7 walks along the diagonal with two jobs at once — chasing the black pawn and approaching its own c-pawn. A king's diagonal path is as short as a straight one. Black cannot stop both ideas, and the game is drawn. Kh7 or c7 lose because they do only one job.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Kg7",
+          "tablebase": {
+            "expected": "DRAW"
+          },
+          "line": [
+            "Kg7",
+            "h4",
+            "Kf6"
+          ],
+          "wrong_moves": [
+            "Kh7",
+            "c7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-outside-passed-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "The outside passed pawn",
+      "order": 16,
+      "level": "intermediate",
+      "theme": "king and pawn",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "White's g-pawn is far away from the other pawns. Push it with g4: the black king has to chase it, and while it is busy your king goes to the queenside and wins the a5-pawn. A passed pawn far from the kings acts as a decoy.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/p1k5/P7/2K5/6P1/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "g4",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "g4",
+            "Kd5",
+            "g5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-protected-passed-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "The protected passed pawn",
+      "order": 17,
+      "level": "intermediate",
+      "theme": "king and pawn",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The c5-pawn is passed and protected by the b4-pawn, so the black king can never take it and can never leave it alone. White's king is free: Ke3 starts its walk forward, and in the end Black runs out of safe moves and has to give way.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/2k5/1pP5/1P6/8/3K4/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Ke3",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Ke3",
+            "Kc7",
+            "Kd3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-connected-pawns",
+      "kind": "ENDGAME_LESSON",
+      "title": "Two connected pawns",
+      "order": 18,
+      "level": "beginner",
+      "theme": "king and pawn",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Two pawns side by side protect each other: if the black king takes one, the other runs. Push them together, starting with g4, and bring your king up to help. Keep them on neighbouring files and avoid leaving one far behind.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/8/3k4/8/5PP1/6K1 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "g4",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "g4",
+            "Ke5",
+            "Kg2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-right-bishop",
+      "kind": "ENDGAME_LESSON",
+      "title": "Rook's pawn with the right bishop",
+      "order": 19,
+      "level": "intermediate",
+      "theme": "minor pieces",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Here the bishop controls the queening square h8 (both are dark squares), so the rook's pawn wins. Kg6 keeps the black king boxed in; the bishop then takes away the last squares and mates: Bb4, Bc5, h7+ and Bd4#.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7k/8/5K1P/8/8/8/8/4B3 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Kg6",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Kg6",
+            "Kg8",
+            "Bb4",
+            "Kh8",
+            "Bc5",
+            "Kg8",
+            "h7+",
+            "Kh8",
+            "Bd4#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-wrong-bishop",
+      "kind": "ENDGAME_LESSON",
+      "title": "Rook's pawn with the wrong bishop",
+      "order": 20,
+      "level": "intermediate",
+      "theme": "minor pieces",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "White's bishop moves on light squares but the queening square h8 is dark, so it can never drive the black king out of the corner. Black just shuffles with Kg8 and back to the corner. Remember this before you trade into such an ending — an extra bishop and pawn can be only a draw.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7k/8/5K1P/8/8/8/8/3B4 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Kg8",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-opposite-bishops",
+      "kind": "ENDGAME_LESSON",
+      "title": "Opposite-coloured bishops: blockade",
+      "order": 21,
+      "level": "intermediate",
+      "theme": "minor pieces",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "With bishops on different colours, the defender can stop a pawn by controlling one square in front of it. Bb8+ checks and puts the bishop on the diagonal that guards e5. Whatever White does, the black king and bishop keep the pawn from getting through.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/b3k3/8/8/2B1PK2/8/8/8 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Bb8+",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-two-knights",
+      "kind": "ENDGAME_LESSON",
+      "title": "Two knights cannot force mate",
+      "order": 22,
+      "level": "beginner",
+      "theme": "minor pieces",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "King and two knights against a bare king is a draw: the knights can only mate if the defender blunders into it. Black just keeps the king in the centre — Kd5 is fine — and avoids the corners.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/1N2K1N1 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Kd5",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-q-v-knight-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "Queen against a pawn on the seventh (b-pawn)",
+      "order": 23,
+      "level": "intermediate",
+      "theme": "queen endings",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Against a knight's pawn (or a centre pawn) the queen wins even with her king far away. Give checks, starting with Qh7+, until the black king has to stand in front of its own pawn; then use that free move to bring your king one step closer. Repeat until your king arrives.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7Q/6K1/8/8/8/8/1pk5/8 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Qh7+",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Qh7+",
+            "Kc1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-q-v-rook-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "Queen against a rook's pawn on the seventh",
+      "order": 24,
+      "level": "intermediate",
+      "theme": "queen endings",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Against an a-pawn (or h-pawn) on the seventh, the defending king hides in the corner. Ka1 is the only move. White cannot take the pawn because the king would recapture, and if the queen just guards b1 and b2, Black has no legal move — stalemate. White's king is too far away to help. Kc1 loses at once to the queen capturing on a2.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/8/8/1Q6/p7/1k5K b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Ka1",
+          "tablebase": {
+            "expected": "DRAW"
+          },
+          "wrong_moves": [
+            "Kc1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-q-v-rook",
+      "kind": "ENDGAME_LESSON",
+      "title": "Queen against rook",
+      "order": 25,
+      "level": "advanced",
+      "theme": "queen endings",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Queen against rook is a win, but it takes technique. First make sure the rook cannot fork or skewer anything: Kb1 attacks the rook and pushes it away from your king. Then drive the black king and rook to the edge, looking for a check that wins the rook.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7Q/8/8/3k4/8/8/2r5/K7 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Kb1",
+          "tablebase": {
+            "expected": "WIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-lucena",
+      "kind": "ENDGAME_LESSON",
+      "title": "Lucena position: build a bridge",
+      "order": 26,
+      "level": "intermediate",
+      "theme": "rook endings",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The most important winning rook ending. White's king is stuck in front of its pawn, and the black king is cut off. The plan: a check with Rd7+ pushes the black king further away, then Rd4 puts the rook on the fourth rank. When the white king steps out, the rook will block the checks — this is called building a bridge.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "2K5/2P1k3/8/8/8/8/1r6/3R4 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Rd7+",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Rd7+",
+            "Ke8",
+            "Rd4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-lucena-b-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "Lucena position on the b-file",
+      "order": 27,
+      "level": "intermediate",
+      "theme": "rook endings",
+      "goal": "WIN",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "Same idea on a different file. Rd1+ drives the black king a step further away, then Rd4 prepares the bridge so the white king can come out from b8 and the rook shields it from checks.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+          "side_to_move": "WHITE",
+          "best_move": "Rd1+",
+          "tablebase": {
+            "expected": "WIN"
+          },
+          "line": [
+            "Rd1+",
+            "Ke6",
+            "Rd4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-philidor-third-rank",
+      "kind": "ENDGAME_LESSON",
+      "title": "Philidor position: rook on the sixth",
+      "order": 28,
+      "level": "intermediate",
+      "theme": "rook endings",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The key defensive set-up. Black's king is in front of the pawn and the rook stays on the sixth rank, so the white king cannot advance to it. Rc6 keeps the rook on that rank. Only when the pawn moves forward does the rook go to the back of the board to give checks from behind.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4k3/R7/1r6/4PK2/8/8/8/8 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Rc6",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-philidor-checks-from-behind",
+      "kind": "ENDGAME_LESSON",
+      "title": "Philidor position: checks from behind",
+      "order": 29,
+      "level": "intermediate",
+      "theme": "rook endings",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "The pawn has reached the sixth rank, so now the white king has no shelter from checks along the files. Rf1+ starts checking from behind, and Black keeps checking. Passive moves such as Kd8 or Rb8 lose.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4k3/R7/4PK2/8/8/8/8/1r6 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Rf1+",
+          "tablebase": {
+            "expected": "DRAW"
+          },
+          "line": [
+            "Rf1+",
+            "Kg6",
+            "Rg1+"
+          ],
+          "wrong_moves": [
+            "Kd8",
+            "Rb8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eg-rook-in-front-of-pawn",
+      "kind": "ENDGAME_LESSON",
+      "title": "Rook in front of its own pawn",
+      "order": 30,
+      "level": "intermediate",
+      "theme": "rook endings",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "White's rook stands in front of its own a-pawn, where it has no room to work, and Black's rook sits behind the pawn on the first rank. Black's king just needs to stay out of checks and away from tricks. Kf5 keeps the king active; Black's rook stays behind the pawn. This shows why rooks belong behind passed pawns, not in front.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/R7/P5k1/8/8/6K1/r7 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Kf5",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eg-rook-v-bishop-safe-corner",
+      "kind": "ENDGAME_LESSON",
+      "title": "Rook against bishop: the safe corner",
+      "order": 31,
+      "level": "advanced",
+      "theme": "rook endings",
+      "goal": "DRAW",
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed teaching position; original prose. Not from any game.",
+      "explanation": "A rook against a bishop is usually a draw if the defending king uses the right corner — the one the bishop does NOT control (here h8, a dark square, with a light-squared bishop). Bd5 keeps the bishop ready to block checks on g8. Never let the king be driven into a corner of the bishop's colour.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7k/8/6K1/8/2b5/8/8/R7 b - - 0 1",
+          "side_to_move": "BLACK",
+          "best_move": "Bd5",
+          "tablebase": {
+            "expected": "DRAW"
+          }
+        }
+      ]
+    }
+  ]
+}

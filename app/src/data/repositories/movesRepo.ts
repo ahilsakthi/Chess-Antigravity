@@ -59,6 +59,21 @@ export interface MoveFeedbackUpdate {
   phase: Phase | null;
 }
 
+export interface MoveAnalysisUpdate {
+  evalBeforeCp: number | null;
+  evalAfterCp: number | null;
+  bestMoveUci: string | null;
+  bestMoveSan: string | null;
+  analysisDepth: number | null;
+  winProbDrop: number | null;
+  cpl: number | null;
+  isNearEqual: boolean;
+  complexityIndex: number | null;
+  mistakeTier: MistakeTier | null;
+  timeFlag: TimeFlag;
+  phase: Phase | null;
+}
+
 type Row = Record<string, unknown>;
 
 export function mapMoveRow(r: Row): MoveRecord {
@@ -125,6 +140,16 @@ export class MovesRepo {
   async last(gameId: string): Promise<MoveRecord | null> {
     const r = await this.db.get<Row>('SELECT * FROM game_moves WHERE game_id = ? ORDER BY ply DESC LIMIT 1', [gameId]);
     return r ? mapMoveRow(r) : null;
+  }
+
+  /** Post-game analysis columns (never the immutable move columns). Evals: MOVER's perspective (EVAL_CONVENTION). */
+  async setAnalysis(id: string, a: MoveAnalysisUpdate): Promise<void> {
+    await this.db.run(
+      `UPDATE game_moves SET eval_before_cp = ?, eval_after_cp = ?, best_move_uci = ?, best_move_san = ?, analysis_depth = ?,
+         win_prob_drop = ?, cpl = ?, is_near_equal = ?, complexity_index = ?, mistake_tier = ?, time_flag = ?, phase = ? WHERE id = ?`,
+      [a.evalBeforeCp, a.evalAfterCp, a.bestMoveUci, a.bestMoveSan, a.analysisDepth, a.winProbDrop, a.cpl, int01(a.isNearEqual),
+        a.complexityIndex, a.mistakeTier, a.timeFlag, a.phase, id],
+    );
   }
 
   async setFeedback(id: string, f: MoveFeedbackUpdate): Promise<void> {
