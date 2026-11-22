@@ -31,7 +31,7 @@ export async function createNodeEngine(flavor: 'lite-single' | 'single' = 'lite-
     onLine: (cb) => { lineCb = cb; },
     onFatal: (cb) => { fatalCb = cb; },
     close: () => { closing = true; child.stdin.end(); setTimeout(() => child.kill(), 200).unref?.(); },
-  }, 'STOCKFISH_WASM', { engineVersion: `stockfish.js 19 ${flavor}`, timeoutMs: 120_000 });
+  }, 'STOCKFISH_WASM', { engineVersion: `stockfish.js 19 ${flavor}`, timeoutMs: Number(process.env.GF_ENGINE_TIMEOUT_MS) || 120_000 });  // CI content verification at depth 24 sets a longer limit
   await eng.init();
   return eng;
 }
