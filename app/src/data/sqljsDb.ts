@@ -7,7 +7,7 @@ import type { Db } from '../shared/platform';
 export async function openSqlJsDb(bytes?: Uint8Array, config?: Partial<SqlJsConfig>): Promise<Db> {
   const SQL = await initSqlJs(config as SqlJsConfig | undefined);
   const db: Database = bytes ? new SQL.Database(bytes) : new SQL.Database();
-  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA foreign_keys = ON; PRAGMA recursive_triggers = ON;'); // recursive_triggers: REPLACE must fire the zero-takeback DELETE triggers
   let depth = 0;
   const api: Db = {
     async exec(sql) { db.exec(sql); },

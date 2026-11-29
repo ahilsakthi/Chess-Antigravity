@@ -30,11 +30,11 @@ function mockPlugin(opts: { fkOn?: boolean; existing?: boolean } = {}) {
 }
 
 describe('capacitorDb', () => {
-  it('opens a new connection and sets foreign_keys + WAL before anything else', async () => {
+  it('opens a new connection and sets foreign_keys + recursive_triggers + WAL before anything else', async () => {
     const m = mockPlugin();
     await openCapacitorDb({ sqlite: m.sqlite, database: 'forge' });
     expect(m.raw.createConnection).toHaveBeenCalledWith('forge', false, 'no-encryption', 1, false);
-    expect(m.log.slice(0, 4)).toEqual(['open', 'execute:PRAGMA foreign_keys = ON;:false', 'query:PRAGMA journal_mode = WAL;', 'query:PRAGMA foreign_keys;']);
+    expect(m.log.slice(0, 5)).toEqual(['open', 'execute:PRAGMA foreign_keys = ON;:false', 'execute:PRAGMA recursive_triggers = ON;:false', 'query:PRAGMA journal_mode = WAL;', 'query:PRAGMA foreign_keys;']);
   });
 
   it('re-uses an existing connection', async () => {

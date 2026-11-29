@@ -62,7 +62,7 @@ describe('BackupService', () => {
     await secrets.set(LICHESS_TOKEN_KEY, TOKEN);
     const backup = await (await makeService(src, secrets, time)).exportBackup();
 
-    expect(backup.manifest.schemaVersion).toBe(3);
+    expect(backup.manifest.schemaVersion).toBe(4);
     expect(backup.manifest.sha256).toBe(await sha256Hex(backup.dbBytes));
     expect(unpackBackup(backup.bytes)?.manifest).toEqual(backup.manifest); // the checksum travels inside the file
     expect(backup.manifest.tableCounts).toEqual(await tableCounts(src));
@@ -137,7 +137,7 @@ describe('BackupService', () => {
     const rows = await dst.all<{ event: string; detail: string }>('SELECT event, detail FROM audit_log');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.event).toBe('BACKUP_RESTORE_REJECTED');
-    expect(JSON.parse(rows[0]!.detail)).toMatchObject({ reason: 'SCHEMA_VERSION_MISMATCH', found: 99, expected: 3 });
+    expect(JSON.parse(rows[0]!.detail)).toMatchObject({ reason: 'SCHEMA_VERSION_MISMATCH', found: 99, expected: 4 });
     expect({ ...(await tableCounts(dst)), audit_log: 0 }).toEqual(before);
   });
 

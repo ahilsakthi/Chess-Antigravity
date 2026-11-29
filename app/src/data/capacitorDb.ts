@@ -52,6 +52,7 @@ export async function openCapacitorDb(opts: CapacitorDbOptions): Promise<Db> {
 
   // Must be set on every open, outside any transaction (BRD §4 header).
   await conn.execute('PRAGMA foreign_keys = ON;', false);
+  await conn.execute('PRAGMA recursive_triggers = ON;', false); // REPLACE must fire the zero-takeback DELETE triggers (audit H1)
   await conn.query('PRAGMA journal_mode = WAL;'); // returns a row, so it goes through query()
   const fk = await conn.query('PRAGMA foreign_keys;');
   const fkRow = (fk.values ?? [])[0] as Record<string, unknown> | undefined;
