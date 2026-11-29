@@ -1,12 +1,12 @@
 {
  "schema": "gmf-generated-content/1",
- "generated_at": "2026-11-22T04:26:32.939Z",
+ "generated_at": "2026-11-23T03:31:31.973Z",
  "verification": {
   "depth_requested": 18,
   "depth_min_reached": 18,
   "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
   "tablebase_mode": "offline",
-  "report_generated_at": "2026-11-22T04:26:32.802Z",
+  "report_generated_at": "2026-11-23T03:31:23.934Z",
   "strict": false
  },
  "counts": {
@@ -54,7 +54,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -100,7 +100,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -167,7 +167,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -228,7 +228,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -274,7 +274,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -320,7 +320,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -366,7 +366,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -412,7 +412,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -479,7 +479,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -540,7 +540,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -607,7 +607,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -661,7 +661,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -707,7 +707,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -766,7 +766,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -835,7 +835,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -896,7 +896,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -957,7 +957,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1018,7 +1018,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1097,7 +1097,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1143,7 +1143,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1189,7 +1189,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1235,7 +1235,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1293,7 +1293,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1345,7 +1345,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1391,7 +1391,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1452,7 +1452,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1513,7 +1513,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1559,7 +1559,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1628,7 +1628,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1674,7 +1674,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1720,7 +1720,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1777,7 +1777,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1825,7 +1825,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1884,7 +1884,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1940,7 +1940,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -1991,7 +1991,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2048,7 +2048,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2107,7 +2107,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2160,7 +2160,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2246,7 +2246,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2326,7 +2326,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2406,7 +2406,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2480,7 +2480,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2561,7 +2561,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2635,7 +2635,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2709,7 +2709,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2783,7 +2783,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2840,7 +2840,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2888,7 +2888,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2945,7 +2945,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -2987,7 +2987,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3044,7 +3044,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3101,7 +3101,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3163,7 +3163,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3234,7 +3234,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3297,7 +3297,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3356,7 +3356,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3405,7 +3405,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3465,7 +3465,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3548,7 +3548,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3604,7 +3604,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3667,7 +3667,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3715,7 +3715,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3775,7 +3775,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3844,7 +3844,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3908,7 +3908,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -3965,7 +3965,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4031,7 +4031,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4085,7 +4085,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4135,7 +4135,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4199,7 +4199,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4242,7 +4242,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4314,7 +4314,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4381,7 +4381,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4437,7 +4437,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4507,7 +4507,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4579,7 +4579,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4652,7 +4652,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4727,7 +4727,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4770,7 +4770,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4819,7 +4819,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4874,7 +4874,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4915,7 +4915,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4956,7 +4956,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -4998,7 +4998,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5073,7 +5073,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5135,7 +5135,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5202,7 +5202,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5245,7 +5245,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5294,7 +5294,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5361,7 +5361,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5424,7 +5424,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5489,7 +5489,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5562,7 +5562,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5635,7 +5635,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5727,7 +5727,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5842,7 +5842,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -5944,7 +5944,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6052,7 +6052,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6143,7 +6143,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6244,7 +6244,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6328,7 +6328,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6434,7 +6434,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6550,7 +6550,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6656,7 +6656,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6764,7 +6764,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6867,7 +6867,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -6936,7 +6936,7 @@
     "positions": [
      {
       "id": "p1",
-      "caption": "White has the isolated d4-pawn. Black to move: blockade and complete development.",
+      "caption": "White has the isolated d4-pawn. Black to move: start attacking the weakness.",
       "fen": "r1bq1rk1/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQR1K1 b - - 5 10",
       "side_to_move": "BLACK",
       "origin_line": [
@@ -6960,25 +6960,19 @@
        "O-O",
        "Re1"
       ],
-      "best_move": "Nf6",
+      "best_move": "Bf6",
       "line": [
-       "Nf6",
-       "a3",
-       "b6"
+       "Bf6"
       ],
-      "note": "Nf6 keeps an eye on d5 and e4, then ...b6 and the bishop to b7 brings the last piece out behind the blockade.",
+      "note": "Bf6 puts the bishop on the long diagonal aimed straight at the d4-pawn. The knight on d5 already blocks the pawn, so Black can start piling up on it right away.",
       "solve_fen": "r1bq1rk1/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQR1K1 b - - 5 10",
-      "best_move_san": "Nf6",
-      "best_move_uci": "d5f6",
+      "best_move_san": "Bf6",
+      "best_move_uci": "e7f6",
       "line_san": [
-       "Nf6",
-       "a3",
-       "b6"
+       "Bf6"
       ],
       "line_uci": [
-       "d5f6",
-       "a2a3",
-       "b7b6"
+       "e7f6"
       ],
       "engine_check": {
        "depth": 18,
@@ -6991,7 +6985,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7112,7 +7106,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7237,7 +7231,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7349,7 +7343,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7477,7 +7471,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7600,7 +7594,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7714,7 +7708,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7845,7 +7839,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -7948,7 +7942,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -8079,7 +8073,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -8213,7 +8207,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },
@@ -8344,7 +8338,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-11-22T04:26:32.802Z",
+     "verified_at": "2026-11-23T03:31:23.934Z",
      "warnings": []
     }
    },

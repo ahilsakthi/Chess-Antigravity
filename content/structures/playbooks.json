@@ -9,7 +9,11 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Caro-Kann Panov move order; not taken from any game.",
-      "eco_codes": ["B14", "D27", "E54"],
+      "eco_codes": [
+        "B14",
+        "D27",
+        "E54"
+      ],
       "summary": "One side has a d-pawn with no pawns on the c- or e-files next to it. That pawn gives space, open lines and outposts on e5 and c5 — but it cannot be defended by another pawn, and the square in front of it (d5 for White's pawn) is a perfect home for an enemy piece. The IQP side wants activity and attack now; the other side wants to trade pieces and win the pawn later.",
       "plans": {
         "white": [
@@ -26,25 +30,65 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["d4-d5: the freeing push, best when White's pieces are all active and Black's are not yet coordinated"],
-        "black": ["...e5 or ...c5 is rarely needed — Black's job is to stop d4-d5, not to break"]
+        "white": [
+          "d4-d5: the freeing push, best when White's pieces are all active and Black's are not yet coordinated"
+        ],
+        "black": [
+          "...e5 or ...c5 is rarely needed — Black's job is to stop d4-d5, not to break"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: e5 and c5", "bishop: b1-h7 diagonal (d3/c2/b1)", "rooks: e1 and d1, or lifted to the third rank"],
-        "black": ["knight: d5 (blockade)", "bishop: b7 behind the blockade", "rooks: c8 and d8 against the pawn"]
+        "white": [
+          "knight: e5 and c5",
+          "bishop: b1-h7 diagonal (d3/c2/b1)",
+          "rooks: e1 and d1, or lifted to the third rank"
+        ],
+        "black": [
+          "knight: d5 (blockade)",
+          "bishop: b7 behind the blockade",
+          "rooks: c8 and d8 against the pawn"
+        ]
       },
-      "good_trades": ["For Black: trading knights and White's light-squared bishop removes White's attackers.", "For White: trading Black's blockading knight on d5 can make d4-d5 possible."],
-      "bad_trades": ["For White: swapping queens and rooks without gaining anything leaves a lonely, weak pawn in the endgame.", "For Black: giving up the blockading knight for nothing lets the pawn advance."],
+      "good_trades": [
+        "For Black: trading knights and White's light-squared bishop removes White's attackers.",
+        "For White: trading Black's blockading knight on d5 can make d4-d5 possible."
+      ],
+      "bad_trades": [
+        "For White: swapping queens and rooks without gaining anything leaves a lonely, weak pawn in the endgame.",
+        "For Black: giving up the blockading knight for nothing lets the pawn advance."
+      ],
       "positions": [
         {
           "id": "p1",
-          "caption": "White has the isolated d4-pawn. Black to move: blockade and complete development.",
+          "caption": "White has the isolated d4-pawn. Black to move: start attacking the weakness.",
           "fen": "r1bq1rk1/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQR1K1 b - - 5 10",
           "side_to_move": "BLACK",
-          "origin_line": ["e4", "c6", "d4", "d5", "exd5", "cxd5", "c4", "Nf6", "Nc3", "e6", "Nf3", "Be7", "cxd5", "Nxd5", "Bd3", "Nc6", "O-O", "O-O", "Re1"],
-          "best_move": "Nf6",
-          "line": ["Nf6", "a3", "b6"],
-          "note": "Nf6 keeps an eye on d5 and e4, then ...b6 and the bishop to b7 brings the last piece out behind the blockade."
+          "origin_line": [
+            "e4",
+            "c6",
+            "d4",
+            "d5",
+            "exd5",
+            "cxd5",
+            "c4",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "Nf3",
+            "Be7",
+            "cxd5",
+            "Nxd5",
+            "Bd3",
+            "Nc6",
+            "O-O",
+            "O-O",
+            "Re1"
+          ],
+          "best_move": "Bf6",
+          "line": [
+            "Bf6"
+          ],
+          "note": "Bf6 puts the bishop on the long diagonal aimed straight at the d4-pawn. The knight on d5 already blocks the pawn, so Black can start piling up on it right away."
         }
       ]
     },
@@ -56,7 +100,10 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Queen's Gambit Declined Exchange move order; not taken from any game.",
-      "eco_codes": ["D35", "D36"],
+      "eco_codes": [
+        "D35",
+        "D36"
+      ],
       "summary": "White's pawns stand on a2-b2-d4-e3, Black's on a7-b7-c6-d5. White has a half-open c-file, Black a half-open e-file. White's classic plan is the minority attack: push the b-pawn to b5 to create a weak black pawn on c6 or d5. Black answers with piece play on the kingside and the e4 square.",
       "plans": {
         "white": [
@@ -71,25 +118,73 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["b2-b4-b5 (minority attack)", "e3-e4 (central break, after preparation with f3)"],
-        "black": ["...c5 (only when the d5-pawn will not be weak afterwards)", "...f5 to support a knight on e4"]
+        "white": [
+          "b2-b4-b5 (minority attack)",
+          "e3-e4 (central break, after preparation with f3)"
+        ],
+        "black": [
+          "...c5 (only when the d5-pawn will not be weak afterwards)",
+          "...f5 to support a knight on e4"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: e5", "bishop: d3", "rooks: b1 (for b4-b5) and c1"],
-        "black": ["knight: e4 and g6", "bishop: f5 (to trade White's good bishop) or d6", "rooks: e8 and e-file"]
+        "white": [
+          "knight: e5",
+          "bishop: d3",
+          "rooks: b1 (for b4-b5) and c1"
+        ],
+        "black": [
+          "knight: e4 and g6",
+          "bishop: f5 (to trade White's good bishop) or d6",
+          "rooks: e8 and e-file"
+        ]
       },
-      "good_trades": ["For Black: trading the light-squared bishops removes White's most dangerous attacker.", "For White: trading dark-squared bishops makes e5 a stronger outpost."],
-      "bad_trades": ["For White: letting Black swap a knight on e4 for a white knight with no follow-up just frees Black's game.", "For Black: opening the c-file by an early ...c5 can leave the d5-pawn isolated."],
+      "good_trades": [
+        "For Black: trading the light-squared bishops removes White's most dangerous attacker.",
+        "For White: trading dark-squared bishops makes e5 a stronger outpost."
+      ],
+      "bad_trades": [
+        "For White: letting Black swap a knight on e4 for a white knight with no follow-up just frees Black's game.",
+        "For Black: opening the c-file by an early ...c5 can leave the d5-pawn isolated."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: prepare the minority attack. Pushing the b-pawn at once drops a pawn.",
           "fen": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/R4RK1 w - - 9 11",
           "side_to_move": "WHITE",
-          "origin_line": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "cxd5", "exd5", "Bg5", "c6", "e3", "Be7", "Bd3", "Nbd7", "Qc2", "O-O", "Nf3", "Re8", "O-O", "Nf8"],
+          "origin_line": [
+            "d4",
+            "d5",
+            "c4",
+            "e6",
+            "Nc3",
+            "Nf6",
+            "cxd5",
+            "exd5",
+            "Bg5",
+            "c6",
+            "e3",
+            "Be7",
+            "Bd3",
+            "Nbd7",
+            "Qc2",
+            "O-O",
+            "Nf3",
+            "Re8",
+            "O-O",
+            "Nf8"
+          ],
           "best_move": "Rab1",
-          "wrong_moves": ["b4"],
-          "alternatives": [["b4", "Bxb4"]],
+          "wrong_moves": [
+            "b4"
+          ],
+          "alternatives": [
+            [
+              "b4",
+              "Bxb4"
+            ]
+          ],
           "note": "Rab1 first supports the b-pawn. The hasty b4 runs into Bxb4: no white piece defends the b4-pawn, so it is simply lost."
         }
       ]
@@ -102,7 +197,11 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Accelerated Dragon move order; not taken from any game.",
-      "eco_codes": ["B36", "B37", "B38"],
+      "eco_codes": [
+        "B36",
+        "B37",
+        "B38"
+      ],
       "summary": "White's pawns on c4 and e4 grip the d5 square and stop Black's freeing pawn breaks. White has more space; Black is solid but cramped. The side with more space should avoid trades, and the cramped side should look for them.",
       "plans": {
         "white": [
@@ -117,24 +216,68 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["f2-f4-f5 (kingside expansion)", "c4-c5 (only when well prepared)"],
-        "black": ["...b5 (undermines c4)", "...f5 (undermines e4)", "...d5 is almost never possible while the bind holds"]
+        "white": [
+          "f2-f4-f5 (kingside expansion)",
+          "c4-c5 (only when well prepared)"
+        ],
+        "black": [
+          "...b5 (undermines c4)",
+          "...f5 (undermines e4)",
+          "...d5 is almost never possible while the bind holds"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: d5 and c2", "bishop: e3 and e2", "queen: d2"],
-        "black": ["bishop: g7 on the long diagonal", "knight: c5 (hitting e4)", "rooks: c8 and the c-file"]
+        "white": [
+          "knight: d5 and c2",
+          "bishop: e3 and e2",
+          "queen: d2"
+        ],
+        "black": [
+          "bishop: g7 on the long diagonal",
+          "knight: c5 (hitting e4)",
+          "rooks: c8 and the c-file"
+        ]
       },
-      "good_trades": ["For Black: knight trades on d4 and dark-squared bishop trades free the position.", "For White: trading Black's g7-bishop leaves holes around the black king."],
-      "bad_trades": ["For White: swapping the d4-knight helps Black more than White.", "For Black: giving up the g7-bishop for a knight weakens the dark squares."],
+      "good_trades": [
+        "For Black: knight trades on d4 and dark-squared bishop trades free the position.",
+        "For White: trading Black's g7-bishop leaves holes around the black king."
+      ],
+      "bad_trades": [
+        "For White: swapping the d4-knight helps Black more than White.",
+        "For Black: giving up the g7-bishop for a knight weakens the dark squares."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: the side with more space avoids trades.",
           "fen": "r2q1rk1/pp1bppbp/2np1np1/8/2PNP3/2N1B3/PP2BPPP/R2Q1RK1 w - - 2 10",
           "side_to_move": "WHITE",
-          "origin_line": ["e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "g6", "c4", "Bg7", "Be3", "Nf6", "Nc3", "O-O", "Be2", "d6", "O-O", "Bd7"],
+          "origin_line": [
+            "e4",
+            "c5",
+            "Nf3",
+            "Nc6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "g6",
+            "c4",
+            "Bg7",
+            "Be3",
+            "Nf6",
+            "Nc3",
+            "O-O",
+            "Be2",
+            "d6",
+            "O-O",
+            "Bd7"
+          ],
           "best_move": "Nc2",
-          "line": ["Nc2", "Kh8", "f4"],
+          "line": [
+            "Nc2",
+            "Kh8",
+            "f4"
+          ],
           "eval_claim": "white_slightly_better",
           "note": "Nc2 sidesteps the knight trade Black wanted, then f4 grabs more space. White is slightly better."
         }
@@ -148,7 +291,9 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard English Opening move order; not taken from any game.",
-      "eco_codes": ["A30"],
+      "eco_codes": [
+        "A30"
+      ],
       "summary": "Black's pawns sit on a6, b6, d6 and e6 — low and compact, like a hedgehog's spines. White has more space with pawns on c4 and e4. Black waits patiently, then strikes with ...b5 or ...d5 at the right moment. The d6-pawn is Black's main weakness.",
       "plans": {
         "white": [
@@ -163,22 +308,67 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["e4-e5 (attacks d6 and opens the centre)", "c4-c5 (rare)"],
-        "black": ["...b5 (hits c4)", "...d5 (hits c4 and e4 at once)"]
+        "white": [
+          "e4-e5 (attacks d6 and opens the centre)",
+          "c4-c5 (rare)"
+        ],
+        "black": [
+          "...b5 (hits c4)",
+          "...d5 (hits c4 and e4 at once)"
+        ]
       },
       "ideal_squares": {
-        "white": ["queen: d4 early, later e3 or d2", "bishop: b2 and a3 (against d6)", "rooks: d1 and c1"],
-        "black": ["queen: c7 or b8", "bishop: b7 (long diagonal)", "knights: d7 and f6, sometimes c5"]
+        "white": [
+          "queen: d4 early, later e3 or d2",
+          "bishop: b2 and a3 (against d6)",
+          "rooks: d1 and c1"
+        ],
+        "black": [
+          "queen: c7 or b8",
+          "bishop: b7 (long diagonal)",
+          "knights: d7 and f6, sometimes c5"
+        ]
       },
-      "good_trades": ["For White: trading a pair of minor pieces makes Black's lack of space less important to Black but leaves d6 weaker.", "For Black: trading White's dark-squared bishop removes pressure on d6."],
-      "bad_trades": ["For Black: trading pieces without achieving a break leaves a passive, weak pawn on d6.", "For White: allowing a well-timed ...d5 break releases all of Black's energy."],
+      "good_trades": [
+        "For White: trading a pair of minor pieces makes Black's lack of space less important to Black but leaves d6 weaker.",
+        "For Black: trading White's dark-squared bishop removes pressure on d6."
+      ],
+      "bad_trades": [
+        "For Black: trading pieces without achieving a break leaves a passive, weak pawn on d6.",
+        "For White: allowing a well-timed ...d5 break releases all of Black's energy."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: aim at the Hedgehog's weak spot on d6.",
           "fen": "r4rk1/1bqnbppp/pp1ppn2/8/2PQP3/1PN2NP1/PB3PBP/R2R2K1 w - - 1 13",
           "side_to_move": "WHITE",
-          "origin_line": ["c4", "c5", "Nf3", "Nf6", "Nc3", "e6", "g3", "b6", "Bg2", "Bb7", "O-O", "Be7", "d4", "cxd4", "Qxd4", "d6", "Rd1", "a6", "b3", "Nbd7", "Bb2", "O-O", "e4", "Qc7"],
+          "origin_line": [
+            "c4",
+            "c5",
+            "Nf3",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "g3",
+            "b6",
+            "Bg2",
+            "Bb7",
+            "O-O",
+            "Be7",
+            "d4",
+            "cxd4",
+            "Qxd4",
+            "d6",
+            "Rd1",
+            "a6",
+            "b3",
+            "Nbd7",
+            "Bb2",
+            "O-O",
+            "e4",
+            "Qc7"
+          ],
           "best_move": "Ba3",
           "note": "Ba3 lines up the bishop against d6. Black must keep defending that pawn, which ties Black's pieces down."
         }
@@ -192,7 +382,11 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard King's Indian move order; not taken from any game.",
-      "eco_codes": ["E97", "E98", "E99"],
+      "eco_codes": [
+        "E97",
+        "E98",
+        "E99"
+      ],
       "summary": "White's pawns on c4, d5 and e4 face Black's on d6 and e5: the centre is locked. Play moves to the wings. Roughly: White attacks on the queenside with c4-c5, Black attacks the white king with ...f5 and ...f4. It is a race, so every tempo matters.",
       "plans": {
         "white": [
@@ -207,24 +401,68 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["c4-c5 (opens the c-file)", "b2-b4 (prepares c5)"],
-        "black": ["...f5 (the main break)", "...f4 then ...g5-g4 (pawn storm)", "...c6 occasionally, to challenge d5"]
+        "white": [
+          "c4-c5 (opens the c-file)",
+          "b2-b4 (prepares c5)"
+        ],
+        "black": [
+          "...f5 (the main break)",
+          "...f4 then ...g5-g4 (pawn storm)",
+          "...c6 occasionally, to challenge d5"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: c4 (supports c5)", "rook: c1 or b1", "bishop: e3 or d2"],
-        "black": ["knight: g6 and f6", "bishop: f6-h4 lift or g7", "rooks: f-file"]
+        "white": [
+          "knight: c4 (supports c5)",
+          "rook: c1 or b1",
+          "bishop: e3 or d2"
+        ],
+        "black": [
+          "knight: g6 and f6",
+          "bishop: f6-h4 lift or g7",
+          "rooks: f-file"
+        ]
       },
-      "good_trades": ["For Black: trading White's dark-squared bishop weakens the white king.", "For White: trading Black's attacking knights slows the kingside storm."],
-      "bad_trades": ["For Black: trading the light-squared bishop leaves fewer attackers for the kingside.", "For White: opening the kingside yourself only helps Black's attack."],
+      "good_trades": [
+        "For Black: trading White's dark-squared bishop weakens the white king.",
+        "For White: trading Black's attacking knights slows the kingside storm."
+      ],
+      "bad_trades": [
+        "For Black: trading the light-squared bishop leaves fewer attackers for the kingside.",
+        "For White: opening the kingside yourself only helps Black's attack."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: start the queenside play.",
           "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9",
           "side_to_move": "WHITE",
-          "origin_line": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5", "O-O", "Nc6", "d5", "Ne7"],
+          "origin_line": [
+            "d4",
+            "Nf6",
+            "c4",
+            "g6",
+            "Nc3",
+            "Bg7",
+            "e4",
+            "d6",
+            "Nf3",
+            "O-O",
+            "Be2",
+            "e5",
+            "O-O",
+            "Nc6",
+            "d5",
+            "Ne7"
+          ],
           "best_move": "a3",
-          "line": ["a3", "a5", "Rb1", "Ne8", "b4"],
+          "line": [
+            "a3",
+            "a5",
+            "Rb1",
+            "Ne8",
+            "b4"
+          ],
           "note": "a3 and Rb1 prepare b4 and later c5. Black reacts with ...a5 and the knight retreat to e8 to make room for ...f5."
         }
       ]
@@ -237,7 +475,10 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Modern Benoni move order; not taken from any game.",
-      "eco_codes": ["A70", "A77"],
+      "eco_codes": [
+        "A70",
+        "A77"
+      ],
       "summary": "White has a central majority (d5 and e4) against Black's queenside majority (c5, b7, a7). White wants e4-e5; Black wants ...b5 and active pieces. The e5 and c5 squares, the long diagonal and the e-file decide most games.",
       "plans": {
         "white": [
@@ -252,24 +493,68 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["e4-e5 (the key break)", "f2-f4 (supports e5)"],
-        "black": ["...b5 (queenside expansion)", "...f5 (occasionally, to break White's centre)"]
+        "white": [
+          "e4-e5 (the key break)",
+          "f2-f4 (supports e5)"
+        ],
+        "black": [
+          "...b5 (queenside expansion)",
+          "...f5 (occasionally, to break White's centre)"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: c4 (hits d6)", "bishop: f4 (also hits d6)", "rook: e1"],
-        "black": ["knight: e5", "bishop: g7", "rook: e8 and b8"]
+        "white": [
+          "knight: c4 (hits d6)",
+          "bishop: f4 (also hits d6)",
+          "rook: e1"
+        ],
+        "black": [
+          "knight: e5",
+          "bishop: g7",
+          "rook: e8 and b8"
+        ]
       },
-      "good_trades": ["For Black: trading the light-squared bishop for White's f3-knight weakens White's control of e5.", "For White: trading Black's g7-bishop leaves Black's dark squares weak."],
-      "bad_trades": ["For Black: trading the knight on e5 without gaining anything gives White the e5 break.", "For White: careless trades make Black's queenside majority stronger in the endgame."],
+      "good_trades": [
+        "For Black: trading the light-squared bishop for White's f3-knight weakens White's control of e5.",
+        "For White: trading Black's g7-bishop leaves Black's dark squares weak."
+      ],
+      "bad_trades": [
+        "For Black: trading the knight on e5 without gaining anything gives White the e5 break.",
+        "For White: careless trades make Black's queenside majority stronger in the endgame."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "Black to move: aim the queen's knight at e5.",
           "fen": "rnbqr1k1/pp3pbp/3p1np1/2pP4/4P3/2N5/PP1NBPPP/R1BQ1RK1 b - - 7 10",
           "side_to_move": "BLACK",
-          "origin_line": ["d4", "Nf6", "c4", "c5", "d5", "e6", "Nc3", "exd5", "cxd5", "d6", "e4", "g6", "Nf3", "Bg7", "Be2", "O-O", "O-O", "Re8", "Nd2"],
+          "origin_line": [
+            "d4",
+            "Nf6",
+            "c4",
+            "c5",
+            "d5",
+            "e6",
+            "Nc3",
+            "exd5",
+            "cxd5",
+            "d6",
+            "e4",
+            "g6",
+            "Nf3",
+            "Bg7",
+            "Be2",
+            "O-O",
+            "O-O",
+            "Re8",
+            "Nd2"
+          ],
           "best_move": "Nbd7",
-          "line": ["Nbd7", "a4", "Ne5"],
+          "line": [
+            "Nbd7",
+            "a4",
+            "Ne5"
+          ],
           "note": "Nbd7 heads for e5. From there the knight blocks the e-pawn and eyes d3, c4 and g4."
         }
       ]
@@ -282,7 +567,9 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard French Advance move order; not taken from any game.",
-      "eco_codes": ["C02"],
+      "eco_codes": [
+        "C02"
+      ],
       "summary": "White's chain runs b2-c3-d4-e5; Black's runs f7-e6-d5. The rule: attack a chain at its base. Black attacks d4 (with the c-pawn, a knight on c6, the queen on b6 and a knight on f5); White defends d4 and uses the space on the kingside. Black's light-squared bishop is often the problem piece.",
       "plans": {
         "white": [
@@ -297,24 +584,60 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["f2-f4-f5 (kingside space)", "b2-b4 (against a black pawn on c4)"],
-        "black": ["...c5 (attacks the base d4)", "...f6 (attacks the head e5)"]
+        "white": [
+          "f2-f4-f5 (kingside space)",
+          "b2-b4 (against a black pawn on c4)"
+        ],
+        "black": [
+          "...c5 (attacks the base d4)",
+          "...f6 (attacks the head e5)"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: f3 (guards d4)", "bishop: d3 or e2", "pawn on e5 as a wedge"],
-        "black": ["knight: f5 and c6 (both hit d4)", "queen: b6", "bishop: d7 then maybe b5 or e8-h5"]
+        "white": [
+          "knight: f3 (guards d4)",
+          "bishop: d3 or e2",
+          "pawn on e5 as a wedge"
+        ],
+        "black": [
+          "knight: f5 and c6 (both hit d4)",
+          "queen: b6",
+          "bishop: d7 then maybe b5 or e8-h5"
+        ]
       },
-      "good_trades": ["For Black: trading the light-squared bishop (for example on b5) solves Black's worst piece.", "For White: trading Black's f5-knight relieves pressure on d4."],
-      "bad_trades": ["For White: exchanging on c5 too early gives up the chain's base and frees Black's game.", "For Black: trading the dark-squared bishop leaves holes on d6 and f6."],
+      "good_trades": [
+        "For Black: trading the light-squared bishop (for example on b5) solves Black's worst piece.",
+        "For White: trading Black's f5-knight relieves pressure on d4."
+      ],
+      "bad_trades": [
+        "For White: exchanging on c5 too early gives up the chain's base and frees Black's game.",
+        "For Black: trading the dark-squared bishop leaves holes on d6 and f6."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "Black to move: bring another attacker to d4.",
           "fen": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/P1P2N2/1P3PPP/RNBQKB1R b KQkq - 0 6",
           "side_to_move": "BLACK",
-          "origin_line": ["e4", "e6", "d4", "d5", "e5", "c5", "c3", "Nc6", "Nf3", "Qb6", "a3"],
+          "origin_line": [
+            "e4",
+            "e6",
+            "d4",
+            "d5",
+            "e5",
+            "c5",
+            "c3",
+            "Nc6",
+            "Nf3",
+            "Qb6",
+            "a3"
+          ],
           "best_move": "Nh6",
-          "line": ["Nh6", "Bd3", "cxd4"],
+          "line": [
+            "Nh6",
+            "Bd3",
+            "cxd4"
+          ],
           "note": "Nh6 is heading for f5, where it adds a fourth attacker against d4."
         }
       ]
@@ -327,7 +650,10 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Caro-Kann Classical move order; not taken from any game.",
-      "eco_codes": ["B18", "B19"],
+      "eco_codes": [
+        "B18",
+        "B19"
+      ],
       "summary": "Black's pawns on c6 and e6 make a solid wall; the light-squared bishop was developed before ...e6, so it is not shut in. White often has a pawn on d4 and more space; Black aims for ...c5 or ...e5 to free the position. Solid, but Black must not become passive.",
       "plans": {
         "white": [
@@ -342,24 +668,74 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["d4-d5 (opens lines against the black king or the c6-pawn)", "g2-g4-g5 (kingside storm when kings are on opposite sides)"],
-        "black": ["...c5 (main freeing break)", "...e5 (second freeing break)"]
+        "white": [
+          "d4-d5 (opens lines against the black king or the c6-pawn)",
+          "g2-g4-g5 (kingside storm when kings are on opposite sides)"
+        ],
+        "black": [
+          "...c5 (main freeing break)",
+          "...e5 (second freeing break)"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: e4 and e5", "queen: d3 or e2", "rooks: d1 and h1/e1"],
-        "black": ["knight: f6 and d7", "queen: c7", "bishop: e7"]
+        "white": [
+          "knight: e4 and e5",
+          "queen: d3 or e2",
+          "rooks: d1 and h1/e1"
+        ],
+        "black": [
+          "knight: f6 and d7",
+          "queen: c7",
+          "bishop: e7"
+        ]
       },
-      "good_trades": ["For Black: trading knights on e4 or e5 reduces White's space.", "For White: trading on f6 when it opens lines towards the black king."],
-      "bad_trades": ["For Black: trading the defender of e5 lets a white knight settle there.", "For White: giving up the d4-pawn's support allows ...c5 with easy equality."],
+      "good_trades": [
+        "For Black: trading knights on e4 or e5 reduces White's space.",
+        "For White: trading on f6 when it opens lines towards the black king."
+      ],
+      "bad_trades": [
+        "For Black: trading the defender of e5 lets a white knight settle there.",
+        "For White: giving up the d4-pawn's support allows ...c5 with easy equality."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: use the space and the advanced h-pawn.",
           "fen": "r2qk2r/pp1nbpp1/2p1pn1p/7P/3P4/3Q1NN1/PPPB1PP1/2KR3R w kq - 4 13",
           "side_to_move": "WHITE",
-          "origin_line": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6", "h4", "h6", "Nf3", "Nd7", "h5", "Bh7", "Bd3", "Bxd3", "Qxd3", "e6", "Bd2", "Ngf6", "O-O-O", "Be7"],
+          "origin_line": [
+            "e4",
+            "c6",
+            "d4",
+            "d5",
+            "Nc3",
+            "dxe4",
+            "Nxe4",
+            "Bf5",
+            "Ng3",
+            "Bg6",
+            "h4",
+            "h6",
+            "Nf3",
+            "Nd7",
+            "h5",
+            "Bh7",
+            "Bd3",
+            "Bxd3",
+            "Qxd3",
+            "e6",
+            "Bd2",
+            "Ngf6",
+            "O-O-O",
+            "Be7"
+          ],
           "best_move": "Ne4",
-          "line": ["Ne4", "Qc7", "Nxf6+", "Bxf6"],
+          "line": [
+            "Ne4",
+            "Qc7",
+            "Nxf6+",
+            "Bxf6"
+          ],
           "note": "Ne4 swaps off Black's best defender of the kingside. Next the g-pawn can join the h5-pawn in a pawn storm."
         }
       ]
@@ -372,7 +748,9 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Dutch Stonewall move order; not taken from any game.",
-      "eco_codes": ["A90"],
+      "eco_codes": [
+        "A90"
+      ],
       "summary": "Black's pawns stand on c6, d5, e6 and f5 — a stone wall. It controls e4 firmly, but leaves a big hole on e5 and shuts in Black's light-squared bishop. White wants a knight on e5 and to trade dark-squared bishops; Black wants a knight on e4 and a kingside attack.",
       "plans": {
         "white": [
@@ -387,22 +765,58 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["c4xd5 (opens the c-file)", "f2-f3 and e2-e4 (breaks the wall, needs preparation)"],
-        "black": ["...g5-g4 (kingside attack)", "...c5 (rare, frees the position)", "...e5 (only if well prepared)"]
+        "white": [
+          "c4xd5 (opens the c-file)",
+          "f2-f3 and e2-e4 (breaks the wall, needs preparation)"
+        ],
+        "black": [
+          "...g5-g4 (kingside attack)",
+          "...c5 (rare, frees the position)",
+          "...e5 (only if well prepared)"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: e5 (and d3 to support it)", "bishop: a3 (to trade Black's good bishop)", "rook: c1"],
-        "black": ["knight: e4", "queen: e7 or e8 then h5", "bishop: b7 after ...b6"]
+        "white": [
+          "knight: e5 (and d3 to support it)",
+          "bishop: a3 (to trade Black's good bishop)",
+          "rook: c1"
+        ],
+        "black": [
+          "knight: e4",
+          "queen: e7 or e8 then h5",
+          "bishop: b7 after ...b6"
+        ]
       },
-      "good_trades": ["For White: trading dark-squared bishops leaves e5 as a permanent hole.", "For Black: trading White's e5-knight removes White's best piece."],
-      "bad_trades": ["For Black: trading the knight on e4 without a follow-up gives White the centre.", "For Black: swapping the dark-squared bishop leaves only the bad light-squared bishop."],
+      "good_trades": [
+        "For White: trading dark-squared bishops leaves e5 as a permanent hole.",
+        "For Black: trading White's e5-knight removes White's best piece."
+      ],
+      "bad_trades": [
+        "For Black: trading the knight on e4 without a follow-up gives White the centre.",
+        "For Black: swapping the dark-squared bishop leaves only the bad light-squared bishop."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: occupy the hole.",
           "fen": "rnb1k2r/pp2q1pp/2pbpn2/3p1p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 w kq - 1 8",
           "side_to_move": "WHITE",
-          "origin_line": ["d4", "f5", "g3", "Nf6", "Bg2", "e6", "Nf3", "d5", "O-O", "Bd6", "c4", "c6", "b3", "Qe7"],
+          "origin_line": [
+            "d4",
+            "f5",
+            "g3",
+            "Nf6",
+            "Bg2",
+            "e6",
+            "Nf3",
+            "d5",
+            "O-O",
+            "Bd6",
+            "c4",
+            "c6",
+            "b3",
+            "Qe7"
+          ],
           "best_move": "Ne5",
           "note": "Ne5 jumps straight into the hole on e5. No black pawn can ever chase it away."
         }
@@ -416,7 +830,10 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Queen's Gambit Declined Tartakower move order; not taken from any game.",
-      "eco_codes": ["D58", "D59"],
+      "eco_codes": [
+        "D58",
+        "D59"
+      ],
       "summary": "Two pawns side by side on c5 and d5 with no pawns on the b- or e-files. Together they control many squares and can advance, but they can also become targets. If one pawn is forced forward, the other may become isolated or backward. The owner wants activity; the opponent wants to pressure them into moving.",
       "plans": {
         "white": [
@@ -431,24 +848,75 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["e3-e4 (attacks d5)", "b2-b4 (attacks c5)"],
-        "black": ["...d4 (opens lines when pieces are ready)", "...c4 (gains space, but gives up d4)"]
+        "white": [
+          "e3-e4 (attacks d5)",
+          "b2-b4 (attacks c5)"
+        ],
+        "black": [
+          "...d4 (opens lines when pieces are ready)",
+          "...c4 (gains space, but gives up d4)"
+        ]
       },
       "ideal_squares": {
-        "white": ["queen: a3 or a4 (against c5)", "rooks: c1 and d1", "knight: d4 or f4 once the pawns are fixed"],
-        "black": ["queen: e7", "rooks: c8 and d8 behind the pawns", "bishop: e6 or b7"]
+        "white": [
+          "queen: a3 or a4 (against c5)",
+          "rooks: c1 and d1",
+          "knight: d4 or f4 once the pawns are fixed"
+        ],
+        "black": [
+          "queen: e7",
+          "rooks: c8 and d8 behind the pawns",
+          "bishop: e6 or b7"
+        ]
       },
-      "good_trades": ["For White: trading Black's active pieces leaves the pawns as targets.", "For Black: trading White's knight that wants to blockade on d4."],
-      "bad_trades": ["For Black: trading queens without counterplay usually makes the pawns a long-term weakness.", "For White: letting Black trade into a position where the pawns support an attack."],
+      "good_trades": [
+        "For White: trading Black's active pieces leaves the pawns as targets.",
+        "For Black: trading White's knight that wants to blockade on d4."
+      ],
+      "bad_trades": [
+        "For Black: trading queens without counterplay usually makes the pawns a long-term weakness.",
+        "For White: letting Black trade into a position where the pawns support an attack."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: the black pawns on c5 and d5 are hanging pawns. Put pressure on them.",
           "fen": "rn3rk1/p3qpp1/4b2p/2pp4/Q7/4PN2/PP3PPP/2R1KB1R w K - 0 14",
           "side_to_move": "WHITE",
-          "origin_line": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "Bg5", "Be7", "e3", "O-O", "Nf3", "h6", "Bh4", "b6", "cxd5", "Nxd5", "Bxe7", "Qxe7", "Nxd5", "exd5", "Rc1", "Be6", "Qa4", "c5", "dxc5", "bxc5"],
+          "origin_line": [
+            "d4",
+            "d5",
+            "c4",
+            "e6",
+            "Nc3",
+            "Nf6",
+            "Bg5",
+            "Be7",
+            "e3",
+            "O-O",
+            "Nf3",
+            "h6",
+            "Bh4",
+            "b6",
+            "cxd5",
+            "Nxd5",
+            "Bxe7",
+            "Qxe7",
+            "Nxd5",
+            "exd5",
+            "Rc1",
+            "Be6",
+            "Qa4",
+            "c5",
+            "dxc5",
+            "bxc5"
+          ],
           "best_move": "Qa3",
-          "line": ["Qa3", "Rc8", "Be2"],
+          "line": [
+            "Qa3",
+            "Rc8",
+            "Be2"
+          ],
           "eval_claim": "equal",
           "note": "Qa3 attacks c5 and pins it against the queen on e7. Black has to defend, and the position is roughly equal: the pawns are both a strength and a target."
         }
@@ -462,7 +930,10 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Sicilian Scheveningen move order; not taken from any game.",
-      "eco_codes": ["B84", "B85"],
+      "eco_codes": [
+        "B84",
+        "B85"
+      ],
       "summary": "Black's pawns on d6 and e6 form a small but flexible centre; White has a pawn on e4 and a half-open d-file. White usually attacks on the kingside (f4, g4, queen to g3); Black counters on the queenside and with the central breaks ...d5 or ...e5.",
       "plans": {
         "white": [
@@ -477,24 +948,75 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["e4-e5 (hits d6 and f6)", "f4-f5 (hits e6)", "g2-g4-g5 (kicks the f6-knight)"],
-        "black": ["...d5 (central counter-strike)", "...e5 (gains space and hits f4)", "...b5 (queenside)"]
+        "white": [
+          "e4-e5 (hits d6 and f6)",
+          "f4-f5 (hits e6)",
+          "g2-g4-g5 (kicks the f6-knight)"
+        ],
+        "black": [
+          "...d5 (central counter-strike)",
+          "...e5 (gains space and hits f4)",
+          "...b5 (queenside)"
+        ]
       },
       "ideal_squares": {
-        "white": ["queen: g3 or e1", "bishop: e3 and d3/f3", "rooks: f1 and d1"],
-        "black": ["queen: c7", "knight: c6 and f6", "rook: e8 or c8"]
+        "white": [
+          "queen: g3 or e1",
+          "bishop: e3 and d3/f3",
+          "rooks: f1 and d1"
+        ],
+        "black": [
+          "queen: c7",
+          "knight: c6 and f6",
+          "rook: e8 or c8"
+        ]
       },
-      "good_trades": ["For Black: trading on d4 removes White's best-placed knight.", "For White: trading Black's f6-knight weakens h7 and the d5 square."],
-      "bad_trades": ["For White: trading queens kills the kingside attack and leaves Black's structure better.", "For Black: giving up the dark-squared bishop leaves d6 weak."],
+      "good_trades": [
+        "For Black: trading on d4 removes White's best-placed knight.",
+        "For White: trading Black's f6-knight weakens h7 and the d5 square."
+      ],
+      "bad_trades": [
+        "For White: trading queens kills the kingside attack and leaves Black's structure better.",
+        "For Black: giving up the dark-squared bishop leaves d6 weak."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "White to move: bring the queen towards the black king.",
           "fen": "r1b1r1k1/1pq1bppp/p1nppn2/8/P2NPP2/2N1B3/1PP1B1PP/R2Q1R1K w - - 3 12",
           "side_to_move": "WHITE",
-          "origin_line": ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "e6", "Be2", "Be7", "O-O", "O-O", "f4", "Nc6", "Be3", "a6", "a4", "Qc7", "Kh1", "Re8"],
+          "origin_line": [
+            "e4",
+            "c5",
+            "Nf3",
+            "d6",
+            "d4",
+            "cxd4",
+            "Nxd4",
+            "Nf6",
+            "Nc3",
+            "e6",
+            "Be2",
+            "Be7",
+            "O-O",
+            "O-O",
+            "f4",
+            "Nc6",
+            "Be3",
+            "a6",
+            "a4",
+            "Qc7",
+            "Kh1",
+            "Re8"
+          ],
           "best_move": "Qe1",
-          "line": ["Qe1", "Nxd4", "Bxd4", "e5", "Be3"],
+          "line": [
+            "Qe1",
+            "Nxd4",
+            "Bxd4",
+            "e5",
+            "Be3"
+          ],
           "note": "Qe1 is the start of the queen's journey to g3. Black reacts in the centre: trade on d4, then ...e5."
         }
       ]
@@ -507,7 +1029,12 @@
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Original prose. Illustrative position reached by a standard Ruy Lopez Chigorin move order; not taken from any game.",
-      "eco_codes": ["C96", "C97", "C98", "C99"],
+      "eco_codes": [
+        "C96",
+        "C97",
+        "C98",
+        "C99"
+      ],
       "summary": "White has pawns on d4 and e4, Black on d6 and e5 with queenside space (b5, c5). There is tension in the centre: either side can release it. White's knight usually travels d2-f1-g3; Black gains space on the queenside and sometimes swaps on d4 to open the c-file.",
       "plans": {
         "white": [
@@ -522,24 +1049,74 @@
         ]
       },
       "pawn_breaks": {
-        "white": ["d4-d5 (closes the centre, gains space)", "a2-a4 (challenges b5)", "f2-f4 (rare, sharp)"],
-        "black": ["...cxd4 (opens the c-file)", "...d5 (central strike, needs preparation)", "...f5 (if White closes the centre)"]
+        "white": [
+          "d4-d5 (closes the centre, gains space)",
+          "a2-a4 (challenges b5)",
+          "f2-f4 (rare, sharp)"
+        ],
+        "black": [
+          "...cxd4 (opens the c-file)",
+          "...d5 (central strike, needs preparation)",
+          "...f5 (if White closes the centre)"
+        ]
       },
       "ideal_squares": {
-        "white": ["knight: g3 and f5", "bishop: c2", "rook: e1"],
-        "black": ["knight: c6", "queen: c7 or b6", "rook: c8 on the open file"]
+        "white": [
+          "knight: g3 and f5",
+          "bishop: c2",
+          "rook: e1"
+        ],
+        "black": [
+          "knight: c6",
+          "queen: c7 or b6",
+          "rook: c8 on the open file"
+        ]
       },
-      "good_trades": ["For Black: trading the c2-bishop removes White's best attacking piece.", "For White: trading Black's queenside knight if it lands on c4 or b4."],
-      "bad_trades": ["For Black: exchanging on e4 without reason hands White a free centre.", "For White: opening the c-file when Black's rooks are ready for it."],
+      "good_trades": [
+        "For Black: trading the c2-bishop removes White's best attacking piece.",
+        "For White: trading Black's queenside knight if it lands on c4 or b4."
+      ],
+      "bad_trades": [
+        "For Black: exchanging on e4 without reason hands White a free centre.",
+        "For White: opening the c-file when Black's rooks are ready for it."
+      ],
       "positions": [
         {
           "id": "p1",
           "caption": "Black to move: release the tension and bring the knight back into play.",
           "fen": "r1b2rk1/2q1bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPBN1PP1/R1BQR1K1 b - - 2 12",
           "side_to_move": "BLACK",
-          "origin_line": ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7", "Re1", "b5", "Bb3", "d6", "c3", "O-O", "h3", "Na5", "Bc2", "c5", "d4", "Qc7", "Nbd2"],
+          "origin_line": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "Nf6",
+            "O-O",
+            "Be7",
+            "Re1",
+            "b5",
+            "Bb3",
+            "d6",
+            "c3",
+            "O-O",
+            "h3",
+            "Na5",
+            "Bc2",
+            "c5",
+            "d4",
+            "Qc7",
+            "Nbd2"
+          ],
           "best_move": "cxd4",
-          "line": ["cxd4", "cxd4", "Nc6"],
+          "line": [
+            "cxd4",
+            "cxd4",
+            "Nc6"
+          ],
           "note": "cxd4 opens the c-file, and the knight returns from the rim to c6 to press on d4."
         }
       ]

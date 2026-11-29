@@ -1,7 +1,7 @@
 {
   "tool": "verify_content",
   "version": 1,
-  "generated_at": "2026-11-22T04:26:32.802Z",
+  "generated_at": "2026-11-23T03:31:23.934Z",
   "depth_requested": 18,
   "depth_min_reached": 18,
   "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
@@ -6858,7 +6858,7 @@
       "id": "structure-iqp",
       "file": "structures/playbooks.json",
       "kind": "STRUCTURE_PLAYBOOK",
-      "hash": "7646e9428b591bcf2de44529652a768836900bd90716d33c869745461e72ec96",
+      "hash": "398c616ad45eb4ab3bd7a7190e3de63ae5d56a4fdc4bcf9953b532ac1a90a155",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -6872,7 +6872,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nf6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bf6 ok (rank 2, ΔW 0.09%)"
           ]
         },
         "eval_wording": {
