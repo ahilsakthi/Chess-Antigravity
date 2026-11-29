@@ -172,4 +172,35 @@ describe('bot bridge reconnect + lock lifetime (M-3)', () => {
     expect(call.headers!.Authorization).toBe('Bearer tok');
     t.bridge.dispose();
   });
+
+  test('M-3 audit: a gameFull against a non-bot keeps the lock until /api/account/playing confirms the game is gone', async () => {
+    let answer: 'playing' | 'down' | 'gone' = 'playing';
+    const t = await setup(() => (answer === 'playing' ? playingNow : answer === 'down' ? json(503, {}) : notPlaying));
+    t.stream.last.onLine(JSON.stringify({
+      type: 'gameFull', id: 'game0001', white: { id: 'ahil', name: 'Ahil' }, black: { id: 'someone', name: 'Someone' },
+      state: { type: 'gameState', moves: '', wtime: 600000, btime: 600000, status: 'started' },
+    }));
+    await flush();
+    expect(t.errors[0]).toMatch(/not a Lichess BOT/);
+    expect(t.session.ongoing).toBe(true);
+    expect(hasOngoingLichessGame()).toBe(true);
+    expect(() => assertNoAnalysisForLiveHumanGames(t.session)).toThrow(LiveGameAnalysisBlockedError);
+    expect(t.ended).toEqual([]);
+    expect(t.http.calls.some((c) => c.url === 'https://lichess.org/api/board/game/game0001/abort')).toBe(true);
+    // still playing: the lock stays and the abort is retried
+    await t.clock.advance(DEFAULT_RECONNECT_BACKOFF_MS[0]!);
+    expect(t.session.ongoing).toBe(true);
+    // cannot tell: the lock stays
+    answer = 'down';
+    await t.clock.advance(DEFAULT_RECONNECT_BACKOFF_MS[1]!);
+    expect(t.session.ongoing).toBe(true);
+    expect(t.stream.opens).toHaveLength(1); // the foreign game is never re-read
+    // confirmed gone: the lock lifts
+    answer = 'gone';
+    await t.clock.advance(DEFAULT_RECONNECT_BACKOFF_MS[2]!);
+    expect(t.session.ongoing).toBe(false);
+    expect(hasOngoingLichessGame()).toBe(false);
+    expect(t.ended).toHaveLength(1);
+    t.bridge.dispose();
+  });
 });

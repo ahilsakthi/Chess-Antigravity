@@ -78,3 +78,26 @@ describe('M-1: whitelist bypass (any token chessops can read as SAN or UCI is re
     }
   });
 });
+
+describe('L5 audit: homoglyphs, combining marks, split spellings and OO', () => {
+  const wl = ['Nc3', 'O-O', 'Bxd5'];
+  it.each([
+    'е4', 'Ν f3', 'е2-е4', 'e\u0301' + '4', 'N\u0301f3', 'ａ４', 'Nф3', 'ф4', 'ɡ1f3',
+    'N f3', 'N f 3', 'N-f3', 'Q h-5', 'e-4', 'OO', 'OOO', 'o-o', 'К h7',
+  ])('rejects the disguised move %s', (tok) => {
+    const r = verifySan(`The idea is ${tok} here.`, wl);
+    expect(r.ok, tok).toBe(false);
+  });
+  it('still accepts a whitelisted move spelled with a space or a homoglyph-free hyphen split, and plain English with accents', () => {
+    expect(verifySan('Play N c3 now', wl).ok).toBe(true);
+    expect(verifySan('Play Nс3 or Вxd5', wl).ok).toBe(true); // a lookalike spelling of a WHITELISTED move is that move
+    expect(verifySan('Play Bxd5 and castle O-O.', wl).ok).toBe(true);
+    expect(verifySan('Café résumé: the naïve plan loses 3 pawns in a 4-move line, 10:00 clock.', wl).ok).toBe(true);
+    expect(verifySan('Rook a 4-move idea, plan B, Queen and Knight.', wl).ok).toBe(true);
+  });
+  it('a fact-sheet square written with a Cyrillic letter is not a listed square', () => {
+    expect(verifySan('aimed at g8', wl, ['g8']).ok).toBe(true);
+    expect(verifySan('aimed at g8'.replace('g', 'ɡ'), wl, ['g8']).ok).toBe(true); // lookalike maps to the listed square
+    expect(verifySan('aimed at е4', wl, ['g8']).ok).toBe(false);
+  });
+});

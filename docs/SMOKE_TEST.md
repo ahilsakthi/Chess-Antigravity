@@ -8,11 +8,12 @@ Tick each box. Times are a guide.
 
 ## 1. Install and first launch (2 min)
 - [ ] The app installs from the `-arm64-v8a.apk` file and opens with Wi-Fi **and** mobile data switched off.
-- [ ] The phone speed test finishes and the home screen appears (no error banner about the engine).
-- [ ] Settings → About shows the licences (Stockfish, GPLv3) and the link to the source code.
+- [ ] The home screen appears (no error banner about the engine). The phone speed test does **not** run by itself: you start it in section 2.
+- [ ] Settings → *About & licences* shows the licence line and the source-code link; **Licences and source code** opens the About screen with the component list (Stockfish, GPLv3).
 
 ## 2. Calibration (2 min)
-- [ ] Start calibration; answer at least the first puzzle of the puzzle test. Progress is saved if you leave.
+- [ ] More → **Calibration** → card *1 · Phone speed test* → tap **Run speed test** (about 10 seconds, the button says "Measuring…"). The card gets a tick. (Settings → *Engine* also has **Re-run phone speed test**.)
+- [ ] Card *3 · Puzzle test* → **Start puzzle test** (it unlocks only after the speed test); answer at least the first puzzle. Progress is saved if you leave.
 
 ## 3. One game with a force-stop and resume (4 min)
 - [ ] Start a Sparring game (any time control). The screen stays on while you think.
@@ -25,7 +26,7 @@ Tick each box. Times are a guide.
 - [ ] Ask a friend to phone you mid-game (or receive any call): after the call the clock was frozen and the
       app says "Paused — tap to resume".
 - [ ] Finish the game (or resign). The review screen opens with free navigation.
-- [ ] Leave the app while "Analysing your game" runs: a progress notification appears with a Cancel button,
+- [ ] The first time a game is analysed in the background, Android asks to allow notifications (this is when the question appears, not at install). Allow it, then leave the app while "Analysing your game" runs: a progress notification appears with a Cancel button,
       and the analysis finishes (or continues) when you come back.
 
 ## 4. Opening drill (1 min)
@@ -36,25 +37,25 @@ Tick each box. Times are a guide.
 
 ## 6. Airplane mode (2 min)
 - [ ] Switch on airplane mode. Play, a puzzle, an opening drill, the game review and the War Room all still work.
-- [ ] Lichess screens show "Lichess features need internet" instead of an error.
+- [ ] Lichess screens show a banner "… needs internet (Lichess). Everything else keeps working offline." (and the message "Lichess features need internet" if you tap a Lichess action) instead of an error.
 
 ## 7. Backup and restore (3 min)
-- [ ] Settings → *Backup & restore* → **Export backup**, save to Google Drive (or Files). The app says "Backup ready" only after the file really exists there.
+- [ ] Settings → *Backup & restore* → **Export backup**, save to Google Drive (or Files). The app says "Backup saved: <file name>" only after the file really exists there (if you close the save window it says "Not saved" instead).
 - [ ] Open the backup file's name/size: it is not empty. (Your Lichess sign-in is never inside it.)
-- [ ] Settings → *Backup & restore* → **Restore from file**, choose the same file: the app restarts with your games, drills and
-      puzzle history unchanged.
+- [ ] Settings → *Backup & restore* → **Restore from file**, choose the same file: the app says "Backup restored (N games)." and your games, drills and
+      puzzle history are unchanged.
 - [ ] **Uninstall, reinstall, restore:** with the backup file saved outside the app, uninstall the app, install the
       same release APK again, open it and use **Restore from file**. Games, drills and puzzle history are back.
       (Lichess sign-in is *not* restored; that is intended.)
 
 ## 8. Delete all data (1 min)
 - [ ] Only if you are signed in to Lichess: Settings → **Delete all data…** → type DELETE → confirm.
-- [ ] The app returns to first-run, and Settings → *Lichess account* shows **signed out** (the sign-in was removed,
+- [ ] The app says "All data deleted." and returns to first-run, and Settings → *Lichess account* shows the **Sign in with Lichess** button again instead of "Signed in as …" (the sign-in was removed,
       not just hidden). Signing in again asks Lichess for permission afresh.
 - [ ] Logcat/diagnostics check (optional, by a helper with a USB cable): no line of `adb logcat` contains your Lichess token.
 
 ## Optional (only if you use Lichess)
-- [ ] Sign in to Lichess; your recent games import when the app opens.
+- [ ] Settings → *Lichess account* → **Sign in with Lichess**; your recent games import when the app opens (or tap **Import games now**).
 - [ ] **Lichess bot game** (needs the bot-sparring switch on): start a game against a Lichess BOT account, play a few
       moves, press Home for 10 seconds and come back: the game is still live and moves continue. Turn Wi-Fi off and
       on mid-game: the game recovers (or ends cleanly) and analysis stays locked until Lichess says the game is over.

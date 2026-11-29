@@ -49,27 +49,50 @@ class MainActivity : BridgeActivity() {
         }
     }
 
+    /**
+     * Reads a shared .pgn stream. Only content:// URIs from another app are read (never file://, and never this app's own
+     * FileProvider, which would let a crafted share read the app's exported backups). The read runs on a worker thread and the
+     * main thread waits at most READ_TIMEOUT_SECONDS, so a slow or cloud-backed provider cannot freeze the launch into an ANR.
+     */
     private fun readSharedStream(src: Intent): String? {
-        val uri: Uri = (if (Build.VERSION.SDK_INT >= 33) src.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-        else @Suppress("DEPRECATION") src.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)) ?: return null
+        val uri: Uri = try {
+            (if (Build.VERSION.SDK_INT >= 33) src.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            else @Suppress("DEPRECATION") src.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)) ?: return null
+        } catch (e: Exception) {
+            return null // ClassCastException when EXTRA_STREAM holds something other than a Uri
+        }
+        if (uri.scheme != "content") return null
+        if (uri.authority == "$packageName.fileprovider") return null
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
         return try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                val out = java.io.ByteArrayOutputStream()
-                val buf = ByteArray(8192)
-                while (out.size() < MAX_SHARED_CHARS) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
+            val task = executor.submit(java.util.concurrent.Callable<String?> {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    while (out.size() < MAX_SHARED_CHARS) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                    }
+                    out.toString(Charsets.UTF_8.name())
                 }
-                out.toString(Charsets.UTF_8.name())
+            })
+            try {
+                task.get(READ_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)
+            } catch (e: Exception) {
+                task.cancel(true)
+                null
             }
         } catch (e: Exception) {
             null
+        } finally {
+            executor.shutdownNow()
         }
     }
 
     private companion object {
         const val MAX_SHARED_CHARS = 200_000
+        const val READ_TIMEOUT_SECONDS = 2L
     }
 
     override fun onResume() {

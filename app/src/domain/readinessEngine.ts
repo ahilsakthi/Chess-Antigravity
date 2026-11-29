@@ -14,6 +14,7 @@
 //   lower-better  s = value <= target ? 1 : (target > 0 ? target / value : 1 / (1 + value));
 //   BO-10 (slope, pts per 30 d) s = value >= 0 ? 1 : max(0, 1 + value / 50).
 //   Weights: BO-01 .15, BO-02 .15, BO-03 .15, BO-04 .10, BO-05 .10, BO-06 .10, BO-07 .05, BO-08 .05, BO-09 .10, BO-10 .05.
+import { STANDARD_START_SQL } from './startPosition';
 import type { Db, IdSource, TimeSource } from '../shared/platform';
 import { DAY_MS, addDays, audit, getProfile } from './calibration';
 
@@ -43,6 +44,8 @@ export interface Window { fromIso: string; toIso: string }
 
 const pct = (num: number, den: number) => (den > 0 ? (100 * num) / den : null);
 const RAPID = 'time_control_initial_sec >= 600';
+/** BO-02 / BO-03 / BO-06 describe games from the standard start only (audit M1): set-up positions put "move 15" anywhere. */
+const STD = STANDARD_START_SQL();
 const done = "status = 'COMPLETED' AND COALESCE(completed_at, started_at) >= ? AND COALESCE(completed_at, started_at) <= ?";
 
 /** Least-squares slope of (t, y) with t in days; returns points per 30 days. */
@@ -64,11 +67,11 @@ export async function computeKpis(db: Db, w: Window): Promise<KpiValue[]> {
 
   const b2 = (await db.get<{ t: number; ok: number | null }>(
     `SELECT COUNT(*) AS t, SUM(CASE WHEN eval_at_move_15 >= -0.5 AND clock_reserve_pct_move_15 >= 60 THEN 1 ELSE 0 END) AS ok
-     FROM games WHERE ${done} AND ${RAPID} AND eval_at_move_15 IS NOT NULL AND clock_reserve_pct_move_15 IS NOT NULL`, P))!;
+     FROM games WHERE ${done} AND ${STD} AND ${RAPID} AND eval_at_move_15 IS NOT NULL AND clock_reserve_pct_move_15 IS NOT NULL`, P))!;
   out.push({ kpiId: 'BO-02', value: pct(b2.ok ?? 0, b2.t), sampleSize: b2.t });
 
   const b3 = (await db.get<{ t: number; b: number | null; acpl: number | null }>(
-    `SELECT COUNT(middlegame_blunders) AS t, AVG(middlegame_blunders) AS b, AVG(middlegame_acpl) AS acpl FROM games WHERE ${done}`, P))!;
+    `SELECT COUNT(middlegame_blunders) AS t, AVG(middlegame_blunders) AS b, AVG(middlegame_acpl) AS acpl FROM games WHERE ${done} AND ${STD}`, P))!;
   out.push({ kpiId: 'BO-03', value: b3.t ? b3.b : null, sampleSize: b3.t, detail: { middlegameAcpl: b3.acpl } });
 
   const themes = await db.all<{ theme: string; n: number }>(
@@ -87,7 +90,7 @@ export async function computeKpis(db: Db, w: Window): Promise<KpiValue[]> {
 
   const b6 = (await db.get<{ t: number; f: number | null }>(
     `SELECT COUNT(*) AS t, SUM((SELECT COUNT(*) FROM game_moves m WHERE m.game_id = g.id AND m.side = g.player_color AND m.time_flag = 'IMPULSIVE_BLITZ')) AS f
-     FROM games g WHERE ${done} AND ${RAPID}`, P))!;
+     FROM games g WHERE ${done} AND ${STD} AND ${RAPID}`, P))!;
   out.push({ kpiId: 'BO-06', value: b6.t ? (b6.f ?? 0) / b6.t : null, sampleSize: b6.t });
 
   const conv = (await db.get<{ t: number; won: number | null }>(

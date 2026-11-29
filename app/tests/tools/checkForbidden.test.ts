@@ -68,6 +68,30 @@ describe('takeback denylist (all of app/src, AST based)', () => {
     expect(flagged(src, 'app/src/domain/other.ts')).toBe(false);
   });
 
+  it.each([
+    ['restoreSnapshot', 'game.restoreSnapshot(s);'],
+    ['resetToPly', 'resetToPly(3);'],
+    ['rollBackMove', 'svc.rollBackMove();'],
+    ['takebackMove', 'takebackMove();'],
+    ['revertMove', 'revertMove();'],
+    ['goBackOneMove (live code)', 'const goBackOneMove = () => 1;', 'app/src/services/gameService.ts'],
+    ['stepBack (live code)', 'g.stepBack();', 'app/src/services/gameService.ts'],
+    ['previousMove (live code)', 'const previousMove = () => 1;', 'app/src/screens/Play/PlayScreen.tsx'],
+    ['loadFen on a game (live code)', 'game.loadFen(fen);', 'app/src/components/board/IronChessboard.tsx'],
+    ['setFen on a game (live code)', 'game.setFen(fen);', 'app/src/engine/orchestrator.ts'],
+    ['snake_case step_back (live code)', 'const step_back = 1;', 'app/src/services/gameService.ts'],
+  ] as Array<[string, string, string?]>)('audit M4: flags %s', (_n, src, rel) => { expect(flagged(src, rel)).toBe(true); });
+
+  it('audit M4: review-navigation words stay allowed outside live-game code; lastMove is never a takeback', () => {
+    expect(app('const stepBack = () => 1; const previousMove = 1; g.setFen(f); goBackOneMove();', 'app/src/screens/Review/ReviewLayer.tsx')).toEqual([]);
+    expect(app('const lastMove = 1; chessground.set({ lastMove: [a, b] });', 'app/src/services/gameService.ts')).toEqual([]);
+  });
+
+  it('audit M4: Kotlin takeback synonyms', () => {
+    expect(guard.analyseText('android/app/src/main/java/a/B.kt', 'class B { fun restoreSnapshot() {} }').join()).toMatch(/restore snapshot/);
+    expect(guard.analyseText('android/app/src/main/java/a/B.kt', 'class B { fun resetToPly(n: Int) {} }').join()).toMatch(/reset to/);
+  });
+
   it('takebackReason', () => {
     expect(guard.takebackReason('onUndoClick')).toBeTruthy();
     expect(guard.takebackReason('TAKE_BACK_BUTTON')).toBeTruthy();
@@ -92,6 +116,10 @@ describe('AI / LLM denylist', () => {
     "import OpenAI from 'openai/resources/chat';",
     "import { Llama } from 'node-llama-cpp';",
     "const lib = require('onnxruntime-genai');",
+    "import x from 'openai-edge';", "import x from '@openai/agents';", "import x from '@anthropic/sdk';", "import * as tf from '@tensorflow/tfjs';",
+    "import x from 'onnxruntime-web';", "import x from 'onnxruntime-node';", "import x from '@google/gemini-cli-core';", "import x from '@google/generative-ai';",
+    "import x from 'llama-cpp';", "import x from 'llamaindex';", "import x from 'chatgpt';", "import x from 'chatgpt-api';", "import x from 'tiktoken';",
+    "import x from 'tiktoken-node';", "import x from '@dqbd/tiktoken';", "import x from '@vercel/ai';", "import x from 'ai-sdk-provider';",
   ])('flags %s', (src) => { expect(guard.analyseSource('app/src/x.ts', src).join()).toMatch(/AI\/LLM/); });
 
   it('does not flag look-alikes or the real dependencies', () => {
@@ -99,6 +127,58 @@ describe('AI / LLM denylist', () => {
     expect(guard.aiPackage('@lichess-org/chessground')).toBeNull();
     expect(guard.aiPackage('@capacitor/core')).toBeNull();
     expect(guard.aiPackage('./ai')).toBeNull();
+  });
+});
+
+describe('audit M4: SQL REPLACE, web assets, Kotlin concatenation', () => {
+  it.each([
+    "db.run('INSERT OR REPLACE INTO games VALUES (1)');",
+    'db.run(`INSERT\n  OR   replace INTO t (a) VALUES (1)`);',
+    "db.run('REPLACE INTO t (a) VALUES (1)');",
+    "db.run('INSERT OR ' + 'REPLACE INTO t VALUES (1)');",
+  ])('flags %s in app/src and tools', (src) => {
+    expect(guard.analyseSource('app/src/data/x.ts', src).join()).toMatch(/REPLACE/);
+    expect(guard.analyseSource('tools/x.ts', src).join()).toMatch(/REPLACE/);
+  });
+  it('does not flag the REPLACE() string function, an ON CONFLICT upsert, or SQL comments', () => {
+    expect(app("db.run(\"UPDATE t SET a = REPLACE(a, 'x', 'y')\"); db.run('INSERT INTO t (a) VALUES (1) ON CONFLICT(a) DO UPDATE SET b = 2');")).toEqual([]);
+    expect(guard.analyseText('app/src/data/migrations/009_x.sql', '-- INSERT OR REPLACE is banned\n/* REPLACE INTO too */\nCREATE TABLE t (a);')).toEqual([]);
+    expect(guard.analyseText('app/src/data/migrations/009_x.sql', 'INSERT OR REPLACE INTO t VALUES (1);').join()).toMatch(/REPLACE/);
+  });
+  it.each([
+    ['app/index.html', '<script src="https://cdn.example.com/lib.js"></script>'],
+    ['app/index.html', '<script src="//cdn.example.com/lib.js"></script>'],
+    ['app/index.html', '<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=X">'],
+    ['app/index.html', '<script src="data:text/javascript;base64,YWxlcnQoMSk="></script>'],
+    ['app/src/styles.css', '@import url(https://fonts.example.com/a.css);'],
+    ['app/src/styles.css', '.a { background: url("https://evil.example/x.png"); }'],
+    ['app/src/styles.css', '@import "//evil.example/a.css";'],
+    ['app/public/page.html', '<img src="http://tracker.example/p.gif">'],
+  ])('flags remote web assets: %s %s', (rel, src) => { expect(guard.analyseText(rel, src).length).toBeGreaterThan(0); });
+  it('accepts local assets, data: images in CSS and the namespace URL', () => {
+    expect(guard.analyseText('app/index.html', '<script type="module" src="/src/main.tsx"></script><link rel="icon" href="/favicon.svg">')).toEqual([]);
+    expect(guard.analyseText('app/src/styles.css', '.a { background: url(data:image/svg+xml;base64,AAA=); } @import url("./b.css");')).toEqual([]);
+    expect(guard.analyseText('app/public/a.html', '<svg xmlns="http://www.w3.org/2000/svg"></svg>')).toEqual([]);
+  });
+  it('Kotlin: adjacent literals are joined before the URL check, also across lines; raw strings are scanned', () => {
+    const kt = (src: string) => guard.analyseText('android/app/src/main/java/a/Net.kt', src);
+    expect(kt('val u = "https://" + "evil.example/x"').join()).toMatch(/non-allowlisted URL https:\/\/evil\.example/);
+    expect(kt('val u = "ht" + "tps://ev" +\n   "il.example/x"').join()).toMatch(/non-allowlisted URL/);
+    expect(kt('val u = "https://lichess" +\n  ".org/api/x"')).toEqual([]);
+    expect(kt('val u = "https://" + host').join()).toMatch(/computed host/);
+    expect(kt('val u = """\n  https://evil.example/raw\n"""').join()).toMatch(/non-allowlisted URL/);
+    expect(guard.analyseText('android/app/build.gradle', "maven { url 'https://jit' + 'pack.io' }").join()).toMatch(/non-allowlisted/);
+  });
+  it('the walk scans app/index.html and app/public', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gf-guard2-'));
+    try {
+      mkdirSync(join(root, 'app/public'), { recursive: true });
+      writeFileSync(join(root, 'app/index.html'), '<script src="https://cdn.example.com/x.js"></script>');
+      writeFileSync(join(root, 'app/public/p.css'), 'a { background: url(https://evil.example/b.png) }');
+      const t = guard.checkForbidden(root).problems.join('\n');
+      expect(t).toContain('app/index.html:1');
+      expect(t).toContain('app/public/p.css:1');
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
 });
 

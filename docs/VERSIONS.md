@@ -28,6 +28,9 @@ filled in. A filled-in value that does not match always fails CI.
 | Capacitor (core, android, cli) | 8.6.2 | `package.json` |
 | @capacitor-community/sqlite | 8.1.1 (bundles SQLCipher for Android 4.17.0) | `package.json`, `android/variables.gradle` |
 | @capacitor/preferences | 8.0.1 | `package.json` |
+| @capacitor/app | 8.1.2 | `package.json` (app lifecycle: pause / resume freeze the clock, D-17; deep links) |
+| @capacitor/network | 8.0.1 | `package.json` (online / offline detection for Lichess features) |
+| @capacitor/local-notifications | 8.3.1 | `package.json` (analysis progress, tournament and backup reminders) |
 | JDK | Temurin 21 | `JAVA_VERSION` in workflows |
 | Gradle (wrapper) | 8.14.3 | `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 8.13.0 | `android/build.gradle` |
@@ -80,10 +83,22 @@ Tags must be exactly `vMAJOR.MINOR.PATCH`. `versionName` is the tag; `versionCod
 
 ## What must be filled in before the first release (the release workflow stops early until it is done)
 
-Run the `build` workflow on `main` once. In its "Fetch + verify Stockfish binaries" step (and job summary) copy the
-**full** computed values into the rows above: `SF_COMMIT` (full 40-character git commit of `sf_19`),
-`SF_ARM64_ASSET_SHA256` (sha256 of the `SF_ARM64_ASSET_NAME` archive) and `SF_ARM64_SO_SHA256` (sha256 of the extracted
-executable). Never type a value from memory. Also confirm `SF_ARM64_ASSET_NAME` appears in the "Release assets for sf_19" list.
+`release.yml` checks all of this in its first steps and fails within seconds, with instructions, if anything is missing or
+malformed (wrong length, not hexadecimal).
+
+1. **Stockfish pins.** Run the `build` workflow on `main` once. In its "Fetch + verify Stockfish binaries" step (and job summary) copy the
+   **full** computed values into the rows above: `SF_COMMIT` (full 40-character git commit of `sf_19`), `SF_ARM64_ASSET_SHA256`
+   (64 hex characters, sha256 of the `SF_ARM64_ASSET_NAME` archive) and `SF_ARM64_SO_SHA256` (64 hex characters, sha256 of the extracted
+   executable). Never type a value from memory. Also confirm `SF_ARM64_ASSET_NAME` appears in the "Release assets for sf_19" list.
+2. **Puzzle dump pin.** Run the `puzzle-pin` workflow (Actions tab > puzzle-pin > Run workflow). It downloads the dump named in
+   `tools/puzzle_pack.pin.json` and prints its SHA-256 and row count in the job summary. Copy the 64-hex SHA-256 into `input_sha256` in that
+   file and check the row count against `expected_rows` (if Lichess published a newer dump, update `dump_date`, `expected_rows` and
+   `input_sha256` together).
+3. **Signing secrets** (section above) and, after the first release, the `ANDROID_CERT_SHA256` repository variable.
+4. **A protected release environment (to be created by the sponsor in the repository settings).** Settings > Environments > New
+   environment, name it `release`, tick "Required reviewers" and add yourself. Until it exists `release.yml` does not reference it (a
+   reference to a missing environment would create an unprotected one silently); once it exists, add `environment: release` to the `build`
+   job so every release waits for your approval. `release.yml` already refuses a tag that is not on `main`.
 
 ## Licences
 

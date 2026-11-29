@@ -14,7 +14,7 @@
         "D27",
         "E54"
       ],
-      "summary": "One side has a d-pawn with no pawns on the c- or e-files next to it. That pawn gives space, open lines and outposts on e5 and c5 — but it cannot be defended by another pawn, and the square in front of it (d5 for White's pawn) is a perfect home for an enemy piece. The IQP side wants activity and attack now; the other side wants to trade pieces and win the pawn later.",
+      "summary": "One side has a d-pawn with no pawns on the c- or e-files next to it. That pawn gives space, open lines and outposts on e5 and c5 \u2014 but it cannot be defended by another pawn, and the square in front of it (d5 for White's pawn) is a perfect home for an enemy piece. The IQP side wants activity and attack now; the other side wants to trade pieces and win the pawn later.",
       "plans": {
         "white": [
           "Keep pieces on the board: every trade makes the isolated pawn weaker.",
@@ -26,7 +26,7 @@
           "Blockade: put a piece (ideally a knight) on d5, the square in front of the pawn.",
           "Trade minor pieces, especially White's attacking light-squared bishop.",
           "Pile up on the pawn with rooks on the d-file and win it in the endgame.",
-          "Keep your king safe first — the IQP side's attack comes before its weakness matters."
+          "Keep your king safe first \u2014 the IQP side's attack comes before its weakness matters."
         ]
       },
       "pawn_breaks": {
@@ -34,7 +34,7 @@
           "d4-d5: the freeing push, best when White's pieces are all active and Black's are not yet coordinated"
         ],
         "black": [
-          "...e5 or ...c5 is rarely needed — Black's job is to stop d4-d5, not to break"
+          "...e5 or ...c5 is rarely needed \u2014 Black's job is to stop d4-d5, not to break"
         ]
       },
       "ideal_squares": {
@@ -150,7 +150,7 @@
       "positions": [
         {
           "id": "p1",
-          "caption": "White to move: prepare the minority attack. Pushing the b-pawn at once drops a pawn.",
+          "caption": "White to move: prepare the minority attack. Pushing the b-pawn at once is premature.",
           "fen": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/R4RK1 w - - 9 11",
           "side_to_move": "WHITE",
           "origin_line": [
@@ -185,7 +185,7 @@
               "Bxb4"
             ]
           ],
-          "note": "Rab1 first supports the b-pawn. The hasty b4 runs into Bxb4: no white piece defends the b4-pawn, so it is simply lost."
+          "note": "Rab1 first puts a rook behind the b-pawn so b4 and b5 can follow. The hasty b4 can be answered by Bxb4: no white piece guards the pawn, and the engine then prefers Black by about half a pawn, while Rab1 keeps a small edge for White (about a third of a pawn). Several quiet developing moves score about as well as Rab1, so the lesson is the order of the plan, not one exact move."
         }
       ]
     },
@@ -294,7 +294,7 @@
       "eco_codes": [
         "A30"
       ],
-      "summary": "Black's pawns sit on a6, b6, d6 and e6 — low and compact, like a hedgehog's spines. White has more space with pawns on c4 and e4. Black waits patiently, then strikes with ...b5 or ...d5 at the right moment. The d6-pawn is Black's main weakness.",
+      "summary": "Black's pawns sit on a6, b6, d6 and e6 \u2014 low and compact, like a hedgehog's spines. White has more space with pawns on c4 and e4. Black waits patiently, then strikes with ...b5 or ...d5 at the right moment. The d6-pawn is Black's main weakness.",
       "plans": {
         "white": [
           "Pressure the d6-pawn with rooks on the d-file and a bishop on a3.",
@@ -397,7 +397,7 @@
         "black": [
           "Kingside attack: knight back to e8 or d7, then ...f5, ...f4 and ...g5-g4.",
           "Bring pieces towards the white king: knight to g6, rook to f6 or f7.",
-          "Do not spend time on the queenside — speed on the kingside is everything."
+          "Do not spend time on the queenside \u2014 speed on the kingside is everything."
         ]
       },
       "pawn_breaks": {
@@ -463,7 +463,7 @@
             "Ne8",
             "b4"
           ],
-          "note": "a3 and Rb1 prepare b4 and later c5. Black reacts with ...a5 and the knight retreat to e8 to make room for ...f5."
+          "note": "This is a near-equal choice: a3, b4, Rb1 and a few other quiet moves all score within about a tenth of a pawn of each other, so the lesson is the plan, not one exact move. a3 and Rb1 prepare b4 and later c5. Black reacts with ...a5 and the knight retreat to e8 to make room for ...f5."
         }
       ]
     },
@@ -488,7 +488,7 @@
         ],
         "black": [
           "Play ...a6 and ...b5 to use the queenside majority.",
-          "Put a knight on e5 — a great square that also blocks White's e-pawn.",
+          "Put a knight on e5 \u2014 a great square that also blocks White's e-pawn.",
           "Use the long diagonal: the g7-bishop is Black's best piece."
         ]
       },
@@ -751,7 +751,7 @@
       "eco_codes": [
         "A90"
       ],
-      "summary": "Black's pawns stand on c6, d5, e6 and f5 — a stone wall. It controls e4 firmly, but leaves a big hole on e5 and shuts in Black's light-squared bishop. White wants a knight on e5 and to trade dark-squared bishops; Black wants a knight on e4 and a kingside attack.",
+      "summary": "Black's pawns stand on c6, d5, e6 and f5 \u2014 a stone wall. It controls e4 firmly, but leaves a big hole on e5 and shuts in Black's light-squared bishop. White wants a knight on e5 and to trade dark-squared bishops; Black wants a knight on e4 and a kingside attack.",
       "plans": {
         "white": [
           "Plant a knight on e5, supported by pawns or pieces.",
@@ -938,7 +938,7 @@
       "plans": {
         "white": [
           "Kingside attack: f2-f4, the queen to e1-g3, and sometimes g2-g4-g5.",
-          "Watch for ...d5 and ...e5 — stop them or make them harmless.",
+          "Watch for ...d5 and ...e5 \u2014 stop them or make them harmless.",
           "Play a2-a4 to slow Black's ...b5 expansion."
         ],
         "black": [

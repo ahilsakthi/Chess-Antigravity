@@ -15,6 +15,7 @@ import * as cal from '../domain/calibration';
 import * as wp from '../domain/woodpecker';
 import * as plan from '../domain/planGenerator';
 import { KPI_SPECS } from '../domain/readinessEngine';
+import { STANDARD_START_SQL } from '../domain/startPosition';
 import { getWeeklyPlan } from '../domain/planGenerator';
 import { getNode, type SrsSession, type SessionItem } from '../domain/srsScheduler';
 import { detectPhase, positionFromFen, uciLineToSan } from '../domain/featureExtractor';
@@ -435,12 +436,6 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
     },
     endgames: {
       async curriculum() { return (await eg.curriculum(db)).map(endgameView); },
-      async probe(fen) {
-        await allowed('Tablebase lookups');
-        // Offline the port answers only from tablebase_verified (pre-verified / previously probed positions).
-        const r = await d.tablebase.probe(fen, { interactive: true });
-        return r ? { wdl: r.wdl, dtz: r.dtz, category: r.category, bestSan: uciLineToSan(fen, r.bestMoves.slice(0, 1)) } : null;
-      },
       async torture() {
         const online = await d.isOnline();
         return { online, positions: (await eg.tortureList(db, online)).map((p) => ({ ...endgameView(p), available: p.available, reason: p.reason })) };
@@ -535,8 +530,8 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
   const { db, time, training } = d;
   const warRoom = async (days: number): Promise<WarRoomData> => {
     const since = new Date(time.nowMs() - days * 86_400_000).toISOString();
-    const mine = await db.all<{ ply: number; phase: Phase | null; win_prob_drop: number | null; complexity_index: number | null; time_spent_ms: number | null; time_flag: TimeFlag; started_at: string; source: string }>(
-      `SELECT m.ply, m.phase, m.win_prob_drop, m.complexity_index, m.time_spent_ms, m.time_flag, g.started_at, g.source
+    const mine = await db.all<{ ply: number; phase: Phase | null; win_prob_drop: number | null; complexity_index: number | null; time_spent_ms: number | null; time_flag: TimeFlag; started_at: string; source: string; std: number }>(
+      `SELECT m.ply, m.phase, m.win_prob_drop, m.complexity_index, m.time_spent_ms, m.time_flag, g.started_at, g.source, CASE WHEN ${STANDARD_START_SQL('g')} THEN 1 ELSE 0 END AS std
        FROM game_moves m JOIN games g ON g.id = m.game_id
        WHERE g.status = 'COMPLETED' AND g.analysis_status = 'DONE' AND m.side = g.player_color AND g.started_at >= ? AND m.win_prob_drop IS NOT NULL`, [since]);
     const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
@@ -557,10 +552,11 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
     }
     const radar = await db.all<{ eco: string; name: string | null; e: number }>(
       `SELECT eco_code AS eco, MAX(opening_name) AS name, AVG(eval_at_move_15) AS e FROM games
-       WHERE eco_code IS NOT NULL AND eval_at_move_15 IS NOT NULL AND started_at >= ? GROUP BY eco_code ORDER BY COUNT(*) DESC LIMIT 8`, [since]);
+       WHERE eco_code IS NOT NULL AND eval_at_move_15 IS NOT NULL AND ${STANDARD_START_SQL()} AND started_at >= ? GROUP BY eco_code ORDER BY COUNT(*) DESC LIMIT 8`, [since]);
     const buckets = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50], [51, 10_000]] as const;
     const stamina = buckets.map(([lo, hi]) => {
-      const acc = avg(mine.filter((m) => Math.ceil(m.ply / 2) >= lo && Math.ceil(m.ply / 2) <= hi).map((m) => moveAccuracy(m.win_prob_drop!)));
+      // Move numbers only mean something for games from the standard start (audit M1).
+      const acc = avg(mine.filter((m) => m.std === 1 && Math.ceil(m.ply / 2) >= lo && Math.ceil(m.ply / 2) <= hi).map((m) => moveAccuracy(m.win_prob_drop!)));
       return acc === null ? null : { moveBucket: hi > 1000 ? `${lo}+` : `${lo}–${hi}`, accuracy: acc };
     }).filter((x): x is { moveBucket: string; accuracy: number } => x !== null);
     const series = async (source: string) => (await db.all<{ recorded_at: string; rating: number }>(

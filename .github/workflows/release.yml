@@ -27,10 +27,27 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout (read-only, token not persisted)
+      - name: Checkout (read-only, token not persisted, full history for the main-branch check)
         uses: actions/checkout@v5.0.0
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check the tagged commit is on main
+        # A tag can be pushed on any branch. A release must only ever contain code that went through main's checks.
+        # (A protected `environment:` with required reviewers is the next step; Ahil must create it in the repository
+        # settings first, so it is deliberately not referenced here yet. See docs/VERSIONS.md.)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main || true
+          if ! git rev-parse --verify --quiet origin/main > /dev/null; then
+            echo "::error::Could not read the main branch, so the tag cannot be checked. Re-run the workflow."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME ($GITHUB_SHA) is not on the main branch. Merge the work into main, wait for the build to pass, delete this tag and tag the commit on main."
+            exit 1
+          fi
 
       - name: Derive versionCode from the tag
         # versionCode = MAJOR*1000000 + MINOR*1000 + PATCH, so it depends only on the tag (never on run_number,
@@ -47,16 +64,25 @@ jobs:
           echo "GMF_VERSION_CODE=$code" >> "$GITHUB_ENV"
           echo "versionCode=$code versionName=$GITHUB_REF_NAME"
 
-      - name: Check Stockfish pins are filled in (fail early with instructions)
+      - name: Check release pins are filled in and well-formed (fail early with instructions)
+        # Stockfish pins (docs/VERSIONS.md) and the puzzle-dump pin (tools/puzzle_pack.pin.json). Done before any slow step so a
+        # missing value fails in seconds, not after the depth-24 content check.
         run: |
           set -euo pipefail
-          missing=""
+          problems=""
           for k in SF_COMMIT SF_ARM64_ASSET_SHA256 SF_ARM64_SO_SHA256; do
             v="$(grep -E "^\| \`$k\` \|" docs/VERSIONS.md | head -n1 | awk -F'|' '{print $3}' | sed -e 's/^ *//' -e 's/ *$//' -e 's/`//g')"
-            if [ -z "$v" ] || [ "$v" = "TO FILL IN CI ON FIRST RUN" ]; then missing="$missing $k"; fi
+            if [ -z "$v" ] || [ "$v" = "TO FILL IN CI ON FIRST RUN" ]; then problems="$problems $k(missing)"; continue; fi
+            if [ "$k" = "SF_COMMIT" ]; then re='^[0-9a-f]{40}$'; else re='^[0-9a-f]{64}$'; fi
+            if ! [[ "$v" =~ $re ]]; then problems="$problems $k(not-a-full-lowercase-hex-value)"; fi
           done
-          if [ -n "$missing" ]; then
-            echo "::error::docs/VERSIONS.md still has placeholders for:$missing. Run the 'build' workflow on main, copy the full 'computed value' lines from the 'Fetch + verify Stockfish binaries' step (or its job summary) into the matching rows of docs/VERSIONS.md, commit, then re-tag."
+          if [ -n "$problems" ]; then
+            echo "::error::docs/VERSIONS.md has unusable Stockfish pins:$problems. SF_COMMIT is the full 40-character commit; the two SHA-256 values are 64 hex characters. Run the 'build' workflow on main, copy the full 'computed value' lines from the 'Fetch + verify Stockfish binaries' step (or its job summary) into the matching rows of docs/VERSIONS.md, commit, then re-tag."
+            exit 1
+          fi
+          pin="$(jq -r '.input_sha256 // empty' tools/puzzle_pack.pin.json)"
+          if ! [[ "$pin" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "::error::tools/puzzle_pack.pin.json input_sha256 is empty or not 64 hex characters, so the release puzzle pack cannot be built. Run the 'puzzle-pin' workflow (Actions tab > puzzle-pin > Run workflow), copy the sha256 it prints into input_sha256 (and check expected_rows), commit to main, then re-tag."
             exit 1
           fi
 

@@ -59,6 +59,7 @@ class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(con
         conn.readTimeout = 60_000
         conn.instanceFollowRedirects = false
         conn.setRequestProperty("Accept", "application/x-ndjson")
+        conn.setRequestProperty("Accept-Encoding", "identity") // NDJSON must stream line by line: no gzip buffering
         conn.setRequestProperty("User-Agent", "GrandmasterForge/" + BuildConfig.VERSION_NAME + " (Android)")
         if (!token.isNullOrEmpty()) conn.setRequestProperty("Authorization", "Bearer $token")
         try {

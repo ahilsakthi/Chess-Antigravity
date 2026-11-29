@@ -114,6 +114,11 @@ describe('Bot sparring bridge (FR-LICH-09, Invariant 5)', () => {
     expect(http.calls.some((c) => c.url === 'https://lichess.org/api/board/game/game0001/abort')).toBe(true);
     await expect(bridge.sendMove(session, 'e2e4', async () => {})).rejects.toThrow();
     expect(http.calls.some((c) => c.url.includes('/move/'))).toBe(false);
+    // M-3 audit: the abort request is not proof the game ended, so the lock stays (see botBridge.reconnect.test.ts).
+    expect(session.ongoing).toBe(true);
+    expect(hasOngoingLichessGame()).toBe(true);
+    bridge.dispose();
+    expect(hasOngoingLichessGame()).toBe(false);
   });
 
   test('a registered ongoing live human game blocks all analysis', () => {

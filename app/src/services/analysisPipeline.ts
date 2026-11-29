@@ -13,7 +13,7 @@
 // becomes ACTIVE, so the analysis never competes with a live game's engine and never touches a live position.
 import type { Db, IdSource, TimeSource } from '../shared/platform';
 import { cryptoIds, systemTime } from '../shared/platform';
-import type { AnalysisProvider, AutopsyInput, AutopsyOutput } from '../shared/ports';
+import type { AnalysisProvider, AutopsyInput, AutopsyOutput, TablebasePort } from '../shared/ports';
 import type { AnalysisResult, MistakeTier, Phase, SearchLimits, TimeControl, TimeFlag } from '../shared/types';
 import { CP_CLAMP, classifyMove, computePci, isNearEqual, lineCp, timeFlag, winProb } from '../domain/complexityIndex';
 import { detectPhase, positionFromFen, uciLineToSan } from '../domain/featureExtractor';
@@ -23,6 +23,8 @@ import { MovesRepo, type MoveRecord } from '../data/repositories/movesRepo';
 import { AuditLogRepo } from '../data/repositories/auditLogRepo';
 import { MATE_LOST_NON_WINNING_CP } from './coachService';
 import type { CreateJournalInput } from '../domain/journal';
+import { isStandardStart } from '../domain/startPosition';
+import { tablebaseWinToLoss } from './tablebaseRule';
 
 /** ΔW threshold for autopsy + journal (BRD §3.1, D-15: the same 7 % everywhere). */
 export const PIPELINE_DELTA_W_THRESHOLD = 7;
@@ -50,6 +52,8 @@ export interface AnalysisPipelineDeps {
   /** Lichess cloud eval, tried first when `isOnline()` is true. */
   cloud?: CloudEvalPort | null;
   isOnline?: () => Promise<boolean>;
+  /** BRD §3.1: a tablebase win dropped into a loss is a Blunder (<= 7 pieces, cached or live answer; none offline). */
+  tablebase?: TablebasePort | null;
   progress?: (p: { gameId: string; done: number; total: number }) => void | Promise<void>;
   time?: TimeSource;
   ids?: IdSource;
@@ -194,11 +198,12 @@ export class AnalysisPipeline {
         const cpPlayed = after.terminal === 'CHECKMATE' ? CP_CLAMP
           : matched ? lineCp(matched) : -after.stmCp;
         const mateLost = !!pv1 && pv1.mate !== null && pv1.mate > 0 && cpPlayed < MATE_LOST_NON_WINNING_CP && after.terminal !== 'CHECKMATE';
-        const { deltaW, tier: rawTier } = classifyMove({ cpBestBefore: cpBest, cpPlayedAfter: cpPlayed, mateLost });
+        const tbLoss = after.terminal === null && await tablebaseWinToLoss(this.deps.tablebase, m.fenBefore, m.fenAfter);
+        const { deltaW, tier: rawTier } = classifyMove({ cpBestBefore: cpBest, cpPlayedAfter: cpPlayed, mateLost, tablebaseWinToLoss: tbLoss });
         const pv2 = lines[1];
         const band = pv2 ? isNearEqual(cpBest, lineCp(pv2)) : false;
         const nearEqual = band && ((matched !== undefined && matched.multipv <= 2) || deltaW < 3);
-        const tier: MistakeTier = nearEqual && FLAGGED.includes(rawTier) ? 'GOOD' : rawTier;
+        const tier: MistakeTier = nearEqual && !tbLoss && FLAGGED.includes(rawTier) ? 'GOOD' : rawTier;
         const phase = detectPhase(m.fenBefore);
         let pci: number | null = null;
         if (before.analysis && before.shallow) {
@@ -229,13 +234,15 @@ export class AnalysisPipeline {
       const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
       const e15 = evals[30];
       let evalAtMove15: number | null = null;
-      if (moves.length >= 30 && e15) {
+      // Only from the standard start: after a set-up position (bridge, endgames, banded modes, FEN imports) ply 30 is not "move 15".
+      const standardStart = isStandardStart(g.startingFen);
+      if (standardStart && moves.length >= 30 && e15) {
         const stmIsPlayer = (fens[30]!.split(' ')[1] === 'w' ? 'WHITE' : 'BLACK') === g.playerColor;
         evalAtMove15 = Math.round(((stmIsPlayer ? e15.stmCp : -e15.stmCp) / 100) * 100) / 100;
       }
       const mine = moves.filter((m) => m.side === g.playerColor);
       const m15 = mine[14];
-      const clockReservePctMove15 = m15 && m15.clockRemainingMs !== null && g.timeControl.initialSec > 0
+      const clockReservePctMove15 = standardStart && m15 && m15.clockRemainingMs !== null && g.timeControl.initialSec > 0
         ? Math.round(Math.max(0, Math.min(100, (m15.clockRemainingMs / (g.timeControl.initialSec * 1000)) * 100)) * 10) / 10
         : null;
       await this.games.setAnalysisSummary(g.id, {

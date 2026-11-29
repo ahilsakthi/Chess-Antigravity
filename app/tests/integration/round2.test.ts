@@ -354,7 +354,9 @@ describe('integration round 2 (real services)', () => {
       expect(Number((await db.get<{ c: number }>("SELECT COUNT(*) c FROM audit_log WHERE event = 'LICHESS_BOT_GAME'"))!.c)).toBe(1);
 
       const s2 = new MultiStream();
-      const b = await boot(db, { signedIn: SCOPES, secrets, clock, http: lichess(), stream: s2 });
+      let gameOver = false;
+      const b = await boot(db, { signedIn: SCOPES, secrets, clock, stream: s2,
+        http: lichess(() => (gameOver ? json(200, { nowPlaying: [] }) : json(200, { nowPlaying: [{ gameId: 'bot00001', fullId: 'bot00001xyz' }] }))) });
       expect(s2.opens).toHaveLength(1);
       expect(s2.last.req.url).toBe('https://lichess.org/api/board/game/stream/bot00001');
       expect(await b.s.lichess.bot.current()).toMatchObject({ ongoing: true, lichessGameId: 'bot00001', botName: 'maia1' });
@@ -366,6 +368,7 @@ describe('integration round 2 (real services)', () => {
       await flush();
       expect((await b.s.lichess.bot.current())!.moves.map((m) => m.uci)).toEqual(['e2e4', 'e7e5']);
       s2.last.onLine(JSON.stringify({ type: 'gameState', moves: 'e2e4 e7e5', wtime: 1, btime: 2, status: 'resign', winner: 'black' }));
+      gameOver = true;
       await flush(); await flush();
       expect(await b.s.lichess.bot.current()).toMatchObject({ ongoing: false, result: '0-1' });
       expect(Number((await db.get<{ c: number }>("SELECT COUNT(*) c FROM games WHERE external_id = 'bot00001'"))!.c)).toBe(1);

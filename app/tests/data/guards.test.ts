@@ -17,14 +17,14 @@ const game = async (db: Db, id: string) => (await db.get<Record<string, unknown>
 
 describe('migration 002', () => {
   it('upgrades a version-1 database in place, keeps its rows, and is now at the current user_version', async () => {
-    expect(SCHEMA_VERSION).toBe(4);
+    expect(SCHEMA_VERSION).toBe(5);
     const db = await dbAtVersion1();
     await db.run("INSERT INTO player_profile (id, display_name) VALUES (1, 'Ahil')");
     expect(await db.get('PRAGMA user_version')).toEqual({ user_version: 1 });
-    expect(await migrate(db)).toBe(4);
-    expect(await db.get('PRAGMA user_version')).toEqual({ user_version: 4 });
+    expect(await migrate(db)).toBe(5);
+    expect(await db.get('PRAGMA user_version')).toEqual({ user_version: 5 });
     expect(await db.get('SELECT display_name FROM player_profile')).toEqual({ display_name: 'Ahil' });
-    expect(await migrate(db)).toBe(4); // idempotent
+    expect(await migrate(db)).toBe(5); // idempotent
   });
 
   it('a failing step rolls back: user_version and schema stay at 1', async () => {

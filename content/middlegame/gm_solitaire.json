@@ -159,7 +159,7 @@
       "plan_required": true,
       "eco_code": "C84",
       "prompt": "Black to move (move 18 of Ruy Lopez, closed engine game). Guess the move, then state your plan in one sentence.",
-      "explanation": "White's rook has wandered to e6, and the knight on a2 attacks Black's b4-knight. Nf8 attacks the rook with tempo, and the b4-knight is guarded by the Be7, so Black loses nothing. After Re3 Black gains space with c4 and a trade on b4 suits Black. Taking on d4 first is worse: after cxd4 Nxb4 Bxb4 Bg5 White hits the queen and gets the upper hand. Plan: drive the rook back with Nf8, then fix the queenside with ...c4 and trade off the b4-knight.",
+      "explanation": "White's rook has wandered to e6, and the knight on a2 attacks Black's b4-knight. For now that knight is guarded by the c5-pawn (the Be7 is blocked by that pawn), so Black loses nothing material. Nf8 attacks the rook with tempo. After Re3, ...c4 opens the e7-b4 diagonal, so the bishop now guards the knight too and Nxb4 can be met by Bxb4. Taking on d4 first is worse: after cxd4 Nxb4 Bxb4 Bg5 White hits the queen, and the engine scores that line about a pawn worse for Black than Nf8. Plan: drive the rook back with Nf8, then fix the queenside with ...c4 and recapture on b4 with the bishop.",
       "positions": [
         {
           "id": "p1",

@@ -59,3 +59,20 @@ test('delete all data requires explicit confirmation', async () => {
   await waitFor(() => expect(del).toHaveBeenCalledTimes(1));
   expect(await screen.findByText(/all data deleted/i)).toBeTruthy();
 });
+
+test('a stuck Lichess game lock shows in Settings and can be lifted only through the service', async () => {
+  const s = createDemoServices();
+  let locked = true;
+  s.lichess.liveGameLock = async () => ({ locked, reason: 'A Lichess game you started has not been confirmed as finished.' });
+  const clear = vi.fn(async (opts?: { confirmedGameOver?: boolean }) => { if (opts?.confirmedGameOver) locked = false; return { cleared: !locked, message: locked ? 'Lichess could not be asked.' : 'Analysis is unlocked because you confirmed the game is over.' }; });
+  s.lichess.clearLiveGameLock = clear;
+  renderUi(<SettingsScreen />, { services: s });
+  expect(await screen.findByText(/has not been confirmed as finished/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /ask lichess if my game is over/i }));
+  await waitFor(() => expect(clear).toHaveBeenCalledWith());
+  expect(screen.getByText(/has not been confirmed as finished/i)).toBeTruthy(); // still locked: nothing was confirmed
+  fireEvent.click(screen.getByRole('button', { name: /^my game is over$/i }));
+  fireEvent.click(screen.getByRole('button', { name: /yes, my game is over/i }));
+  await waitFor(() => expect(clear).toHaveBeenCalledWith({ confirmedGameOver: true }));
+  await waitFor(() => expect(screen.queryByText(/has not been confirmed as finished/i)).toBeNull());
+});

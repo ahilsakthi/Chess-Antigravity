@@ -182,6 +182,7 @@ describe('completion features (real services)', () => {
       .on('https://lichess.org/api/user/maia1', json(200, { id: 'maia1', username: 'maia1', title: 'BOT' }))
       .on('https://lichess.org/api/user/friend', json(200, { id: 'friend', username: 'Friend' }))
       .on('https://lichess.org/api/challenge/maia1', json(200, { id: 'bot00001', status: 'created' }))
+      .on('https://lichess.org/api/account/playing', json(200, { nowPlaying: [] })) // invariant 5: no game running once the bot game is over
       .on('https://lichess.org/api/board/game/bot00001/move/', async () => {
         persistedAtSend.push(Number((await dbRef!.get<{ c: number }>("SELECT COUNT(*) AS c FROM audit_log WHERE event = 'LICHESS_BOT_MOVE'"))!.c));
         return json(200, { ok: true });
@@ -202,7 +203,7 @@ describe('completion features (real services)', () => {
     expect((await s.lichess.bot.current())!.playerColor).toBe('WHITE');
     // Analysis lock (FR-LICH-09) on every entry point, and no in-app game can start.
     await expect(s.gameService.analysePosition('8/8/8/4k3/8/8/8/4K2Q w - - 0 1')).rejects.toThrow(/locked/i);
-    await expect(s.training.endgames.probe('8/8/8/4k3/8/8/8/4K2Q w - - 0 1')).rejects.toThrow(/locked/i);
+    expect('probe' in s.training.endgames).toBe(false); // L3: no free-FEN tablebase oracle
     await expect(s.gameService.getReview('any')).rejects.toThrow(/locked/i);
     await expect(s.training.openings.noveltyScan('C50')).rejects.toThrow(/locked/i);
     await expect(s.gameService.createGame({ mode: 'SPARRING', engineProfile: 'LADDER_SPARRING_HUMANLIKE', playerColor: 'WHITE', timeControl: { initialSec: 600, incrementSec: 0 } })).rejects.toThrow(/bot game/);

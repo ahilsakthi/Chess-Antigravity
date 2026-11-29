@@ -23,13 +23,13 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 // ------------------------------------------------------------------------------------------ configuration
-const SCAN_DIRS = ['app/src', 'android', 'tools', '.github'];
-const ROOT_FILES = ['package.json', 'package-lock.json', 'capacitor.config.ts', 'vite.config.ts', 'vitest.config.ts', 'tsconfig.json'];
+const SCAN_DIRS = ['app/src', 'app/public', 'android', 'tools', '.github'];
+const ROOT_FILES = ['app/index.html', 'package.json', 'package-lock.json', 'capacitor.config.ts', 'vite.config.ts', 'vitest.config.ts', 'tsconfig.json'];
 const SKIP_DIRS = new Set(['node_modules', 'build', '.gradle', '.git', '.idea', 'dist', 'intermediates', 'outputs', '.cxx']);
 // Capacitor copies the built web bundle here; the real sources are scanned instead.
 const SKIP_PATH_PARTS = ['android/app/src/main/assets/public'];
 const JS_EXT = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs', '.jsx', '.mts', '.cts']);
-const TEXT_EXT = new Set(['.kt', '.java', '.json', '.xml', '.gradle', '.kts', '.yml', '.yaml', '.properties', '.sh', '.toml', '.pro']);
+const TEXT_EXT = new Set(['.kt', '.java', '.json', '.xml', '.gradle', '.kts', '.yml', '.yaml', '.properties', '.sh', '.toml', '.pro', '.html', '.htm', '.css', '.sql']);
 const SELF = 'tools/check_forbidden.mjs';
 
 // AI / LLM / on-device generative-model packages (npm).
@@ -41,9 +41,16 @@ const AI_NPM = [
   /^transformers\.js$/, /^@mediapipe\/tasks-genai$/, /^ai$/, /^@ai-sdk\//, /^cohere-ai$/, /^groq-sdk$/, /^@mistralai\//,
   /^replicate$/, /^together-ai$/, /^@openrouter\//, /^openrouter$/, /^genkit$/, /^@genkit-ai\//, /^@cloudflare\/ai$/,
   /^@tensorflow-models\/(gpt|llm|qna|universal-sentence-encoder)/, /^@wllama\//, /^wllama$/,
+  // Pattern denylist (audit M4): a vendor / runtime family is refused whatever the exact package name.
+  /^openai/, /^@openai\//, /^@anthropic/, /^@tensorflow\//, /^onnxruntime/, /^@google\/gemini/, /^@google\/generative-ai/, /^llama/, /^chatgpt/,
+  /^tiktoken/, /^@dqbd\/tiktoken/, /^@vercel\/ai/, /^ai-sdk/,
 ];
 // Android dependency coordinates / Gradle text.
 const AI_GRADLE = /(generativeai|generative-ai|tasks-genai|mediapipe[:.-]+genai|aallam\.openai|com\.openai|anthropic|vertexai|firebase-ai|langchain4j|llama[-._]?cpp|llamacpp|ai\.edge\.aicore|gemini-?nano|ai\.djl|onnxruntime-genai|executorch|mlc[-._]llm|ollama|gpt4all|play-services-\w*genai|mlkit[.-]genai)/i;
+
+// SQL that silently deletes rows without firing DELETE triggers when recursive_triggers is off (audit H1, migration 004).
+const REPLACE_SQL = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
+const REPLACE_SCOPE = /^(app\/src|tools)\//;
 
 // Takeback vocabulary, matched on the camelCase / snake_case words of a name (lower-cased).
 const TAKEBACK_SINGLE = new Set(['undo', 'takeback', 'takebacks', 'retract', 'retraction', 'rewind', 'unmove', 'unplay', 'unmake']);
@@ -75,17 +82,33 @@ const BUILD_URLS = [
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
 const DYN = '\u0001'; // placeholder for a non-constant part when folding expressions
 
-const isBuildScope = (rel) => /^(tools|\.github)\//.test(rel) || /^android\/(?!app\/src\/)/.test(rel) || ROOT_FILES.includes(rel);
+const isBuildScope = (rel) => /^(tools|\.github)\//.test(rel) || /^android\/(?!app\/src\/)/.test(rel) || (ROOT_FILES.includes(rel) && !rel.startsWith('app/'));
 
 // ------------------------------------------------------------------------------------------ helpers
 function words(name) {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w.toLowerCase());
 }
 
-/** Why `name` reads as a takeback / move-reversal API name, or null. */
-export function takebackReason(name) {
+/**
+ * Why `name` reads as a takeback / move-reversal API name, or null. Names that are ordinary review-navigation vocabulary
+ * (stepBack, previousMove, goBack…Move, setFen / loadFen) are only takebacks inside live-game code (`live`): post-game review
+ * may navigate and set up positions freely (BRD §0 item 2), but nothing of the kind may exist where an active game is handled.
+ */
+export function takebackReason(name, live = false) {
   const w = words(name);
   for (let i = 0; i < w.length; i++) {
+    if (w[i] === 'restore' && ['snapshot', 'snapshots', 'checkpoint'].includes(w[i + 1])) return `"restore ${w[i + 1]}"`;
+    if (w[i] === 'reset' && w[i + 1] === 'to' && (MOVE_NOUNS.has(w[i + 2]) || w[i + 2] === 'position')) return `"reset to ${w[i + 2]}"`;
+    if (w[i] === 'roll' && w[i + 1] === 'back') {
+      const j = ['last', 'previous', 'prev'].includes(w[i + 2]) ? i + 3 : i + 2;
+      if (MOVE_NOUNS.has(w[j]) || w[j] === 'position' || w[j] === 'to') return '"roll back"';
+    }
+    if (live) {
+      if (w[i] === 'step' && w[i + 1] === 'back') return '"step back"';
+      if ((w[i] === 'previous' || w[i] === 'prev') && MOVE_NOUNS.has(w[i + 1])) return `"${w[i]} ${w[i + 1]}"`;
+      if (w[i] === 'go' && w[i + 1] === 'back') return '"go back"';
+      if ((w[i] === 'load' || w[i] === 'set') && w[i + 1] === 'fen') return `"${w[i]} fen"`;
+    }
     if (TAKEBACK_SINGLE.has(w[i])) return `"${w[i]}"`;
     if (w[i] === 'take' && w[i + 1] === 'back') return '"take back"';
     if (w[i] === 'set' && w[i + 1] === 'position') return '"set position"';
@@ -204,7 +227,7 @@ export function analyseSource(rel, src) {
   };
 
   const checkName = (n, name, kind) => {
-    const why = takebackReason(name);
+    const why = takebackReason(name, live);
     if (why) report(n, `takeback-style ${kind} "${name}" ${why} (Invariant 2)`);
   };
   const checkSpecifier = (n, spec, how) => {
@@ -260,6 +283,7 @@ export function analyseSource(rel, src) {
       const f = fold(n);
       if (f !== null && f.length > 2) {
         problems.push(...urlProblems(f, allow, `${rel}:${line(n)}`));
+        if (REPLACE_SCOPE.test(rel) && REPLACE_SQL.test(f)) problems.push(`${rel}:${line(n)}: SQL "OR REPLACE" / "REPLACE INTO" deletes rows without firing delete guards (use INSERT .. ON CONFLICT DO UPDATE)`);
         const mark = (c) => { seen.add(c); ts.forEachChild(c, mark); };
         ts.forEachChild(n, mark);
       }
@@ -274,11 +298,39 @@ export function analyseSource(rel, src) {
 }
 
 // ------------------------------------------------------------------------------------------ other file types
-/** Pattern checks for Kotlin, Java, XML, Gradle, workflows, scripts and data files. */
+/**
+ * Joins adjacent string literals ("a" + "b", across lines too) so a URL split over a concatenation is checked as a whole
+ * (Kotlin, Java, Gradle). Newlines swallowed by a join are re-added after the merged literal to keep line numbers right.
+ */
+export function joinAdjacentLiterals(src) {
+  let cur = src;
+  for (let guard = 0; guard < 50; guard++) {
+    const next = cur
+      .replace(/"((?:[^"\\\n]|\\.)*)"([ \t]*(?:\r?\n[ \t]*)?)\+([ \t]*(?:\r?\n[ \t]*)?)"((?:[^"\\\n]|\\.)*)"/g,
+        (_m, a, w1, w2, b) => `"${a}${b}"${'\n'.repeat(((w1 + w2).match(/\n/g) ?? []).length)}`)
+      .replace(/'((?:[^'\\\n]|\\.)*)'([ \t]*(?:\r?\n[ \t]*)?)\+([ \t]*(?:\r?\n[ \t]*)?)'((?:[^'\\\n]|\\.)*)'/g,
+        (_m, a, w1, w2, b) => `'${a}${b}'${'\n'.repeat(((w1 + w2).match(/\n/g) ?? []).length)}`);
+    if (next === cur) break;
+    cur = next;
+  }
+  return cur;
+}
+
+/** Pattern checks for Kotlin, Java, XML, Gradle, workflows, scripts, web assets (.html/.css) and SQL. */
 export function analyseText(rel, srcRaw) {
   const problems = [];
   const allow = isBuildScope(rel) ? BUILD_URLS : RUNTIME_URLS;
-  const src = extname(rel) === '.properties' ? srcRaw.replace(/\\:/g, ':') : srcRaw;
+  const ext = extname(rel);
+  let src = ext === '.properties' ? srcRaw.replace(/\\:/g, ':') : srcRaw;
+  if (/\.(kt|java|gradle|kts)$/.test(rel)) src = joinAdjacentLiterals(src);
+  if (ext === '.sql') {
+    // Comments may talk about REPLACE; code may not use it. Blank the comments (keeping newlines) before the check.
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/--[^\n]*/g, '');
+    if (REPLACE_SCOPE.test(rel) && REPLACE_SQL.test(code)) problems.push(`${rel}: SQL "OR REPLACE" / "REPLACE INTO" deletes rows without firing delete guards (use INSERT .. ON CONFLICT DO UPDATE)`);
+  }
+  if (/\.html?$/.test(rel)) {
+    if (/<script\b[^>]*\bsrc\s*=\s*["']?\s*(?:data:|blob:|javascript:)/i.test(src)) problems.push(`${rel}: script loaded from a data:/blob:/javascript: URL (Invariant 1)`);
+  }
   src.split('\n').forEach((ln, i) => {
     const where = `${rel}:${i + 1}`;
     problems.push(...urlProblems(ln, allow, where));
@@ -286,7 +338,7 @@ export function analyseText(rel, srcRaw) {
     if (/\.(gradle|kts|toml|xml)$/.test(rel) && AI_GRADLE.test(ln)) problems.push(`${where}: forbidden AI/LLM dependency (D-02)`);
     if (/\.(kt|java)$/.test(rel)) {
       for (const m of ln.matchAll(/\b(?:fun|void|val|var)\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?([A-Za-z_]\w*)\s*[(:=]/g)) {
-        const why = takebackReason(m[1]);
+        const why = takebackReason(m[1], LIVE_GAME_PATH.test(rel));
         if (why) problems.push(`${where}: takeback-style declaration "${m[1]}" ${why} (Invariant 2)`);
       }
       for (const m of ln.matchAll(/^\s*import\s+([\w.]+)/g)) if (AI_GRADLE.test(m[1])) problems.push(`${where}: forbidden AI/LLM import ${m[1]} (D-02)`);

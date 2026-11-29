@@ -4,6 +4,7 @@ import { parseSquare } from 'chessops';
 import { ChildNode, defaultGame, emptyHeaders, makeComment, makePgn, type CommentShape, type Evaluation, type PgnNodeData } from 'chessops/pgn';
 import type { Db } from '../shared/platform';
 import type { BoardArrow, Color } from '../shared/types';
+import { fullMoveNumberAtPly, isStandardStart } from '../domain/startPosition';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -78,8 +79,9 @@ interface MoveRow {
   board_arrows: string | null; layer1: string | null;
 }
 
-function moveLabel(ply: number, side: Color, san: string): string {
-  const n = Math.ceil(ply / 2);
+/** "12.Nf3" / "12...Nf6", numbered from the game's own starting position (FEN starts and black-to-move starts included). */
+function moveLabel(ply: number, side: Color, san: string, startingFen: string = START_FEN): string {
+  const n = fullMoveNumberAtPly(startingFen, ply);
   return side === 'WHITE' ? `${n}.${san}` : `${n}...${san}`;
 }
 
@@ -115,7 +117,7 @@ export async function exportGamePgn(db: Db, gameId: string, opts: ExportOptions 
   if (g.eco_code) headers.push(['ECO', g.eco_code]);
   if (g.opening_name) headers.push(['Opening', g.opening_name]);
   if (g.termination_reason) headers.push(['Termination', g.termination_reason]);
-  if (g.starting_fen !== START_FEN) headers.push(['SetUp', '1'], ['FEN', g.starting_fen]);
+  if (!isStandardStart(g.starting_fen)) headers.push(['SetUp', '1'], ['FEN', g.starting_fen]);
   headers.push(['Annotator', 'Grandmaster Forge']);
 
   const byId = new Map(moves.map((m) => [m.id, m]));
@@ -126,7 +128,7 @@ export async function exportGamePgn(db: Db, gameId: string, opts: ExportOptions 
     if (m.is_root_cause === 1) {
       const t = m.linked_terminal_move_id ? byId.get(m.linked_terminal_move_id) : undefined;
       notes.push(t
-        ? `Root cause: the problem that decided ${moveLabel(t.ply, t.side, t.san)} started here.`
+        ? `Root cause: the problem that decided ${moveLabel(t.ply, t.side, t.san, g.starting_fen)} started here.`
         : 'Root cause: the real problem started with this move.');
     }
     const evalCp = m.eval_after_cp === null ? null

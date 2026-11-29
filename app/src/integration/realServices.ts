@@ -27,7 +27,7 @@ import { TrainingServices as CoreTraining } from '../services/trainingServices';
 import { AnalysisPipeline, DEFAULT_ANALYSIS_BUDGET } from '../services/analysisPipeline';
 import {
   BotBridge, importPgn as importOtbPgn, exportGamePgn, LichessCloudEval, LichessExplorer, LichessGamesSync, LichessOAuth, LichessQueue, LichessStudies, LichessTablebase,
-  LiveGameAnalysisBlockedError, StudySyncConflictError, assertNoAnalysisForLiveHumanGames, fetchUserGamesPgn, hasOngoingLichessGame,
+  LiveGameAnalysisBlockedError, StudySyncConflictError, assertNoAnalysisForLiveHumanGames, fetchNowPlaying, fetchUserGamesPgn, hasOngoingLichessGame, LichessHttpError,
   type BotGameSession, type BotGameState, type LichessGameJson, type Scheduler, type SyncState,
 } from '../lichess';
 import type {
@@ -215,7 +215,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   const refreshOrchestrator = async () => { orchestrator = await buildOrchestrator(); };
   const analysisLimits = () => budgets?.perMode.ANALYSIS ?? DEFAULT_ANALYSIS_BUDGET;
 
-  const coach = new CoreCoachService({ analysis: engine, db, ids, depth: budgets?.perMode.COACH_LIVE?.depth ?? 16 });
+  const coach = new CoreCoachService({ analysis: engine, db, ids, depth: budgets?.perMode.COACH_LIVE?.depth ?? 16, tablebase });
   const training = new CoreTraining({ db, time, ids, explorer, analysis: engine });
   try { await training.readiness.seedDefaults(); } catch { /* KPI defaults are best-effort */ }
 
@@ -237,7 +237,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   const guardedCloud = { evaluate: async (fen: string, o?: { multiPv?: number }) => { bg.guard(); return cloud.evaluate(fen, o); } };
   const pipeline = new AnalysisPipeline({
     db, analysis: guardedAnalysis, coach, journal: training.journal, debrief: training.openings, time, ids,
-    budget: analysisLimits, cloud: guardedCloud, isOnline: () => deps.connectivity.isOnline(),
+    budget: analysisLimits, cloud: guardedCloud, isOnline: () => deps.connectivity.isOnline(), tablebase,
     progress: ({ done, total }) => bg.update({ progress: done, total, text: 'Analysing your game' }),
   });
   const abortedAnalysisToPending = async (sinceIso: string) => {
@@ -367,20 +367,64 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     analysisStatus: g.analysisStatus,
   });
 
-  /** Invariant 5 + FR-LICH-09: no engine output while any live game (in-app tournament game or Lichess bot game) runs. */
+  // Persisted bot-game lock (M-2 audit): from the moment the LICHESS_BOT_GAME audit row is written (before the challenge is
+  // even sent) until a LICHESS_BOT_GAME_ENDED row exists, analysis stays locked, even when the stream cannot be (re)opened
+  // (signed out, token discarded) or the app crashed between the challenge and the game id being stored.
+  interface BotLock { key: string; lichessGameId: string | null }
+  let persistedLock: BotLock | null = null;
+  const LOCK_MESSAGE = 'A Lichess game you started has not been confirmed as finished. Analysis stays locked (fair play) until Lichess confirms it, or you confirm in Settings that the game is over.';
+  const REMOTE_LOCK_CACHE_MS = 10_000;
+  let remoteClearAtMs = -Infinity;
+  /** Lifts the persisted lock (writes the ENDED row). Only called after Lichess confirmed no game, or the player confirmed. */
+  const releasePersistedLock = async (how: string) => {
+    const l = persistedLock;
+    if (!l) return;
+    await markBotGameEnded({ lichessGameId: l.lichessGameId ?? '', lockKey: l.key }, undefined, how);
+    persistedLock = null;
+  };
+  /** Why the bot-game lock holds, or null. A lock that only rests on the audit row is lifted when Lichess confirms no game is running. */
+  const botLockReason = async (): Promise<string | null> => {
+    if (hasOngoingLichessGame()) return 'bot game in progress';
+    if (persistedLock) {
+      if (await deps.connectivity.isOnline().catch(() => false)) {
+        const r = await fetchNowPlaying(queue, getToken);
+        if (r.kind === 'clear') await releasePersistedLock('LICHESS_CONFIRMED');
+      }
+      if (persistedLock) return LOCK_MESSAGE;
+    }
+    return null;
+  };
+  /**
+   * Invariant 5 (remote part, H2 audit): when signed in and online, ask Lichess (GET /api/account/playing) whether the account
+   * is playing a game anywhere (Lichess app, website, another device). Any game in progress locks engine output. If Lichess
+   * cannot be reached while online the check fails closed. RESIDUAL RISK: offline or signed out, the app cannot know about a
+   * live game elsewhere; then fair play rests on the player (documented in the build guide and About).
+   */
+  const assertNoRemoteLiveGame = async () => {
+    if (time.nowMs() - remoteClearAtMs < REMOTE_LOCK_CACHE_MS) return;
+    if (!(await deps.connectivity.isOnline().catch(() => false))) return;
+    const r = await fetchNowPlaying(queue, getToken);
+    if (r.kind === 'playing') throw new LiveGameAnalysisBlockedError('you are playing a game on Lichess right now');
+    if (r.kind === 'unknown') throw new LiveGameAnalysisBlockedError('could not confirm with Lichess that you are not in a live game; try again in a moment');
+    if (r.kind === 'clear') remoteClearAtMs = time.nowMs();
+  };
+
+  /** Invariant 5 + FR-LICH-09: no engine output while any live game (in-app tournament game, Lichess bot game or a game on the Lichess account) runs. */
   const assertNoLiveGame = async (what: string, opts: { allowEndgameGameId?: string } = {}) => {
     assertNoAnalysisForLiveHumanGames(botGame?.session ?? null);
-    if (hasOngoingLichessGame()) throw new LiveGameAnalysisBlockedError('bot game in progress');
+    const lock = await botLockReason();
+    if (lock) throw new LiveGameAnalysisBlockedError(lock);
     const active = await gamesRepo.getActive();
     if (active && !(opts.allowEndgameGameId && active.id === opts.allowEndgameGameId && active.source === 'IN_APP_ENDGAME')) {
       throw new Error(`${what} is locked while a game is in progress (fair play)`);
     }
+    await assertNoRemoteLiveGame();
   };
 
   // ---------------------------------------------------------------- Lichess bot sparring (FR-LICH-09)
   interface BotLocal {
     session: BotGameSession; lichessGameId: string; botName: string; botId: string; moves: string[]; whiteMs: number; blackMs: number; status: string;
-    ongoing: boolean; winner?: 'white' | 'black'; message?: string; initialSec: number; incrementSec: number; startedAtMs: number; persisted: number; finalised: boolean;
+    ongoing: boolean; winner?: 'white' | 'black'; message?: string; initialSec: number; incrementSec: number; startedAtMs: number; persisted: number; finalised: boolean; lockKey: string;
   }
   const RESUMING_MESSAGE = 'Resuming your Lichess game…';
   let botGame: BotLocal | null = null;
@@ -460,32 +504,49 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   // never lift the analysis lock before Lichess confirms the game is over. Rows live in audit_log (no schema change).
   const BOT_GAME_EVENT = 'LICHESS_BOT_GAME';
   const BOT_GAME_ENDED_EVENT = 'LICHESS_BOT_GAME_ENDED';
-  const persistBotGameStart = async (b: Omit<BotLocal, 'session'>) => {
-    await db.run('INSERT OR IGNORE INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [
-      `botgame-${b.lichessGameId}`, BOT_GAME_EVENT,
-      JSON.stringify({ lichessGameId: b.lichessGameId, botName: b.botName, botId: b.botId, initialSec: b.initialSec, incrementSec: b.incrementSec, startedAtMs: b.startedAtMs }),
-      time.nowIso()]);
+  /** Lock key of a start row: legacy rows are `botgame-<gameId>` (key = game id); intent rows are `botgame-intent-<uuid>`. */
+  const lockKeyOf = (rowId: string) => rowId.replace(/^botgame-/, '');
+  /** Written BEFORE the challenge request: a crash between the request and the stored game id still leaves a lock. */
+  const persistBotIntent = async (info: { botName: string; botId: string; initialSec: number; incrementSec: number; startedAtMs: number }): Promise<string> => {
+    const rowId = `botgame-intent-${ids.newId()}`;
+    await db.run('INSERT INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [rowId, BOT_GAME_EVENT, JSON.stringify({ ...info, lichessGameId: null, intent: true }), time.nowIso()]);
+    persistedLock = { key: lockKeyOf(rowId), lichessGameId: null };
+    return lockKeyOf(rowId);
   };
-  const markBotGameEnded = async (b: Pick<BotLocal, 'lichessGameId'>, st?: BotGameState) => {
-    await db.run('INSERT OR IGNORE INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [
-      `botgame-end-${b.lichessGameId}`, BOT_GAME_ENDED_EVENT, JSON.stringify({ lichessGameId: b.lichessGameId, status: st?.status ?? null }), time.nowIso()]);
+  /** The challenge returned a game id: store it on the intent row. */
+  const attachBotGameId = async (key: string, lichessGameId: string) => {
+    await db.run("UPDATE audit_log SET detail = json_set(detail, '$.lichessGameId', ?) WHERE id = ?", [lichessGameId, `botgame-${key}`]);
+    if (persistedLock?.key === key) persistedLock = { key, lichessGameId };
   };
-  /** Start-up: a persisted bot game that never recorded its end is resumed (stream + /api/account/playing) and keeps the lock. */
+  const markBotGameEnded = async (b: { lichessGameId: string; lockKey?: string }, st?: BotGameState, how?: string) => {
+    const key = b.lockKey ?? b.lichessGameId;
+    await db.run('INSERT OR IGNORE INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [
+      `botgame-end-${key}`, BOT_GAME_ENDED_EVENT, JSON.stringify({ lichessGameId: b.lichessGameId || null, status: st?.status ?? null, ...(how ? { how } : {}) }), time.nowIso()]);
+    if (persistedLock?.key === key) persistedLock = null;
+  };
+  /**
+   * Start-up (M-2 audit): the newest persisted bot game / challenge intent with no ENDED row holds the analysis lock whatever
+   * happens next (no stream dependency, signed out, token discarded, crash before the game id was stored). It is resumed
+   * (stream + /api/account/playing) when possible. It lifts only when the game's end is recorded, when /api/account/playing
+   * confirms no game is running, or when the player confirms in Settings that the game is over.
+   */
   const recoverBotGame = async () => {
-    if (!bridge) return;
     const starts = await db.all<{ id: string; detail: string }>('SELECT id, detail FROM audit_log WHERE event = ? ORDER BY rowid DESC', [BOT_GAME_EVENT]);
-    const open: Array<{ lichessGameId: string; botName: string; botId: string; initialSec: number; incrementSec: number; startedAtMs: number }> = [];
+    type Open = { key: string; lichessGameId: string | null; botName: string; botId: string; initialSec: number; incrementSec: number; startedAtMs: number };
+    const open: Open[] = [];
     for (const r of starts) {
-      let d: typeof open[number];
-      try { d = JSON.parse(r.detail) as typeof open[number]; } catch { continue; }
-      if (!d.lichessGameId) continue;
-      if (await db.get('SELECT 1 FROM audit_log WHERE id = ?', [`botgame-end-${d.lichessGameId}`])) continue;
-      open.push(d);
+      let d: Partial<Open>;
+      try { d = JSON.parse(r.detail) as Partial<Open>; } catch { continue; }
+      const key = lockKeyOf(r.id);
+      if (await db.get('SELECT 1 FROM audit_log WHERE id = ?', [`botgame-end-${key}`])) continue;
+      open.push({ key, lichessGameId: d.lichessGameId ?? null, botName: d.botName ?? 'bot', botId: d.botId ?? '', initialSec: d.initialSec ?? 0, incrementSec: d.incrementSec ?? 0, startedAtMs: d.startedAtMs ?? 0 });
     }
     if (open.length === 0) return;
     // Only the newest can still be running (a challenge needs no ongoing game); older unended rows are history.
-    for (const old of open.slice(1)) await markBotGameEnded(old);
+    for (const old of open.slice(1)) await markBotGameEnded({ lichessGameId: old.lichessGameId ?? '', lockKey: old.key });
     const d = open[0]!;
+    persistedLock = { key: d.key, lichessGameId: d.lichessGameId }; // the lock holds from here, whatever follows
+    if (!bridge || !d.lichessGameId) return; // nothing to resume: Lichess confirmation or the player's confirmation lifts it
     const moves = (await db.all<{ detail: string }>("SELECT detail FROM audit_log WHERE event = 'LICHESS_BOT_MOVE' ORDER BY rowid")).flatMap((r) => {
       try { const m = JSON.parse(r.detail) as { lichessGameId?: string; ply?: number; uci?: string }; return m.lichessGameId === d.lichessGameId && m.uci && m.ply ? [m as { ply: number; uci: string }] : []; } catch { return []; }
     }).sort((a, b) => a.ply - b.ply).map((m) => m.uci);
@@ -496,9 +557,9 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       botGame = {
         session, lichessGameId: d.lichessGameId, botName: d.botName, botId: d.botId, moves, whiteMs: d.initialSec * 1000, blackMs: d.initialSec * 1000, status: 'started',
         ongoing: true, initialSec: d.initialSec, incrementSec: d.incrementSec, startedAtMs: d.startedAtMs, persisted: moves.length, finalised: false,
-        message: RESUMING_MESSAGE,
+        message: RESUMING_MESSAGE, lockKey: d.key,
       };
-    } catch { /* signed out / scopes missing: nothing can be resumed or confirmed from here */ }
+    } catch { /* signed out / scopes missing: the persisted lock above still holds */ }
   };
   const botAvailability = async (): Promise<{ available: boolean; reason: string | null }> => {
     if (!bridge) return { available: false, reason: 'Bot sparring needs a native streaming connection that this build does not include yet.' };
@@ -654,7 +715,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     async restore(file: Uint8Array) {
       // `file` is the picked file exactly as saved (the self-describing container): the checksum, active-game and
       // consistency checks all run inside backup.restoreBackup (H-2).
-      if (hasOngoingLichessGame()) return { ok: false, message: 'Finish your Lichess bot game first, then restore. Nothing was changed.' };
+      if (await botLockReason()) return { ok: false, message: 'Finish your Lichess bot game first (or confirm in Settings that it is over), then restore. Nothing was changed.' };
       try {
         const r = await backup.restoreBackup(file);
         try { await seed(db); } catch { /* an older backup keeps its own content rows */ }
@@ -675,7 +736,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
      * resigned (recorded as a loss) first.
      */
     async deleteAllData(opts?: { resignActiveGame?: boolean }) {
-      if (hasOngoingLichessGame()) throw new Error('Finish or resign your Lichess bot game first: Delete all data cannot end a live game silently.');
+      if (await botLockReason()) throw new Error('Finish or resign your Lichess bot game first (or confirm in Settings that it is over): Delete all data cannot end a live game silently.');
       if ((await gamesRepo.getActive()) && !opts?.resignActiveGame) throw Object.assign(new Error('Resign your game in progress first: Delete all data would end it, and that is recorded as a loss. Nothing was changed.'), { code: 'ACTIVE_GAME_IN_PROGRESS' });
       setLive(null);
       try { await oauth.signOut(); } catch { /* offline: the token is still erased below */ }
@@ -759,7 +820,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   const services: Omit<AppServices, 'files' | 'puzzlePack' | 'syncReminders'> = {
     gameService: {
       async createGame(o: CreateGameOptions) {
-        if (hasOngoingLichessGame()) throw new Error('Finish your Lichess bot game first.');
+        { const lock = await botLockReason(); if (lock) throw new Error('Finish your Lichess bot game first (or confirm in Settings that it is over).'); }
         let cap = o.engineStrengthCap;
         if (o.mode === 'CALIBRATION' && cap === undefined) cap = await cal.currentRating(db);
         pendingLineTestId = o.mode === 'LINE_TEST' && o.lineTestId ? o.lineTestId : null;
@@ -797,7 +858,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         return trackLive(await liveView(gameId));
       },
       async getReview(gameId): Promise<ReviewView> {
-        if (hasOngoingLichessGame()) throw new LiveGameAnalysisBlockedError('bot game in progress'); // FR-LICH-09: review unlocks after it
+        { const lock = await botLockReason(); if (lock) throw new LiveGameAnalysisBlockedError(lock); } // FR-LICH-09: review unlocks after it
         const rv = await games.getReview(gameId);
         const byId = new Map(rv.moves.map((m) => [m.id, m]));
         const rootMoves: RootMove[] = rv.moves.map((m) => ({ id: m.id, ply: m.ply, side: m.side, fenBefore: m.fenBefore, uci: m.uci, san: m.san, deltaW: m.winProbDrop ?? 0 }));
@@ -839,7 +900,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
 
     coach: {
       async autopsy(moveId) {
-        if (hasOngoingLichessGame()) throw new LiveGameAnalysisBlockedError('bot game in progress');
+        { const lock = await botLockReason(); if (lock) throw new LiveGameAnalysisBlockedError(lock); }
         const stored = await autopsiesRepo.getByMoveId(moveId);
         if (stored) return { factSheet: stored.factSheet, rendered: stored.rendered };
         const m = await db.get<{ fen_before: string; uci: string; side: 'WHITE' | 'BLACK'; status: string }>(
@@ -884,6 +945,24 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     lichess: {
       status: lichessStatus,
       isOnline: () => deps.connectivity.isOnline(),
+      async liveGameLock() { const reason = await botLockReason(); return { locked: reason !== null, reason }; },
+      /**
+       * Clears a stuck bot-game lock (M-2 audit). Conservative by design: it lifts only when /api/account/playing says no game
+       * is running, or, when that cannot be asked (offline, signed out), when the player explicitly confirms the game is over.
+       * Never while Lichess says a game is running, and never while the app is still streaming a live bot game.
+       */
+      async clearLiveGameLock(opts) {
+        if (hasOngoingLichessGame()) return { cleared: false, message: 'A bot game is still in progress in the app. Finish or resign it first.' };
+        if (!persistedLock) return { cleared: true, message: 'No game lock is set.' };
+        if (await deps.connectivity.isOnline().catch(() => false)) {
+          const r = await fetchNowPlaying(queue, getToken);
+          if (r.kind === 'playing') return { cleared: false, message: 'Lichess says you are still playing a game. Finish it first.' };
+          if (r.kind === 'clear') { await releasePersistedLock('LICHESS_CONFIRMED'); return { cleared: true, message: 'Lichess confirms no game is running. Analysis is unlocked.' }; }
+        }
+        if (!opts?.confirmedGameOver) return { cleared: false, message: 'Lichess could not be asked (offline or signed out). Confirm that your game is over to unlock analysis.' };
+        await releasePersistedLock('PLAYER_CONFIRMED');
+        return { cleared: true, message: 'Analysis is unlocked because you confirmed the game is over.' };
+      },
       async signIn() {
         if (!(await deps.connectivity.isOnline())) throw new Error('Lichess features need internet');
         if (!deps.oauthRedirect) throw new NotImplementedError('lichess.signIn', 'no OAuth redirect handler on this platform');
@@ -903,7 +982,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       },
       async importPgn(text, opts = {}): Promise<PgnImportSummary> {
         // FR-LICH-05 / M-2: finished games only (importPgn refuses Result "*"); analysis runs after the import, never live.
-        if (hasOngoingLichessGame()) throw new LiveGameAnalysisBlockedError('bot game in progress');
+        { const lock = await botLockReason(); if (lock) throw new LiveGameAnalysisBlockedError(lock); }
         const playerName = opts.playerName?.trim() || (await oauth.getLinkedAccount())?.username || (await profileRepo.get())?.displayName || undefined;
         const r = await importOtbPgn(db, text, { ...(playerName ? { playerName } : {}), ...(opts.playerColor ? { playerColor: opts.playerColor } : {}) }, { ids, time });
         if (r.gameIds.length) void runPipeline(() => pipeline.analysePending());
@@ -915,16 +994,32 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
           const av = await botAvailability();
           if (!av.available) throw new Error(av.reason ?? 'Bot sparring is not available');
           if (botGame?.ongoing) throw new Error('A bot game is already in progress.');
+          { const lock = await botLockReason(); if (lock) throw new Error(lock); }
           if (await gamesRepo.getActive()) throw new Error('Finish or resign your current game first.');
           botEnabled = true;
           const color = input.color === 'WHITE' ? 'white' : input.color === 'BLACK' ? 'black' : 'random';
-          const { challengeId, bot } = await bridge!.challengeBot(input.botUsername, { initialSec: input.initialSec, incrementSec: input.incrementSec, color });
+          const startedAtMs = time.nowMs();
+          let lockKey: string | null = null;
+          let challenged: Awaited<ReturnType<BotBridge['challengeBot']>>;
+          try {
+            challenged = await bridge!.challengeBot(input.botUsername, {
+              initialSec: input.initialSec, incrementSec: input.incrementSec, color,
+              // The lock row is written BEFORE the request leaves the phone (a crash after it still leaves a lock).
+              beforeSend: async () => { lockKey = await persistBotIntent({ botName: input.botUsername, botId: input.botUsername.toLowerCase(), initialSec: input.initialSec, incrementSec: input.incrementSec, startedAtMs }); },
+            });
+          } catch (e) {
+            // A definite refusal (HTTP 4xx) means no game exists. Anything else (timeout, 5xx, dropped connection) may have
+            // started a game: the lock then stays until Lichess or the player confirms.
+            if (lockKey && e instanceof LichessHttpError && e.status >= 400 && e.status < 500) await markBotGameEnded({ lichessGameId: '', lockKey }, undefined, 'CHALLENGE_REFUSED');
+            throw e;
+          }
+          const { challengeId, bot } = challenged;
+          await attachBotGameId(lockKey!, challengeId);
           const local: Omit<BotLocal, 'session'> = {
             lichessGameId: challengeId, botName: bot.name ?? input.botUsername, botId: (bot.id ?? input.botUsername).toLowerCase(), moves: [],
             whiteMs: input.initialSec * 1000, blackMs: input.initialSec * 1000, status: 'created', ongoing: true,
-            initialSec: input.initialSec, incrementSec: input.incrementSec, startedAtMs: time.nowMs(), persisted: 0, finalised: false,
+            initialSec: input.initialSec, incrementSec: input.incrementSec, startedAtMs, persisted: 0, finalised: false, lockKey: lockKey!,
           };
-          await persistBotGameStart(local);
           const session = await bridge!.startGame(challengeId, {
             onState: (st) => onBotState(st), onEnd: (st) => onBotEnd(st), onConnection: (c) => onBotConnection(c),
             onError: (e) => { if (botGame) { botGame.message = e.message; notifyBot(); } },

@@ -86,18 +86,30 @@ const FIGURINES: Record<string, string> = {
 };
 const SAN_SHAPES: RegExp[] = [
   /^[Oo0]-[Oo0](?:-[Oo0])?$/,                                    // castling (O-O, o-o-o, 0-0-0)
+  /^[Oo]{2,3}$/,                                                  // castling without hyphens (OO, OOO)
   /^[KQRBN](?:[a-h][1-8]?|[1-8])?x?[a-h][1-8]$/i,                // piece move (Nf3, Raxd1, Qh4, R1e2)
   /^[KQRBN]?[a-h][1-8]x[a-h][1-8](?:=?[QRBN])?$/i,               // long-algebraic capture (e2xe4, Ng1xf3)
   /^[a-h]x[a-h][1-8](?:=?[QRBN])?$/i,                            // pawn capture (exd5, exd8=Q)
   /^[a-h][1-8](?:=?[QRBN])?$/i,                                  // pawn push / bare square / promotion (e4, e8=Q, e8n)
 ];
 
+/** Letters of other alphabets that read as a Latin letter (L5 audit): "е4" with a Cyrillic е must count as the square e4. */
+const CONFUSABLES: Record<string, string> = {
+  'а': 'a', 'с': 'c', 'е': 'e', 'о': 'o', 'р': 'p', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ԁ': 'd', 'ԛ': 'q',
+  'А': 'A', 'В': 'B', 'С': 'C', 'Е': 'E', 'Н': 'H', 'К': 'K', 'М': 'M', 'О': 'O', 'Р': 'P', 'Т': 'T', 'Х': 'X', 'Ѕ': 'S', 'І': 'I', 'Ј': 'J', 'Ԛ': 'Q',
+  'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ζ': 'Z', 'Η': 'H', 'Ι': 'I', 'Κ': 'K', 'Μ': 'M', 'Ν': 'N', 'Ο': 'O', 'Ρ': 'P', 'Τ': 'T', 'Υ': 'Y', 'Χ': 'X',
+  'ο': 'o', 'ɑ': 'a', 'ɡ': 'g', 'ʙ': 'B', 'ᴀ': 'A', 'ᴄ': 'C', 'ᴅ': 'D', 'ᴇ': 'E', 'ᴋ': 'K', 'ɴ': 'N', 'ʀ': 'R', 'ꓚ': 'C', 'ꓖ': 'G', 'ꓒ': 'D', 'ꓰ': 'E',
+};
 function normalizeForGuard(text: string): string {
-  return text.normalize('NFKC')
+  return text.normalize('NFKC').normalize('NFD').replace(/\p{M}+/gu, '') // combining marks (e + U+0301 + 4) never hide a square
     .replace(/[­​-‏⁠﻿]/g, '')
+    .replace(/[^\x00-\x7f]/g, (c) => CONFUSABLES[c] ?? c)
     .replace(/[♔♕♖♗♘♙♚♛♜♝♞♟]/g, (c) => ` ${FIGURINES[c] ?? ''}`)
     .replace(/[×✕✖⨯]/g, 'x')
-    .replace(/[‐-―−]/g, '-');
+    .replace(/[‐-―−]/g, '-')
+    // A piece letter, file and rank split by spaces or hyphens is still one move ("N f 3", "N-f3", "Q h-5"); so is "e-4".
+    .replace(/(?<![A-Za-z0-9])([KQRBN])[ \t\u00a0-]*([a-h])[ \t\u00a0-]*([1-8])(?![A-Za-z0-9])/g, '$1$2$3')
+    .replace(/(?<![A-Za-z0-9])([a-h])-([1-8])(?![A-Za-z0-9])/g, '$1$2');
 }
 
 function isMoveLike(core: string): boolean {
@@ -109,7 +121,10 @@ function isMoveLike(core: string): boolean {
 /** Every move-like token of `text` (SAN, UCI, figurine, any case), normalised for spelling, suffixes kept. */
 export function extractSanTokens(text: string): string[] {
   const out: string[] = [];
-  for (const raw of normalizeForGuard(text).match(/[A-Za-z0-9][A-Za-z0-9=+#@-]*/g) ?? []) {
+  const norm = normalizeForGuard(text);
+  // A run that mixes a letter outside ASCII (no Latin lookalike) with a rank digit is a disguised square: always a violation.
+  for (const m of norm.match(/[\p{L}\p{N}=+#@-]+/gu) ?? []) if (/[^\x00-\x7f]/.test(m) && /[1-8]/.test(m)) out.push(m);
+  for (const raw of norm.match(/[A-Za-z0-9][A-Za-z0-9=+#@-]*/g) ?? []) {
     const tok = raw.replace(/[-=@]+$/, '');
     const core = tok.replace(/[+#]+$/, '');
     if (SAN_SHAPES[0]!.test(core)) { out.push(tok); continue; }

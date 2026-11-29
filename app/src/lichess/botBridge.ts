@@ -70,6 +70,39 @@ export function hasOngoingLichessGame(): boolean {
   return false;
 }
 
+// ------------------------------------------------------------------ account-wide live-game probe (Invariant 5)
+export type NowPlayingResult =
+  | { kind: 'playing'; gameIds: string[] }
+  | { kind: 'clear' }
+  /** No token (signed out, discarded or revoked): the app cannot know. */
+  | { kind: 'signedOut' }
+  /** Signed in but Lichess did not answer usefully (rate limit, 5xx, timeout, malformed body). */
+  | { kind: 'unknown' };
+
+/**
+ * Asks Lichess which games the signed-in account is playing right now (GET /api/account/playing, one queued request).
+ * Used before any engine output: a game in progress ANYWHERE on the account (Lichess app, website, another device) locks
+ * analysis. Never blocks behind a rate-limit pause: trySend resolves null after `timeoutMs`.
+ * RESIDUAL RISK (documented, accepted): offline, or signed out, the app cannot know whether a live game is running
+ * elsewhere; the fair-play rule then rests on the player.
+ */
+export async function fetchNowPlaying(queue: LichessQueue, getToken: () => Promise<string | null>, timeoutMs = 8000): Promise<NowPlayingResult> {
+  let token: string | null;
+  try { token = await getToken(); } catch { return { kind: 'unknown' }; }
+  if (!token) return { kind: 'signedOut' };
+  try {
+    const res = await queue.trySend({ method: 'GET', url: ACCOUNT_PLAYING_URL, headers: { ...bearer(token), Accept: 'application/json' } }, { priority: 'INTERACTIVE', timeoutMs });
+    if (!res) return { kind: 'unknown' };
+    if (res.status === 401) return { kind: 'signedOut' };
+    if (res.status !== 200) return { kind: 'unknown' };
+    const body = JSON.parse(res.body) as { nowPlaying?: Array<{ gameId?: string; fullId?: string }> };
+    if (!Array.isArray(body.nowPlaying)) return { kind: 'unknown' };
+    return body.nowPlaying.length === 0 ? { kind: 'clear' } : { kind: 'playing', gameIds: body.nowPlaying.map((g) => g.gameId ?? g.fullId ?? '?') };
+  } catch {
+    return { kind: 'unknown' };
+  }
+}
+
 // ------------------------------------------------------------------ session
 export interface BoardPlayer { id?: string; name?: string; title?: string | null; rating?: number; aiLevel?: number; }
 export interface BotGameState {
@@ -103,6 +136,8 @@ export class BotGameSession implements LiveGameContext {
   reconnects = 0;
   /** /api/account/playing said the game is over (the final state is then read from one last stream open). */
   confirmedEnded = false;
+  /** The game turned out not to be against a BOT: it is never played or shown, and the lock holds until Lichess confirms it ended. */
+  foreign = false;
   /** @internal reconnect timer handle */
   timer: unknown = null;
   constructor(readonly gameId: string) {}
@@ -122,7 +157,11 @@ export interface BotBridgeDeps {
   reconnectBackoffMs?: readonly number[];
 }
 
-export interface ChallengeOptions { initialSec: number; incrementSec: number; color?: 'white' | 'black' | 'random'; }
+export interface ChallengeOptions {
+  initialSec: number; incrementSec: number; color?: 'white' | 'black' | 'random';
+  /** Awaited right before the challenge request is sent (after the bot was verified): the caller persists its lock row here. */
+  beforeSend?: () => Promise<void>;
+}
 
 export class BotBridge {
   private readonly sessions = new Set<BotGameSession>();
@@ -185,6 +224,7 @@ export class BotBridge {
     const { token } = await this.auth();
     const bot = await this.verifyBot(username);
     const url = CHALLENGE_URL(username);
+    await opts.beforeSend?.();
     const res = await this.deps.queue.send({
       method: 'POST', url,
       headers: { ...bearer(token), 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
@@ -234,6 +274,7 @@ export class BotBridge {
     };
     const onLine = (line: string) => {
       if (!line.trim()) return; // keep-alive
+      if (session.foreign) return; // never read a game that is not against a BOT
       let ev: { type?: string; white?: BoardPlayer; black?: BoardPlayer; state?: Record<string, unknown> } & Record<string, unknown>;
       try { ev = JSON.parse(line); } catch { return; }
       if (ev.type === 'gameFull') {
@@ -242,11 +283,15 @@ export class BotBridge {
         session.myColor = white.id?.toLowerCase() === me ? 'white' : black.id?.toLowerCase() === me ? 'black' : null;
         session.opponent = session.myColor === 'white' ? black : session.myColor === 'black' ? white : null;
         if (!session.myColor || session.opponent?.title !== 'BOT') {
-          // Never continue a game that is not against a BOT (Invariant 5): abort and close.
+          // Never continue a game that is not against a BOT (Invariant 5): try to abort, stop reading it, and KEEP THE
+          // LOCK. A sent abort is not proof the game ended (Lichess may refuse it after a few moves), so the session only
+          // ends once /api/account/playing confirms the game is gone (M-3 audit).
           session.isLiveHumanGame = true;
+          session.foreign = true;
           void this.deps.queue.trySend({ method: 'POST', url: BOARD_ABORT_URL(gameId), headers: bearer(token) });
           handlers.onError?.(new NotABotError(session.opponent?.name ?? 'opponent'), session);
-          end({ moves: [], wtimeMs: 0, btimeMs: 0, status: 'aborted' });
+          try { session.stream?.close(); } catch { /* already closed */ }
+          scheduleForeignCheck();
           return;
         }
         session.isLiveHumanGame = false;
@@ -273,6 +318,7 @@ export class BotBridge {
     };
     const onDrop = (ls: LineStream, err: Error | null) => {
       if (!session.ongoing || session.stream !== ls) return; // already ended, or a newer stream replaced this one
+      if (session.foreign) return; // the foreign-game poll below owns the lock
       if (session.confirmedEnded) { end(unknownFinish()); return; } // the last read of a finished game closed: use what we have
       if (err) handlers.onError?.(err, session);
       scheduleReconnect();
@@ -292,6 +338,25 @@ export class BotBridge {
       if (playing === false) session.confirmedEnded = true;
       const t = (await this.deps.getToken().catch(() => null)) ?? token;
       openStream(t);
+    };
+
+    /** A game that is not against a BOT: poll until Lichess says it is no longer being played; only then lift the lock. */
+    const scheduleForeignCheck = () => {
+      if (!session.ongoing || session.timer !== null || this.disposed) return;
+      const delay = backoff[Math.min(session.reconnects, backoff.length - 1)]!;
+      session.reconnects++;
+      session.timer = scheduler.setTimeout(() => { session.timer = null; void foreignCheck(); }, delay);
+    };
+    const foreignCheck = async () => {
+      if (!session.ongoing || this.disposed) return;
+      const playing = await this.stillPlaying(gameId);
+      if (!session.ongoing || this.disposed) return;
+      if (playing === false) { end({ moves: [], wtimeMs: 0, btimeMs: 0, status: 'aborted' }); return; }
+      if (playing === true) {
+        const t = (await this.deps.getToken().catch(() => null)) ?? token;
+        void this.deps.queue.trySend({ method: 'POST', url: BOARD_ABORT_URL(gameId), headers: bearer(t) });
+      }
+      scheduleForeignCheck(); // still playing, or cannot tell: the lock stays
     };
 
     openStream(token);

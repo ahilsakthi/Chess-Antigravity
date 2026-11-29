@@ -3,9 +3,10 @@ import schemaV1 from './migrations/001_initial.sql?raw';
 import schemaV2 from './migrations/002_zero_takeback_guards.sql?raw';
 import schemaV3 from './migrations/003_bridge_cap_end.sql?raw';
 import schemaV4 from './migrations/004_replace_guards.sql?raw';
+import schemaV5 from './migrations/005_woodpecker_set_delete_guard.sql?raw';
 
-export const SCHEMA_VERSION = 4;
-const MIGRATIONS: Record<number, string> = { 1: schemaV1, 2: schemaV2, 3: schemaV3, 4: schemaV4 };
+export const SCHEMA_VERSION = 5;
+const MIGRATIONS: Record<number, string> = { 1: schemaV1, 2: schemaV2, 3: schemaV3, 4: schemaV4, 5: schemaV5 };
 
 /**
  * Applies pending migrations using PRAGMA user_version. `overrides` replace bundled migration texts by number

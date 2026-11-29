@@ -53,8 +53,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Checkout (token not persisted)
         uses: actions/checkout@v5.0.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node (.nvmrc)
         if: hashFiles('.nvmrc') != ''
@@ -87,10 +89,18 @@ jobs:
             content-verify-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       - name: Verify curated content (BRD 3.10, tablebase required)
+        # Workflow inputs go through environment variables, never straight into the shell text (script injection).
+        env:
+          INPUT_DEPTH: ${{ inputs.depth }}
+          INPUT_NO_CACHE: ${{ inputs.no_cache }}
         run: |
+          set -euo pipefail
+          depth="${INPUT_DEPTH:-24}"
+          if ! [[ "$depth" =~ ^[0-9]{1,2}$ ]]; then echo "::error::depth must be a number (got '$depth')"; exit 1; fi
+          extra=()
+          if [ "$INPUT_NO_CACHE" = "true" ]; then extra+=(--no-cache); fi
           node --experimental-strip-types tools/verify_content.ts \
-            --depth "${{ inputs.depth || '24' }}" --jobs 2 --require-tablebase \
-            ${{ inputs.no_cache && '--no-cache' || '' }}
+            --depth "$depth" --jobs 2 --require-tablebase "${extra[@]}"
 
       - name: Probe the Lichess tablebase for the endgame curriculum
         run: node --experimental-strip-types tools/verify_endgames.ts --require-tablebase

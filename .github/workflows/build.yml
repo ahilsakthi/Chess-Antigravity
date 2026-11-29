@@ -94,6 +94,13 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
+      - name: Assemble release APKs (unsigned, R8 shrinking and lint-vital checks, no secrets needed)
+        # The signing config is applied only when GMF_KEYSTORE_PATH is set (release.yml), so here this builds unsigned
+        # APKs. Not uploaded (an unsigned APK cannot be installed); the point is to find R8 / lint problems on every push
+        # instead of on release day.
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
       - name: Upload APKs
         uses: actions/upload-artifact@v4.6.2
         with:

@@ -43,7 +43,7 @@ The app includes:
 | Area | Status |
 | --- | --- |
 | Code | ~160 source files across engine, data, coach, training, Lichess, UI, Android, tools, content |
-| Unit/integration tests | **379 passing** (50 files, vitest), 0 skipped |
+| Unit/integration tests | **839 passing** (79 files, vitest), 0 skipped |
 | Typecheck / guard / web build | Clean / `check_forbidden` OK / `vite build` OK |
 | GitHub CI — emulator job | **Green**: APK builds; 11 instrumented tests pass on Android 10 (API 29) and Android 16 (API 36) emulators. The x86_64 Stockfish 19 build is compiled from source with the NDK. |
 | GitHub CI — build job | Red only on the depth-24 content-verification step. Results flip-flop for borderline items; the last failure (`structure-iqp`) was fixed in commit `91fe5f0`. The step needs to be made deterministic (see C-2). |
@@ -67,6 +67,8 @@ The app includes:
 3. **No LLM / generative AI anywhere.** Coaching text = engine facts + deterministic templates + a SAN legality whitelist.
 4. **Lichess hosts and token.** Explorer goes to `explorer.lichess.org` **with an OAuth token** (required since March 2026); core API to `lichess.org`; tablebase to `tablebase.lichess.ovh`. The token lives only in Android Keystore-backed storage, never in SQLite, logs, backups, URLs or WebView storage. Use native HTTP.
 5. **Live-game separation (fair play).** No engine output for any position from a live game against a human, and no free-FEN analysis box. The bot bridge may only play Lichess BOT accounts, and must never upgrade the player's account to BOT.
+   - Implementation (audit round 3): before any engine output (`analysePosition`, tablebase, Novelty Lab, benchmark, review autopsies) `realServices.assertNoLiveGame` checks (a) the in-app active game, (b) the Lichess bot game and the **persisted bot-game audit row** (`LICHESS_BOT_GAME` written *before* the challenge request, lock held until a `LICHESS_BOT_GAME_ENDED` row exists, even if the stream cannot be reopened), and (c) when signed in and online, `GET /api/account/playing` through the Lichess queue: any game in progress on the account locks analysis (fail closed if Lichess cannot be asked while online; a clear answer is reused for 10 s).
+   - **Residual risk (accepted, documented):** offline, or signed out, the app cannot know whether a game is running elsewhere on the account (Lichess app, website). Fair play then rests on the player. A stuck lock is lifted only when `/api/account/playing` says no game is running, or when the player confirms "my game is over" in Settings (never while Lichess reports a game).
 6. **Offline first.** Play, drills, review, SRS, Woodpecker, journal, coaching, endgame curriculum and War Room must all work in airplane mode.
 7. **Build incrementally against gates.** Follow the milestones and verification gates in BRD §10.
 8. **Licensing.** Stockfish, Lc0, chessground and chessops are GPLv3, so the repo is GPLv3. Ship licence notices and a source link in the app.
@@ -115,7 +117,7 @@ Android phone (everything runs here)
   Domain/services (TypeScript): gameService, coachService, trainingServices, analysisPipeline,
        orchestrator, engineBridge, complexityIndex, drawRules, srsScheduler, woodpecker, journal,
        calibration, planGenerator, readinessEngine, dossier, middlegame, endgames, openingsLab
-  SQLite (@capacitor-community/sqlite) — schema app/src/data/migrations/001_initial.sql (user_version 1)
+  SQLite (@capacitor-community/sqlite) — schema app/src/data/migrations/001_initial.sql + 002-005 guards (user_version 5; 005 forbids deleting a locked Woodpecker set row by row)
   Kotlin plugins: StockfishPlugin (libstockfish.so via ProcessBuilder), Lc0Plugin (unavailable until bundled),
        SecureStorePlugin (Keystore AES-GCM), AnalysisService (foreground), LichessSyncWorker (WorkManager),
        KeepAwakePlugin, BackupFilePlugin
@@ -154,9 +156,11 @@ npx cap sync android && (cd android && ./gradlew assembleDebug)
 ```
 
 **CI workflows** (`.github/workflows/`):
-- `build.yml`: guard, typecheck, vitest, content verification (depth 24, `GF_ENGINE_TIMEOUT_MS=900000`), vite build, cap sync, Stockfish fetch/build, `assembleDebug`, upload APK.
+- `build.yml` (every push / PR): invariant guard, typecheck, vitest, vite build, cap sync, Stockfish fetch/build, `assembleDebug`, an **unsigned `assembleRelease`** (R8 + lint-vital checks; no secrets needed because the signing config only applies when `GMF_KEYSTORE_PATH` is set), upload of the debug APKs.
+- `content-verify.yml` (only when `content/**`, `tools/**` or the engine/shared code change, or by hand): tool unit tests, depth-24 curated-content verification with the tablebase required (Threads=1, `ucinewgame` per search, cached by content hash, `GF_ENGINE_TIMEOUT_MS=900000`), endgame tablebase probe, `build_content --strict` dry run, report upload. Read-only token; workflow inputs reach the shell only through environment variables.
 - `emulator.yml`: API 29 + 36 instrumented tests.
-- `release.yml`: on tag. Signed release APK, puzzle pack, endgame verification, GitHub Release.
+- `puzzle-pin.yml` (by hand, read-only): downloads the pinned Lichess puzzle dump and prints its SHA-256 and row count so the sponsor can fill `tools/puzzle_pack.pin.json`.
+- `release.yml` (on a `vMAJOR.MINOR.PATCH` tag): fails fast, in this order, if the tagged commit is not on `main`, the versionCode cannot be derived, any Stockfish pin (`docs/VERSIONS.md`) or the puzzle-dump pin is missing or not well-formed hex, or a signing secret is absent. Then invariant guard, typecheck + tests, depth-24 content verification, tablebase probe, `build_content --strict`, the pinned puzzle pack (bundled) and the larger optional pack, web build, Stockfish fetch/verify with strict SHA-256 pins, signed `assembleRelease`, signature/fingerprint check, and a separate `contents: write` publish job. **Sponsor action still open:** create a protected `release` environment with required reviewers in the repository settings (then add `environment: release` to the build job); it is deliberately not referenced yet. Actions are pinned by version tag, not by commit SHA (no network access to resolve SHAs when this was written).
 
 **Required GitHub secrets for release:** `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. The keytool command is in `docs/VERSIONS.md`. Ahil must keep a backup copy of the keystore (losing it means updates require uninstall, which wipes data unless backed up).
 

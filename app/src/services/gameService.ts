@@ -40,7 +40,7 @@ export const BRIDGE_CAP_PLIES = 30;
 
 export type GameServiceErrorCode =
   | 'ACTIVE_GAME_EXISTS' | 'GAME_NOT_FOUND' | 'GAME_NOT_ACTIVE' | 'NOT_YOUR_TURN' | 'ILLEGAL_MOVE' | 'GAME_PAUSED'
-  | 'DRAW_NOT_CLAIMABLE' | 'NOT_A_BRIDGE_GAME' | 'BRIDGE_CAP_NOT_REACHED' | 'REVIEW_UNAVAILABLE' | 'INVALID_FEN' | 'INVALID_TIME_CONTROL' | 'CLIENT_MOVE_ID_CONFLICT';
+  | 'DRAW_NOT_CLAIMABLE' | 'NOT_A_BRIDGE_GAME' | 'BRIDGE_CAP_NOT_REACHED' | 'BRIDGE_CAP_REACHED' | 'REVIEW_UNAVAILABLE' | 'INVALID_FEN' | 'INVALID_TIME_CONTROL' | 'CLIENT_MOVE_ID_CONFLICT';
 
 export class GameServiceError extends Error {
   constructor(readonly code: GameServiceErrorCode, message: string) {
@@ -423,6 +423,9 @@ export class GameService {
         return { duplicate: true as const, move: prev, completed: false };
       }
       const g = await this.requireActive(input.gameId);
+      // Server-side bridge cap (audit L4): the UI ends the exercise at the cap, but the service itself accepts no move beyond ply 30.
+      if (g.source === 'IN_APP_BRIDGE' && ((await this.moves.last(g.id))?.ply ?? 0) >= BRIDGE_CAP_PLIES)
+        throw new GameServiceError('BRIDGE_CAP_REACHED', `The Bridge exercise is capped at ${BRIDGE_CAP_PLIES / 2} moves each; end it`);
       const pos = positionFromFen(g.currentFen);
       if (toColor(pos.turn) !== g.playerColor) throw new GameServiceError('NOT_YOUR_TURN', 'It is not your move');
       if (g.clock.runningSince === null) throw new GameServiceError('GAME_PAUSED', 'Game is paused — resume first');
@@ -653,6 +656,7 @@ export class GameService {
       const g = await this.games.getById(gameId);
       if (!g || g.status !== 'ACTIVE' || this.sideToMove(g) === g.playerColor) return null;
       const moves = await this.moves.listByGame(gameId);
+      if (g.source === 'IN_APP_BRIDGE' && moves.length >= BRIDGE_CAP_PLIES) return null; // the engine never plays ply 31 of a Bridge game
       const engineSide = this.sideToMove(g);
       const remainingMs = Math.max(0, clockMs(g.clock, engineSide) - elapsedSince(g.clock.runningSince, this.time.nowMs()));
       return { g, fens: await this.fensOf(g, moves), expectedPly: moves.length + 1, remainingMs };
@@ -707,6 +711,7 @@ export class GameService {
       if (!g || g.status !== 'ACTIVE' || this.sideToMove(g) === g.playerColor) return { completedGameId: null };
       const count = (await this.moves.listByGame(gameId)).length;
       if (count + 1 !== snap.expectedPly) return { completedGameId: null };
+      if (g.source === 'IN_APP_BRIDGE' && count >= BRIDGE_CAP_PLIES) return { completedGameId: null };
       if (!decision) {
         await this.safeAudit('ENGINE_REPLY_FAILED', { gameId, ply: snap.expectedPly, error: engineError });
         return { completedGameId: null };

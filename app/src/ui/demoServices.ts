@@ -573,10 +573,6 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       },
       endgames: {
         async curriculum() { return endgames.map((e) => ({ ...e })); },
-        async probe(fen) {
-          if (!online() || pieceCount(fen) > 7) return null;
-          return { wdl: 2, dtz: 9, category: 'win', bestSan: uciLineToSan(fen, legalUciMoves(fen).slice(0, 1)) };
-        },
         async torture() {
           const on = online();
           return { online: on, positions: endgames.filter((e) => e.pieces <= 7).map((e) => ({ ...e, available: on || e.verification === 'TABLEBASE', reason: on || e.verification === 'TABLEBASE' ? null : 'Needs internet' })) };
@@ -590,6 +586,8 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
     lichess: {
       async status() { lichess = { ...lichess, online: online() }; return { ...lichess }; },
       async isOnline() { return online(); },
+      async liveGameLock() { return { locked: false, reason: null }; },
+      async clearLiveGameLock() { return { cleared: true, message: 'No game lock is set.' }; },
       async signIn() {
         if (!online()) throw new Error('Lichess features need internet');
         lichess = { ...lichess, signedIn: true, username: 'demo-player', online: true };

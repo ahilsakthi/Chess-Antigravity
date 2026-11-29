@@ -5,7 +5,8 @@ import { Chess } from 'chessops/chess';
 import { parseFen, makeFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
 import { opposite } from 'chessops/util';
-import type { AnalysisProvider, AutopsyInput, AutopsyOutput, CoachPort } from '../shared/ports';
+import type { AnalysisProvider, AutopsyInput, AutopsyOutput, CoachPort, TablebasePort } from '../shared/ports';
+import { tablebaseWinToLoss } from './tablebaseRule';
 import type { AnalysisResult, BoardArrow, CoachingFactSheet, PvLine } from '../shared/types';
 import type { Db, IdSource } from '../shared/platform';
 import { cryptoIds } from '../shared/platform';
@@ -29,6 +30,8 @@ export interface CoachServiceOptions {
   /** Analysis depth (BRD default 20, or the device COACH_LIVE budget). */
   depth?: number;
   library?: TemplateLibrary;
+  /** BRD §3.1 tablebase win -> loss Blunder rule (<= 7 pieces; answered from cache or live, none offline). */
+  tablebase?: TablebasePort | null;
 }
 
 export interface FactSheetBuild {
@@ -44,6 +47,7 @@ export class CoachService implements CoachPort {
   private readonly ids: IdSource;
   private readonly depth: number;
   private readonly library?: TemplateLibrary;
+  private readonly tablebase: TablebasePort | null;
 
   constructor(opts: CoachServiceOptions) {
     this.analysis = opts.analysis;
@@ -51,6 +55,7 @@ export class CoachService implements CoachPort {
     this.ids = opts.ids ?? cryptoIds;
     this.depth = opts.depth ?? 20;
     this.library = opts.library;
+    this.tablebase = opts.tablebase ?? null;
   }
 
   async autopsy(input: AutopsyInput): Promise<AutopsyOutput> {
@@ -97,6 +102,7 @@ export class CoachService implements CoachPort {
     const deltaW = Math.max(0, wBest - winProb(cpPlayed));
     let tier = tierOf(deltaW);
     if (pv1.mate !== null && pv1.mate > 0 && cpPlayed < MATE_LOST_NON_WINNING_CP && !afterPos.isCheckmate()) tier = 'BLUNDER';
+    if (!afterPos.isEnd() && await tablebaseWinToLoss(this.tablebase, input.fenBefore, fenAfter)) tier = 'BLUNDER'; // BRD §3.1
 
     // Near-equal rule (BRD §3.1, FR-COACH-06).
     const pv2 = before.lines[1];

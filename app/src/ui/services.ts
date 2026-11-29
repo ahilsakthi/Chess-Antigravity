@@ -311,8 +311,8 @@ export interface TrainingServices {
   };
   endgames: {
     curriculum(): Promise<EndgamePosition[]>;
-    /** Online: Lichess tablebase. Offline: only positions with a stored (pre-verified) result, else null. */
-    probe(fen: string): Promise<TablebaseProbe | null>;
+    // Deliberately NO free-FEN tablebase probe here (Invariant 5, no free-FEN analysis box): tablebase answers reach the UI only
+    // through the endgame curriculum, Syzygy Torture and ENDGAME-practice feedback, all bound to known positions or own games.
     /** Syzygy Torture list: online all ≤ 7-piece positions; offline only pre-verified ones are available. */
     torture(): Promise<{ online: boolean; positions: TortureEntry[] }>;
     /** Exact feedback for the last move of an ENDGAME practice game (teaching drill only). */
@@ -355,6 +355,13 @@ export interface StudySyncService {
 export interface LichessService {
   status(): Promise<LichessStatus>;
   isOnline(): Promise<boolean>;
+  /** Fair-play lock from a Lichess game the app started and has not seen end (M-2 audit). */
+  liveGameLock(): Promise<{ locked: boolean; reason: string | null }>;
+  /**
+   * Lifts that lock only when Lichess confirms no game is running, or (when Lichess cannot be asked) when the player passes
+   * `confirmedGameOver: true` after saying "my game is over". Refused while Lichess reports a game in progress.
+   */
+  clearLiveGameLock(opts?: { confirmedGameOver?: boolean }): Promise<{ cleared: boolean; message: string }>;
   signIn(): Promise<LichessStatus>;
   /** Also erases the Keystore token. */
   signOut(): Promise<LichessStatus>;

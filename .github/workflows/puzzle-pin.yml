@@ -1,0 +1,41 @@
+# Prints the SHA-256 and row count of the pinned Lichess puzzle dump, so the sponsor can copy them into
+# tools/puzzle_pack.pin.json (input_sha256, and a check of expected_rows). Read-only: it changes nothing.
+# Run it from the Actions tab (puzzle-pin > Run workflow). release.yml refuses to start until input_sha256 is filled in.
+name: puzzle-pin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (token not persisted)
+        uses: actions/checkout@v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Download the pinned dump and print its SHA-256 and row count
+        run: |
+          set -euo pipefail
+          url="$(jq -r .source_url tools/puzzle_pack.pin.json)"
+          expected="$(jq -r .expected_rows tools/puzzle_pack.pin.json)"
+          dump="$RUNNER_TEMP/lichess_db_puzzle.csv.zst"
+          curl -fL --retry 3 -o "$dump" "$url"
+          sha="$(sha256sum "$dump" | awk '{print $1}')"
+          rows=$(( $(zstd -dc "$dump" | wc -l) - 1 ))
+          {
+            echo "### Pinned puzzle dump"
+            echo ""
+            echo "- source: \`$url\`"
+            echo "- input_sha256: \`$sha\`"
+            echo "- rows (without the header line): \`$rows\` (pin file expects \`$expected\`)"
+            echo ""
+            echo "Copy input_sha256 into tools/puzzle_pack.pin.json. If the row count differs from expected_rows, Lichess published a newer dump: update dump_date, expected_rows and input_sha256 together, on purpose."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "input sha256: $sha"
+          echo "rows: $rows (expected $expected)"

@@ -1,7 +1,7 @@
 {
   "tool": "verify_content",
   "version": 1,
-  "generated_at": "2026-11-29T09:07:36.825Z",
+  "generated_at": "2026-11-29T15:12:57.448Z",
   "depth_requested": 18,
   "depth_min_reached": 18,
   "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
@@ -12,7 +12,11 @@
     "escalate_depth": 24,
     "tolerance_band_pct": 0.5
   },
-  "escalations": 2,
+  "cache": {
+    "item_hits": 104,
+    "item_misses": 33
+  },
+  "escalations": 1,
   "flags": {
     "require_tablebase": false,
     "require_templates": false,
@@ -4318,7 +4322,7 @@
       "id": "gms-ruy-lopez-closed-m18-kick-the-rook",
       "file": "middlegame/gm_solitaire.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "cd1376d8151ba5dbac23e38bdeab55ae08e3d0204fdb4f86b0fa5612aa2cbd78",
+      "hash": "a83bcc80f141f408a791173233699a21e3c43f010e61794b8fbf688aef1e3557",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -8171,7 +8175,7 @@
       "id": "structure-carlsbad",
       "file": "structures/playbooks.json",
       "kind": "STRUCTURE_PLAYBOOK",
-      "hash": "701787748aae9a34c64f0e953f6d2494299c61703dbe8228ab52d2f69a8e20b7",
+      "hash": "60121e0da0cdd737abd2b437963592997438ab3be7bce78ae98c35167fc0e634",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -8362,7 +8366,7 @@
       "id": "structure-kid-closed",
       "file": "structures/playbooks.json",
       "kind": "STRUCTURE_PLAYBOOK",
-      "hash": "43ec20ec1469c66e6bd900a62a86c893068dbe487e9406783471098707079cfc",
+      "hash": "bc5b6204e72b5cd87465687aad5410bc86f41f01967f43d4522454a129ba4c5f",
       "status": "PASS",
       "checks": {
         "schema": {

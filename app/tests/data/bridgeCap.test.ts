@@ -81,3 +81,37 @@ describe('Bridge cap', () => {
     await expect(b.db.run("UPDATE games SET status = 'COMPLETED', result = '*', termination_reason = 'OTHER' WHERE id = ?", [b.gameId])).rejects.toThrow(/ACTIVE to COMPLETED/);
   });
 });
+
+describe('Bridge cap is enforced by the service itself (audit L4)', () => {
+  it('refuses a move beyond ply 30 and the engine never plays ply 31 (player White)', async () => {
+    const b = await setup('BRIDGE');
+    await b.play(15);
+    expect(await plies(b.db, b.gameId)).toBe(30);
+    await expect(b.svc.commitMove({ gameId: b.gameId, uci: pickLegal((await b.svc.getActiveGame())!.fen), clientMoveId: 'over-cap' })).rejects.toMatchObject({ code: 'BRIDGE_CAP_REACHED' });
+    await b.svc.continueEngineTurn(b.gameId); // not the engine's turn anyway; still nothing may be added
+    expect(await plies(b.db, b.gameId)).toBe(30);
+    expect(await b.svc.endBridgeAtCap(b.gameId)).toMatchObject({ result: '*', terminationReason: 'BRIDGE_CAP' });
+  });
+
+  it('a Black player ends on ply 30 and the engine does not answer with ply 31', async () => {
+    const db = await freshDb();
+    const time = new FakeTime();
+    const svc = new GameService({ db, time, ids: seqIds(), drawRules: fakeDrawRules(), engine: new PickEngine(time) });
+    const { game } = await svc.createGame({ mode: 'BRIDGE', engineProfile: 'LADDER_CLUB_PLUS', playerColor: 'BLACK', timeControl: { initialSec: 900, incrementSec: 10 } });
+    for (let i = 0; i < 15; i++) {
+      const v = (await svc.getActiveGame())!;
+      await svc.commitMove({ gameId: game.gameId, uci: pickLegal(v.fen), clientMoveId: `b${i}` });
+    }
+    expect(await plies(db, game.gameId)).toBe(30); // engine opened (ply 1); the player's 15th move is ply 30; no engine ply 31
+    await svc.continueEngineTurn(game.gameId);
+    expect(await plies(db, game.gameId)).toBe(30);
+    await expect(svc.commitMove({ gameId: game.gameId, uci: 'a7a6', clientMoveId: 'x' })).rejects.toBeTruthy();
+    expect(await svc.endBridgeAtCap(game.gameId)).toMatchObject({ result: '*' });
+  });
+
+  it('other modes are not capped', async () => {
+    const s = await setup('SPARRING');
+    await s.play(16);
+    expect(await plies(s.db, s.gameId)).toBe(32);
+  });
+});

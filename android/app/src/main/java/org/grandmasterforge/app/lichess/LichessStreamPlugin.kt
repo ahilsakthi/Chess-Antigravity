@@ -121,6 +121,7 @@ class LichessStreamPlugin : Plugin() {
                 c.readTimeout = READ_TIMEOUT_MS
                 c.instanceFollowRedirects = false
                 c.setRequestProperty("Accept", "application/x-ndjson")
+                c.setRequestProperty("Accept-Encoding", "identity") // NDJSON must stream line by line: no gzip buffering
                 c.setRequestProperty("User-Agent", "GrandmasterForge/" + BuildConfig.VERSION_NAME + " (Android)")
                 c.setRequestProperty("Authorization", "Bearer $token")
                 if (closed) {

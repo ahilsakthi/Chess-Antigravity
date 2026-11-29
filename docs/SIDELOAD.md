@@ -15,8 +15,8 @@ about five minutes. You need an Android 10 (or newer) phone.
 5. When the download finishes, tap **Open**. If Android says installing from this source is not allowed,
    tap **Settings**, switch on **Allow from this source**, then go back.
 6. Tap **Install**. If Google Play Protect asks to scan the app, let it scan, then tap **Install anyway**.
-7. Tap **Open**. The first launch runs a short speed test of your phone (about 10 seconds).
-8. Allow notifications when asked. They are only used to show progress while your games are analysed.
+7. Tap **Open**. The app starts offline-ready. Then run the phone speed test yourself: More → **Calibration** → **Run speed test** (about 10 seconds). It is not started automatically, and the assessment games and puzzle test stay locked until it is done.
+8. Android asks to allow notifications the first time a game is analysed in the background (not at install). Allow them: they are only used to show progress while your games are analysed.
 
 ## Updating to a new version
 

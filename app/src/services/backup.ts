@@ -196,7 +196,12 @@ async function userVersion(db: Db): Promise<number> {
  */
 async function wipeAllTables(db: Db, tables: string[]): Promise<void> {
   await db.exec('PRAGMA defer_foreign_keys = ON');
+  // Migration 005 forbids deleting a locked Woodpecker set row by row. The whole-database wipe is the one allowed exit, so the
+  // guard is dropped and put back (same SQL, read from sqlite_master) inside the caller's transaction: a failure rolls both back.
+  const guards = await db.all<{ name: string; sql: string }>("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND name = 'trg_wp_no_delete_locked_set'");
+  for (const g of guards) await db.exec(`DROP TRIGGER ${q(g.name)}`);
   for (const t of tables) await db.run(`DELETE FROM ${q(t)}`);
+  for (const g of guards) await db.exec(g.sql);
 }
 
 // ------------------------------------------------------------------------------------------ service

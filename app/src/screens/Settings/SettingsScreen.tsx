@@ -19,6 +19,7 @@ export function SettingsScreen() {
   const lic = useAsync(() => s.settings.licences(), []);
   const reports = useAsync(() => s.coach.pendingReports(), []);
   const activeGame = useAsync(() => s.gameService.getActiveGame(), []);
+  const gameLock = useAsync(() => s.lichess.liveGameLock(), []);
   const [msg, setMsg] = useState<ExportNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +63,16 @@ export function SettingsScreen() {
           <label className="toggle"><input type="checkbox" checked={prefs.data.botSparring} onChange={(e) => void update({ botSparring: e.target.checked })} /> Lichess bot sparring (asks Lichess for permission to play bot games at your next sign-in; your account is never turned into a bot)</label>
         )}
       </Card>
+
+      {gameLock.data?.locked && (
+        <Card title="Analysis is locked">
+          <p className="small">{gameLock.data.reason} This protects fair play: the app shows no engine analysis while a Lichess game may still be running.</p>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => void act(async () => { const r = await s.lichess.clearLiveGameLock(); gameLock.reload(); return r.message; })}>Ask Lichess if my game is over</button>
+            <ConfirmButton label="My game is over" confirmLabel="Yes, my game is over" prompt="Only confirm if your Lichess game has really finished. Playing on while analysis is open breaks fair play." onConfirm={() => void act(async () => { const r = await s.lichess.clearLiveGameLock({ confirmedGameOver: true }); gameLock.reload(); return r.message; })} />
+          </div>
+        </Card>
+      )}
 
       <Card title="Backup & restore">
         <p className="small">Save everything to one file (for example to Google Drive). Your Lichess login is never included. If the phone is lost without a backup, the data is gone.</p>
