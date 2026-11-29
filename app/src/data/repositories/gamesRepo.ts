@@ -69,7 +69,8 @@ export interface LiveStateUpdate {
 }
 
 export interface CompletionUpdate {
-  result: Exclude<GameResult, '*'>;
+  /** "*" only for a BRIDGE game ended at its move cap (migration 003); every other completion carries a real result. */
+  result: GameResult;
   terminationReason: string;
   completedAt: string;
   pgnFull: string | null;

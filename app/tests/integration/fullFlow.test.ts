@@ -4,7 +4,7 @@
 import { createNodeEngine } from '../../src/engine/nodeEngine';
 import { EngineBridge } from '../../src/engine/engineBridge';
 import { openSqlJsDb } from '../../src/data/sqljsDb';
-import { createRealServices, NOT_IMPLEMENTED_METHODS, NotImplementedError, type RealServicesDeps, type RealServicesHandle } from '../../src/integration/realServices';
+import { createRealServices, type RealServicesDeps, type RealServicesHandle } from '../../src/integration/realServices';
 import type { DeviceBudgets, UciEngine } from '../../src/shared/types';
 import type { Db, HttpRequest } from '../../src/shared/platform';
 import type { AppServices } from '../../src/ui/services';
@@ -153,9 +153,7 @@ describe('real services: full on-device flow', () => {
     H.dispose();
   }, 120000);
 
-  it('nothing is left NotImplemented: seeded content backs middlegame, endgames, openings and the PDF report', async () => {
-    expect(NOT_IMPLEMENTED_METHODS).toEqual([]);
-    void NotImplementedError;
+  it('seeded content backs middlegame, endgames, openings and the PDF report', async () => {
     const db = await freshDb();
     const H = await createRealServices({ ...harness(db, eng, new FakeTime()).deps, analyseOnStart: false });
     const s = H.services;
@@ -164,8 +162,14 @@ describe('real services: full on-device flow', () => {
     expect((await s.training.middlegame.list('BLIND')).length).toBeGreaterThan(0);
     const curriculum = await s.training.endgames.curriculum();
     expect(curriculum.length).toBeGreaterThan(0);
-    // No real tablebase result shipped with this build: nothing may claim exactness (FR-END-01).
-    expect(curriculum.every((p) => p.verification === 'ENGINE')).toBe(true);
+    // FR-END-01: a position may claim TABLEBASE exactness only when a stored Syzygy row backs it.
+    const tbRows = Number((await db.get<{ c: number }>('SELECT COUNT(*) AS c FROM tablebase_verified'))?.c ?? 0);
+    expect(curriculum.some((p) => p.verification === 'TABLEBASE')).toBe(tbRows > 0);
+    // Strict release builds (GF_STRICT_RELEASE=1, set by the release workflow after verify_endgames) must ship tablebase rows.
+    if (process.env.GF_STRICT_RELEASE) {
+      expect(tbRows).toBeGreaterThan(0);
+      expect(curriculum.some((p) => p.verification === 'TABLEBASE')).toBe(true);
+    }
     expect(await s.training.openings.lineTestOptions()).toEqual([]); // no repertoire yet
     await expect(s.training.openings.noveltyScan('C50')).rejects.toThrow(/Sign in with Lichess/); // online but signed out
     expect(await s.training.endgames.decompositionNext()).toBeNull();

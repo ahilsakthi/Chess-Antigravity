@@ -6,7 +6,8 @@ const ITEMS: { route: RouteName; title: string; desc: string }[] = [
   { route: 'plan', title: "Today's plan", desc: 'Daily session, week plan and tournament countdown' },
   { route: 'review', title: 'Review games', desc: 'Replay finished games with explanations' },
   { route: 'calibration', title: 'Calibration', desc: 'Phone speed test, assessment games, puzzle test' },
-  { route: 'settings', title: 'Settings', desc: 'Lichess, backup, reports, engine, licences' },
+  { route: 'settings', title: 'Settings', desc: 'Lichess, backup, reports, engine' },
+  { route: 'about', title: 'About & licences', desc: 'Licences, source code and notices' },
 ];
 
 export function MoreScreen() {

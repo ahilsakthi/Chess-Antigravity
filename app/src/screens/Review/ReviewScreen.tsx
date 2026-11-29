@@ -1,15 +1,16 @@
 // Post-game review: game list → REVIEW board, autopsy cards (each reportable), Root-Cause chain, opening debrief.
 import { useState } from 'react';
-import { useAsync } from '../../ui/hooks';
+import { errorText, exportNotice, useAsync, useOnline, type ExportNotice } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
 import type { GameSummary } from '../../ui/services';
 import { IronChessboard } from '../../components/board/IronChessboard';
 import { AutopsyCard } from '../../components/coaching/AutopsyCard';
-import { Card, ErrorNote, Loading, Screen } from '../../components/common/ui';
+import { Card, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
+import { OtbImportCard } from './OtbImport';
 import { Term } from '../../components/common/Term';
 
-const RESULT_FOR = (g: GameSummary) => g.result === '*' ? 'in progress' : g.result === '1/2-1/2' ? 'draw' : (g.result === '1-0') === (g.playerColor === 'WHITE') ? 'win' : 'loss';
+const RESULT_FOR = (g: GameSummary) => g.result === '*' ? (g.status === 'COMPLETED' ? 'no result' : 'in progress') : g.result === '1/2-1/2' ? 'draw' : (g.result === '1-0') === (g.playerColor === 'WHITE') ? 'win' : 'loss';
 
 export function ReviewScreen() {
   const s = useServices();
@@ -21,6 +22,7 @@ export function ReviewScreen() {
   if (selected) return <GameReview gameId={selected} onBack={() => { setSelected(null); go('review'); }} />;
   return (
     <Screen title="Review" subtitle="Replay finished games freely, with explanations of every flagged move.">
+      <OtbImportCard onImported={list.reload} />
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
       {list.data?.length === 0 && <p className="muted">No games yet. Play one from the Play tab.</p>}
@@ -49,7 +51,8 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
   return (
     <Screen title="Review" subtitle={`${rv.game.opponentName} · ${rv.game.result}`} actions={back}>
       <IronChessboard mode="REVIEW" fen={lastFen} orientation={rv.game.playerColor} gameStatus={rv.game.status} review={rv}
-        onAnalyse={(fen) => s.gameService.analysePosition(fen)} />
+        onAnalyse={(fen, ctx) => s.gameService.analysePosition(fen, ctx)} />
+      <ShareGame gameId={gameId} />
       {rv.openingDebrief && rv.openingDebrief.exitPly !== null && (
         <Card title="Opening debrief">
           <p>
@@ -77,5 +80,37 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
         <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
       ))}
     </Screen>
+  );
+}
+
+/** FR-LICH-10: export the annotated PGN ([%eval], [%clk], arrows, root-cause notes) or send it to one of your Lichess studies. */
+function ShareGame({ gameId }: { gameId: string }) {
+  const s = useServices();
+  const online = useOnline();
+  const [note, setNote] = useState<ExportNotice | null>(null);
+  const [study, setStudy] = useState('');
+  const [busy, setBusy] = useState(false);
+  const studyId = study.trim().replace(/^https?:\/\/lichess\.org\/study\//, '').split(/[/?#]/)[0] ?? '';
+  const exportPgn = async () => {
+    setBusy(true);
+    try { const r = await s.files.exportGamePgn(gameId); setNote(exportNotice(r, `Shared ${r.fileName}`)); } catch (e) { setNote({ tone: 'error', text: errorText(e) }); } finally { setBusy(false); }
+  };
+  const push = async () => {
+    setBusy(true);
+    try { await s.lichess.studies.pushGame(gameId, studyId); setNote({ tone: 'ok', text: 'Sent to your Lichess study as a new chapter.' }); } catch (e) { setNote({ tone: 'error', text: errorText(e) }); } finally { setBusy(false); }
+  };
+  return (
+    <Card title="Share this game">
+      <p className="small">The PGN includes engine evaluations, clock times, board arrows and the root-cause notes.</p>
+      <div className="row">
+        <button type="button" className="btn" disabled={busy} onClick={() => void exportPgn()}>Export PGN</button>
+      </div>
+      <OfflineBanner online={online} feature="Sending to a Lichess study" />
+      <div className="row">
+        <label className="field">Lichess study (link or id)<input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="https://lichess.org/study/…" /></label>
+        <button type="button" className="btn" disabled={busy || !online || !studyId} onClick={() => void push()}>Send to study</button>
+      </div>
+      {note && <p role="status" className={note.tone === 'ok' ? 'ok' : note.tone === 'error' ? 'error' : 'muted'}>{note.text}</p>}
+    </Card>
   );
 }

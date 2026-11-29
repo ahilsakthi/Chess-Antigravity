@@ -1,39 +1,49 @@
 // Tactics: rated ladder (FR-TAC-01), Woodpecker cycles & cooldown (FR-TAC-03), Mistake Journal (FR-COACH-04/05, FR-TAC-06),
 // 15-minute warm-up (FR-TAC-05), permanent failed set.
 import { useState } from 'react';
-import { errorText, useAsync, useNow } from '../../ui/hooks';
+import { errorText, useAsync, useNow, usePuzzlePack } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
 import { Term } from '../../components/common/Term';
+import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 
 type Tab = 'ladder' | 'warmup' | 'woodpecker' | 'journal' | 'failed';
 
 export function TacticsScreen() {
   const [tab, setTab] = useState<Tab>('ladder');
+  const pack = usePuzzlePack();
+  // While the first-run import runs the puzzle sections have nothing to show yet; the banner explains why (C-3).
+  const needsPuzzles = tab !== 'journal';
+  const preparing = pack.status === 'IMPORTING';
   return (
     <Screen title="Tactics" subtitle="Puzzles, Woodpecker rounds and your own past mistakes.">
       <Tabs<Tab> label="Tactics sections" value={tab} onChange={setTab} tabs={[
         { id: 'ladder', label: 'Ladder' }, { id: 'warmup', label: 'Warm-up' }, { id: 'woodpecker', label: 'Woodpecker' },
         { id: 'journal', label: 'Mistake Journal' }, { id: 'failed', label: 'Failed set' },
       ]} />
-      {tab === 'ladder' && <PuzzleRunner mode="LADDER" />}
-      {tab === 'warmup' && <WarmUp />}
-      {tab === 'woodpecker' && <Woodpecker />}
-      {tab === 'journal' && <Journal />}
-      {tab === 'failed' && <PuzzleRunner mode="FAILED" />}
+      {needsPuzzles && <PuzzlePackBanner />}
+      {!(needsPuzzles && preparing) && (
+        <>
+          {tab === 'ladder' && <PuzzleRunner key={pack.status} mode="LADDER" noPack={pack.status === 'NO_PACK'} />}
+          {tab === 'warmup' && <WarmUp key={pack.status} noPack={pack.status === 'NO_PACK'} />}
+          {tab === 'woodpecker' && <Woodpecker />}
+          {tab === 'journal' && <Journal />}
+          {tab === 'failed' && <PuzzleRunner key={pack.status} mode="FAILED" noPack={pack.status === 'NO_PACK'} />}
+        </>
+      )}
     </Screen>
   );
 }
 
-function PuzzleRunner({ mode }: { mode: 'LADDER' | 'WARMUP' | 'FAILED' }) {
+function PuzzleRunner({ mode, noPack = false }: { mode: 'LADDER' | 'WARMUP' | 'FAILED'; noPack?: boolean }) {
   const s = useServices();
   const [n, setN] = useState(0);
   const pz = useAsync(() => s.training.tactics.nextPuzzle(mode), [mode, n]);
   const rating = useAsync(() => s.training.tactics.rating(), []);
   const [t0, setT0] = useState(() => Date.now());
   if (pz.loading) return <Loading />;
-  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No failed puzzles — nice.' : 'No puzzles available.'}</p>;
+  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No failed puzzles — nice.' : noPack ? 'No puzzle pack in this build (see the note above).' : 'No puzzles available.'}</p>;
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
@@ -50,7 +60,7 @@ function PuzzleRunner({ mode }: { mode: 'LADDER' | 'WARMUP' | 'FAILED' }) {
   );
 }
 
-function WarmUp() {
+function WarmUp({ noPack = false }: { noPack?: boolean }) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const now = useNow(startedAt !== null, 1000);
   if (startedAt === null) {
@@ -58,7 +68,7 @@ function WarmUp() {
   }
   const left = Math.max(0, 15 * 60_000 - (now - startedAt));
   if (left === 0) return <Card title="Warm-up done" tone="ok"><p>15 minutes completed.</p></Card>;
-  return <><p className="small muted" role="timer">{Math.floor(left / 60000)}:{String(Math.floor((left % 60000) / 1000)).padStart(2, '0')} left</p><PuzzleRunner mode="WARMUP" /></>;
+  return <><p className="small muted" role="timer">{Math.floor(left / 60000)}:{String(Math.floor((left % 60000) / 1000)).padStart(2, '0')} left</p><PuzzleRunner mode="WARMUP" noPack={noPack} /></>;
 }
 
 function Woodpecker() {

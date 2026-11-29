@@ -1,11 +1,12 @@
 // Opening Warfare Lab: arsenals ×4 per colour (FR-OPEN-01), SRS session (FR-OPEN-04), debrief & line-test (FR-OPEN-06),
 // Novelty Lab (FR-OPEN-08, online), Scouting (FR-OPEN-09).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Color } from '../../shared/types';
 import { errorText, useAsync, useOnline } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
-import type { ArsenalSummary, Coverage, Dossier, NoveltyLine, SrsCard, StudySyncView } from '../../ui/services';
+import { useNav } from '../../ui/stores';
+import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
 import { Term } from '../../components/common/Term';
@@ -53,6 +54,7 @@ function Arsenals() {
       <ErrorNote error={list.error} />
       <h2 className="section-title">White</h2>{group('WHITE')}
       <h2 className="section-title">Black</h2>{group('BLACK')}
+      <TrapAlertsCard />
       <StudySync arsenals={list.data ?? []} />
     </>
   );
@@ -100,6 +102,40 @@ function StudySync({ arsenals }: { arsenals: ArsenalSummary[] }) {
   );
 }
 
+/** FR-OPEN-07: what your opponents threaten / which natural-looking moves are traps, for the lines in your arsenals. */
+function TrapAlertsCard() {
+  const s = useServices();
+  const alerts = useAsync(() => s.training.openings.trapAlerts(), []);
+  if (!alerts.data || alerts.data.length === 0) return <ErrorNote error={alerts.error} />;
+  return (
+    <Card title="Trap & anti-theory alerts">
+      <p className="small">Warnings attached to the lines in your arsenals. They also appear before you drill the line.</p>
+      <ul className="list">
+        {alerts.data.map((a) => (
+          <li key={a.nodeId} className="list-static">
+            <strong>{a.arsenalName}</strong> · move {a.moveNumber} <code>{a.san}</code>
+            <ul className="plain small">{a.alerts.map((t) => <li key={t}>⚠ {t}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** FR-OPEN-03: model games that belong to a line (shipped GM Solitaire games), shown with the line. */
+function ModelGameLinks({ nodeId }: { nodeId: string }) {
+  const s = useServices();
+  const go = useNav((n) => n.go);
+  const games = useAsync(() => s.training.openings.modelGames(nodeId), [nodeId]);
+  if (!games.data || games.data.length === 0) return null;
+  return (
+    <p className="small" aria-label="Model games for this line">
+      Model game{games.data.length === 1 ? '' : 's'}: {games.data.map((g) => `${g.gameTitle ?? g.title}${g.moveNumber ? ` (from move ${g.moveNumber})` : ''}`).join('; ')}.{' '}
+      <button type="button" className="btn btn-small" onClick={() => go('middlegame')}>Open GM Solitaire</button>
+    </p>
+  );
+}
+
 function ArsenalRow({ a }: { a: ArsenalSummary }) {
   return (
     <div className="arsenal-row">
@@ -136,13 +172,28 @@ function SrsSessionView() {
     return (
       <Card title="Before you drill this line">
         <p>{card.briefing}</p>
+        {card.traps && card.traps.length > 0 && (
+          <div className="banner banner-warn" role="note" aria-label="Trap alert">
+            <strong>Trap alert:</strong>
+            <ul className="plain">{card.traps.map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
+        )}
         <button type="button" className="btn btn-primary" onClick={() => setBriefed(new Set([...briefed, card.nodeId]))}>Got it — drill it</button>
       </Card>
     );
   }
   return (
     <DrillBoard key={`${card.nodeId}-${seq}`} fen={card.fen} playerColor={card.playerColor}
-      header={<p className="small muted">{q.length} left · <Term id="srs" /> · <Term id="shock">surprise sidelines</Term> {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play. No take-backs.</p>}
+      header={<>
+        {card.traps && card.traps.length > 0 && (
+          <div className="banner banner-warn" role="note" aria-label="Trap alert">
+            <strong>Trap alert:</strong>
+            <ul className="plain">{card.traps.map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
+        )}
+        <ModelGameLinks nodeId={card.nodeId} />
+        <p className="small muted">{q.length} left · <Term id="srs" /> · <Term id="shock">surprise sidelines</Term> {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play. No take-backs.</p>
+      </>}
       onAnswer={async (uci) => {
         const r = await s.training.srs.review(card.nodeId, uci);
         if (r.offerBridgeFen) setBridge({ fen: r.offerBridgeFen, color: card.playerColor });
@@ -190,22 +241,34 @@ function NoveltyLab() {
   const s = useServices();
   const online = useOnline();
   const [eco, setEco] = useState('C50');
-  const [res, setRes] = useState<NoveltyLine[] | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [job, setJob] = useState<NoveltyJobStatus>(() => s.training.openings.noveltyStatus());
   const [error, setError] = useState<string | null>(null);
+  const running = job.state === 'RUNNING';
+  // M-7: the scan runs as a background job; this screen only starts it, shows progress and can cancel it.
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => setJob(s.training.openings.noveltyStatus()), 1500);
+    return () => clearInterval(t);
+  }, [running, s]);
+  const start = async () => {
+    setError(null);
+    try { setJob(await s.training.openings.noveltyStart(eco)); } catch (err) { setError(errorText(err)); }
+  };
+  const res = job.state === 'IDLE' ? null : job.lines;
   return (
     <Card title="Human-Killer Novelty Lab">
       <OfflineBanner online={online} feature="The Novelty Lab" />
-      <p className="small">Finds sound lines (within ±0.20) that score over 60% in human games around your level, inside an <Term id="eco" /> family. Runs in the background.</p>
-      <form className="row" onSubmit={async (e) => {
-        e.preventDefault(); setBusy(true); setError(null);
-        try { setRes(await s.training.openings.noveltyScan(eco)); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
-      }}>
+      <p className="small">Finds sound lines (within ±0.20) that score over 60% in human games around your level, inside an <Term id="eco" /> family. Runs in the background; you can leave this screen.</p>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); void start(); }}>
         <label className="field">ECO code<input value={eco} onChange={(e) => setEco(e.target.value.toUpperCase())} /></label>
-        <button type="submit" className="btn" disabled={!online || busy}>{busy ? 'Scanning…' : 'Scan'}</button>
+        <button type="submit" className="btn" disabled={!online || running}>{running ? 'Scanning…' : 'Scan'}</button>
+        {running && <button type="button" className="btn" onClick={() => { s.training.openings.noveltyCancel(); setJob(s.training.openings.noveltyStatus()); }}>Cancel</button>}
       </form>
-      <ErrorNote error={error} />
-      {res && (res.length === 0 ? <p className="muted">No lines passed the filters.</p> : (
+      {running && <p className="small muted" role="status">Looked at {job.lookups} positions · {job.found} line{job.found === 1 ? '' : 's'} found so far.</p>}
+      {job.state === 'CANCELLED' && <p className="small muted" role="status">Cancelled. Lines found so far are shown below.</p>}
+      {job.state === 'DONE' && !job.complete && <p className="small muted" role="status">Stopped at the lookup limit: the lines below come from the most promising part of the family.</p>}
+      <ErrorNote error={error ?? (job.state === 'FAILED' ? job.message : null)} />
+      {res && !running && (res.length === 0 ? <p className="muted">No lines passed the filters.</p> : (
         <ul className="list">{res.map((l, i) => <li key={i} className="list-static"><code>{l.sanLine.join(' ')}</code> <span className="small">eval {(l.evalCp / 100).toFixed(2)} · scores {l.scorePct}% · {l.games} games</span></li>)}</ul>
       ))}
     </Card>

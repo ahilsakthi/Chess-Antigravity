@@ -1,10 +1,10 @@
 import { freshDb } from './testDb';
 import { createNodeEngine } from '../../src/engine/nodeEngine';
 
-test('schema applies and user_version = 2', async () => {
+test('schema applies and user_version = 3', async () => {
   const db = await freshDb();
   const v = await db.get<{ user_version: number }>('PRAGMA user_version');
-  expect(v?.user_version).toBe(2);
+  expect(v?.user_version).toBe(3);
   const t = await db.get<{ n: number }>("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table'");
   expect(t!.n).toBeGreaterThan(30);
 });

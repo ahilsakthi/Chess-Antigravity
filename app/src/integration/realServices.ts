@@ -26,12 +26,12 @@ import { CoachService as CoreCoachService } from '../services/coachService';
 import { TrainingServices as CoreTraining } from '../services/trainingServices';
 import { AnalysisPipeline, DEFAULT_ANALYSIS_BUDGET } from '../services/analysisPipeline';
 import {
-  BotBridge, LichessCloudEval, LichessExplorer, LichessGamesSync, LichessOAuth, LichessQueue, LichessStudies, LichessTablebase,
+  BotBridge, importPgn as importOtbPgn, exportGamePgn, LichessCloudEval, LichessExplorer, LichessGamesSync, LichessOAuth, LichessQueue, LichessStudies, LichessTablebase,
   LiveGameAnalysisBlockedError, StudySyncConflictError, assertNoAnalysisForLiveHumanGames, fetchUserGamesPgn, hasOngoingLichessGame,
   type BotGameSession, type BotGameState, type LichessGameJson, type Scheduler, type SyncState,
 } from '../lichess';
 import type {
-  AppServices, AppSettings, BotGameView, CoachingPause, CreateGameOptions, GameResult, GameSummary, InterruptionReason, LichessStatus, LiveGameView,
+  AppServices, AppSettings, PgnImportSummary, BotGameView, CoachingPause, CreateGameOptions, GameResult, GameSummary, InterruptionReason, LichessStatus, LiveGameView,
   ReviewView, RootCauseLink, SandboxLine, StudySyncView,
 } from '../ui/services';
 import { seedContent as seedShippedContent } from '../data/seedContent';
@@ -40,6 +40,7 @@ import { lineTestBookMove, lineTestFor, recordLineTest } from '../domain/opening
 import { uciLineToSan } from '../domain/featureExtractor';
 import { playUci } from '../domain/drawRules';
 import { createRealTraining, createRealPlans, createRealAnalytics } from './realTraining';
+import { listTrapAlerts, modelGamesForNode } from '../domain/trapAlerts';
 import { createBackgroundJobs, JobCancelledError, type JobNotifier } from './backgroundJobs';
 import { NoveltyJobs } from './noveltyJobs';
 import { importBundledPuzzlePack, type PackSource, type PuzzlePackStatus } from '../data/puzzlePack';
@@ -159,6 +160,7 @@ export interface RealServicesHandle {
     exportBackup(): Promise<FileExportOutcome>;
     exportSelfReport(format: 'pdf' | 'md'): Promise<FileExportOutcome>;
     exportExplanationReports(): Promise<FileExportOutcome & { count: number }>;
+    exportGamePgn(gameId: string): Promise<FileExportOutcome>;
   };
   /** First-run puzzle import progress (C-3). */
   puzzlePack: { progress(): PuzzlePackProgress; subscribe(cb: (p: PuzzlePackProgress) => void): () => void };
@@ -674,7 +676,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
      */
     async deleteAllData(opts?: { resignActiveGame?: boolean }) {
       if (hasOngoingLichessGame()) throw new Error('Finish or resign your Lichess bot game first: Delete all data cannot end a live game silently.');
-      if ((await gamesRepo.getActive()) && !opts?.resignActiveGame) throw new Error('Resign your game in progress first: Delete all data would end it, and that is recorded as a loss. Nothing was changed.');
+      if ((await gamesRepo.getActive()) && !opts?.resignActiveGame) throw Object.assign(new Error('Resign your game in progress first: Delete all data would end it, and that is recorded as a loss. Nothing was changed.'), { code: 'ACTIVE_GAME_IN_PROGRESS' });
       setLive(null);
       try { await oauth.signOut(); } catch { /* offline: the token is still erased below */ }
       await backup.deleteAllData(deps.secrets, opts?.resignActiveGame ? { resignActiveGame: true } : {});
@@ -726,6 +728,20 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       noveltyStart: (ecoRoot: string) => novelty.start(ecoRoot),
       noveltyStatus: () => novelty.status(),
       noveltyCancel: () => novelty.cancel(),
+      /** FR-OPEN-07: trap / anti-theory warnings from the arsenals' own notes and the shipped briefings. */
+      trapAlerts: (arsenalId?: string) => listTrapAlerts(db, arsenalId),
+      /** FR-OPEN-03: shipped model games (GM Solitaire) that belong to a line. */
+      modelGames: (nodeId: string) => modelGamesForNode(db, nodeId),
+    },
+    srs: {
+      ...trainingCore.srs,
+      /** Adds the trap warnings of each card's position (FR-OPEN-07). */
+      async buildSession() {
+        const session = await trainingCore.srs.buildSession();
+        const traps = await listTrapAlerts(db, undefined, session.cards.map((c) => c.nodeId));
+        const by = new Map(traps.map((t) => [t.nodeId, t.alerts]));
+        return { ...session, cards: session.cards.map((c) => (by.has(c.nodeId) ? { ...c, traps: by.get(c.nodeId)! } : c)) };
+      },
     },
   };
   const analyticsSvc = {
@@ -740,7 +756,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   const plansSvc = createRealPlans({ db, time, ids, training, onTournamentChanged: () => syncReminders(true) });
 
   // ---------------------------------------------------------------- AppServices
-  const services: AppServices = {
+  const services: Omit<AppServices, 'files' | 'puzzlePack' | 'syncReminders'> = {
     gameService: {
       async createGame(o: CreateGameOptions) {
         if (hasOngoingLichessGame()) throw new Error('Finish your Lichess bot game first.');
@@ -772,6 +788,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       },
       async claimDraw(gameId: string, rule: ClaimableDraw) { await games.claimDraw({ gameId, rule }); return trackLive(await liveView(gameId)); },
       async resign(gameId) { await games.resign(gameId); return trackLive(await liveView(gameId)); },
+      async endBridgeAtCap(gameId) { await games.endBridgeAtCap(gameId); return trackLive(await liveView(gameId)); },
       async pause(gameId, reason: InterruptionReason) { await games.onAppPause(reason); return liveView(gameId); },
       async resume(gameId) {
         let v = await games.onAppResume();
@@ -884,6 +901,14 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         void runPipeline(() => pipeline.analysePending());
         return { imported: r.newGameIds.length };
       },
+      async importPgn(text, opts = {}): Promise<PgnImportSummary> {
+        // FR-LICH-05 / M-2: finished games only (importPgn refuses Result "*"); analysis runs after the import, never live.
+        if (hasOngoingLichessGame()) throw new LiveGameAnalysisBlockedError('bot game in progress');
+        const playerName = opts.playerName?.trim() || (await oauth.getLinkedAccount())?.username || (await profileRepo.get())?.displayName || undefined;
+        const r = await importOtbPgn(db, text, { ...(playerName ? { playerName } : {}), ...(opts.playerColor ? { playerColor: opts.playerColor } : {}) }, { ids, time });
+        if (r.gameIds.length) void runPipeline(() => pipeline.analysePending());
+        return { imported: r.gameIds.length, duplicates: r.duplicates, errors: r.errors, gameIds: r.gameIds };
+      },
       bot: {
         availability: botAvailability,
         async challenge(input) {
@@ -932,6 +957,14 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         subscribe(cb) { botListeners.add(cb); return () => { botListeners.delete(cb); }; },
       },
       studies: {
+        async pushGame(gameId, studyId) {
+          await requireLichessOnline();
+          const g = await gamesRepo.getById(gameId);
+          if (!g || g.status !== 'COMPLETED') throw new Error('Only a finished game can be sent to a study.');
+          const pgn = await exportGamePgn(db, gameId);
+          const chapterId = await studies.pushGamePgn(studyId, pgn, `${g.opponentName} ${g.startedAt.slice(0, 10)}`, g.playerColor === 'WHITE' ? 'white' : 'black');
+          return { chapterId };
+        },
         async status(arsenalId, studyId) {
           await requireLichessOnline();
           const st = await studies.getSyncStatus(arsenalId, studyId);
@@ -1016,6 +1049,14 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       try {
         const r = await services.analytics.selfReport(format);
         return await handOff(typeof r.data === 'string' ? textBytes(r.data) : r.data, r.fileName, 'share', r.mime);
+      } catch (e) { return { ok: false, via: 'share', fileName: '', error: e instanceof Error ? e.message : String(e) }; }
+    },
+    async exportGamePgn(gameId) {
+      try {
+        const g = await gamesRepo.getById(gameId);
+        if (!g || g.status !== 'COMPLETED') return { ok: false, via: 'share', fileName: '', error: 'Only a finished game can be exported.' };
+        const pgn = await exportGamePgn(db, gameId);
+        return await handOff(textBytes(pgn), `game-${g.startedAt.slice(0, 10)}-${gameId.replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'game'}.pgn`, 'share', 'application/x-chess-pgn');
       } catch (e) { return { ok: false, via: 'share', fileName: '', error: e instanceof Error ? e.message : String(e) }; }
     },
     async exportExplanationReports() {

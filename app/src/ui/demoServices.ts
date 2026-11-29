@@ -7,10 +7,12 @@ import type { ClockState, Color, DeviceBudgets, PvLine } from '../shared/types';
 import {
   START_FEN, applyUci, isGameOver, legalUciMoves, pieceCount, turnOf, uciLineToSan,
 } from './chess';
+import { exportFile, type ExportResult } from '../platform/backupShare';
+import { BRIDGE_CAP_PLIES } from '../services/gameService';
 import type {
-  AppServices, AppSettings, ArsenalSummary, CalibrationStatus, CoachingPause, CreateGameOptions, EndgamePosition,
-  ExplanationReport, GameSummary, JournalItem, LichessStatus, LiveGameView, MiddlegameExercise, MoveView, Puzzle,
-  ReviewView, SrsCard, TodayPlan, Tournament, WarRoomData, WoodpeckerState,
+  AppServices, AppSettings, ArsenalSummary, CalibrationStatus, CoachingPause, CreateGameOptions, Day30Pending, EndgamePosition,
+  ExplanationReport, FileExportOutcome, GameSummary, JournalItem, LichessStatus, LiveGameView, MiddlegameExercise, MoveView, NoveltyJobStatus,
+  Puzzle, PuzzlePackProgress, ReviewView, SrsCard, TodayPlan, Tournament, WarRoomData, WoodpeckerState,
 } from './services';
 
 interface StoredMove extends MoveView { id: string; fenBefore: string; fenAfter: string; clockRemainingMs: number; }
@@ -29,6 +31,12 @@ export interface DemoOptions {
   online?: () => boolean;
   /** Flag every Nth player move in COACHING mode (demo only). */
   coachingEvery?: number;
+  /** Native file hand-off (default: platform/backupShare.exportFile, a browser download off-device). Tests inject their own. */
+  exportFile?: (bytes: Uint8Array, fileName: string, opts?: { via?: 'saveAs' | 'share'; mimeType?: string }) => Promise<ExportResult>;
+  /** Day-30 KPI proposals waiting for acceptance (demo/tests). */
+  day30Pending?: Day30Pending | null;
+  /** Initial state of the first-run puzzle import (demo/tests). */
+  puzzlePack?: PuzzlePackProgress;
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -85,6 +93,14 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
   let woodpecker: WoodpeckerState = { setId: null, size: 0, cycle: 0, cycleDays: 28, solved: 0, cooldownUntil: null, locked: false, overrideAllowed: true };
   const doneSteps = new Set<string>();
   const failed = new Set<string>();
+  let day30: Day30Pending | null = opts.day30Pending ?? null;
+  let pack: PuzzlePackProgress = opts.puzzlePack ?? { status: 'ALREADY_IMPORTED', imported: 1200, total: 1200 };
+  const packListeners = new Set<(p: PuzzlePackProgress) => void>();
+  let novelty: NoveltyJobStatus = { state: 'IDLE', root: null, lookups: 0, found: 0, lines: [], complete: false, message: null };
+  const doExport = opts.exportFile ?? exportFile;
+  const handOff = async (bytes: Uint8Array, fileName: string, via: 'saveAs' | 'share', mimeType: string): Promise<FileExportOutcome> => {
+    try { return { ...(await doExport(bytes, fileName, { via, mimeType })), fileName }; } catch (e) { return { ok: false, via, fileName, error: e instanceof Error ? e.message : String(e) }; }
+  };
 
   // ---------- seed a completed sample game (Black falls for Qxf7#) for Review/War Room
   seedSampleGame();
@@ -270,7 +286,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
   const budgets: DeviceBudgets = { perMode: { SPARRING: { movetimeMs: 800 }, ANALYSIS: { depth: 20 } }, threads: 4, hashMb: 128, lc0Enabled: false, benchmarkNps: 850_000, measuredAt: iso(now()) };
 
   // ---------- services
-  const svc: AppServices = {
+  const svc: Omit<AppServices, 'files' | 'puzzlePack' | 'syncReminders'> = {
     gameService: {
       async createGame(o: CreateGameOptions) {
         if (activeGame()) throw new Error('A game is already active. Finish, resign or claim a draw first.');
@@ -380,7 +396,24 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       async listGames(limit = 50) {
         return [...games.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, limit).map(summary);
       },
-      async analysePosition(fen) { return fakeLines(fen); },
+      async analysePosition(fen, ctx) {
+        // Same rule as the real services (M-2): only positions derived from a reviewed (completed) game.
+        const key = (f: string) => f.split(' ').slice(0, 4).join(' ');
+        const done = [...games.values()].filter((g) => g.view.status === 'COMPLETED');
+        const inGame = (g: StoredGame) => g.fens.some((f) => key(f) === key(fen));
+        const ok = ctx ? done.some((g) => g.view.id === ctx.gameId) : done.some(inGame);
+        if (!ok) throw new Error('Engine analysis is only available for positions from your own finished games (fair play: there is no free position analysis).');
+        return fakeLines(fen);
+      },
+      async endBridgeAtCap(gameId) {
+        const g = games.get(gameId);
+        if (!g || g.view.status !== 'ACTIVE') throw new Error('Game is not active');
+        if (g.view.mode !== 'BRIDGE') throw new Error('Only an Opening-to-Middlegame Bridge game ends at a move cap');
+        if (g.moves.length < BRIDGE_CAP_PLIES) throw new Error(`The Bridge exercise ends after ${BRIDGE_CAP_PLIES / 2} moves each; keep playing`);
+        settleClock(g);
+        finish(g, '*', 'BRIDGE_CAP');
+        return clone(g.view);
+      },
     },
 
     coach: {
@@ -447,6 +480,18 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           if (!online()) throw new Error('Lichess features need internet');
           return [{ sanLine: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Ng5'], evalCp: 10, scorePct: 63, games: 1840 }];
         },
+        async noveltyStart(root) {
+          if (!online()) throw new Error('Lichess features need internet');
+          novelty = { state: 'DONE', root, lookups: 12, found: 1, complete: true, message: null, lines: [{ sanLine: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Ng5'], evalCp: 10, scorePct: 63, games: 1840 }] };
+          return novelty;
+        },
+        noveltyStatus() { return novelty; },
+        noveltyCancel() { if (novelty.state === 'RUNNING') novelty = { ...novelty, state: 'CANCELLED' }; },
+        async trapAlerts() {
+          return [{ nodeId: 'n2', arsenalId: 'w-CLASSICAL_PRIMARY', arsenalName: '1.e4 Main', moveNumber: 3, san: 'Bb5', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', playerColor: 'WHITE' as Color,
+            alerts: ['A bishop pin on g4 against the f3-knight (that is why h3 matters)'], source: 'BRIEFING' as const }];
+        },
+        async modelGames() { return [{ exerciseId: 'gms-demo', title: 'Push e5 instead of trading on d5', gameTitle: 'Engine game A: Ruy Lopez, closed', moveNumber: 15, ecoCode: 'C84' }]; },
       },
       scouting: {
         async buildDossier(i) {
@@ -556,6 +601,17 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         lichess = { ...lichess, lastSyncAt: iso(now()) };
         return { imported: 0 };
       },
+      async importPgn(text) {
+        const games = text.split(/\n\s*\n(?=\[Event )/).filter((t) => /\[Event /.test(t));
+        const errors: { index: number; message: string }[] = [];
+        let imported = 0;
+        games.forEach((g, index) => {
+          if (/\[Result "\*"\]/.test(g) || !/\[Result "/.test(g)) errors.push({ index, message: 'game has no final result (Result "*"): only finished games can be imported' });
+          else imported++;
+        });
+        if (games.length === 0) errors.push({ index: 0, message: 'No game found in the text.' });
+        return { imported, duplicates: 0, errors, gameIds: Array.from({ length: imported }, () => newId('otb')) };
+      },
       bot: {
         async availability() { return { available: false, reason: 'Bot sparring runs only in the Android app (demo build).' }; },
         async challenge() { throw new Error('Bot sparring runs only in the Android app (demo build).'); },
@@ -565,6 +621,10 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         subscribe() { return () => undefined; },
       },
       studies: {
+        async pushGame() {
+          if (!online()) throw new Error('Lichess features need internet');
+          return { chapterId: 'demo-chapter' };
+        },
         async status(arsenalId, studyId) {
           if (!online()) throw new Error('Lichess features need internet');
           return { arsenalId, studyId, state: 'LOCAL_AHEAD' as const, message: 'You changed the arsenal since the last sync: push it to the study.', canPush: true, canPull: false };
@@ -644,6 +704,14 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           readiness: 54,
         };
       },
+      async day30Proposals() { return day30 ? { ...day30, proposals: day30.proposals.map((p) => ({ ...p })) } : null; },
+      async acceptDay30(o = {}) {
+        if (!day30) throw new Error('There are no KPI target proposals waiting (Day 30 not reached, or already decided)');
+        const written = day30.proposals.filter((p) => !o.acceptedIds || o.acceptedIds.includes(p.kpiId)).map((p) => `target-${p.kpiId}`);
+        day30 = null;
+        return written;
+      },
+      async maintenance() { return { monthly: { ran: false as const, reason: 'NOT_DUE' as const }, day30: day30 ? { ...day30 } : null }; },
       async selfReport(format) {
         const d = await svc.analytics.warRoom(30);
         const md = ['# Grandmaster Forge — self-report', '', `Readiness: ${d.readiness}/100`, '', '## KPIs', ...d.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? 'set at day 30'})`)].join('\n');
@@ -666,7 +734,8 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           return { ok: true, message: 'Backup restored.' };
         } catch { return { ok: false, message: 'This file is not a Grandmaster Forge backup.' }; }
       },
-      async deleteAllData() {
+      async deleteAllData(o) {
+        if (activeGame() && !o?.resignActiveGame) throw Object.assign(new Error('Resign your game in progress first: Delete all data would end it, and that is recorded as a loss. Nothing was changed.'), { code: 'ACTIVE_GAME_IN_PROGRESS' });
         games.clear();
         reports.length = 0;
         journal.length = 0;
@@ -698,9 +767,35 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
     },
   };
 
+  const files: AppServices['files'] = {
+    async exportBackup() { const b = await svc.backup.export(); return handOff(b.bytes, b.fileName, 'saveAs', 'application/octet-stream'); },
+    async exportSelfReport(format) {
+      const r = await svc.analytics.selfReport(format);
+      return handOff(typeof r.data === 'string' ? new TextEncoder().encode(r.data) : r.data, r.fileName, 'share', r.mime);
+    },
+    async exportExplanationReports() {
+      const pending = reports.filter((r) => !r.exported);
+      if (pending.length === 0) return { ok: false, via: 'share' as const, fileName: 'explanation-reports.md', count: 0, error: 'There are no new explanation reports to share.' };
+      const text = ['# Explanation reports', ...pending.map((r) => `- ${r.at} move=${r.moveId ?? '-'} templates=${r.templateIds.join(',')} note=${r.note}`)].join('\n');
+      const out = await handOff(new TextEncoder().encode(text), 'explanation-reports.md', 'share', 'text/markdown');
+      if (out.ok) pending.forEach((r) => { r.exported = true; });
+      return { ...out, count: pending.length };
+    },
+    async exportGamePgn(gameId) {
+      const g = games.get(gameId);
+      if (!g || g.view.status !== 'COMPLETED') return { ok: false, via: 'share' as const, fileName: '', error: 'Only a finished game can be exported.' };
+      const sans = g.moves.map((m, i) => `${i % 2 === 0 ? `${i / 2 + 1}. ` : ''}${m.san}`).join(' ');
+      return handOff(new TextEncoder().encode(`[Event "Grandmaster Forge demo"]\n[Result "${g.view.result}"]\n\n${sans} ${g.view.result}\n`), `game-${gameId}.pgn`, 'share', 'application/x-chess-pgn');
+    },
+  };
+  const puzzlePack: AppServices['puzzlePack'] = {
+    progress: () => pack,
+    subscribe(cb) { packListeners.add(cb); return () => { packListeners.delete(cb); }; },
+  };
+
   function strip(p: Puzzle & { solution: string[]; mate?: boolean }): Puzzle {
     const { solution: _s, mate: _m, ...rest } = p;
     return rest;
   }
-  return svc;
+  return Object.assign(svc, { files, puzzlePack, syncReminders: async (_askPermission?: boolean): Promise<void> => undefined });
 }

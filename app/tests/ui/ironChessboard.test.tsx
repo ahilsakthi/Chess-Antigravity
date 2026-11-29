@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { IronChessboard, FADE_AFTER_MS } from '../../src/components/board/IronChessboard';
 import { createDemoServices } from '../../src/ui/demoServices';
 import { START_FEN } from '../../src/ui/chess';
+import type { ReviewAnalysisContext } from '../../src/ui/services';
 import { resetUiStores } from '../../src/ui/stores';
 import { FORBIDDEN_LIVE_CONTROL, recorder, renderUi } from './helpers';
 
@@ -53,7 +54,7 @@ describe('IronChessboard REVIEW', () => {
 
   test('review controls are present after completion, with free navigation and engine lines', async () => {
     const { s, review } = await completedReview();
-    const analyse = vi.fn((fen: string) => s.gameService.analysePosition(fen));
+    const analyse = vi.fn((fen: string, ctx: ReviewAnalysisContext) => s.gameService.analysePosition(fen, ctx));
     renderUi(<IronChessboard mode="REVIEW" fen={START_FEN} orientation="BLACK" gameStatus="COMPLETED" review={review} onAnalyse={analyse} />);
     expect(screen.getByText(`Move ${review.moves.length} of ${review.moves.length}`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'First move' }));
@@ -63,7 +64,10 @@ describe('IronChessboard REVIEW', () => {
     fireEvent.click(screen.getByRole('button', { name: /show engine lines/i }));
     expect(analyse).toHaveBeenCalled();
     expect(await screen.findByLabelText('Engine lines')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /set up a position/i })).toBeTruthy();
+    // M-2 / Invariant 5: there is no free-FEN box; each request names the reviewed game and the ply it starts from.
+    expect(screen.queryByRole('button', { name: /set up a position/i })).toBeNull();
+    expect(screen.queryByLabelText(/fen/i)).toBeNull();
+    expect(analyse).toHaveBeenCalledWith(expect.any(String), { gameId: review.game.id, fromPly: 1 });
   });
 });
 

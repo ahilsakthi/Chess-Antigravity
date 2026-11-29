@@ -7,7 +7,11 @@ import type { AnalysisResult, PvLine, UciEngine } from '../../src/shared/types';
 import { freshDb } from '../shared/testDb';
 import { BLUNDERS, insertGame, seqIds } from './fixtures';
 
-describe('full pipeline with the real Node Stockfish engine (depth 12)', () => {
+// Depth: BRD FR-COACH-06 asks for d >= 20; that takes ~65 s on this sandbox, so the default is 16 (~20 s) and CI / release
+// runs can set GF_COACH_TEST_DEPTH=20 for the BRD-strength check.
+const DEPTH = Number(process.env.GF_COACH_TEST_DEPTH) || 16;
+
+describe(`full pipeline with the real Node Stockfish engine (depth ${DEPTH})`, () => {
   let eng: UciEngine;
   beforeAll(async () => { eng = await createNodeEngine(); }, 60000);
   afterAll(async () => { await eng.quit(); });
@@ -15,7 +19,7 @@ describe('full pipeline with the real Node Stockfish engine (depth 12)', () => {
   for (const b of BLUNDERS) {
     it(`${b.name}: motif ${b.motif}, whitelisted output`, async () => {
       await eng.newGame();
-      const coach = new CoachService({ analysis: eng, depth: 12 });
+      const coach = new CoachService({ analysis: eng, depth: DEPTH });
       const moverColor = b.fen.split(' ')[1] === 'w' ? 'WHITE' : 'BLACK';
       const { factSheet: fs, rendered } = await coach.autopsy({ fenBefore: b.fen, playedUci: b.uci, moverColor });
       expect(['MISTAKE', 'BLUNDER']).toContain(fs.error_tier);
@@ -38,7 +42,7 @@ describe('full pipeline with the real Node Stockfish engine (depth 12)', () => {
     const db = await freshDb();
     const b = BLUNDERS[0]!;
     await insertGame(db, 'g1', [{ id: 'm1', ply: 5, side: 'WHITE', fen: b.fen, uci: b.uci, san: 'Qg4' }]);
-    const coach = new CoachService({ analysis: eng, depth: 10, db, ids: seqIds('a') });
+    const coach = new CoachService({ analysis: eng, depth: DEPTH, db, ids: seqIds('a') });
     const out = await coach.autopsy({ fenBefore: b.fen, playedUci: b.uci, moverColor: 'WHITE' });
     const id = await coach.saveAutopsy('m1', out);
     const row = await db.get<{ generation_source: string; template_ids: string; tactical_motifs: string }>('SELECT * FROM coaching_autopsies WHERE id = ?', [id]);

@@ -8,6 +8,7 @@ import type { CalibrationStatus } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Stat } from '../../components/common/ui';
 import { Term } from '../../components/common/Term';
+import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 
 export function CalibrationScreen() {
   const s = useServices();
@@ -47,6 +48,7 @@ export function CalibrationScreen() {
       </Card>
       <Card title={`3 · Puzzle test ${c.puzzleTestDone ? '✓' : ''}`} tone={c.puzzleTestDone ? 'ok' : undefined}>
         <p>Adaptive puzzles to estimate your tactics level.</p>
+        <PuzzlePackBanner />
         <button type="button" className="btn" disabled={!c.benchmarkDone || c.puzzleTestDone} onClick={() => setTesting(true)}>Start puzzle test</button>
       </Card>
       <Card title="4 · Result">
@@ -71,7 +73,8 @@ function PuzzleTest({ onDone }: { onDone(c: CalibrationStatus): void }) {
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<{ puzzleId: string; uciLine: string[]; timeMs: number }[]>([]);
   const [t0, setT0] = useState(() => Date.now());
-  if (!pz.data) return <Screen title="Puzzle test">{pz.loading ? <Loading /> : <ErrorNote error={pz.error} />}</Screen>;
+  if (!pz.data) return <Screen title="Puzzle test">{pz.loading ? <Loading /> : <><PuzzlePackBanner /><ErrorNote error={pz.error} /></>}</Screen>;
+  if (pz.data.length === 0) return <Screen title="Puzzle test"><PuzzlePackBanner /><p className="muted">No puzzles are available yet, so the test cannot start.</p></Screen>;
   const p = pz.data[i];
   const finish = async (all: typeof answers) => onDone(await s.training.calibration.submitPuzzleTest(all));
   if (!p) return <Screen title="Puzzle test"><button type="button" className="btn btn-primary" onClick={() => void finish(answers)}>Submit test</button></Screen>;

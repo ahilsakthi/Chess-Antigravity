@@ -1,9 +1,10 @@
 // Settings: Lichess sign-in/out, backup & restore (FR-DATA-01/02), explanation reports, delete all data (FR-DATA-03),
 // engine / Lc0 status, preferences, licences & source (Invariant 8).
-import { useRef, useState } from 'react';
-import { errorText, saveFile, useAsync, useOnline } from '../../ui/hooks';
+import { useState } from 'react';
+import { pickFile } from '../../platform/backupShare';
+import { errorText, exportNotice, useAsync, useOnline, type ExportNotice } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
-import { useNav, useUi } from '../../ui/stores';
+import { clearLocalAppData, useNav, useUi } from '../../ui/stores';
 import type { AppSettings } from '../../ui/services';
 import { Card, ConfirmButton, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 
@@ -17,13 +18,18 @@ export function SettingsScreen() {
   const prefs = useAsync(() => s.settings.get(), []);
   const lic = useAsync(() => s.settings.licences(), []);
   const reports = useAsync(() => s.coach.pendingReports(), []);
-  const [msg, setMsg] = useState<string | null>(null);
+  const activeGame = useAsync(() => s.gameService.getActiveGame(), []);
+  const [msg, setMsg] = useState<ExportNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
-  const act = async (fn: () => Promise<string | void>) => {
+  /** A string result is a success message; an ExportNotice carries its own tone (saved / not saved / failed). */
+  const act = async (fn: () => Promise<string | ExportNotice | void>) => {
     setError(null); setMsg(null);
-    try { const m = await fn(); if (m) setMsg(m); } catch (e) { setError(errorText(e)); }
+    try {
+      const m = await fn();
+      if (typeof m === 'string') setMsg({ tone: 'ok', text: m });
+      else if (m) { if (m.tone === 'error') setError(m.text); else setMsg(m); }
+    } catch (e) { setError(errorText(e)); }
   };
   const update = (patch: Partial<AppSettings>) => act(async () => {
     const next = await s.settings.update(patch);
@@ -33,7 +39,7 @@ export function SettingsScreen() {
 
   return (
     <Screen title="Settings">
-      {msg && <p className="ok" role="status">{msg}</p>}
+      {msg && <p className={msg.tone === 'ok' ? 'ok' : 'muted'} role="status">{msg.text}</p>}
       <ErrorNote error={error} />
 
       <Card title="Lichess account">
@@ -60,20 +66,21 @@ export function SettingsScreen() {
       <Card title="Backup & restore">
         <p className="small">Save everything to one file (for example to Google Drive). Your Lichess login is never included. If the phone is lost without a backup, the data is gone.</p>
         <div className="row">
-          <button type="button" className="btn btn-primary" onClick={() => void act(async () => { const b = await s.backup.export(); saveFile(b.fileName, b.bytes); return `Backup ready: ${b.fileName}`; })}>Export backup</button>
-          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>Restore from file</button>
-          <input ref={fileRef} type="file" hidden aria-label="Backup file" onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void act(async () => { const r = await s.backup.restore(new Uint8Array(await f.arrayBuffer())); if (!r.ok) throw new Error(r.message); return r.message; });
-            e.target.value = '';
-          }} />
+          <button type="button" className="btn btn-primary" onClick={() => void act(async () => { const r = await s.files.exportBackup(); return exportNotice(r, `Backup saved: ${r.fileName}`); })}>Export backup</button>
+          <button type="button" className="btn" onClick={() => void act(async () => {
+            const f = await pickFile();
+            if (!f) return { tone: 'note', text: 'Nothing was restored: no file was chosen.' } as ExportNotice;
+            const r = await s.backup.restore(f.bytes);
+            if (!r.ok) throw new Error(r.message);
+            return r.message;
+          })}>Restore from file</button>
         </div>
         {prefs.data && <label className="toggle"><input type="checkbox" checked={prefs.data.backupReminderWeekly} onChange={(e) => void update({ backupReminderWeekly: e.target.checked })} /> Weekly backup reminder</label>}
       </Card>
 
       <Card title="Explanation reports">
         <p className="small">Reports you made with "Report this explanation" ({reports.data ?? 0} not yet shared). Share them so the wording can be fixed.</p>
-        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.coach.exportReports(); saveFile(r.fileName, r.text, 'text/markdown'); reports.reload(); return `Shared ${r.count} reports.`; })}>Share reports</button>
+        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); })}>Share reports</button>
       </Card>
 
       <Card title="Preferences">
@@ -108,20 +115,28 @@ export function SettingsScreen() {
       </Card>
 
       <Card title="About & licences">
-        {lic.data && (
-          <>
-            <p>{lic.data.app.name} is free software ({lic.data.app.licence}). It includes GPL-licensed chess engines, so its source code is available to anyone who has the app.</p>
-            <p>Source code: <a href={lic.data.sourceUrl} target="_blank" rel="noreferrer">{lic.data.sourceUrl}</a></p>
-            <ul className="plain small">{lic.data.thirdParty.map((l) => <li key={l.name}>{l.name} — {l.licence}</li>)}</ul>
-          </>
-        )}
+        {lic.data && <p>{lic.data.app.name} is free software ({lic.data.app.licence}). Its source code is public: <a href={lic.data.sourceUrl} target="_blank" rel="noreferrer">{lic.data.sourceUrl}</a></p>}
+        <button type="button" className="btn" onClick={() => go('about')}>Licences and source code</button>
       </Card>
 
       <Card title="Delete all data" tone="danger">
         <p className="small">Erases every game, drill and setting on this phone and signs you out of Lichess. This cannot be reversed. Make a backup first if you might want it back.</p>
+        {activeGame.data && <p className="error small" role="alert">You have a game in progress. Deleting everything resigns it first and records a loss.</p>}
         <ConfirmButton label="Delete all data…" confirmLabel="Delete everything" danger requireText="DELETE"
-          prompt="Delete all training data from this phone?"
-          onConfirm={() => act(async () => { await s.backup.deleteAllData(); lichess.reload(); reports.reload(); return 'All data deleted.'; })} />
+          prompt={activeGame.data ? 'Delete all training data from this phone? This resigns your game in progress and records a loss.' : 'Delete all training data from this phone?'}
+          onConfirm={() => act(async () => {
+            // M-6: the game in progress is resigned (a recorded loss) ONLY because the player confirmed the warning above.
+            const live = await s.gameService.getActiveGame();
+            if (live && !activeGame.data) { activeGame.reload(); throw new Error('A game is in progress. Press Delete all data again and confirm that it is resigned (recorded as a loss).'); }
+            try { await s.backup.deleteAllData(live ? { resignActiveGame: true } : undefined); } catch (e) {
+              if ((e as { code?: string }).code === 'ACTIVE_GAME_IN_PROGRESS') { activeGame.reload(); throw new Error('Your game in progress is still running, so nothing was deleted. Resign it, then try again.'); }
+              throw e;
+            }
+            clearLocalAppData(); // L-4: gf.seenTerms and every other gf.* key
+            setTheme('system');
+            lichess.reload(); reports.reload(); activeGame.reload();
+            return 'All data deleted.';
+          })} />
       </Card>
     </Screen>
   );

@@ -184,3 +184,6 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 @media (min-width: 600px) { .app-main { padding-left: 20px; padding-right: 20px; } }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.table-scroll { overflow-x: auto; }
+.pack-progress { display: block; width: 100%; margin-top: 8px; }
+.notices p, .notices h3 { overflow-wrap: anywhere; }

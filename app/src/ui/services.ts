@@ -113,9 +113,21 @@ export interface GameService {
   /** Rejects unless the game is COMPLETED (FR-RULE-05). */
   getReview(gameId: string): Promise<ReviewView>;
   listGames(limit?: number): Promise<GameSummary[]>;
-  /** Engine lines for review analysis of arbitrary positions (only for completed games / local copies). */
-  analysePosition(fen: string): Promise<PvLine[]>;
+  /**
+   * Engine lines for a position of a REVIEWED game only (M-2 / Invariant 5: there is no free-FEN analysis box).
+   * Without `ctx` the position must be an exact position of a completed game; with `ctx` it may also be a legal side
+   * variation from one of that game's positions.
+   */
+  analysePosition(fen: string, ctx?: ReviewAnalysisContext): Promise<PvLine[]>;
+  /**
+   * Opening-to-Middlegame Bridge (FR-OPEN-10, M-9): ends a BRIDGE game at the 15-move cap with NO result ('*').
+   * The cap is a normal end of the exercise, not a takeback: no move is reversed. Rejects before the cap is reached.
+   */
+  endBridgeAtCap(gameId: string): Promise<LiveGameView>;
 }
+
+/** Makes a review position "derived from the reviewed game" (M-2). `fromPly` 0 = the start position. */
+export interface ReviewAnalysisContext { gameId: string; fromPly: number; variation?: string[] }
 
 // ---------------------------------------------------------------- coach
 export interface SandboxLine { startFen: string; sanLine: string[]; uciLine: string[]; }
@@ -145,6 +157,8 @@ export interface ArsenalSummary {
 export interface SrsCard {
   nodeId: string; arsenalId: string; fen: string; playerColor: Color; moveNumber: number;
   briefing?: string; isShock?: boolean; firstTime?: boolean;
+  /** Trap / anti-theory warnings for this position (FR-OPEN-07); shown before the answer is given. */
+  traps?: string[];
 }
 export interface SrsSession { cards: SrsCard[]; shockPct: number; }
 export interface SrsReviewResult { correct: boolean; expectedSan: string; explanation?: string; requeued: boolean; offerBridgeFen?: string; }
@@ -158,6 +172,13 @@ export interface OpeningDebrief {
 
 /** evalCp / scorePct are from `playerColor`'s point of view (the side making the novelty). */
 export interface NoveltyLine { sanLine: string[]; evalCp: number; scorePct: number; games: number; playerColor?: Color; }
+export type NoveltyJobState = 'IDLE' | 'RUNNING' | 'DONE' | 'CANCELLED' | 'FAILED';
+export interface NoveltyJobStatus {
+  state: NoveltyJobState; root: string | null; lookups: number; found: number; lines: NoveltyLine[]; complete: boolean; message: string | null;
+}
+/** A warning attached to a repertoire position: what the opponent threatens / which natural-looking move is a trap. */
+export interface TrapAlert { nodeId: string; arsenalId: string; arsenalName: string; moveNumber: number; san: string; fen: string; playerColor: Color; alerts: string[]; source: 'REPERTOIRE_NOTE' | 'BRIEFING'; }
+export interface ModelGameLink { exerciseId: string; title: string; gameTitle: string | null; moveNumber: number | null; ecoCode: string | null; }
 export interface Dossier { id: string; opponentName: string; summary: string[]; drillCount: number; minutes: number; }
 
 export type MiddlegameKind = 'PILLAR' | 'BLIND' | 'SOLITAIRE' | 'ONLY_MOVE' | 'STRUCTURE' | 'CHAOS' | 'ASSESSMENT';
@@ -251,6 +272,14 @@ export interface TrainingServices {
     lineTestOptions(): Promise<{ lineId: string; name: string; startingFen: string; playerColor: Color }[]>;
     /** Online only (Lichess Explorer + engine); rejects with a clear message offline / signed out. */
     noveltyScan(ecoRoot: string): Promise<NoveltyLine[]>;
+    /** Paginated background scan (M-7): returns at once; poll noveltyStatus. */
+    noveltyStart(ecoRoot: string): Promise<NoveltyJobStatus>;
+    noveltyStatus(): NoveltyJobStatus;
+    noveltyCancel(): void;
+    /** Trap & anti-theory alerts for the lines of the player's arsenals (FR-OPEN-07). */
+    trapAlerts(arsenalId?: string): Promise<TrapAlert[]>;
+    /** Model games linked to a repertoire line (FR-OPEN-03). */
+    modelGames(nodeId: string): Promise<ModelGameLink[]>;
   };
   scouting: { buildDossier(input: { opponentName: string; lichessUsername?: string; pgnText?: string }): Promise<Dossier>; };
   middlegame: {
@@ -313,7 +342,10 @@ export interface BotSparringService {
 }
 export type StudySyncState = 'IN_SYNC' | 'LOCAL_AHEAD' | 'REMOTE_AHEAD' | 'CONFLICT';
 export interface StudySyncView { arsenalId: string; studyId: string; state: StudySyncState; message: string; canPush: boolean; canPull: boolean; }
+export interface PgnImportSummary { imported: number; duplicates: number; errors: { index: number; message: string }[]; gameIds: string[] }
 export interface StudySyncService {
+  /** FR-LICH-10: pushes one annotated game (PGN with evals, clocks, arrows, root-cause notes) into a Lichess study. */
+  pushGame(gameId: string, studyId: string): Promise<{ chapterId: string | null }>;
   status(arsenalId: string, studyId: string): Promise<StudySyncView>;
   /** force = "keep my repertoire" over remote changes (conflicts are never overwritten silently). */
   push(arsenalId: string, studyId: string, force?: boolean): Promise<StudySyncView>;
@@ -327,6 +359,11 @@ export interface LichessService {
   /** Also erases the Keystore token. */
   signOut(): Promise<LichessStatus>;
   syncGames(): Promise<{ imported: number }>;
+  /**
+   * Manual OTB PGN import (FR-LICH-05): pasted text, a picked file or text shared to the app. Only finished games are
+   * accepted (a result of "*" is refused: it may be a live game, Invariant 5). Imported games are analysed afterwards.
+   */
+  importPgn(text: string, opts?: { playerName?: string; playerColor?: Color }): Promise<PgnImportSummary>;
   bot: BotSparringService;
   studies: StudySyncService;
 }
@@ -360,8 +397,22 @@ export interface WarRoomData {
   kpis: KpiStatus[];
   readiness: number;
 }
+/** Day-30 KPI target proposal (H-11). `baseline` is the player's own 30-day measurement. */
+export interface Day30Proposal { kpiId: string; baseline: number | null; proposedTarget: number; rule: string }
+export interface Day30Pending { day: number; proposals: Day30Proposal[] }
+export type MonthlyOutcome =
+  | { ran: true; rating: number; puzzleRating: number; gamesUsed: number }
+  | { ran: false; reason: 'NOT_DUE' | 'NOT_CALIBRATED' | 'RUN_IN_PROGRESS' };
+export interface MaintenanceReport { monthly: MonthlyOutcome; day30: Day30Pending | null }
+
 export interface AnalyticsService {
   warRoom(days: number): Promise<WarRoomData>;
+  /** Day-30 KPI proposals waiting for the player (null = none / already decided). Never applied automatically. */
+  day30Proposals(): Promise<Day30Pending | null>;
+  /** Records ONE decision: the accepted (optionally adjusted) targets are written; `acceptedIds: []` declines all of them. */
+  acceptDay30(o?: { acceptedIds?: string[]; targetOverrides?: Record<string, number> }): Promise<string[]>;
+  /** Runs whatever monthly re-calibration / Day-30 proposal is due (idempotent). */
+  maintenance(): Promise<MaintenanceReport>;
   /** md → text; pdf → PDF 1.4 bytes. */
   selfReport(format: 'pdf' | 'md'): Promise<{ fileName: string; mime: string; data: string | Uint8Array }>;
 }
@@ -371,8 +422,11 @@ export interface BackupService {
   /** Whole SQLite + repertoire PGNs, never the token (FR-DATA-01). */
   export(): Promise<{ fileName: string; bytes: Uint8Array }>;
   restore(file: Uint8Array): Promise<{ ok: boolean; message: string }>;
-  /** FR-DATA-03: wipes DB, signs out of Lichess and erases Keystore token. */
-  deleteAllData(): Promise<void>;
+  /**
+   * FR-DATA-03: wipes DB, signs out of Lichess and erases Keystore token. While a game is in progress it rejects
+   * (ACTIVE_GAME_IN_PROGRESS) unless `resignActiveGame` is true: then the game is resigned first (recorded as a loss, M-6).
+   */
+  deleteAllData(opts?: { resignActiveGame?: boolean }): Promise<void>;
 }
 
 // ---------------------------------------------------------------- settings
@@ -399,6 +453,20 @@ export interface SettingsService {
 }
 
 // ---------------------------------------------------------------- root
+// ---------------------------------------------------------------- native files, puzzle pack, reminders
+/** Outcome of a file hand-off to Android. `ok` is true ONLY when the save / share was confirmed (C-1). */
+export interface FileExportOutcome { ok: boolean; via: 'saveAs' | 'share' | 'download'; fileName: string; uri?: string; cancelled?: boolean; error?: string }
+export interface FilesService {
+  exportBackup(): Promise<FileExportOutcome>;
+  exportSelfReport(format: 'pdf' | 'md'): Promise<FileExportOutcome>;
+  /** Pending explanation reports; they are marked exported only after a confirmed hand-off. */
+  exportExplanationReports(): Promise<FileExportOutcome & { count: number }>;
+  /** FR-LICH-10: one game as annotated PGN (share sheet). */
+  exportGamePgn(gameId: string): Promise<FileExportOutcome>;
+}
+export interface PuzzlePackProgress { status: 'IDLE' | 'IMPORTING' | 'IMPORTED' | 'ALREADY_IMPORTED' | 'NO_PACK' | 'FAILED'; imported: number; total: number; error?: string }
+export interface PuzzlePackService { progress(): PuzzlePackProgress; subscribe(cb: (p: PuzzlePackProgress) => void): () => void }
+
 export interface AppServices {
   gameService: GameService;
   coach: CoachService;
@@ -408,10 +476,14 @@ export interface AppServices {
   analytics: AnalyticsService;
   backup: BackupService;
   settings: SettingsService;
+  files: FilesService;
+  puzzlePack: PuzzlePackService;
+  /** Re-plans local reminders; `askPermission` only from a player action. */
+  syncReminders(askPermission?: boolean): Promise<void>;
 }
 
 export type RouteName =
   | 'calibration' | 'plan' | 'play' | 'openings' | 'middlegame' | 'tactics' | 'endgames'
-  | 'review' | 'warroom' | 'settings' | 'more';
+  | 'review' | 'warroom' | 'settings' | 'about' | 'more';
 
 export type { BoardArrow };

@@ -14,6 +14,8 @@ import { ReviewScreen } from './screens/Review/ReviewScreen';
 import { PlanScreen } from './screens/Plan/PlanScreen';
 import { CalibrationScreen } from './screens/Calibration/CalibrationScreen';
 import { MoreScreen } from './screens/More/MoreScreen';
+import { AboutScreen } from './screens/About/AboutScreen';
+import { onDeepLink, parseSharedPgnUrl } from './platform/deepLinks';
 
 const NAV: { route: RouteName; label: string; icon: string }[] = [
   { route: 'play', label: 'Play', icon: '♟' },
@@ -24,11 +26,11 @@ const NAV: { route: RouteName; label: string; icon: string }[] = [
   { route: 'warroom', label: 'War Room', icon: '📊' },
   { route: 'more', label: 'More', icon: '☰' },
 ];
-const MORE_ROUTES: RouteName[] = ['more', 'plan', 'review', 'calibration', 'settings'];
+const MORE_ROUTES: RouteName[] = ['more', 'plan', 'review', 'calibration', 'settings', 'about'];
 
 const SCREENS: Record<RouteName, () => ReactElement> = {
   play: PlayScreen, openings: OpeningsScreen, middlegame: MiddlegameScreen, tactics: TacticsScreen, endgames: EndgamesScreen,
-  warroom: WarRoomScreen, settings: SettingsScreen, review: ReviewScreen, plan: PlanScreen, calibration: CalibrationScreen, more: MoreScreen,
+  warroom: WarRoomScreen, settings: SettingsScreen, review: ReviewScreen, plan: PlanScreen, calibration: CalibrationScreen, about: AboutScreen, more: MoreScreen,
 };
 
 export function App({ services }: { services: AppServices }) {
@@ -46,6 +48,15 @@ function Shell() {
     void s.gameService.getActiveGame().then((g) => { if (g) go('play'); }, () => undefined);
     void s.settings.get().then((p) => setTheme(p.theme), () => undefined);
   }, [s, go, setTheme]);
+
+  // Share-to-app (FR-LICH-05): a PGN shared from another Android app opens the Review screen's import box, unless a live
+  // game is running (then it is kept until the game ends: nothing interrupts a game).
+  useEffect(() => onDeepLink((url) => {
+    const pgn = parseSharedPgnUrl(url);
+    if (!pgn) return;
+    useUi.getState().setSharedPgn(pgn);
+    if (!useNav.getState().locked) go('review');
+  }), [go]);
 
   useEffect(() => {
     const root = document.documentElement;

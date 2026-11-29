@@ -134,7 +134,12 @@ export interface RealTrainingDeps {
   notImplemented: NotImpl;
 }
 
-export function createRealTraining(d: RealTrainingDeps): TrainingServices {
+/** Members realServices.ts adds on top of the facade built here (Novelty job, trap alerts, model-game links, Day-30). */
+export type OpeningsExtras = 'noveltyStart' | 'noveltyStatus' | 'noveltyCancel' | 'trapAlerts' | 'modelGames';
+export type RealTrainingFacade = Omit<TrainingServices, 'openings'> & { openings: Omit<TrainingServices['openings'], OpeningsExtras> };
+export type RealAnalyticsFacade = Omit<AnalyticsService, 'day30Proposals' | 'acceptDay30' | 'maintenance'>;
+
+export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
   const { db, time, ids, training } = d;
   let session: SrsSession | null = null;
   const allowed = async (what: string) => { await d.assertAnalysisAllowed?.(what); };
@@ -526,7 +531,7 @@ export function moveAccuracy(deltaW: number): number {
   return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * deltaW) - 3.1669));
 }
 
-export function createRealAnalytics(d: { db: Db; time: TimeSource; training: CoreTraining; notImplemented: NotImpl }): AnalyticsService {
+export function createRealAnalytics(d: { db: Db; time: TimeSource; training: CoreTraining; notImplemented: NotImpl }): RealAnalyticsFacade {
   const { db, time, training } = d;
   const warRoom = async (days: number): Promise<WarRoomData> => {
     const since = new Date(time.nowMs() - days * 86_400_000).toISOString();

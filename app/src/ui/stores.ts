@@ -27,6 +27,9 @@ function loadSeen(): Record<string, true> {
 export interface UiState {
   theme: 'system' | 'light' | 'dark';
   setTheme(t: UiState['theme']): void;
+  /** PGN text handed to the app by the Android share sheet (FR-LICH-05); the Review screen offers to import it. */
+  sharedPgn: string | null;
+  setSharedPgn(text: string | null): void;
   seenTerms: Record<string, true>;
   markSeen(id: string): void;
 }
@@ -34,6 +37,8 @@ export interface UiState {
 export const useUi = create<UiState>((set, get) => ({
   theme: 'system',
   setTheme: (theme) => set({ theme }),
+  sharedPgn: null,
+  setSharedPgn: (sharedPgn) => set({ sharedPgn }),
   seenTerms: loadSeen(),
   markSeen: (id) => {
     if (get().seenTerms[id]) return;
@@ -46,9 +51,26 @@ export const useUi = create<UiState>((set, get) => ({
 /** Which component instance "owns" the first use of a term in this session (stable across StrictMode re-renders). */
 export const termFirstOwner = new Map<string, string>();
 
+/**
+ * After "Delete all data" (FR-DATA-03, L-4): every `gf.*` key the app keeps in localStorage (seen glossary terms and any
+ * other UI convenience) is removed and the in-memory copies are reset. Storage errors are ignored (private windows).
+ */
+export function clearLocalAppData(): void {
+  try {
+    const ls = globalThis.localStorage;
+    if (ls) {
+      const keys: string[] = [];
+      for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith('gf.')) keys.push(k); }
+      for (const k of keys) ls.removeItem(k);
+    }
+  } catch { /* storage unavailable */ }
+  useUi.setState({ theme: 'system', seenTerms: {}, sharedPgn: null });
+  termFirstOwner.clear();
+}
+
 export function resetUiStores(): void {
   useNav.setState({ route: 'plan', params: {}, locked: false });
-  useUi.setState({ theme: 'system', seenTerms: {} });
+  useUi.setState({ theme: 'system', seenTerms: {}, sharedPgn: null });
   termFirstOwner.clear();
   try { globalThis.localStorage?.removeItem(SEEN_KEY); } catch { /* ignore */ }
 }

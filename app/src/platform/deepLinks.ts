@@ -20,3 +20,20 @@ export function onDeepLink(cb: (url: string) => void): () => void {
   });
   return () => { stopped = true; void remove?.(); };
 }
+
+/**
+ * Share-to-app (FR-LICH-05): MainActivity turns an Android SEND intent (text/plain or a .pgn stream) into the VIEW URL
+ * `grandmasterforge://import?pgn=<url-encoded PGN text>`, which arrives like any deep link. Returns the PGN text, or
+ * null when the URL is not a share. Only PGN-looking text is accepted (it still goes through the normal import checks).
+ */
+export const SHARE_IMPORT_PREFIX = 'grandmasterforge://import';
+export const MAX_SHARED_PGN_CHARS = 200_000;
+export function parseSharedPgnUrl(url: string): string | null {
+  if (!url.startsWith(SHARE_IMPORT_PREFIX)) return null;
+  const q = url.indexOf('?');
+  if (q < 0) return null;
+  const raw = new URLSearchParams(url.slice(q + 1)).get('pgn');
+  if (!raw) return null;
+  const text = raw.length > MAX_SHARED_PGN_CHARS ? raw.slice(0, MAX_SHARED_PGN_CHARS) : raw;
+  return /\[\s*Event\b|\b1\.\s*[a-hNBRQKO]/.test(text) ? text : null;
+}

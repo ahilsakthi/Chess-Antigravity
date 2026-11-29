@@ -1,12 +1,12 @@
 // War Room (§6.3, FR-STAT-01..04): phase matrix, Root-Cause Pareto, opening vulnerability radar, clock-vs-complexity,
 // stamina curve, trends, KPI status, Readiness Index and self-report export.
 import { useState } from 'react';
-import { errorText, saveFile, useAsync } from '../../ui/hooks';
+import { errorText, exportNotice, useAsync, type ExportNotice } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { BarChart, Gauge, LineChart, Matrix, RadarChart, ScatterChart } from '../../components/charts/Charts';
 import { Card, ErrorNote, Loading, Screen, Tabs } from '../../components/common/ui';
 import { Term } from '../../components/common/Term';
-import type { TrendPoint } from '../../ui/services';
+import type { Day30Pending, KpiStatus, TrendPoint } from '../../ui/services';
 
 const pts = (t: TrendPoint[]) => t.map((p) => ({ label: p.date.slice(5), value: p.value }));
 
@@ -14,9 +14,9 @@ export function WarRoomScreen() {
   const s = useServices();
   const [days, setDays] = useState<'30' | '90' | '365'>('90');
   const d = useAsync(() => s.analytics.warRoom(Number(days)), [days]);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<ExportNotice | null>(null);
   const exportReport = async (fmt: 'md' | 'pdf') => {
-    try { const r = await s.analytics.selfReport(fmt); saveFile(r.fileName, r.data, r.mime); setMsg(`Saved ${r.fileName}`); } catch (e) { setMsg(errorText(e)); }
+    try { const r = await s.files.exportSelfReport(fmt); setMsg(exportNotice(r, `Saved ${r.fileName}`)); } catch (e) { setMsg({ tone: 'error', text: errorText(e) }); }
   };
   return (
     <Screen title="War Room" subtitle="Your training numbers, reported honestly.">
@@ -28,6 +28,7 @@ export function WarRoomScreen() {
           {d.data.baselineDay !== null && d.data.baselineDay <= 30 && (
             <div className="banner" role="status">Baseline period: day {d.data.baselineDay} of 30. The app is measuring, not judging. Targets are proposed on day 30.</div>
           )}
+          <Day30Card kpis={d.data.kpis} onDecided={d.reload} />
           <Card>
             <Gauge value={d.data.readiness} label={<Term id="readiness" />} />
           </Card>
@@ -61,10 +62,62 @@ export function WarRoomScreen() {
               <button type="button" className="btn" onClick={() => void exportReport('md')}>Export Markdown</button>
               <button type="button" className="btn" onClick={() => void exportReport('pdf')}>Export PDF</button>
             </div>
-            {msg && <p className="small" role="status">{msg}</p>}
+            {msg && <p className={`small ${msg.tone === 'ok' ? 'ok' : msg.tone === 'error' ? 'error' : 'muted'}`} role="status">{msg.text}</p>}
           </Card>
         </>
       )}
     </Screen>
+  );
+}
+
+const RULE_TEXT: Record<string, string> = {
+  FIXED_SPEC_TARGET: 'a fixed target from the training plan',
+  NO_BASELINE_SPEC_DEFAULT: 'no measurements yet, so the plan default',
+};
+
+/**
+ * Day-30 KPI recalibration (H-11, D-06): after the 30-day baseline the app PROPOSES targets; nothing changes until the
+ * player decides. One decision is recorded: accept the ticked targets, or decline them all. It is never asked again.
+ */
+function Day30Card({ kpis, onDecided }: { kpis: KpiStatus[]; onDecided(): void }) {
+  const s = useServices();
+  const pending = useAsync<Day30Pending | null>(() => s.analytics.day30Proposals(), []);
+  const [chosen, setChosen] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const label = (id: string) => kpis.find((k) => k.id === id)?.label ?? id;
+  if (done) return <Card title="Day-30 targets" tone="ok"><p role="status">{done}</p></Card>;
+  const p = pending.data;
+  if (!p || p.proposals.length === 0) return <ErrorNote error={pending.error} />;
+  const on = (id: string) => chosen[id] ?? true;
+  const decide = async (acceptedIds: string[]) => {
+    if (busy) return;
+    setBusy(true); setError(null);
+    try {
+      await s.analytics.acceptDay30({ acceptedIds });
+      setDone(acceptedIds.length ? `Saved ${acceptedIds.length} new target${acceptedIds.length === 1 ? '' : 's'}. Your 30-day baseline is now your starting point.` : 'Declined: your current targets stay as they are.');
+      onDecided();
+    } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <Card title="Day-30 targets: your decision">
+      <p className="small">Your 30-day baseline is complete (day {p.day}). These targets are proposals from your own numbers. Nothing changes until you choose.</p>
+      <ul className="plain">
+        {p.proposals.map((x) => (
+          <li key={x.kpiId}>
+            <label className="toggle">
+              <input type="checkbox" checked={on(x.kpiId)} onChange={(e) => setChosen({ ...chosen, [x.kpiId]: e.target.checked })} aria-label={`Accept target for ${label(x.kpiId)}`} />
+              <span><strong>{label(x.kpiId)}</strong>: {x.baseline ?? 'no data'} → <strong>{x.proposedTarget}</strong> <span className="small muted">({RULE_TEXT[x.rule] ?? x.rule})</span></span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="row">
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void decide(p.proposals.filter((x) => on(x.kpiId)).map((x) => x.kpiId))}>Accept selected targets</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => void decide([])}>Decline all</button>
+      </div>
+      <ErrorNote error={error} />
+    </Card>
   );
 }

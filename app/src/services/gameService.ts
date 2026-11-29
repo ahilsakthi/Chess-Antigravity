@@ -35,9 +35,12 @@ export const COACHING_DELTA_W_THRESHOLD = 7;
 export const HEARTBEAT_INTERVAL_MS = 5000;
 
 // ------------------------------------------------------------------------------------------ errors
+/** Opening-to-Middlegame Bridge cap: 15 moves by each side, counted from the start of the bridge game (FR-OPEN-10). */
+export const BRIDGE_CAP_PLIES = 30;
+
 export type GameServiceErrorCode =
   | 'ACTIVE_GAME_EXISTS' | 'GAME_NOT_FOUND' | 'GAME_NOT_ACTIVE' | 'NOT_YOUR_TURN' | 'ILLEGAL_MOVE' | 'GAME_PAUSED'
-  | 'DRAW_NOT_CLAIMABLE' | 'REVIEW_UNAVAILABLE' | 'INVALID_FEN' | 'INVALID_TIME_CONTROL' | 'CLIENT_MOVE_ID_CONFLICT';
+  | 'DRAW_NOT_CLAIMABLE' | 'NOT_A_BRIDGE_GAME' | 'BRIDGE_CAP_NOT_REACHED' | 'REVIEW_UNAVAILABLE' | 'INVALID_FEN' | 'INVALID_TIME_CONTROL' | 'CLIENT_MOVE_ID_CONFLICT';
 
 export class GameServiceError extends Error {
   constructor(readonly code: GameServiceErrorCode, message: string) {
@@ -473,6 +476,30 @@ export class GameService {
       await this.ensureRecovered();
       const g = await this.requireActive(gameId);
       await this.finish(g, g.playerColor === 'WHITE' ? '0-1' : '1-0', 'RESIGNATION');
+    });
+    await this.fireCompleted(gameId);
+    return this.endResultOf(gameId);
+  }
+
+  /**
+   * Opening-to-Middlegame Bridge (FR-OPEN-10, M-9): the exercise is capped at 15 moves each (30 plies). At the cap the game
+   * is completed with NO result ('*', termination BRIDGE_CAP). This is not a takeback: nothing is reversed or removed, only
+   * a finished exercise is closed. It refuses for any other mode and before the cap (migration 003 enforces the same in SQL).
+   */
+  async endBridgeAtCap(gameId: string): Promise<GameEndResult> {
+    await this.serial(async () => {
+      await this.ensureRecovered();
+      const g = await this.requireActive(gameId);
+      if (g.source !== 'IN_APP_BRIDGE') throw new GameServiceError('NOT_A_BRIDGE_GAME', 'Only an Opening-to-Middlegame Bridge game ends at a move cap');
+      const sans = (await this.moves.listByGame(g.id)).map((m) => m.san);
+      if (sans.length < BRIDGE_CAP_PLIES) throw new GameServiceError('BRIDGE_CAP_NOT_REACHED', `The Bridge exercise ends after ${BRIDGE_CAP_PLIES / 2} moves each; keep playing`);
+      const side = this.sideToMove(g);
+      const left = clockMs(g.clock, side) - elapsedSince(g.clock.runningSince, this.time.nowMs());
+      if (left <= 0) { await this.completeOnTime(g, side); return; } // a fallen flag still decides the game
+      const c = withSide(g.clock, side, left);
+      const pgn = await this.buildPgn(g, sans, '*', 'BRIDGE_CAP');
+      await this.games.complete(g.id, { result: '*', terminationReason: 'BRIDGE_CAP', completedAt: this.time.nowIso(), pgnFull: pgn, ...c });
+      this.coachingHold.delete(g.id);
     });
     await this.fireCompleted(gameId);
     return this.endResultOf(gameId);

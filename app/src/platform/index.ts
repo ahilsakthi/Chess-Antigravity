@@ -8,7 +8,7 @@ export {
   type NativeEngineOptions,
 } from './nativeEngine';
 export { watchAppLifecycle, type LifecycleCallbacks } from './lifecycle';
-export { onDeepLink, deepLinksAvailable, OAUTH_REDIRECT_PREFIX } from './deepLinks';
+export { onDeepLink, deepLinksAvailable, OAUTH_REDIRECT_PREFIX, SHARE_IMPORT_PREFIX, parseSharedPgnUrl } from './deepLinks';
 export { createBackgroundJobNotifier, type BackgroundJobNotifier, type JobProgress } from './analysisService';
 export {
   configureBackgroundSync, setBackgroundSyncCursor, getBackgroundSyncStatus, resetBackgroundSync,

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ClaimableDraw } from '../../shared/ports';
 import type { BoardArrow, Color, PvLine } from '../../shared/types';
 import { boardMoveToUci, legalDests, turnOf } from '../../ui/chess';
-import type { CoachingPause, ExplanationReport, GameStatus, ReviewView, SandboxLine } from '../../ui/services';
+import type { CoachingPause, ExplanationReport, GameStatus, ReviewAnalysisContext, ReviewView, SandboxLine } from '../../ui/services';
 import { Term } from '../common/Term';
 import { BlindKeypad } from './BlindKeypad';
 import { BoardSurface } from './BoardSurface';
@@ -42,7 +42,7 @@ export interface IronChessboardProps {
   // REVIEW
   gameStatus?: GameStatus;
   review?: ReviewView | null;
-  onAnalyse?(fen: string): Promise<PvLine[]>;
+  onAnalyse?(fen: string, ctx: ReviewAnalysisContext): Promise<PvLine[]>;
   // BLIND
   fading?: boolean;
   fadeAfterMs?: number;

@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { allowScreenOff, keepScreenOn } from '../platform/keepAwake';
+import { useServices } from './ServicesContext';
+import type { FileExportOutcome, PuzzlePackProgress } from './services';
 
 export interface AsyncState<T> { data: T | undefined; error: string | null; loading: boolean; reload(): void; setData(d: T): void; }
 
@@ -72,36 +75,42 @@ export function useAppLifecycle(handlers: { onBackground(): void; onForeground()
   }, [active]);
 }
 
-interface WakeLockLike { release(): Promise<void>; }
-interface WakeLockNav { wakeLock?: { request(type: 'screen'): Promise<WakeLockLike> }; }
-
 /**
- * Keep the screen awake during games (§6.2). Placeholder: uses the Screen Wake Lock web API when present
- * (Android WebView supports it); the integrator can swap in a native Capacitor keep-awake plugin.
+ * Keeps the screen awake while `active` and the player's setting allows it (L-2). Native: the KeepAwake plugin
+ * (FLAG_KEEP_SCREEN_ON); off-device: the Screen Wake Lock API when present. Never throws: a phone without either simply
+ * lets the screen time out.
  */
-export function useKeepAwake(active: boolean): void {
+export function useKeepAwake(active: boolean, enabled = true): void {
   useEffect(() => {
-    if (!active) return;
-    let lock: WakeLockLike | null = null;
-    let cancelled = false;
-    const nav = (typeof navigator === 'undefined' ? {} : navigator) as WakeLockNav;
-    nav.wakeLock?.request('screen').then((l) => { if (cancelled) void l.release(); else lock = l; }).catch(() => { /* not supported */ });
-    return () => { cancelled = true; void lock?.release().catch(() => undefined); };
-  }, [active]);
+    if (!active || !enabled) return;
+    void keepScreenOn().catch(() => undefined);
+    return () => { void allowScreenOff().catch(() => undefined); };
+  }, [active, enabled]);
 }
 
 export function newClientId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `c-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-/** Triggers a file download / share of text or bytes (Android: the WebView hands it to the share sheet / SAF). */
-export function saveFile(fileName: string, data: string | Uint8Array, mime = 'application/octet-stream'): void {
-  if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
-  const part: BlobPart = typeof data === 'string' ? data : new Uint8Array(data);
-  const url = URL.createObjectURL(new Blob([part], { type: mime }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export interface ExportNotice { tone: 'ok' | 'note' | 'error'; text: string }
+
+/**
+ * Turns a native file hand-off result into the text the player sees (C-1). Success text appears ONLY when the native
+ * layer confirmed the save / share (`ok === true`); a dismissed picker is "not saved"; a failure shows its reason.
+ */
+export function exportNotice(r: FileExportOutcome, successText: string): ExportNotice {
+  if (r.ok === true) return { tone: 'ok', text: successText };
+  if (r.cancelled) return { tone: 'note', text: 'Not saved: you closed the save / share window.' };
+  return { tone: 'error', text: `Not saved: ${r.error ?? 'the phone did not confirm the save'}.` };
+}
+
+/** First-run puzzle-pack import state (C-3), live. */
+export function usePuzzlePack(): PuzzlePackProgress {
+  const s = useServices();
+  const [p, setP] = useState<PuzzlePackProgress>(() => s.puzzlePack.progress());
+  useEffect(() => {
+    setP(s.puzzlePack.progress());
+    return s.puzzlePack.subscribe(setP);
+  }, [s]);
+  return p;
 }
