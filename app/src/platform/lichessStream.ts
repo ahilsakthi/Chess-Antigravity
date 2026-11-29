@@ -3,8 +3,8 @@
 // Security: the request's headers (incl. any Authorization bearer) are DELIBERATELY IGNORED. The native plugin
 // reads the OAuth token from SecureStore itself, fixes the host to https://lichess.org and only ever requests
 // /api/board/game/stream/{gameId} or /api/stream/event, so JS cannot point a stream anywhere else.
-// Reconnect policy: none here. "timeout"/"error" reject `done`; the caller (botBridge) reopens, and Lichess
-// then sends a fresh gameFull which resyncs the game.
+// Reconnect policy: none here. "timeout"/"error" reject `done`; the caller (botBridge) reopens with backoff after
+// asking /api/account/playing, and Lichess then sends a fresh gameFull which resyncs the game.
 import type { HttpRequest, LineStream, NdjsonStreamClient } from '../shared/platform';
 import { LichessStream, type LichessStreamPlugin, type PluginListenerHandle } from './plugins';
 
@@ -89,4 +89,9 @@ export function createNativeNdjsonStreamClient(plugin: LichessStreamPlugin = Lic
       };
     },
   };
+}
+
+/** Closes every native stream (app teardown / delete-all). Never throws. */
+export async function closeAllLichessStreams(plugin: Pick<LichessStreamPlugin, 'closeAll'> = LichessStream): Promise<void> {
+  try { await plugin.closeAll(); } catch { /* plugin missing or already gone */ }
 }

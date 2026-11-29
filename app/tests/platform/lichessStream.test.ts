@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createNativeNdjsonStreamClient, parseLichessStreamUrl } from '../../src/platform/lichessStream';
+import { closeAllLichessStreams, createNativeNdjsonStreamClient, parseLichessStreamUrl } from '../../src/platform/lichessStream';
 import type { LichessStreamPlugin } from '../../src/platform/plugins';
 
 type Fn = (e: any) => void;
@@ -82,5 +82,14 @@ describe('createNativeNdjsonStreamClient', () => {
     const s = createNativeNdjsonStreamClient(plugin).open(req('https://lichess.org/api/account'), () => undefined);
     await expect(s.done).rejects.toThrow();
     expect(plugin.open).not.toHaveBeenCalled();
+  });
+});
+
+describe('closeAllLichessStreams', () => {
+  it('asks the native plugin to close every stream and never throws', async () => {
+    const { plugin } = fakePlugin();
+    await closeAllLichessStreams(plugin);
+    expect(plugin.closeAll).toHaveBeenCalledTimes(1);
+    await expect(closeAllLichessStreams({ closeAll: async () => { throw new Error('plugin gone'); } })).resolves.toBeUndefined();
   });
 });

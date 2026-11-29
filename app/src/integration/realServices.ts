@@ -6,7 +6,7 @@ import { parseSan } from 'chessops/san';
 import { makeUci } from 'chessops/util';
 import type { Connectivity, Db, HttpClient, IdSource, NdjsonStreamClient, SecretStore, TimeSource } from '../shared/platform';
 import { cryptoIds, systemTime } from '../shared/platform';
-import type { AutomaticEnd, ClaimableDraw } from '../shared/ports';
+import type { AnalysisProvider, AutomaticEnd, ClaimableDraw } from '../shared/ports';
 import { MODE_TO_SOURCE, TOURNAMENT_MODES } from '../shared/types';
 import type { DeviceBudgets, EngineProfile, GameMode, GameSource, PvLine } from '../shared/types';
 import { GamesRepo, type GameRecord } from '../data/repositories/gamesRepo';
@@ -40,6 +40,14 @@ import { lineTestBookMove, lineTestFor, recordLineTest } from '../domain/opening
 import { uciLineToSan } from '../domain/featureExtractor';
 import { playUci } from '../domain/drawRules';
 import { createRealTraining, createRealPlans, createRealAnalytics } from './realTraining';
+import { createBackgroundJobs, JobCancelledError, type JobNotifier } from './backgroundJobs';
+import { NoveltyJobs } from './noveltyJobs';
+import { importBundledPuzzlePack, type PackSource, type PuzzlePackStatus } from '../data/puzzlePack';
+import { planReminders } from '../platform/reminderPlan';
+import type { ReminderScheduler } from '../platform/reminders';
+import type { ExportResult } from '../platform/backupShare';
+import type { Day30Pending, MaintenanceReport } from '../services/trainingServices';
+import type { KpiId } from '../domain/readinessEngine';
 
 export class NotImplementedError extends Error {
   readonly code = 'NOT_IMPLEMENTED';
@@ -84,8 +92,11 @@ export interface RealServicesDeps {
   /** Background Lichess import hand-off (platform/syncStaging.drainStagedGames). */
   drainStagedGames?: (ingest: (line: string) => Promise<void>) => Promise<unknown>;
   resetBackgroundSync?: () => Promise<void>;
-  /** Foreground-service progress notification for long analysis. */
-  notifier?: { start(p: { title?: string; text?: string; progress?: number; total?: number }): Promise<boolean>; update(p: { progress?: number; total?: number; text?: string }): Promise<void>; stop(): Promise<void> };
+  /**
+   * Foreground-service progress notification for long jobs (analysis, Novelty Lab). With the optional members, the
+   * notification permission is requested before the first start and the Cancel / timeout callbacks abort the job (H-5).
+   */
+  notifier?: JobNotifier;
   /** OAuth: open the authorize URL outside the app and resolve with the redirect URL handed back by Android. */
   oauthRedirect?: { redirectUri: string; openAndWait(url: string): Promise<string> };
   lichessClientId?: string;
@@ -96,14 +107,63 @@ export interface RealServicesDeps {
   benchmarkOptions?: Omit<BenchmarkOptions, 'time'>;
   /** Kick off background analysis of pending games at start-up (default true). */
   analyseOnStart?: boolean;
+  /** Where the bundled puzzle pack is read from (C-3). Omitted ⇒ no first-run import. */
+  puzzlePack?: { source: PackSource; batchRows?: number };
+  /** Local notifications for tournament / weekly-backup reminders (H-10). Omitted ⇒ no reminders. */
+  reminders?: ReminderScheduler;
+  /** Saves / shares a file through the native layer (platform/backupShare.exportFile). Omitted ⇒ file exports report failure. */
+  exportFile?: (bytes: Uint8Array, fileName: string, opts?: { via?: 'saveAs' | 'share'; mimeType?: string }) => Promise<ExportResult>;
+  /** Closes every native Lichess stream (platform/closeAllLichessStreams); called from dispose(). */
+  closeStreams?: () => void | Promise<void>;
+  /** Backoff / timers for bot-stream reconnects (tests). */
+  botReconnectBackoffMs?: readonly number[];
+  /** Run monthly re-calibration + Day-30 proposals at start-up (default true). */
+  maintenanceOnStart?: boolean;
+}
+
+/** State of the first-run puzzle-pack import (UI can show "Preparing puzzles… 40%"). */
+export interface PuzzlePackProgress { status: 'IDLE' | 'IMPORTING' | PuzzlePackStatus | 'FAILED'; imported: number; total: number; error?: string }
+/** Result of a native file hand-off. `ok` is true only when Android confirmed the save / share (C-1). */
+export type FileExportOutcome = ExportResult & { fileName: string };
+/** Context that makes a review position "derived from the reviewed game" (M-2). `fromPly` 0 = start position. */
+export interface ReviewAnalysisContext { gameId: string; fromPly: number; variation?: string[] }
+
+/**
+ * Members the real services expose on top of the AppServices contract (also reachable via the same names on
+ * `handle.services` at runtime). The UI contract (app/src/ui/services.ts) must declare them before screens use them.
+ */
+export interface NativeServiceExtras {
+  files: RealServicesHandle['files'];
+  puzzlePack: RealServicesHandle['puzzlePack'];
+  syncReminders: RealServicesHandle['syncReminders'];
 }
 
 export interface RealServicesHandle {
-  services: AppServices;
+  services: AppServices & NativeServiceExtras;
   core: {
     games: CoreGameService; coach: CoreCoachService; training: CoreTraining; pipeline: AnalysisPipeline; backup: CoreBackupService;
     lichessQueue: LichessQueue; gamesSync: LichessGamesSync;
   };
+  /**
+   * Methods the real services already implement beyond the current AppServices contract; the UI contract in
+   * app/src/ui/services.ts needs these additions before screens can call them (see the integration hand-off).
+   */
+  extras: {
+    analytics: { day30Proposals(): Promise<Day30Pending | null>; acceptDay30(o?: { acceptedIds?: KpiId[]; targetOverrides?: Partial<Record<KpiId, number>> }): Promise<string[]>; maintenance(): Promise<MaintenanceReport> };
+    novelty: { start(ecoRoot: string): Promise<import('./noveltyJobs').NoveltyJobStatus>; status(): import('./noveltyJobs').NoveltyJobStatus; cancel(): void };
+    gameService: { analysePosition(fen: string, ctx?: ReviewAnalysisContext): Promise<PvLine[]> };
+    backup: { deleteAllData(opts?: { resignActiveGame?: boolean }): Promise<void> };
+  };
+  /** Native file exports that report a REAL success/failure (C-1). Backup + reports go through exportFile only. */
+  files: {
+    exportBackup(): Promise<FileExportOutcome>;
+    exportSelfReport(format: 'pdf' | 'md'): Promise<FileExportOutcome>;
+    exportExplanationReports(): Promise<FileExportOutcome & { count: number }>;
+  };
+  /** First-run puzzle import progress (C-3). */
+  puzzlePack: { progress(): PuzzlePackProgress; subscribe(cb: (p: PuzzlePackProgress) => void): () => void };
+  /** Re-plans local reminders; `askPermission` only from a player action. */
+  syncReminders(askPermission?: boolean): Promise<void>;
   /** Resolves when background work started by the services (analysis, staged imports) is idle. */
   idle(): Promise<void>;
   dispose(): void;
@@ -166,15 +226,28 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     return p;
   };
 
+  // Background jobs: progress notification + permission (H-5) + Cancel / Android-timeout abort.
+  const bg = createBackgroundJobs(deps.notifier ?? null);
+  // The pipeline has no abort switch of its own, so the engine and cloud-eval ports it receives refuse to start another
+  // position once the job is aborted. It then marks the game FAILED; abortedAnalysisToPending() puts those games back to
+  // PENDING so the next start (or the next sync) resumes them instead of leaving them failed.
+  const guardedAnalysis: AnalysisProvider = { analyse: async (fen, limits) => { bg.guard(); return engine.analyse(fen, limits); } };
+  const guardedCloud = { evaluate: async (fen: string, o?: { multiPv?: number }) => { bg.guard(); return cloud.evaluate(fen, o); } };
   const pipeline = new AnalysisPipeline({
-    db, analysis: engine, coach, journal: training.journal, debrief: training.openings, time, ids,
-    budget: analysisLimits, cloud, isOnline: () => deps.connectivity.isOnline(),
-    progress: deps.notifier ? ({ done, total }) => deps.notifier!.update({ progress: done, total, text: 'Analysing your game' }) : undefined,
+    db, analysis: guardedAnalysis, coach, journal: training.journal, debrief: training.openings, time, ids,
+    budget: analysisLimits, cloud: guardedCloud, isOnline: () => deps.connectivity.isOnline(),
+    progress: ({ done, total }) => bg.update({ progress: done, total, text: 'Analysing your game' }),
   });
-  const runPipeline = (fn: () => Promise<unknown>) => track((async () => {
-    const started = deps.notifier ? await deps.notifier.start({ title: 'Grandmaster Forge', text: 'Analysing your game' }).catch(() => false) : false;
-    try { await fn(); } finally { if (started) await deps.notifier!.stop().catch(() => undefined); }
-  })());
+  const abortedAnalysisToPending = async (sinceIso: string) => {
+    await db.run(
+      `UPDATE games SET analysis_status = 'PENDING' WHERE analysis_status = 'FAILED' AND id IN (
+         SELECT json_extract(detail, '$.gameId') FROM audit_log
+         WHERE event = 'ANALYSIS_FAILED' AND created_at >= ? AND json_extract(detail, '$.error') LIKE 'Background job%')`, [sinceIso]);
+  };
+  const runPipeline = (fn: () => Promise<unknown>) => track(bg.run({ title: 'Grandmaster Forge', text: 'Analysing your game' }, async () => {
+    const since = time.nowIso();
+    try { await fn(); } finally { if (bg.aborted) await abortedAnalysisToPending(since).catch(() => undefined); }
+  }).catch((e: unknown) => { if (!(e instanceof JobCancelledError)) throw e; }));
 
   const onGameCompleted = async (gameId: string) => {
     const g = await gamesRepo.getById(gameId);
@@ -307,11 +380,15 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     session: BotGameSession; lichessGameId: string; botName: string; botId: string; moves: string[]; whiteMs: number; blackMs: number; status: string;
     ongoing: boolean; winner?: 'white' | 'black'; message?: string; initialSec: number; incrementSec: number; startedAtMs: number; persisted: number; finalised: boolean;
   }
+  const RESUMING_MESSAGE = 'Resuming your Lichess game…';
   let botGame: BotLocal | null = null;
   const botListeners = new Set<(v: BotGameView) => void>();
   const readBotSetting = async () => (await readSettings()).botSparring;
   let botEnabled = false;
-  const bridge = deps.stream ? new BotBridge({ queue, stream: deps.stream, db, getToken, get enabled() { return botEnabled; } }) : null;
+  const bridge = deps.stream ? new BotBridge({
+    queue, stream: deps.stream, db, getToken, get enabled() { return botEnabled; },
+    ...(deps.scheduler ? { scheduler: deps.scheduler } : {}), ...(deps.botReconnectBackoffMs ? { reconnectBackoffMs: deps.botReconnectBackoffMs } : {}),
+  }) : null;
   const botResult = (b: BotLocal): GameResult => (b.ongoing ? '*' : b.winner === 'white' ? '1-0' : b.winner === 'black' ? '0-1' : ['draw', 'stalemate', 'outoftime', 'timeout'].includes(b.status) && !b.winner ? '1/2-1/2' : '*');
   const botView = (b: BotLocal): BotGameView => {
     const sans = uciLineToSan(START_FEN, b.moves);
@@ -360,6 +437,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     const b = botGame;
     if (!b) return;
     b.moves = st.moves; b.whiteMs = st.wtimeMs; b.blackMs = st.btimeMs; b.status = st.status; if (st.winner) b.winner = st.winner;
+    if (b.message === RESUMING_MESSAGE) delete b.message;
     void persistBotMoves(b, st.moves).then(notifyBot, notifyBot);
   };
   const onBotEnd = (st: BotGameState) => {
@@ -367,7 +445,58 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     if (!b) return;
     b.ongoing = false;
     onBotState(st);
-    void persistBotMoves(b, st.moves).then(() => finaliseBotGame(b)).then(notifyBot, notifyBot);
+    void persistBotMoves(b, st.moves).then(() => finaliseBotGame(b)).then(() => markBotGameEnded(b, st), () => markBotGameEnded(b, st)).then(notifyBot, notifyBot);
+  };
+  const onBotConnection = (c: 'OPEN' | 'RECONNECTING' | 'CLOSED') => {
+    const b = botGame;
+    if (!b || !b.ongoing) return;
+    if (c === 'RECONNECTING') b.message = 'Lost the connection to Lichess; reconnecting. Your game stays in place and analysis stays locked until Lichess confirms it ended.';
+    else delete b.message;
+    notifyBot();
+  };
+  // M-3: the bot game is persisted (start row, one row per move, end row) so that an app restart or a dropped stream can
+  // never lift the analysis lock before Lichess confirms the game is over. Rows live in audit_log (no schema change).
+  const BOT_GAME_EVENT = 'LICHESS_BOT_GAME';
+  const BOT_GAME_ENDED_EVENT = 'LICHESS_BOT_GAME_ENDED';
+  const persistBotGameStart = async (b: Omit<BotLocal, 'session'>) => {
+    await db.run('INSERT OR IGNORE INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [
+      `botgame-${b.lichessGameId}`, BOT_GAME_EVENT,
+      JSON.stringify({ lichessGameId: b.lichessGameId, botName: b.botName, botId: b.botId, initialSec: b.initialSec, incrementSec: b.incrementSec, startedAtMs: b.startedAtMs }),
+      time.nowIso()]);
+  };
+  const markBotGameEnded = async (b: Pick<BotLocal, 'lichessGameId'>, st?: BotGameState) => {
+    await db.run('INSERT OR IGNORE INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [
+      `botgame-end-${b.lichessGameId}`, BOT_GAME_ENDED_EVENT, JSON.stringify({ lichessGameId: b.lichessGameId, status: st?.status ?? null }), time.nowIso()]);
+  };
+  /** Start-up: a persisted bot game that never recorded its end is resumed (stream + /api/account/playing) and keeps the lock. */
+  const recoverBotGame = async () => {
+    if (!bridge) return;
+    const starts = await db.all<{ id: string; detail: string }>('SELECT id, detail FROM audit_log WHERE event = ? ORDER BY rowid DESC', [BOT_GAME_EVENT]);
+    const open: Array<{ lichessGameId: string; botName: string; botId: string; initialSec: number; incrementSec: number; startedAtMs: number }> = [];
+    for (const r of starts) {
+      let d: typeof open[number];
+      try { d = JSON.parse(r.detail) as typeof open[number]; } catch { continue; }
+      if (!d.lichessGameId) continue;
+      if (await db.get('SELECT 1 FROM audit_log WHERE id = ?', [`botgame-end-${d.lichessGameId}`])) continue;
+      open.push(d);
+    }
+    if (open.length === 0) return;
+    // Only the newest can still be running (a challenge needs no ongoing game); older unended rows are history.
+    for (const old of open.slice(1)) await markBotGameEnded(old);
+    const d = open[0]!;
+    const moves = (await db.all<{ detail: string }>("SELECT detail FROM audit_log WHERE event = 'LICHESS_BOT_MOVE' ORDER BY rowid")).flatMap((r) => {
+      try { const m = JSON.parse(r.detail) as { lichessGameId?: string; ply?: number; uci?: string }; return m.lichessGameId === d.lichessGameId && m.uci && m.ply ? [m as { ply: number; uci: string }] : []; } catch { return []; }
+    }).sort((a, b) => a.ply - b.ply).map((m) => m.uci);
+    botEnabled = true; // reading a game the player already started does not need the Settings switch
+    try {
+      const session = await bridge.startGame(d.lichessGameId, { onState: (st) => onBotState(st), onEnd: (st) => onBotEnd(st), onConnection: (c) => onBotConnection(c),
+        onError: (e) => { if (botGame) { botGame.message = e.message; notifyBot(); } } });
+      botGame = {
+        session, lichessGameId: d.lichessGameId, botName: d.botName, botId: d.botId, moves, whiteMs: d.initialSec * 1000, blackMs: d.initialSec * 1000, status: 'started',
+        ongoing: true, initialSec: d.initialSec, incrementSec: d.incrementSec, startedAtMs: d.startedAtMs, persisted: moves.length, finalised: false,
+        message: RESUMING_MESSAGE,
+      };
+    } catch { /* signed out / scopes missing: nothing can be resumed or confirmed from here */ }
   };
   const botAvailability = async (): Promise<{ available: boolean; reason: string | null }> => {
     if (!bridge) return { available: false, reason: 'Bot sparring needs a native streaming connection that this build does not include yet.' };
@@ -378,6 +507,49 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     if (!acct.scopes.includes('board:play') || !acct.scopes.includes('challenge:write')) return { available: false, reason: 'Sign in to Lichess again so the app may play bot games (board:play, challenge:write).' };
     return { available: true, reason: null };
   };
+
+  await recoverBotGame().catch(() => undefined);
+
+  // ---------------------------------------------------------------- first-run puzzle pack (C-3)
+  let packProgress: PuzzlePackProgress = { status: 'IDLE', imported: 0, total: 0 };
+  const packListeners = new Set<(p: PuzzlePackProgress) => void>();
+  const setPack = (p: PuzzlePackProgress) => { packProgress = p; for (const l of packListeners) l(p); };
+  let packRun: Promise<void> | null = null;
+  /** Imports the bundled pack in the background (skips an already-imported one; tolerates a missing pack). */
+  const startPuzzlePackImport = (): Promise<void> => {
+    if (!deps.puzzlePack) return Promise.resolve();
+    if (packRun) return packRun;
+    setPack({ status: 'IMPORTING', imported: 0, total: 0 });
+    packRun = importBundledPuzzlePack(db, deps.puzzlePack.source, {
+      nowIso: () => time.nowIso(), ...(deps.puzzlePack.batchRows ? { batchRows: deps.puzzlePack.batchRows } : {}),
+      onProgress: (imported, total) => setPack({ status: 'IMPORTING', imported, total }),
+    }).then((r) => setPack({ status: r.status, imported: r.puzzles, total: r.puzzles }), async (e: unknown) => {
+      const error = e instanceof Error ? e.message : String(e);
+      setPack({ status: 'FAILED', imported: 0, total: 0, error });
+      try { await db.run("INSERT INTO audit_log (id, event, detail, created_at) VALUES (?, 'PUZZLE_PACK_IMPORT_FAILED', ?, ?)", [ids.newId(), JSON.stringify({ error }), time.nowIso()]); } catch { /* best effort */ }
+    }).finally(() => { packRun = null; });
+    return track(packRun);
+  };
+  void startPuzzlePackImport();
+
+  // ---------------------------------------------------------------- reminders (H-10)
+  const syncReminders = async (askPermission = false): Promise<void> => {
+    if (!deps.reminders) return;
+    try {
+      const st = await readSettings();
+      const t = (await cal.readSettings(db)).tournament;
+      await deps.reminders.apply(planReminders({ now: new Date(time.nowMs()), tournament: t ? { name: t.name, date: t.date } : null, backupWeekly: st.backupReminderWeekly }), { askPermission });
+    } catch { /* reminders are best-effort and never block the app */ }
+  };
+  void track(syncReminders(false));
+
+  // ---------------------------------------------------------------- monthly re-calibration + Day-30 proposals (H-11)
+  const runMaintenance = async (): Promise<MaintenanceReport> => {
+    const r = await training.maintenance.runDue();
+    if (r.monthly.ran) await refreshOrchestrator(); // new rating → new ladder strengths
+    return r;
+  };
+  if (deps.maintenanceOnStart !== false) void track(runMaintenance().then(() => undefined, () => undefined));
 
   const requireLichessOnline = async () => {
     if (!(await deps.connectivity.isOnline())) throw new Error('Lichess features need internet');
@@ -393,6 +565,179 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     const last = await db.get<{ t: string | null }>("SELECT MAX(created_at) AS t FROM audit_log WHERE event = 'LICHESS_SYNC'");
     return { signedIn: !!acct, username: acct?.username ?? null, online, lastSyncAt: last?.t ?? null };
   };
+
+  // ---------------------------------------------------------------- review-only analysis (M-2)
+  const REVIEW_ONLY_MESSAGE = 'Engine analysis is only available for positions from your own finished games (fair play: there is no free position analysis).';
+  const key4 = (fen: string) => fen.trim().split(/\s+/).slice(0, 4).join(' ');
+  const isDerivedFromReviewedGame = async (fen: string, ctx?: ReviewAnalysisContext): Promise<boolean> => {
+    const target = key4(fen);
+    if (!ctx) {
+      // Exact position of any COMPLETED game (stored FENs are "<4 fields> <halfmove> <fullmove>", so a prefix match is exact).
+      const like = `${target} %`;
+      return !!(await db.get(
+        `SELECT 1 FROM games g WHERE g.status = 'COMPLETED' AND (g.starting_fen LIKE ? OR EXISTS (
+           SELECT 1 FROM game_moves m WHERE m.game_id = g.id AND (m.fen_after LIKE ? OR m.fen_before LIKE ?))) LIMIT 1`, [like, like, like]));
+    }
+    const g = await gamesRepo.getById(ctx.gameId);
+    if (!g || g.status !== 'COMPLETED') return false;
+    if (!Number.isInteger(ctx.fromPly) || ctx.fromPly < 0) return false;
+    let base: string | undefined = g.startingFen;
+    if (ctx.fromPly > 0) base = (await movesRepo.getByPly(ctx.gameId, ctx.fromPly))?.fenAfter;
+    if (!base) return false;
+    const line = ctx.variation ?? [];
+    if (line.length > 80) return false;
+    let cur = base;
+    for (const u of line) {
+      try { cur = playUci(cur, u); } catch { return false; } // an illegal move is not "derived"
+    }
+    return key4(cur) === target;
+  };
+
+  /**
+   * Engine lines for a position of a REVIEWED game only (M-2 / Invariant 5: no free-FEN analysis box). Without `ctx` the
+   * position must be an exact position of a completed game; with `ctx` it may also be reached from one of that game's
+   * positions by a legal side variation (the review board's local copy).
+   */
+  const analysePositionImpl = async (fen: string, ctx?: ReviewAnalysisContext): Promise<PvLine[]> => {
+    await assertNoLiveGame('Engine analysis');
+    if (!(await isDerivedFromReviewedGame(fen, ctx))) throw new Error(REVIEW_ONLY_MESSAGE);
+    return (await engine.analyse(fen, { ...analysisLimits(), multiPv: 3 })).lines;
+  };
+
+  // ---------------------------------------------------------------- native file exports (C-1)
+  const noExport: FileExportOutcome = { ok: false, via: 'saveAs', fileName: '', error: 'Saving files is not available on this device.' };
+  const handOff = async (bytes: Uint8Array, fileName: string, via: 'saveAs' | 'share', mimeType: string): Promise<FileExportOutcome> => {
+    if (!deps.exportFile) return { ...noExport, via, fileName };
+    try { return { ...(await deps.exportFile(bytes, fileName, { via, mimeType })), fileName }; } catch (e) { return { ok: false, via, fileName, error: e instanceof Error ? e.message : 'file export failed' }; }
+  };
+  const textBytes = (t: string) => new TextEncoder().encode(t);
+  /** Pending explanation reports as a Markdown file. They are marked exported only AFTER the hand-off succeeded. */
+  const collectReports = async () => {
+    const rows = await db.all<{ id: string; note: string | null; template_id: string | null; content_item_id: string | null; created_at: string }>(
+      "SELECT id, note, template_id, content_item_id, created_at FROM template_events WHERE event = 'PLAYER_REPORT' AND exported_at IS NULL ORDER BY created_at");
+    const lines = rows.map((r) => {
+      let n: { note?: string; moveId?: string | null; templateIds?: string[] } = {};
+      try { n = JSON.parse(r.note ?? '{}') as typeof n; } catch { n = { note: r.note ?? '' }; }
+      return `- ${r.created_at} templates=${(n.templateIds ?? [r.template_id]).filter(Boolean).join(',') || '-'} content=${r.content_item_id ?? '-'} move=${n.moveId ?? '-'} note=${(n.note ?? '').replace(/\s+/g, ' ')}`;
+    });
+    const now = time.nowIso();
+    return { rows, now, fileName: `explanation-reports-${now.slice(0, 10)}.md`, text: ['# Grandmaster Forge — explanation reports', '', ...lines].join('\n'), count: rows.length };
+  };
+  const markReportsExported = async (rows: Array<{ id: string }>, now: string) => {
+    await db.transaction(async () => { for (const r of rows) await db.run('UPDATE template_events SET exported_at = ? WHERE id = ?', [now, r.id]); });
+  };
+
+  // ---------------------------------------------------------------- backup / restore / delete-all
+  const BACKUP_MESSAGES: Record<string, string> = {
+    BACKUP_INVALID: 'That file is not a Grandmaster Forge backup. Nothing was changed.',
+    BACKUP_CHECKSUM_MISMATCH: 'This backup is damaged (its checksum does not match). Nothing was changed.',
+    BACKUP_CHECKSUM_MISSING: 'This backup cannot be verified (no checksum), so it was refused. Nothing was changed.',
+    ACTIVE_GAME_IN_BACKUP: 'This backup was taken while a game was in progress. To keep the no-takeback rule it cannot be restored. Nothing was changed.',
+    ACTIVE_GAME_IN_PROGRESS: 'Finish or resign your game in progress first, then try again. Nothing was changed.',
+    BACKUP_INCONSISTENT: 'The games in this backup do not add up (moves and positions disagree), so it was refused. Nothing was changed.',
+    SCHEMA_VERSION_MISMATCH: 'This backup was made by a different version of the app and cannot be restored here. Nothing was changed.',
+    TOKEN_IN_DATABASE: 'This backup contains a Lichess sign-in token, which must never be stored in a backup, so it was refused. Nothing was changed.',
+  };
+  const backupMessage = (e: BackupError) => BACKUP_MESSAGES[e.code] ?? e.message;
+  const backupSvc = {
+    async export() {
+      try {
+        const f = await backup.exportBackup();
+        return { fileName: `grandmaster-forge-${f.manifest.createdAt.slice(0, 10)}.gfbak`, bytes: f.bytes };
+      } catch (e) {
+        if (e instanceof BackupError) throw new Error(e.message); // already player-readable ("Finish or resign the game first: …")
+        throw e;
+      }
+    },
+    async restore(file: Uint8Array) {
+      // `file` is the picked file exactly as saved (the self-describing container): the checksum, active-game and
+      // consistency checks all run inside backup.restoreBackup (H-2).
+      if (hasOngoingLichessGame()) return { ok: false, message: 'Finish your Lichess bot game first, then restore. Nothing was changed.' };
+      try {
+        const r = await backup.restoreBackup(file);
+        try { await seed(db); } catch { /* an older backup keeps its own content rows */ }
+        budgets = validBudgets((await profileRepo.get())?.deviceBudgets);
+        await refreshOrchestrator();
+        const active = await games.getActiveGame();
+        setLive(active?.gameId ?? null);
+        void startPuzzlePackImport(); // the backup may predate / lack the puzzle pack
+        void syncReminders(false);
+        return { ok: true, message: `Backup restored (${r.tableCounts.games ?? 0} games).` };
+      } catch (e) {
+        return { ok: false, message: e instanceof BackupError ? backupMessage(e) : e instanceof Error ? e.message : String(e) };
+      }
+    },
+    /**
+     * FR-DATA-03. Delete-all is not an escape from a live game (M-6): while a game is in progress it refuses, with no
+     * side effect, unless the caller passes `{ resignActiveGame: true }` after the player confirmed that the game is
+     * resigned (recorded as a loss) first.
+     */
+    async deleteAllData(opts?: { resignActiveGame?: boolean }) {
+      if (hasOngoingLichessGame()) throw new Error('Finish or resign your Lichess bot game first: Delete all data cannot end a live game silently.');
+      if ((await gamesRepo.getActive()) && !opts?.resignActiveGame) throw new Error('Resign your game in progress first: Delete all data would end it, and that is recorded as a loss. Nothing was changed.');
+      setLive(null);
+      try { await oauth.signOut(); } catch { /* offline: the token is still erased below */ }
+      await backup.deleteAllData(deps.secrets, opts?.resignActiveGame ? { resignActiveGame: true } : {});
+      await deps.secrets.clearAll?.();
+      await deps.resetBackgroundSync?.();
+      await deps.reminders?.cancelAll();
+      touchMove.clear();
+      budgets = undefined;
+      botGame = null;
+      await cal.ensureProfile(db, time);
+      await training.readiness.seedDefaults();
+      await seed(db); // FR-DATA-03 empties shipped tables too: put the verified content back
+      await refreshOrchestrator();
+      void startPuzzlePackImport(); // the pack is an app asset, not user data: bring the puzzles back
+      void syncReminders(false);
+    },
+  };
+
+  // ---------------------------------------------------------------- training facade (+ Novelty Lab as a background job, M-7)
+  const novelty = new NoveltyJobs({
+    db, time, explorer, analysis: engine, isOnline: () => deps.connectivity.isOnline(), hasLichessToken: async () => !!(await getToken()),
+    assertAnalysisAllowed: (what) => assertNoLiveGame(what), budgets: () => budgets, jobs: bg,
+  });
+  const trainingCore = createRealTraining({
+    jobs: bg, novelty,
+      db, time, ids, training, tablebase, isOnline: () => deps.connectivity.isOnline(),
+      analysis: engine, explorer, hasLichessToken: async () => !!(await getToken()),
+      fetchOpponentPgn: async (username) => fetchUserGamesPgn(queue, username, { token: await getToken() }),
+      assertAnalysisAllowed: (what, opts) => assertNoLiveGame(what, opts ?? {}),
+      runBenchmark: async () => {
+        await assertNoLiveGame('The engine benchmark');
+        const b = await runBenchmark(engine, { ...deps.benchmarkOptions, time });
+        await profileRepo.updateDeviceBudgets(b, time.nowIso());
+        budgets = b;
+        await engine.setOption('Threads', b.threads);
+        await engine.setOption('Hash', b.hashMb);
+        await refreshOrchestrator();
+        return b;
+      },
+      budgets: () => budgets,
+      onCalibrationChanged: refreshOrchestrator,
+      notImplemented: (m, why) => new NotImplementedError(m, why),
+    });
+  const trainingSvc = {
+    ...trainingCore,
+    openings: {
+      ...trainingCore.openings,
+      /** Starts a paginated Novelty Lab scan in the background and returns at once (poll noveltyStatus). */
+      noveltyStart: (ecoRoot: string) => novelty.start(ecoRoot),
+      noveltyStatus: () => novelty.status(),
+      noveltyCancel: () => novelty.cancel(),
+    },
+  };
+  const analyticsSvc = {
+    ...createRealAnalytics({ db, time, training, notImplemented: (m, why) => new NotImplementedError(m, why) }),
+    /** Day-30 KPI target proposals waiting for the player (null = none / already decided). Never auto-applied. */
+    day30Proposals: (): Promise<Day30Pending | null> => training.maintenance.day30Pending(),
+    /** Writes accepted (optionally adjusted) Day-30 targets; `acceptedIds: []` declines them all. */
+    acceptDay30: (o: { acceptedIds?: KpiId[]; targetOverrides?: Partial<Record<KpiId, number>> } = {}) => training.maintenance.acceptDay30(o),
+    /** Runs whatever re-calibration is due (idempotent) and reports it: the monthly outcome plus pending Day-30 proposals. */
+    maintenance: (): Promise<MaintenanceReport> => runMaintenance(),
+  };
+  const plansSvc = createRealPlans({ db, time, ids, training, onTournamentChanged: () => syncReminders(true) });
 
   // ---------------------------------------------------------------- AppServices
   const services: AppServices = {
@@ -472,10 +817,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         };
       },
       async listGames(limit = 50) { return (await gamesRepo.listRecent(limit)).map(summaryOf); },
-      async analysePosition(fen): Promise<PvLine[]> {
-        await assertNoLiveGame('Engine analysis');
-        return (await engine.analyse(fen, { ...analysisLimits(), multiPv: 3 })).lines;
-      },
+      analysePosition: (fen: string, ctx?: ReviewAnalysisContext) => analysePositionImpl(fen, ctx),
     },
 
     coach: {
@@ -514,38 +856,13 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         return Number((await db.get<{ c: number }>("SELECT COUNT(*) AS c FROM template_events WHERE event = 'PLAYER_REPORT' AND exported_at IS NULL"))?.c ?? 0);
       },
       async exportReports() {
-        const rows = await db.all<{ id: string; note: string | null; template_id: string | null; content_item_id: string | null; created_at: string }>(
-          "SELECT id, note, template_id, content_item_id, created_at FROM template_events WHERE event = 'PLAYER_REPORT' AND exported_at IS NULL ORDER BY created_at");
-        const lines = rows.map((r) => {
-          let n: { note?: string; moveId?: string | null; templateIds?: string[] } = {};
-          try { n = JSON.parse(r.note ?? '{}') as typeof n; } catch { n = { note: r.note ?? '' }; }
-          return `- ${r.created_at} templates=${(n.templateIds ?? [r.template_id]).filter(Boolean).join(',') || '-'} content=${r.content_item_id ?? '-'} move=${n.moveId ?? '-'} note=${(n.note ?? '').replace(/\s+/g, ' ')}`;
-        });
-        const now = time.nowIso();
-        await db.transaction(async () => { for (const r of rows) await db.run('UPDATE template_events SET exported_at = ? WHERE id = ?', [now, r.id]); });
-        return { fileName: `explanation-reports-${now.slice(0, 10)}.md`, text: ['# Grandmaster Forge — explanation reports', '', ...lines].join('\n'), count: rows.length };
+        const r = await collectReports();
+        await markReportsExported(r.rows, r.now);
+        return { fileName: r.fileName, text: r.text, count: r.count };
       },
     },
 
-    training: createRealTraining({
-      db, time, ids, training, tablebase, isOnline: () => deps.connectivity.isOnline(),
-      analysis: engine, explorer, hasLichessToken: async () => !!(await getToken()),
-      fetchOpponentPgn: async (username) => fetchUserGamesPgn(queue, username, { token: await getToken() }),
-      assertAnalysisAllowed: (what, opts) => assertNoLiveGame(what, opts ?? {}),
-      runBenchmark: async () => {
-        await assertNoLiveGame('The engine benchmark');
-        const b = await runBenchmark(engine, { ...deps.benchmarkOptions, time });
-        await profileRepo.updateDeviceBudgets(b, time.nowIso());
-        budgets = b;
-        await engine.setOption('Threads', b.threads);
-        await engine.setOption('Hash', b.hashMb);
-        await refreshOrchestrator();
-        return b;
-      },
-      budgets: () => budgets,
-      onCalibrationChanged: refreshOrchestrator,
-      notImplemented: (m, why) => new NotImplementedError(m, why),
-    }),
+    training: trainingSvc,
 
     lichess: {
       status: lichessStatus,
@@ -582,8 +899,9 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
             whiteMs: input.initialSec * 1000, blackMs: input.initialSec * 1000, status: 'created', ongoing: true,
             initialSec: input.initialSec, incrementSec: input.incrementSec, startedAtMs: time.nowMs(), persisted: 0, finalised: false,
           };
+          await persistBotGameStart(local);
           const session = await bridge!.startGame(challengeId, {
-            onState: (st) => onBotState(st), onEnd: (st) => onBotEnd(st),
+            onState: (st) => onBotState(st), onEnd: (st) => onBotEnd(st), onConnection: (c) => onBotConnection(c),
             onError: (e) => { if (botGame) { botGame.message = e.message; notifyBot(); } },
           });
           botGame = { ...local, session };
@@ -643,46 +961,10 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       },
     },
 
-    plans: createRealPlans({ db, time, ids, training }),
-    analytics: createRealAnalytics({ db, time, training, notImplemented: (m, why) => new NotImplementedError(m, why) }),
+    plans: plansSvc,
+    analytics: analyticsSvc,
 
-    backup: {
-      async export() {
-        try {
-          const f = await backup.exportBackup();
-          return { fileName: `grandmaster-forge-${f.manifest.createdAt.slice(0, 10)}.gfbak`, bytes: f.bytes };
-        } catch (e) {
-          if (e instanceof BackupError) throw new Error(e.message);
-          throw e;
-        }
-      },
-      async restore(file) {
-        try {
-          const r = await backup.restoreBackup(file);
-          try { await seed(db); } catch { /* an older backup keeps its own content rows */ }
-          budgets = validBudgets((await profileRepo.get())?.deviceBudgets);
-          await refreshOrchestrator();
-          const active = await games.getActiveGame();
-          setLive(active?.gameId ?? null);
-          return { ok: true, message: `Backup restored (${r.tableCounts.games ?? 0} games).` };
-        } catch (e) {
-          return { ok: false, message: e instanceof Error ? e.message : String(e) };
-        }
-      },
-      async deleteAllData() {
-        setLive(null);
-        try { await oauth.signOut(); } catch { /* offline: the token is still erased below */ }
-        await backup.deleteAllData(deps.secrets);
-        await deps.secrets.clearAll?.();
-        await deps.resetBackgroundSync?.();
-        touchMove.clear();
-        budgets = undefined;
-        await cal.ensureProfile(db, time);
-        await training.readiness.seedDefaults();
-        await seed(db); // FR-DATA-03 empties shipped tables too: put the verified content back
-        await refreshOrchestrator();
-      },
-    },
+    backup: backupSvc,
 
     settings: {
       get: readSettings,
@@ -695,6 +977,9 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
           ...(prof?.settings ?? {}), touch_move_strict: next.touchMoveDefault,
           shock_injection_rate: Math.max(0, Math.min(50, next.shockPct)) / 100, ui,
         }, time.nowIso());
+        // FR-DATA-02: switching the weekly backup reminder on / off re-plans the notification (the OS permission is asked
+        // only when the player turns it ON).
+        if (patch.backupReminderWeekly !== undefined && patch.backupReminderWeekly !== cur.backupReminderWeekly) await syncReminders(patch.backupReminderWeekly);
         return readSettings();
       },
       async engineStatus() {
@@ -720,10 +1005,47 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     },
   };
 
+  const files: RealServicesHandle['files'] = {
+    async exportBackup() {
+      try {
+        const f = await backupSvc.export();
+        return await handOff(f.bytes, f.fileName, 'saveAs', 'application/octet-stream');
+      } catch (e) { return { ok: false, via: 'saveAs', fileName: '', error: e instanceof Error ? e.message : String(e) }; }
+    },
+    async exportSelfReport(format) {
+      try {
+        const r = await services.analytics.selfReport(format);
+        return await handOff(typeof r.data === 'string' ? textBytes(r.data) : r.data, r.fileName, 'share', r.mime);
+      } catch (e) { return { ok: false, via: 'share', fileName: '', error: e instanceof Error ? e.message : String(e) }; }
+    },
+    async exportExplanationReports() {
+      const r = await collectReports();
+      if (r.count === 0) return { ok: false, via: 'share', fileName: r.fileName, count: 0, error: 'There are no new explanation reports to share.' };
+      const out = await handOff(textBytes(r.text), r.fileName, 'share', 'text/markdown');
+      if (out.ok) await markReportsExported(r.rows, r.now); // only a confirmed hand-off consumes the reports
+      return { ...out, count: r.count };
+    },
+  };
+
+  const puzzlePackApi = { progress: () => packProgress, subscribe(cb: (p: PuzzlePackProgress) => void) { packListeners.add(cb); return () => { packListeners.delete(cb); }; } };
+  Object.assign(services, { files, puzzlePack: puzzlePackApi, syncReminders });
   return {
-    services,
+    services: services as AppServices & NativeServiceExtras,
     core: { games, coach, training, pipeline, backup, lichessQueue: queue, gamesSync },
+    files,
+    puzzlePack: puzzlePackApi,
+    syncReminders,
+    extras: {
+      analytics: analyticsSvc,
+      novelty: { start: (root) => novelty.start(root), status: () => novelty.status(), cancel: () => novelty.cancel() },
+      gameService: { analysePosition: (fen, ctx) => analysePositionImpl(fen, ctx) },
+      backup: { deleteAllData: (opts) => backupSvc.deleteAllData(opts) },
+    },
     async idle() { while (pending.size) await Promise.all([...pending]); },
-    dispose() { setLive(null); stopLifecycle?.(); },
+    dispose() {
+      setLive(null); stopLifecycle?.();
+      bridge?.dispose(); bg.dispose();
+      void Promise.resolve(deps.closeStreams?.()).catch(() => undefined);
+    },
   };
 }

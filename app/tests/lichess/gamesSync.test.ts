@@ -178,7 +178,25 @@ describe('OTB PGN import (FR-LICH-05)', () => {
     expect(r.errors.map((e) => e.index)).toEqual([0, 1]);
     expect(r.errors[0]!.message).toMatch(/Illegal move/);
     expect(r.errors[1]!.message).toMatch(/which side/);
-    const ok = await importPgn(db, bad, { playerColor: 'BLACK' }, { ids: seqIds('r') });
-    expect(ok.gameIds).toHaveLength(1);
+    // M-2: a game without a result ("*") may still be running, so it is refused even when the side is known.
+    const open = await importPgn(db, bad, { playerColor: 'BLACK' }, { ids: seqIds('r') });
+    expect(open.gameIds).toHaveLength(0);
+    expect(open.errors[1]!.message).toMatch(/no final result/);
+    const done = await importPgn(db, bad.replace('1. d4 *', '1. d4 d5 0-1'), { playerColor: 'BLACK' }, { ids: seqIds('s') });
+    expect(done.gameIds).toHaveLength(1);
+  });
+
+  test('refuses OTB / PGN imports whose Result is "*" or missing (fair play, M-2) and keeps the finished ones', async () => {
+    const db = await freshDb();
+    const pgn = [
+      '[White "Ahil"]\n[Black "Rival"]\n[Result "*"]\n\n1. e4 e5 *',
+      '[White "Ahil"]\n[Black "Rival"]\n\n1. e4 e5',
+      '[White "Ahil"]\n[Black "Rival"]\n[Result "1/2-1/2"]\n\n1. d4 d5 1/2-1/2',
+    ].join('\n\n');
+    const r = await importPgn(db, pgn, { playerName: 'Ahil' }, { ids: seqIds('t') });
+    expect(r.gameIds).toHaveLength(1);
+    expect(r.errors.map((e) => e.index)).toEqual([0, 1]);
+    expect(r.errors.every((e) => /no final result/.test(e.message))).toBe(true);
+    expect(Number((await db.get<{ c: number }>("SELECT COUNT(*) c FROM games WHERE status = 'ACTIVE'"))!.c)).toBe(0);
   });
 });

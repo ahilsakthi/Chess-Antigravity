@@ -12,6 +12,9 @@ import { freshDb } from '../shared/testDb';
 import { FakeTime, MemorySecretStore, seqIds } from '../data/helpers';
 import { MockHttp, deferred, flush, json } from '../lichess/helpers';
 import { insertPuzzle } from '../training/helpers';
+import { playUci } from '../../src/domain/drawRules';
+
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const SMALL: DeviceBudgets['perMode'] = { SPARRING: { depth: 4, movetimeMs: 100 }, ANALYSIS: { depth: 6 }, COACH_LIVE: { depth: 6 }, COACHING: { depth: 4, movetimeMs: 100 }, ENDGAME: { depth: 4, movetimeMs: 100 }, LINE_TEST: { depth: 4, movetimeMs: 100 } };
 
@@ -222,8 +225,10 @@ describe('completion features (real services)', () => {
     const imported = await db.get<{ source: string; engine_profile: string; result: string }>("SELECT source, engine_profile, result FROM games WHERE external_id = 'bot00001'");
     expect(imported).toEqual({ source: 'LICHESS_BOT_BRIDGE', engine_profile: 'LICHESS_BOT', result: '1-0' });
     expect(Number((await db.get<{ c: number }>("SELECT COUNT(*) AS c FROM audit_log WHERE event = 'LICHESS_BOT_MOVE'"))!.c)).toBe(2);
-    // Lock released after the game.
-    expect((await s.gameService.analysePosition('8/8/8/4k3/8/8/8/4K2Q w - - 0 1')).length).toBeGreaterThan(0);
+    // Lock released after the game: positions of the finished game can be analysed, a free FEN still cannot (M-2).
+    const afterE4 = playUci(START_FEN, 'e2e4');
+    expect((await s.gameService.analysePosition(afterE4)).length).toBeGreaterThan(0);
+    await expect(s.gameService.analysePosition('8/8/8/4k3/8/8/8/4K2Q w - - 0 1')).rejects.toThrow(/own finished games/i);
     await H.idle();
     H.dispose();
   }, 90000);

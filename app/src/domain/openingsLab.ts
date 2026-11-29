@@ -6,11 +6,12 @@
 // on the whole line at speed. After the game the first deviation (who left the line, the book move, its briefing idea)
 // is reported.
 //
-// Novelty Lab (PROPOSED parameters, all configurable): breadth-first over the ECO subtree up to game ply 14 using the
-// authenticated Lichess Opening Explorer (BACKGROUND queue priority, cached) in the rating band player .. player+400; a
-// player move qualifies when it scores > 60% for the mover over >= 20 games and the on-device engine rates the resulting
-// position no worse than −0.20 for the mover ("sound within ±0.20"). Opponent nodes expand their 3 most played replies,
-// player nodes their qualifying / most played moves; at most 40 Explorer lookups per scan. Online only.
+// Novelty Lab (PROPOSED parameters, all configurable): best-first (most played lines first) over the ECO subtree up to
+// game ply 14 using the authenticated Lichess Opening Explorer (cached) in the rating band player .. player+400; a player
+// move qualifies when it scores > 60% for the mover over >= 20 games and the on-device engine rates the resulting
+// position within ±0.20 for the mover (BOTH edges of the band). Opponent nodes expand their 3 most played replies,
+// player nodes their qualifying / most played moves. The scan is paginated (40 lookups a page, 400 in total) so it can run
+// as a cancellable background job. Online only.
 import type { Db } from '../shared/platform';
 import type { AnalysisProvider, ExplorerPort } from '../shared/ports';
 import type { Color, SearchLimits } from '../shared/types';
@@ -180,44 +181,102 @@ export function ratingBand(rating: number, up = 400): number[] {
 
 export interface NoveltyOptions {
   explorer: ExplorerPort; analysis: AnalysisProvider | null; playerRating: number; playerColor?: Color | null;
-  bandUp?: number; maxPly?: number; soundCp?: number; minScorePct?: number; minGames?: number; maxLookups?: number; limits?: SearchLimits;
+  bandUp?: number; maxPly?: number;
+  /** Lower edge of the sound band: the mover's eval must be >= -soundCp (default 20 = -0.20). */
+  soundCp?: number;
+  /** Upper edge of the sound band: the mover's eval must be <= maxCp (default = soundCp, i.e. both sides of ±0.20). */
+  maxCp?: number;
+  minScorePct?: number; minGames?: number;
+  /** Total Explorer lookups for the whole scan (default 400). Hitting it ends the scan with complete=false and the lines found so far. */
+  maxLookups?: number;
+  /** Lookups per page of a paginated scan (default 40); the caller yields to the event loop / checks cancel between pages. */
+  pageLookups?: number;
+  limits?: SearchLimits;
   onProgress?(p: { lookups: number; found: number }): void;
+  /** Called before every node; throw to abort (the scan state stays consistent and can be reported). */
+  guard?(): void;
 }
 export interface NoveltyResult { sanLine: string[]; uciLine: string[]; evalCp: number; scorePct: number; games: number; playerColor: Color }
 export interface NoveltyScanReport { root: { fen: string; sanLine: string[]; label: string }; lines: NoveltyResult[]; lookups: number; complete: boolean; ratings: number[] }
+export interface NoveltyPage { lookups: number; found: number; done: boolean }
 
-export async function noveltyScan(rootInput: string, o: NoveltyOptions): Promise<NoveltyScanReport> {
-  const root = resolveEcoRoot(rootInput);
-  const ratings = ratingBand(o.playerRating, o.bandUp ?? 400);
-  const maxPly = Math.max(o.maxPly ?? 14, plyOf(root.fen) + 2);
-  const soundCp = o.soundCp ?? 20;
-  const minScore = o.minScorePct ?? 60;
-  const minGames = o.minGames ?? 20;
-  const maxLookups = o.maxLookups ?? 40;
-  const limits = o.limits ?? { depth: 14 };
-  const lines: NoveltyResult[] = [];
-  const queue: Array<{ fen: string; san: string[]; uci: string[] }> = [{ fen: root.fen, san: [...root.sanLine], uci: [] }];
-  const seen = new Set<string>();
-  let lookups = 0;
-  let complete = true;
-  while (queue.length) {
-    if (lookups >= maxLookups) { complete = false; break; }
-    const node = queue.shift()!;
-    const key = normFen(node.fen);
-    if (seen.has(key) || plyOf(node.fen) >= maxPly) continue;
-    seen.add(key);
-    const res = await o.explorer.lookup('lichess', node.fen, { ratings, speeds: ['rapid', 'classical'] });
-    lookups++;
-    o.onProgress?.({ lookups, found: lines.length });
-    if (!res) { complete = false; break; } // offline / signed out / rate-limited with no cache: stop cleanly
+interface FrontierNode { fen: string; san: string[]; uci: string[]; weight: number }
+
+/**
+ * Resumable Novelty Lab scan (FR-OPEN-08, M-7). Best-first over the ECO subtree: the frontier is ordered by how often the
+ * line is played (product of move shares), so with a finite lookup budget the busiest lines reach ply `maxPly` (14) first
+ * instead of a breadth-first sweep stalling at ply ~5. Work is done in pages (`runPage`), so a caller can run it in the
+ * background, report progress, honour a Cancel and let the UI breathe between pages. Opponent nodes expand their 3 most
+ * played replies; player nodes expand every qualifying move plus the most played one (max 3).
+ */
+export class NoveltyScan {
+  readonly root: { fen: string; sanLine: string[]; label: string };
+  readonly ratings: number[];
+  private frontier: FrontierNode[];
+  private readonly seen = new Set<string>();
+  private readonly lines: NoveltyResult[] = [];
+  private lookups = 0;
+  private stopped = false;      // budget reached or Explorer unavailable
+  private offline = false;
+  private readonly maxPly: number; private readonly soundCp: number; private readonly upperCp: number;
+  private readonly minScore: number; private readonly minGames: number; private readonly maxLookups: number; private readonly limits: SearchLimits;
+
+  constructor(rootInput: string, private readonly o: NoveltyOptions) {
+    this.root = resolveEcoRoot(rootInput);
+    this.ratings = ratingBand(o.playerRating, o.bandUp ?? 400);
+    this.maxPly = Math.max(o.maxPly ?? 14, plyOf(this.root.fen) + 2);
+    this.soundCp = o.soundCp ?? 20;
+    this.upperCp = o.maxCp ?? this.soundCp;
+    this.minScore = o.minScorePct ?? 60;
+    this.minGames = o.minGames ?? 20;
+    this.maxLookups = o.maxLookups ?? 400;
+    this.limits = o.limits ?? { depth: 14 };
+    this.frontier = [{ fen: this.root.fen, san: [...this.root.sanLine], uci: [], weight: 1 }];
+  }
+
+  get done(): boolean { return this.stopped || this.frontier.length === 0; }
+
+  /** Explorer lookups used so far. */
+  get lookupCount(): number { return this.lookups; }
+
+  private popBest(): FrontierNode {
+    let best = 0;
+    for (let i = 1; i < this.frontier.length; i++) if (this.frontier[i]!.weight > this.frontier[best]!.weight) best = i;
+    return this.frontier.splice(best, 1)[0]!;
+  }
+
+  async runPage(pageLookups = this.o.pageLookups ?? 40): Promise<NoveltyPage> {
+    let used = 0;
+    while (this.frontier.length && used < pageLookups) {
+      if (this.lookups >= this.maxLookups) { this.stopped = true; break; }
+      this.o.guard?.();
+      const node = this.popBest();
+      const key = normFen(node.fen);
+      if (this.seen.has(key) || plyOf(node.fen) >= this.maxPly) continue;
+      this.seen.add(key);
+      let res;
+      try {
+        res = await this.o.explorer.lookup('lichess', node.fen, { ratings: this.ratings, speeds: ['rapid', 'classical'] });
+      } catch (e) { this.seen.delete(key); this.frontier.push(node); throw e; } // keep the node so a resumed scan retries it
+      this.lookups++; used++;
+      this.o.onProgress?.({ lookups: this.lookups, found: this.lines.length });
+      if (!res) { this.stopped = true; this.offline = true; break; } // offline / signed out / rate-limited with no cache: stop cleanly
+      await this.expand(node, res.moves);
+    }
+    if (this.lookups >= this.maxLookups && this.frontier.length) this.stopped = true;
+    return { lookups: this.lookups, found: this.lines.length, done: this.done };
+  }
+
+  private async expand(node: FrontierNode, raw: Array<{ uci: string; san: string; white: number; draws: number; black: number }>): Promise<void> {
     const mover = sideOf(node.fen);
-    const forPlayer = !o.playerColor || o.playerColor === mover;
-    const moves = res.moves.map((m) => {
+    const forPlayer = !this.o.playerColor || this.o.playerColor === mover;
+    const total = raw.reduce((n, m) => n + m.white + m.draws + m.black, 0) || 1;
+    const moves = raw.map((m) => {
       const games = m.white + m.draws + m.black;
       const pts = mover === 'WHITE' ? m.white + m.draws / 2 : m.black + m.draws / 2;
       return { ...m, games, scorePct: games ? (100 * pts) / games : 0 };
-    }).filter((m) => m.games >= minGames).sort((a, b) => b.games - a.games);
-    const expand: typeof moves = [];
+    }).filter((m) => m.games >= this.minGames).sort((a, b) => b.games - a.games);
+    let expanded = 0;
     for (const m of moves) {
       const pos = positionFromFen(node.fen);
       const mv = uciToMove(pos, m.uci);
@@ -225,22 +284,42 @@ export async function noveltyScan(rootInput: string, o: NoveltyOptions): Promise
       const san = makeSan(pos, mv);
       pos.play(mv);
       const fenAfter = makeFen(pos.toSetup());
-      if (forPlayer && m.scorePct > minScore && o.analysis) {
-        const a = await o.analysis.analyse(fenAfter, { ...limits, multiPv: 1 });
+      const qualifies = forPlayer && m.scorePct > this.minScore;
+      if (qualifies && this.o.analysis) {
+        const a = await this.o.analysis.analyse(fenAfter, { ...this.limits, multiPv: 1 });
         const l = a.lines[0];
         if (l) {
           const moverCp = -lineCp(l);
-          if (moverCp >= -soundCp) lines.push({ sanLine: [...node.san, san], uciLine: [...node.uci, m.uci], evalCp: moverCp, scorePct: Math.round(m.scorePct), games: m.games, playerColor: mover });
+          // Both sides of the band: a line that is too bad for the mover is unsound, and one that is far better than
+          // equal is not a "novelty within ±0.20" either (FR-OPEN-08 gate: only lines within ±0.20 and > 60%).
+          if (moverCp >= -this.soundCp && moverCp <= this.upperCp) {
+            this.lines.push({ sanLine: [...node.san, san], uciLine: [...node.uci, m.uci], evalCp: moverCp, scorePct: Math.round(m.scorePct), games: m.games, playerColor: mover });
+          }
         }
       }
-      if (expand.length < 3) {
-        expand.push({ ...m, san });
-        queue.push({ fen: fenAfter, san: [...node.san, san], uci: [...node.uci, m.uci] });
+      const wantMore = forPlayer ? qualifies || expanded === 0 : true;
+      if (expanded < 3 && wantMore) {
+        expanded++;
+        this.frontier.push({ fen: fenAfter, san: [...node.san, san], uci: [...node.uci, m.uci], weight: node.weight * (m.games / total) });
       } else if (!forPlayer) break;
     }
   }
-  lines.sort((a, b) => b.scorePct - a.scorePct || b.games - a.games);
-  return { root, lines, lookups, complete, ratings };
+
+  report(): NoveltyScanReport {
+    const lines = [...this.lines].sort((a, b) => b.scorePct - a.scorePct || b.games - a.games);
+    return { root: this.root, lines, lookups: this.lookups, complete: this.frontier.length === 0 && !this.offline, ratings: this.ratings };
+  }
+}
+
+/** Runs a whole scan page by page; `yieldFn` lets the caller hand control back between pages (UI, cancel checks). */
+export async function noveltyScan(rootInput: string, o: NoveltyOptions & { yieldFn?: () => Promise<void> }): Promise<NoveltyScanReport> {
+  const scan = new NoveltyScan(rootInput, o);
+  for (;;) {
+    const page = await scan.runPage();
+    if (page.done) break;
+    await o.yieldFn?.();
+  }
+  return scan.report();
 }
 
 /** Side the player keeps a repertoire for at this position (null = none / both). */

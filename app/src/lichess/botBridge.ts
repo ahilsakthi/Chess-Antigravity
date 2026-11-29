@@ -9,9 +9,15 @@
 //   GET  /api/board/game/stream/{gameId}            NDJSON: gameFull, gameState, chatLine, opponentGone
 //   POST /api/board/game/{gameId}/move/{uci}
 //   POST /api/board/game/{gameId}/resign | /abort
+//   GET  /api/account/playing                       → { nowPlaying: [{ gameId, fullId, ... }] }
+//
+// Lock lifetime (M-3): the analysis lock is NOT lifted by a dropped stream. A drop starts a reconnect loop (backoff);
+// each attempt asks /api/account/playing: still playing → reopen the stream (Lichess re-sends gameFull, which resyncs
+// the whole game); no longer playing → open it one last time to read the final state; cannot tell (offline, 401, 5xx)
+// → keep the lock and try again later. Only a terminal gameState/gameFull, or that confirmation, ends the session.
 import type { Db, HttpRequest, LineStream, NdjsonStreamClient } from '../shared/platform';
 import { LICHESS_HOST, LichessError, LichessHttpError, NotSignedInError, bearer, formEncode, safePath } from './common';
-import type { LichessQueue } from './queue';
+import { systemScheduler, type LichessQueue, type Scheduler } from './queue';
 
 const USER_URL = (u: string) => `${LICHESS_HOST}/api/user/${encodeURIComponent(u)}`;
 export const CHALLENGE_URL = (u: string) => `${LICHESS_HOST}/api/challenge/${encodeURIComponent(u)}`;
@@ -19,6 +25,10 @@ export const BOARD_STREAM_URL = (id: string) => `${LICHESS_HOST}/api/board/game/
 export const BOARD_MOVE_URL = (id: string, uci: string) => `${LICHESS_HOST}/api/board/game/${encodeURIComponent(id)}/move/${encodeURIComponent(uci)}`;
 export const BOARD_RESIGN_URL = (id: string) => `${LICHESS_HOST}/api/board/game/${encodeURIComponent(id)}/resign`;
 export const BOARD_ABORT_URL = (id: string) => `${LICHESS_HOST}/api/board/game/${encodeURIComponent(id)}/abort`;
+/** Games the signed-in account is playing right now (documented core-API endpoint; used to confirm a game really ended). */
+export const ACCOUNT_PLAYING_URL = `${LICHESS_HOST}/api/account/playing`;
+/** Reconnect delays after a stream drop (the last one repeats). PROPOSED values. */
+export const DEFAULT_RECONNECT_BACKOFF_MS: readonly number[] = [1000, 2000, 5000, 10_000, 30_000];
 
 export class BotBridgeDisabledError extends LichessError { constructor() { super('Bot sparring is switched off in Settings'); } }
 export class MissingScopeError extends LichessError { constructor(scope: string) { super(`Sign in again with bot sparring enabled (missing ${scope})`); } }
@@ -74,7 +84,11 @@ export interface BotGameHandlers {
   onState?: (s: BotGameState, session: BotGameSession) => void;
   onEnd?: (s: BotGameState, session: BotGameSession) => void;
   onError?: (e: Error, session: BotGameSession) => void;
+  /** The stream dropped (RECONNECTING) or came back (OPEN). The game, and its analysis lock, carry on either way. */
+  onConnection?: (c: BotConnection, session: BotGameSession) => void;
 }
+
+export type BotConnection = 'OPEN' | 'RECONNECTING' | 'CLOSED';
 
 export class BotGameSession implements LiveGameContext {
   isLiveHumanGame = true;
@@ -83,6 +97,14 @@ export class BotGameSession implements LiveGameContext {
   opponent: BoardPlayer | null = null;
   lastState: BotGameState | null = null;
   stream: LineStream | null = null;
+  /** OPEN while a stream is attached; RECONNECTING while the loop below runs; CLOSED once the session ended. */
+  connection: BotConnection = 'OPEN';
+  /** Reconnect attempts since the last message from Lichess. */
+  reconnects = 0;
+  /** /api/account/playing said the game is over (the final state is then read from one last stream open). */
+  confirmedEnded = false;
+  /** @internal reconnect timer handle */
+  timer: unknown = null;
   constructor(readonly gameId: string) {}
   /** FR-LICH-09: always true while ongoing, for bot games too. */
   get analysisLocked(): boolean { return this.ongoing; }
@@ -95,12 +117,47 @@ export interface BotBridgeDeps {
   getToken: () => Promise<string | null>;
   /** Settings switch; board:play/challenge:write are only requested when this is on. */
   enabled: boolean;
+  /** Timer source for reconnect backoff (tests pass the FakeClock). */
+  scheduler?: Scheduler;
+  reconnectBackoffMs?: readonly number[];
 }
 
 export interface ChallengeOptions { initialSec: number; incrementSec: number; color?: 'white' | 'black' | 'random'; }
 
 export class BotBridge {
+  private readonly sessions = new Set<BotGameSession>();
+  private disposed = false;
   constructor(private readonly deps: BotBridgeDeps) {}
+
+  /**
+   * Is `gameId` still among the games the account is playing? true / false, or null when that cannot be established
+   * (offline, signed out, rate limited, server error): the caller must then keep the lock.
+   */
+  async stillPlaying(gameId: string): Promise<boolean | null> {
+    try {
+      const token = await this.deps.getToken();
+      if (!token) return null;
+      const res = await this.deps.queue.send({ method: 'GET', url: ACCOUNT_PLAYING_URL, headers: { ...bearer(token), Accept: 'application/json' } }, { priority: 'INTERACTIVE' });
+      if (res.status !== 200) return null;
+      const body = JSON.parse(res.body) as { nowPlaying?: Array<{ gameId?: string; fullId?: string }> };
+      if (!Array.isArray(body.nowPlaying)) return null;
+      return body.nowPlaying.some((g) => g.gameId === gameId || (typeof g.fullId === 'string' && g.fullId.startsWith(gameId)));
+    } catch {
+      return null;
+    }
+  }
+
+  /** App teardown: stops every reconnect timer and closes every stream. The sessions stop counting as live games. */
+  dispose(): void {
+    this.disposed = true;
+    for (const s of this.sessions) {
+      if (s.timer !== null) { (this.deps.scheduler ?? systemScheduler).clearTimeout(s.timer); s.timer = null; }
+      s.connection = 'CLOSED';
+      try { s.stream?.close(); } catch { /* already closed */ }
+      registry.delete(s);
+    }
+    this.sessions.clear();
+  }
 
   private async auth(): Promise<{ token: string; username: string }> {
     if (!this.deps.enabled) throw new BotBridgeDisabledError();
@@ -143,16 +200,27 @@ export class BotBridge {
     return { challengeId, bot };
   }
 
-  /** Opens the Board API game stream. The session stays "live human" until gameFull proves a BOT opponent. */
+  /**
+   * Opens the Board API game stream. The session stays "live human" until gameFull proves a BOT opponent. Also used to
+   * resume a persisted game after an app restart: the stream's first gameFull restores the whole state, and the
+   * session holds the analysis lock from the moment it is created.
+   */
   async startGame(gameId: string, handlers: BotGameHandlers = {}): Promise<BotGameSession> {
     const { token, username } = await this.auth();
+    const scheduler = this.deps.scheduler ?? systemScheduler;
+    const backoff = this.deps.reconnectBackoffMs?.length ? this.deps.reconnectBackoffMs : DEFAULT_RECONNECT_BACKOFF_MS;
     const session = new BotGameSession(gameId);
     registry.add(session);
+    this.sessions.add(session);
     const me = username.toLowerCase();
+    const unknownFinish = (): BotGameState => session.lastState ?? { moves: [], wtimeMs: 0, btimeMs: 0, status: 'unknownFinish' };
     const end = (s: BotGameState) => {
       if (!session.ongoing) return;
       session.ongoing = false;
+      session.connection = 'CLOSED';
+      if (session.timer !== null) { scheduler.clearTimeout(session.timer); session.timer = null; }
       registry.delete(session);
+      this.sessions.delete(session);
       session.stream?.close();
       handlers.onEnd?.(s, session);
     };
@@ -160,11 +228,16 @@ export class BotBridge {
       moves: (raw.moves ?? '').split(' ').filter(Boolean), wtimeMs: raw.wtime ?? 0, btimeMs: raw.btime ?? 0,
       status: raw.status ?? 'started', winner: raw.winner,
     });
+    const heard = () => {
+      session.reconnects = 0;
+      if (session.connection !== 'OPEN' && session.ongoing) { session.connection = 'OPEN'; handlers.onConnection?.('OPEN', session); }
+    };
     const onLine = (line: string) => {
       if (!line.trim()) return; // keep-alive
       let ev: { type?: string; white?: BoardPlayer; black?: BoardPlayer; state?: Record<string, unknown> } & Record<string, unknown>;
       try { ev = JSON.parse(line); } catch { return; }
       if (ev.type === 'gameFull') {
+        heard();
         const white = ev.white ?? {}; const black = ev.black ?? {};
         session.myColor = white.id?.toLowerCase() === me ? 'white' : black.id?.toLowerCase() === me ? 'black' : null;
         session.opponent = session.myColor === 'white' ? black : session.myColor === 'black' ? white : null;
@@ -183,18 +256,45 @@ export class BotBridge {
         if (st.status !== 'started' && st.status !== 'created') end(st);
       } else if (ev.type === 'gameState') {
         if (session.isLiveHumanGame) return; // ignore anything before a verified gameFull
+        heard();
         const st = toState(ev as never);
         session.lastState = st;
         handlers.onState?.(st, session);
         if (st.status !== 'started' && st.status !== 'created') end(st);
       }
     };
-    session.stream = this.deps.stream.open(
-      { method: 'GET', url: BOARD_STREAM_URL(gameId), headers: { ...bearer(token), Accept: 'application/x-ndjson' } }, onLine);
-    session.stream.done.then(
-      () => { if (session.ongoing) end(session.lastState ?? { moves: [], wtimeMs: 0, btimeMs: 0, status: 'unknownFinish' }); },
-      (e: unknown) => { handlers.onError?.(e instanceof Error ? e : new LichessError('stream failed'), session); end(session.lastState ?? { moves: [], wtimeMs: 0, btimeMs: 0, status: 'unknownFinish' }); },
-    );
+
+    const openStream = (bearerToken: string) => {
+      if (!session.ongoing || this.disposed) return;
+      const ls = this.deps.stream.open(
+        { method: 'GET', url: BOARD_STREAM_URL(gameId), headers: { ...bearer(bearerToken), Accept: 'application/x-ndjson' } }, onLine);
+      session.stream = ls;
+      ls.done.then(() => onDrop(ls, null), (e: unknown) => onDrop(ls, e instanceof Error ? e : new LichessError('stream failed')));
+    };
+    const onDrop = (ls: LineStream, err: Error | null) => {
+      if (!session.ongoing || session.stream !== ls) return; // already ended, or a newer stream replaced this one
+      if (session.confirmedEnded) { end(unknownFinish()); return; } // the last read of a finished game closed: use what we have
+      if (err) handlers.onError?.(err, session);
+      scheduleReconnect();
+    };
+    const scheduleReconnect = () => {
+      if (!session.ongoing || session.timer !== null || this.disposed) return;
+      if (session.connection !== 'RECONNECTING') { session.connection = 'RECONNECTING'; handlers.onConnection?.('RECONNECTING', session); }
+      const delay = backoff[Math.min(session.reconnects, backoff.length - 1)]!;
+      session.reconnects++;
+      session.timer = scheduler.setTimeout(() => { session.timer = null; void reconnect(); }, delay);
+    };
+    const reconnect = async () => {
+      if (!session.ongoing || this.disposed) return;
+      const playing = await this.stillPlaying(gameId);
+      if (!session.ongoing || this.disposed) return;
+      if (playing === null) { scheduleReconnect(); return; } // cannot confirm: the lock stays
+      if (playing === false) session.confirmedEnded = true;
+      const t = (await this.deps.getToken().catch(() => null)) ?? token;
+      openStream(t);
+    };
+
+    openStream(token);
     return session;
   }
 
@@ -204,6 +304,7 @@ export class BotBridge {
    */
   async sendMove(session: BotGameSession, uci: string, persist: () => Promise<void>): Promise<void> {
     if (!session.ongoing || session.isLiveHumanGame) throw new LichessError('No bot game in progress');
+    if (session.connection !== 'OPEN') throw new LichessError('Reconnecting to Lichess: try again in a moment');
     if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw new LichessError('Invalid move');
     const { token } = await this.auth();
     await persist();

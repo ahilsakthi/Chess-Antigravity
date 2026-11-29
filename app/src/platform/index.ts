@@ -14,8 +14,10 @@ export {
   configureBackgroundSync, setBackgroundSyncCursor, getBackgroundSyncStatus, resetBackgroundSync,
   drainStagedGames, splitNdjson, backgroundSyncAvailable, type BackgroundSyncSettings, type DrainResult,
 } from './syncStaging';
-export { exportFile, exportTextFile, pickFile, backupFileName, nativeFileExportAvailable, BACKUP_MIME } from './backupShare';
-export { createNativeNdjsonStreamClient, parseLichessStreamUrl } from './lichessStream';
+export { exportFile, exportTextFile, pickFile, backupFileName, nativeFileExportAvailable, BACKUP_MIME, type ExportResult } from './backupShare';
+export { createNativeNdjsonStreamClient, parseLichessStreamUrl, closeAllLichessStreams } from './lichessStream';
+export { createReminderScheduler, type ReminderScheduler, type LocalNotificationsLike } from './reminders';
+export { planReminders, REMINDER_IDS, REMINDER_TIMES, type ReminderSpec } from './reminderPlan';
 export { keepScreenOn, allowScreenOff } from './keepAwake';
 export { createConnectivity } from './connectivity';
 export { isNative, hasNativePlugin } from './plugins';

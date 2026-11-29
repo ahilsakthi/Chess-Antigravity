@@ -10,11 +10,13 @@ import { openSqlJsDb } from '../data/sqljsDb';
 import { EngineBridge } from '../engine/engineBridge';
 import { wasmEngineFactory, type WorkerLike } from '../engine/wasmEngine';
 import {
-  createBackgroundJobNotifier, createCapacitorHttpClient, createConnectivity, createNativeEngine, createSecretStore,
-  drainStagedGames, isNativeEngineAvailable, onDeepLink, OAUTH_REDIRECT_PREFIX, resetBackgroundSync, watchAppLifecycle,
+  closeAllLichessStreams, createBackgroundJobNotifier, createCapacitorHttpClient, createConnectivity, createNativeEngine,
+  createNativeNdjsonStreamClient, createReminderScheduler, createSecretStore, drainStagedGames, exportFile, hasNativePlugin,
+  isNativeEngineAvailable, onDeepLink, OAUTH_REDIRECT_PREFIX, resetBackgroundSync, watchAppLifecycle,
 } from '../platform';
+import { createAssetPackSource } from '../data/puzzlePack';
 import type { AppServices } from '../ui/services';
-import { createRealServices, type RealServicesHandle } from './realServices';
+import { createRealServices, type NativeServiceExtras, type RealServicesHandle } from './realServices';
 
 const DB_NAME = 'grandmaster_forge';
 const OAUTH_TIMEOUT_MS = 5 * 60_000;
@@ -35,7 +37,7 @@ function openAndWaitForRedirect(url: string): Promise<string> {
   });
 }
 
-export async function createNativeServices(): Promise<{ services: AppServices; handle: RealServicesHandle }> {
+export async function createNativeServices(): Promise<{ services: AppServices & NativeServiceExtras; handle: RealServicesHandle }> {
   const db = await openCapacitorDb({ sqlite: new SQLiteConnection(CapacitorSQLite), database: DB_NAME });
   await migrate(db);
   const nativeOk = await isNativeEngineAvailable('Stockfish');
@@ -49,9 +51,22 @@ export async function createNativeServices(): Promise<{ services: AppServices; h
     openBytes: (bytes) => openSqlJsDb(bytes, { locateFile: () => sqlWasmUrl }),
     watchLifecycle: (cb) => watchAppLifecycle(cb),
     drainStagedGames, resetBackgroundSync,
-    notifier: createBackgroundJobNotifier(),
+    notifier: createBackgroundJobNotifier(), // permission request + Cancel / timeout aborts are wired inside createRealServices (H-5)
+    // C-4: native NDJSON streaming for bot sparring (the plugin reads the token itself and fixes host + paths). Without the
+    // native plugin (older APK) bot sparring reports itself unavailable instead of failing.
+    ...(hasNativePlugin('LichessStream') ? { stream: createNativeNdjsonStreamClient() } : {}),
+    closeStreams: closeAllLichessStreams,
+    // C-3: the pack the build ships inside the app (app/public/packs → <webroot>/packs); a plain fetch of our own asset.
+    puzzlePack: { source: createAssetPackSource({ base: import.meta.env.BASE_URL }) },
+    // H-10: tournament + weekly-backup reminders (inexact local notifications).
+    reminders: createReminderScheduler(),
+    // C-1: backup / self-report / explanation reports leave the app only through the native exporter.
+    exportFile,
     oauthRedirect: { redirectUri: OAUTH_REDIRECT_PREFIX, openAndWait: openAndWaitForRedirect },
     benchmarkOptions: { cores: Math.max(1, globalThis.navigator?.hardwareConcurrency ?? 1) },
   });
+  // Page teardown: drop every native stream. (Only streams: a WebView can fire pagehide without dying, and the bot bridge
+  // simply reconnects after a drop, whereas dispose() would also stop the lifecycle watcher that freezes the game clock.)
+  globalThis.addEventListener?.('pagehide', (e) => { if (!(e as PageTransitionEvent).persisted) void closeAllLichessStreams(); });
   return { services: handle.services, handle };
 }

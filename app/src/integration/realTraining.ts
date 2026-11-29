@@ -6,6 +6,9 @@ import type { AnalysisProvider, ExplorerPort, TablebasePort } from '../shared/po
 import * as mg from '../domain/middlegame';
 import * as eg from '../domain/endgames';
 import * as lab from '../domain/openingsLab';
+import { ecoInSpec } from '../data/seedContent';
+import type { BackgroundJobs } from './backgroundJobs';
+import { NoveltyJobs } from './noveltyJobs';
 import { attachOpeningBriefings } from '../data/seedContent';
 import { buildPdf, type PdfBlock } from '../services/pdfWriter';
 import * as cal from '../domain/calibration';
@@ -121,6 +124,10 @@ export interface RealTrainingDeps {
   /** Throws while a live game (in-app tournament game or Lichess bot game) forbids engine output (Invariant 5, FR-LICH-09). */
   assertAnalysisAllowed?(what: string, opts?: { allowEndgameGameId?: string }): Promise<void>;
   isOnline(): Promise<boolean>;
+  /** Progress-notification wrapper for long jobs (Novelty Lab); optional. */
+  jobs?: BackgroundJobs | null;
+  /** Shared Novelty Lab job (the integration layer exposes its start/status/cancel); created here when absent. */
+  novelty?: NoveltyJobs;
   runBenchmark(): Promise<DeviceBudgets>;
   budgets(): DeviceBudgets | undefined;
   onCalibrationChanged(): Promise<void>;
@@ -137,6 +144,10 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
     try { await allowed('Engine checks'); return d.analysis; } catch { return null; }
   };
   const limits = (): SearchLimits => d.budgets()?.perMode.COACH_LIVE ?? { depth: 14 };
+  const novelty = d.novelty ?? new NoveltyJobs({
+    db, time, explorer: d.explorer, analysis: d.analysis, isOnline: d.isOnline, hasLichessToken: d.hasLichessToken,
+    assertAnalysisAllowed: (what) => allowed(what), budgets: d.budgets, jobs: d.jobs ?? null,
+  });
   const puzzleMode = new Map<string, 'LADDER' | 'WARMUP' | 'FAILED_SET'>();
 
   const openRun = () => db.get<cal.CalibrationRunRow>('SELECT * FROM calibration_runs WHERE completed_at IS NULL ORDER BY rowid DESC LIMIT 1');
@@ -286,16 +297,12 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
         return (await lab.lineTestOptions(db)).map((o) => ({ lineId: o.lineId, name: o.name, startingFen: o.startingFen, playerColor: o.playerColor }));
       },
       async noveltyScan(ecoRoot) {
-        if (!(await d.isOnline())) throw new Error('The Novelty Lab needs internet (it reads the Lichess Opening Explorer). Nothing was scanned; your training is unaffected.');
-        if (!d.explorer || !(await d.hasLichessToken?.())) throw new Error('Sign in with Lichess first: the Opening Explorer needs your free Lichess account.');
-        await allowed('The Novelty Lab');
-        const root = lab.resolveEcoRoot(ecoRoot);
-        const rep = await lab.noveltyScan(ecoRoot, {
-          explorer: d.explorer, analysis: d.analysis ?? null, playerRating: await cal.currentRating(db),
-          playerColor: await lab.repertoireColorAt(db, root.fen), limits: d.budgets()?.perMode.ANALYSIS ?? { depth: 14 },
-        });
-        if (rep.lookups <= 1 && !rep.complete && rep.lines.length === 0) throw new Error('Lichess did not answer (offline, signed out or rate-limited). Try the scan again later.');
-        return rep.lines.map((l) => ({ sanLine: l.sanLine, evalCp: l.evalCp, scorePct: l.scorePct, games: l.games, playerColor: l.playerColor }));
+        // Runs as the paginated background job and waits for it, so the screen keeps its simple "scan → lines" contract.
+        // The same job can be started / polled / cancelled without blocking through the extra methods on RealServicesHandle.
+        await novelty.start(ecoRoot);
+        const st = await novelty.wait();
+        if (st.state === 'FAILED') throw new Error(st.message ?? 'The Novelty Lab scan failed.');
+        return st.lines;
       },
     },
     scouting: {
@@ -341,10 +348,16 @@ export function createRealTraining(d: RealTrainingDeps): TrainingServices {
       },
       async playbooks() {
         const rows = await db.all<{ id: string; title: string; body: string }>("SELECT id, title, body FROM content_items WHERE content_type = 'STRUCTURE_GUIDE' AND published = 1 ORDER BY title");
-        return rows.map((r) => {
+        const views = rows.map((r) => {
           const b = json<{ structure_tag?: string; summary?: string; plans?: { white?: string[]; black?: string[] }; eco_codes?: string[] }>(r.body, {});
           return { id: r.id, title: r.title, structure: b.structure_tag ?? '', summary: b.summary ?? '', plansWhite: b.plans?.white ?? [], plansBlack: b.plans?.black ?? [], ecoCodes: b.eco_codes ?? [] };
         });
+        // FR-MID-01 / M-9: the structures the player's own repertoire produces come first, most frequent first
+        // (number of repertoire positions whose ECO code falls inside the structure's ECO ranges); ties by title.
+        const freq = await db.all<{ eco_code: string; n: number }>(
+          'SELECT n.eco_code, COUNT(*) AS n FROM repertoire_nodes n JOIN repertoires r ON r.id = n.repertoire_id WHERE r.is_active = 1 AND n.eco_code IS NOT NULL GROUP BY n.eco_code');
+        const weight = (specs: string[]) => freq.reduce((sum, f) => sum + (specs.some((sp) => ecoInSpec(f.eco_code, sp)) ? Number(f.n) : 0), 0);
+        return views.map((v) => ({ v, w: weight(v.ecoCodes) })).sort((a, b) => b.w - a.w || (a.v.title < b.v.title ? -1 : a.v.title > b.v.title ? 1 : 0)).map((x) => x.v);
       },
     },
     tactics: {
@@ -454,7 +467,7 @@ const FOCUS_LABEL: Record<plan.PlanModule, string> = { OPENING: 'Openings', MIDD
 const ITEM_KIND: Record<plan.SessionItemType, SessionStepKind> = { WARMUP: 'WARMUP', FOCUSED_MODULE: 'FOCUS', SPARRING: 'SPARRING', REVIEW: 'REVIEW' };
 const ITEM_TITLE: Record<SessionStepKind, string> = { WARMUP: 'Tactics warm-up', FOCUS: 'Focus module', SPARRING: 'Sparring game', REVIEW: 'Review & Mistake Journal' };
 
-export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; training: CoreTraining }): PlansService {
+export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; training: CoreTraining; onTournamentChanged?: () => void | Promise<void> }): PlansService {
   const { db, time, training } = d;
   const today = async (): Promise<TodayPlan> => {
     const { sessionId, day } = await training.plans.today();
@@ -493,7 +506,7 @@ export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; tr
       return { days, weights };
     },
     tournament,
-    async setTournament(name, date) { await training.plans.setTournament(name, date); return (await tournament())!; },
+    async setTournament(name, date) { await training.plans.setTournament(name, date); await d.onTournamentChanged?.(); return (await tournament())!; },
     async completeStep(kind) {
       const { sessionId, day } = await training.plans.today();
       const row = await db.get<{ item_results: string }>('SELECT item_results FROM training_sessions WHERE id = ?', [sessionId]);

@@ -272,7 +272,12 @@ export async function importPgn(db: Db, text: string, opts: ImportPgnOptions = {
       const tc = parseTimeControlHeader(h.get('TimeControl'));
       const rating = (k: string) => { const v = Number(h.get(k)); return Number.isFinite(v) && v > 0 ? v : null; };
       const rawResult = h.get('Result');
-      const result = rawResult === '1-0' || rawResult === '0-1' || rawResult === '1/2-1/2' ? rawResult : '*';
+      if (rawResult !== '1-0' && rawResult !== '0-1' && rawResult !== '1/2-1/2') {
+        // M-2 / Invariant 5: a game without a result may still be running (e.g. a live game pasted from Lichess), and an
+        // imported game is analysed with the engine. Only finished games (decisive result or draw) are accepted.
+        throw new Error('game has no final result (Result "*"): only finished games can be imported');
+      }
+      const result = rawResult;
       const hashSource = [white, black, h.get('Date') ?? '', h.get('Round') ?? '', replay.startFen, replay.moves.map((m) => m.uci).join(' ')].join('|');
       const externalId = `otb:${(await sha256Hex(hashSource)).slice(0, 32)}`;
       const date = h.get('Date')?.replace(/\./g, '-');

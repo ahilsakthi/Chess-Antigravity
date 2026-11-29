@@ -12,6 +12,17 @@ import * as plan from '../domain/planGenerator';
 import * as ready from '../domain/readinessEngine';
 import * as dossier from '../domain/dossier';
 
+/** Monthly re-calibration outcome of runDueMaintenance (FR-PLAY-01, H-11). */
+export type MonthlyOutcome =
+  | { ran: true; rating: number; puzzleRating: number; gamesUsed: number }
+  | { ran: false; reason: 'NOT_DUE' | 'NOT_CALIBRATED' | 'RUN_IN_PROGRESS' };
+/** Day-30 KPI recalibration waiting for the player's accept / adjust / decline (BRD §3.x baseline: shown, then written). */
+export interface Day30Pending { day: number; proposals: ready.TargetProposal[] }
+export interface MaintenanceReport { monthly: MonthlyOutcome; day30: Day30Pending | null }
+
+export const DAY30_PROPOSED_EVENT = 'KPI_DAY30_PROPOSED';
+export const DAY30_DECIDED_EVENT = 'KPI_DAY30_RECALIBRATION';
+
 export interface TrainingDeps {
   db: Db;
   time?: TimeSource;
@@ -113,4 +124,52 @@ export class TrainingServices {
     proposeDay30: (force = false) => ready.proposeDay30Targets(this.db, this.time, { force }),
     acceptDay30: (p: ready.TargetProposal[], o?: Parameters<typeof ready.acceptDay30Targets>[4]) => ready.acceptDay30Targets(this.db, this.ids, this.time, p, o),
   };
+
+  /**
+   * App-start maintenance (H-11). Safe to call on every start; each part does nothing unless due.
+   *  - Monthly re-calibration runs by itself once the INITIAL calibration is done, no calibration run is open, and
+   *    none completed in the last 30 days (never before the first calibration: the domain helper reports "due" for an
+   *    empty history, which here would silently finish an assessment the player never did).
+   *  - Day-30 KPI targets are only PROPOSED: they are surfaced via day30Pending() for War Room and written to
+   *    `kpi_targets` only by acceptDay30() (the player accepts, adjusts or declines).
+   */
+  readonly maintenance = {
+    runDue: async (): Promise<MaintenanceReport> => ({ monthly: await this.runMonthlyIfDue(), day30: await this.day30Pending() }),
+    day30Pending: () => this.day30Pending(),
+    acceptDay30: (o: { acceptedIds?: ready.KpiId[]; targetOverrides?: Partial<Record<ready.KpiId, number>> } = {}) => this.acceptDay30(o),
+  };
+
+  private async runMonthlyIfDue(): Promise<MonthlyOutcome> {
+    const initial = await this.db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1");
+    if (!initial) return { ran: false, reason: 'NOT_CALIBRATED' };
+    if (await this.db.get('SELECT 1 FROM calibration_runs WHERE completed_at IS NULL LIMIT 1')) return { ran: false, reason: 'RUN_IN_PROGRESS' };
+    if (!(await cal.isMonthlyRecalibrationDue(this.db, this.time))) return { ran: false, reason: 'NOT_DUE' };
+    const r = await cal.monthlyRecalibration(this.db, this.ids, this.time);
+    return { ran: true, rating: r.rating, puzzleRating: r.puzzleRating, gamesUsed: r.gamesUsed };
+  }
+
+  private async day30Decided(): Promise<boolean> {
+    return !!(await this.db.get('SELECT 1 FROM audit_log WHERE event = ? LIMIT 1', [DAY30_DECIDED_EVENT]));
+  }
+
+  private async day30Pending(): Promise<Day30Pending | null> {
+    const st = await ready.baselineStatus(this.db, this.time);
+    if (!st.started || !st.day30Reached || (await this.day30Decided())) return null;
+    const proposals = await ready.proposeDay30Targets(this.db, this.time);
+    if (!(await this.db.get('SELECT 1 FROM audit_log WHERE event = ? LIMIT 1', [DAY30_PROPOSED_EVENT]))) {
+      await this.db.run('INSERT INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)',
+        [this.ids.newId(), DAY30_PROPOSED_EVENT, JSON.stringify({ day: st.day, proposals }), this.time.nowIso()]);
+    }
+    return { day: st.day ?? 31, proposals };
+  }
+
+  private async acceptDay30(o: { acceptedIds?: ready.KpiId[]; targetOverrides?: Partial<Record<ready.KpiId, number>> }): Promise<string[]> {
+    const pending = await this.day30Pending();
+    if (!pending) throw new Error('There are no KPI target proposals waiting (Day 30 not reached, or already decided)');
+    for (const [k, v] of Object.entries(o.targetOverrides ?? {})) {
+      if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`Target for ${k} must be a number of at least 0`);
+    }
+    // An empty acceptedIds list declines every proposal; the decision is still recorded so it is not asked again.
+    return ready.acceptDay30Targets(this.db, this.ids, this.time, pending.proposals, o);
+  }
 }
