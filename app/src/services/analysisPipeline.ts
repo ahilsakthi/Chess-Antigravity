@@ -23,7 +23,7 @@ import { MovesRepo, type MoveRecord } from '../data/repositories/movesRepo';
 import { AuditLogRepo } from '../data/repositories/auditLogRepo';
 import { MATE_LOST_NON_WINNING_CP } from './coachService';
 import type { CreateJournalInput } from '../domain/journal';
-import { isStandardStart } from '../domain/startPosition';
+import { isStandardStart, isMiddlegameWindowBlunder } from '../domain/startPosition';
 import { tablebaseWinToLoss } from './tablebaseRule';
 
 /** ΔW threshold for autopsy + journal (BRD §3.1, D-15: the same 7 % everywhere). */
@@ -225,7 +225,7 @@ export class AnalysisPipeline {
         });
         if (isPlayer) {
           perPhase[phase].push(Math.min(cpl, CP_CLAMP));
-          if (phase === 'MIDDLEGAME' && tier === 'BLUNDER') middlegameBlunders++;
+          if (isMiddlegameWindowBlunder(phase, tier, m.fenBefore)) middlegameBlunders++; // BO-03: Moves 13-35
           if (FLAGGED.includes(tier) && (dw >= PIPELINE_DELTA_W_THRESHOLD || tier === 'BLUNDER') && bestUci)
             flagged.push({ m, tier, dw, phase, before, after });
         }

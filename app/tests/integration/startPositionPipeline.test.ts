@@ -8,7 +8,7 @@ import { importPgn } from '../../src/lichess/gamesSync';
 import { exportGamePgn } from '../../src/lichess/pgnExport';
 import { GamesRepo } from '../../src/data/repositories/gamesRepo';
 import { computeKpis } from '../../src/domain/readinessEngine';
-import { STANDARD_START_FEN, STANDARD_START_SQL, fullMoveNumberAtPly, isStandardStart } from '../../src/domain/startPosition';
+import { STANDARD_START_FEN, STANDARD_START_SQL, fullMoveNumberAtPly, isMiddlegameWindowBlunder, isStandardStart } from '../../src/domain/startPosition';
 import type { UciEngine } from '../../src/shared/types';
 import { freshDb } from '../shared/testDb';
 import { FakeTime, seqIds } from '../data/helpers';
@@ -54,6 +54,16 @@ describe('standard-start helpers', () => {
     await db.run("UPDATE games SET starting_fen = '8/8/8/4k3/8/8/8/4K2Q w - - 0 1' WHERE id = 'fen'");
     expect((await db.all<{ id: string }>(`SELECT id FROM games g WHERE ${STANDARD_START_SQL('g')}`)).map((r) => r.id)).toEqual(['std']);
     expect((await db.all<{ id: string }>(`SELECT id FROM games WHERE ${STANDARD_START_SQL()}`)).map((r) => r.id)).toEqual(['std']);
+  });
+});
+
+describe('BO-03 counts middlegame blunders in Moves 13-35 only', () => {
+  const fen = (n: number) => `r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 ${n}`;
+  it('window edges and phase/tier', () => {
+    expect([12, 13, 35, 36, 40].map((n) => isMiddlegameWindowBlunder('MIDDLEGAME', 'BLUNDER', fen(n)))).toEqual([false, true, true, false, false]);
+    expect(isMiddlegameWindowBlunder('ENDGAME', 'BLUNDER', fen(20))).toBe(false);
+    expect(isMiddlegameWindowBlunder('MIDDLEGAME', 'MISTAKE', fen(20))).toBe(false);
+    expect(isMiddlegameWindowBlunder('MIDDLEGAME', 'BLUNDER', 'not a fen')).toBe(false);
   });
 });
 

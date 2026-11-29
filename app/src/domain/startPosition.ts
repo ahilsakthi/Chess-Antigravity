@@ -22,3 +22,10 @@ export function fullMoveNumberAtPly(startingFen: string, ply: number): number {
   const first = Number.isFinite(start) && start > 0 ? start : 1;
   return f[1] === 'b' ? first + Math.floor(ply / 2) : first + Math.floor((ply - 1) / 2);
 }
+
+/** BRD BO-03: a "middlegame (Moves 13-35)" blunder = middlegame phase AND the position's fullmove number is within 13..35 (sponsor-confirmed 29 Nov 2026). */
+export function isMiddlegameWindowBlunder(phase: string, tier: string, fenBefore: string): boolean {
+  if (phase !== 'MIDDLEGAME' || tier !== 'BLUNDER') return false;
+  const fullmove = Number(fenBefore.split(' ')[5]);
+  return Number.isInteger(fullmove) && fullmove >= 13 && fullmove <= 35;
+}

@@ -63,6 +63,9 @@
 | D-19 | Supported phones | **Any recent Android phone** — defined as Android 10 (API 29) or newer, 64-bit (arm64-v8a), ≥ 4 GB RAM, ≥ 1.5 GB free storage *(proposed definition; adjust if needed)*. Engine strength and optional features adapt per phone via the first-run benchmark. | Sponsor input |
 | D-20 | Build host | **Public GitHub repository `ahilsakthi/grandmaster-forge`**; builds and emulator tests run on GitHub Actions standard Linux runners (free and unlimited for public repos). Claude Code (an existing subscription the sponsor already has, outside D-12) writes the code. | Sponsor input |
 | D-21 | PCI gate | The M1 gate for sharp tactical positions is **PCI ≥ 60** (was > 70). The PCI formula and weights are unchanged; the quiet-opening bound stays < 25. | Sponsor decision, 29 Nov 2026 |
+| D-22 | Force-kill clock | A force-killed live game resumes with up to **5 s** charged to the side to move (heartbeat interval), so a kill cannot refund thinking time. This is a deliberate, sponsor-approved departure from "exact clocks on resume". | Sponsor decision, 29 Nov 2026 |
+| D-23 | Live-game lock | Engine analysis is locked while **any** game is in progress on the player's Lichess account (including correspondence), and while a persisted bot game has no confirmed end. A stuck lock lifts only when Lichess confirms no game is running, or when the player confirms "my game is over" in Settings; there is no timeout. Offline or signed out, the app cannot know (documented residual risk). | Sponsor decision, 29 Nov 2026 |
+| D-24 | BO-03 window | BO-03 counts Blunders in the middlegame phase **and** within Moves 13–35 (fullmove number of the position before the move). | Sponsor decision, 29 Nov 2026 |
 
 ---
 
