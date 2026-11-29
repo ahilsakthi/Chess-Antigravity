@@ -168,15 +168,9 @@ npx cap sync android && (cd android && ./gradlew assembleDebug)
 
 ---
 
-## 6. Open decision for Ahil (ask before changing)
+## 6. Decided: PCI gate (D-21)
 
-**Position Complexity Index gate (BRD M1).** The BRD requires PCI > 70 on sharp tactical positions. With the BRD's exact formula and weights, the sharpest test positions reach about **60–61**; quiet positions score about **4**. The test currently asserts quiet < 25, sharp > quiet + 30 and sharp ≥ 45, which is a weaker gate than the BRD.
-
-Ask Ahil one question, in plain words. Options:
-- (a) accept ~60 as the "sharp" threshold, and record the change in the BRD;
-- (b) re-tune the formula, and record it in the BRD.
-
-Do not change silently.
+**Position Complexity Index gate (BRD M1).** Ahil decided on 29 Nov 2026 to accept about 60 as the "sharp" threshold. The BRD gate is now **PCI ≥ 60** on sharp tactical positions (was > 70) and stays < 25 on quiet openings; the formula and weights are unchanged. Recorded as D-21 in `docs/BRD.md`, and `app/tests/engine/pci.engine.test.ts` asserts it.
 
 ---
 

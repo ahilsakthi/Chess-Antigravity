@@ -1,5 +1,5 @@
-// BRD M1 gate wants PCI > 70 on sharp tactical FENs and < 25 on symmetrical opening FENs.
-// With the SPEC weights/formulas unchanged, the sharpest FENs we screened reach ~60
+// BRD M1 gate (D-21, sponsor decision 29 Nov 2026): PCI >= 60 on sharp tactical FENs and < 25 on symmetrical opening FENs.
+// The spec weights/formulas are unchanged; the sharpest FENs we screened reach ~61-64
 // (Legal-trap positions: narrow 100, tension 75–92, but volatility ≈ 0 because the tactic is
 // found at d=8). We therefore assert the ordering and the quiet bound, and log actual numbers.
 import { analysePci } from '../../src/domain/complexityIndex';
@@ -21,6 +21,6 @@ describe('PCI with real Stockfish (d=8 vs d=20, MultiPV 5)', () => {
     console.log('PCI sharp', fmt(sharp), 'quiet', fmt(quiet));
     expect(quiet.pci).toBeLessThan(25);
     expect(sharp.pci).toBeGreaterThan(quiet.pci + 30);
-    expect(sharp.pci).toBeGreaterThanOrEqual(45);
+    expect(sharp.pci).toBeGreaterThanOrEqual(60); // D-21
   }, 120000);
 });
