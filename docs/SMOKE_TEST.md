@@ -39,13 +39,26 @@ Tick each box. Times are a guide.
 - [ ] Lichess screens show "Lichess features need internet" instead of an error.
 
 ## 7. Backup and restore (3 min)
-- [ ] Settings → Backup → *Save backup* to Google Drive (or Files). The file appears there.
+- [ ] Settings → *Backup & restore* → **Export backup**, save to Google Drive (or Files). The app says "Backup ready" only after the file really exists there.
 - [ ] Open the backup file's name/size: it is not empty. (Your Lichess sign-in is never inside it.)
-- [ ] Settings → Backup → *Restore*, choose the same file: the app restarts with your games, drills and
+- [ ] Settings → *Backup & restore* → **Restore from file**, choose the same file: the app restarts with your games, drills and
       puzzle history unchanged.
+- [ ] **Uninstall, reinstall, restore:** with the backup file saved outside the app, uninstall the app, install the
+      same release APK again, open it and use **Restore from file**. Games, drills and puzzle history are back.
+      (Lichess sign-in is *not* restored; that is intended.)
+
+## 8. Delete all data (1 min)
+- [ ] Only if you are signed in to Lichess: Settings → **Delete all data…** → type DELETE → confirm.
+- [ ] The app returns to first-run, and Settings → *Lichess account* shows **signed out** (the sign-in was removed,
+      not just hidden). Signing in again asks Lichess for permission afresh.
+- [ ] Logcat/diagnostics check (optional, by a helper with a USB cable): no line of `adb logcat` contains your Lichess token.
 
 ## Optional (only if you use Lichess)
 - [ ] Sign in to Lichess; your recent games import when the app opens.
+- [ ] **Lichess bot game** (needs the bot-sparring switch on): start a game against a Lichess BOT account, play a few
+      moves, press Home for 10 seconds and come back: the game is still live and moves continue. Turn Wi-Fi off and
+      on mid-game: the game recovers (or ends cleanly) and analysis stays locked until Lichess says the game is over.
+      This exercises the native streaming plugin, which cannot be tested by the free test machines.
 - [ ] Leave the app closed overnight on Wi-Fi: the next morning new games appear shortly after opening.
 
 Result: ☐ All passed  ☐ Failed at step ____ — details: __________________________

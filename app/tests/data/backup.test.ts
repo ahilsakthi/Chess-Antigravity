@@ -1,7 +1,7 @@
 // FR-DATA-01 / FR-DATA-03 / Invariant 4: backup round-trip, restore validation, delete-all.
 import { freshDb } from '../shared/testDb';
 import { openSqlJsDb } from '../../src/data/sqljsDb';
-import { BackupService, LICHESS_TOKEN_KEY, sha256Hex, tableCounts, tablesContaining } from '../../src/services/backup';
+import { BackupService, LICHESS_TOKEN_KEY, checkGameMoves, packBackup, sha256Hex, tableCounts, tablesContaining, unpackBackup, type BackupManifest } from '../../src/services/backup';
 import { GameService } from '../../src/services/gameService';
 import { FakeEngine, FakeTime, MemorySecretStore, fakeDrawRules, seqIds } from './helpers';
 import type { Db } from '../../src/shared/platform';
@@ -43,6 +43,16 @@ async function makeService(db: Db, secrets = new MemorySecretStore(), time = new
   return new BackupService({ db, secretStore: secrets, time, ids: seqIds(`b${++instance}`), openBytes: (b) => openSqlJsDb(b) });
 }
 
+async function manifestOf(dbBytes: Uint8Array, db: Db): Promise<BackupManifest> {
+  const v = await db.get<{ user_version: number }>('PRAGMA user_version');
+  return { schemaVersion: Number(v!.user_version), createdAt: '2026-11-21T10:00:00.000Z', tableCounts: await tableCounts(db), sha256: await sha256Hex(dbBytes) };
+}
+/** A correctly checksummed container around the db as it is now (an attacker can always re-sign: the checksum only detects damage). */
+async function forge(db: Db): Promise<Uint8Array> {
+  const bytes = await db.exportBytes();
+  return packBackup(await manifestOf(bytes, db), bytes);
+}
+
 describe('BackupService', () => {
   it('round-trip: restored DB matches every table (row counts + checksums); token never included', async () => {
     const time = new FakeTime();
@@ -52,12 +62,14 @@ describe('BackupService', () => {
     await secrets.set(LICHESS_TOKEN_KEY, TOKEN);
     const backup = await (await makeService(src, secrets, time)).exportBackup();
 
-    expect(backup.manifest.schemaVersion).toBe(1);
-    expect(backup.manifest.sha256).toBe(await sha256Hex(backup.bytes));
+    expect(backup.manifest.schemaVersion).toBe(2);
+    expect(backup.manifest.sha256).toBe(await sha256Hex(backup.dbBytes));
+    expect(unpackBackup(backup.bytes)?.manifest).toEqual(backup.manifest); // the checksum travels inside the file
     expect(backup.manifest.tableCounts).toEqual(await tableCounts(src));
     expect(backup.manifest.tableCounts.game_moves).toBe(4);
     expect(backup.manifest.tableCounts.woodpecker_set_puzzles).toBe(300);
     expect(new TextDecoder('latin1').decode(backup.bytes)).not.toContain(TOKEN);
+    expect(new TextDecoder('latin1').decode(backup.dbBytes)).not.toContain(TOKEN);
 
     const dst = await freshDb(); // "new phone"
     const result = await (await makeService(dst, secrets, time)).restoreBackup(backup.bytes, backup.manifest);
@@ -92,15 +104,19 @@ describe('BackupService', () => {
     expect(await tableDigest(dst, 'games')).toBe(await tableDigest(src, 'games'));
   });
 
-  it('a legacy backup that still contains an ACTIVE game restores it exactly (new phone) and reports it', async () => {
+  it('H-2: a backup that contains an ACTIVE game is rejected (restoring it would be a takeback), with or without manifest', async () => {
     const time = new FakeTime();
     const src = await freshDb();
-    const gameId = await seed(src, time, { finishGame: false });
-    const bytes = await src.exportBytes(); // raw file, bypassing the export guard (pre-guard backup)
+    await seed(src, time, { finishGame: false });
+    const bytes = await src.exportBytes(); // raw file, bypassing the export guard (hand-made or pre-guard backup)
     const dst = await freshDb();
-    const r = await (await makeService(dst)).restoreBackup(bytes);
-    expect(r.restoredActiveGameId).toBe(gameId);
-    expect(await tableDigest(dst, 'games')).toBe(await tableDigest(src, 'games'));
+    const before = await tableCounts(dst);
+    const svc = await makeService(dst);
+    await expect(svc.restoreBackup(await forge(src))).rejects.toMatchObject({ code: 'ACTIVE_GAME_IN_BACKUP' });
+    await expect(svc.restoreBackup(bytes, await manifestOf(bytes, src))).rejects.toMatchObject({ code: 'ACTIVE_GAME_IN_BACKUP' });
+    expect({ ...(await tableCounts(dst)), audit_log: 0 }).toEqual({ ...before, audit_log: 0 });
+    const rows = await dst.all<{ detail: string }>("SELECT detail FROM audit_log WHERE event = 'BACKUP_RESTORE_REJECTED'");
+    expect(rows.map((r) => JSON.parse(r.detail).reason)).toEqual(['ACTIVE_GAME_IN_BACKUP', 'ACTIVE_GAME_IN_BACKUP']);
   });
 
   it('refuses to export when the token appears in any table', async () => {
@@ -114,14 +130,14 @@ describe('BackupService', () => {
   it('restore rejects a wrong schema version and writes an audit_log row', async () => {
     const src = await freshDb();
     await src.exec('PRAGMA user_version = 99');
-    const bytes = await src.exportBytes();
+    const bytes = await forge(src);
     const dst = await freshDb();
     const before = await tableCounts(dst);
     await expect((await makeService(dst)).restoreBackup(bytes)).rejects.toMatchObject({ code: 'SCHEMA_VERSION_MISMATCH' });
     const rows = await dst.all<{ event: string; detail: string }>('SELECT event, detail FROM audit_log');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.event).toBe('BACKUP_RESTORE_REJECTED');
-    expect(JSON.parse(rows[0]!.detail)).toMatchObject({ reason: 'SCHEMA_VERSION_MISMATCH', found: 99, expected: 1 });
+    expect(JSON.parse(rows[0]!.detail)).toMatchObject({ reason: 'SCHEMA_VERSION_MISMATCH', found: 99, expected: 2 });
     expect({ ...(await tableCounts(dst)), audit_log: 0 }).toEqual(before);
   });
 
@@ -134,6 +150,75 @@ describe('BackupService', () => {
     await expect(svc.restoreBackup(new TextEncoder().encode('definitely not sqlite'))).rejects.toMatchObject({ code: 'BACKUP_INVALID' });
   });
 
+  it('H-2: the embedded checksum is always verified (flipped byte, truncated file, swapped manifest) and a bare file needs a manifest', async () => {
+    const time = new FakeTime();
+    const src = await freshDb();
+    await seed(src, time);
+    const backup = await (await makeService(src)).exportBackup();
+    const dst = await freshDb();
+    const svc = await makeService(dst);
+    const flipped = backup.bytes.slice();
+    flipped[flipped.length - 100] = flipped[flipped.length - 100]! ^ 0xff;
+    await expect(svc.restoreBackup(flipped)).rejects.toMatchObject({ code: 'BACKUP_CHECKSUM_MISMATCH' });
+    await expect(svc.restoreBackup(backup.bytes.slice(0, backup.bytes.length - 4096))).rejects.toMatchObject({ code: 'BACKUP_CHECKSUM_MISMATCH' });
+    // Embedded manifest says one thing, an explicit manifest says another.
+    await expect(svc.restoreBackup(backup.bytes, { ...backup.manifest, sha256: '1'.repeat(64) })).rejects.toMatchObject({ code: 'BACKUP_CHECKSUM_MISMATCH' });
+    // A bare SQLite file carries no checksum: refused unless one is supplied and matches.
+    await expect(svc.restoreBackup(backup.dbBytes)).rejects.toMatchObject({ code: 'BACKUP_CHECKSUM_MISSING' });
+    await expect(svc.restoreBackup(backup.dbBytes, backup.manifest)).resolves.toMatchObject({ restoredActiveGameId: null });
+    expect(await tableCounts(dst).then((c) => c.games)).toBe(1);
+  });
+
+  it('H-2: tableCounts / schemaVersion in the manifest must describe the file', async () => {
+    const src = await freshDb();
+    await seed(src, new FakeTime());
+    const bytes = await src.exportBytes();
+    const m = await manifestOf(bytes, src);
+    const svc = await makeService(await freshDb());
+    await expect(svc.restoreBackup(packBackup({ ...m, tableCounts: { ...m.tableCounts, games: 7 } }, bytes))).rejects.toMatchObject({ code: 'BACKUP_INVALID' });
+    await expect(svc.restoreBackup(packBackup({ ...m, schemaVersion: 1 }, bytes))).rejects.toMatchObject({ code: 'BACKUP_INVALID' });
+  });
+
+  describe('H-2: FEN / move consistency re-check on restore', () => {
+    /** Applies a doctoring step to a copy of a finished game's database (triggers dropped = hand-edited file) and tries to restore it. */
+    async function restoreDoctored(doctor: (db: Db, gameId: string) => Promise<void>) {
+      const src = await freshDb();
+      const gameId = await seed(src, new FakeTime());
+      for (const t of ['trg_no_move_rewrite', 'trg_game_status_transition', 'trg_active_fen_follows_moves', 'trg_active_clock_flow', 'trg_move_extends_active_game'])
+        await src.exec(`DROP TRIGGER IF EXISTS ${t}`);
+      await doctor(src, gameId);
+      const dst = await freshDb();
+      const svc = await makeService(dst);
+      return { err: await svc.restoreBackup(await forge(src)).then(() => null, (e: unknown) => e), dst };
+    }
+
+    it('accepts an untouched backup', async () => {
+      expect((await restoreDoctored(async () => {})).err).toBeNull();
+    });
+
+    it.each([
+      ['an illegal move', "UPDATE game_moves SET uci = 'e2e5' WHERE game_id = ? AND ply = 3"],
+      ['a rewritten position', "UPDATE game_moves SET fen_after = fen_before WHERE game_id = ? AND ply = 4"],
+      ['a removed move (history rewound)', 'DELETE FROM game_moves WHERE game_id = ? AND ply = 4'],
+      ['a wrong side', "UPDATE game_moves SET side = 'BLACK' WHERE game_id = ? AND ply = 1"],
+      ['a current_fen that is not the last move', "UPDATE games SET current_fen = (SELECT fen_before FROM game_moves WHERE game_id = games.id AND ply = 4)"],
+      ['a different starting position', "UPDATE games SET starting_fen = '8/8/8/8/8/8/8/K6k w - - 0 1'"],
+    ])('rejects %s', async (_name, sql) => {
+      const { err, dst } = await restoreDoctored(async (db, id) => { await db.run(sql, sql.includes('?') ? [id] : []); });
+      expect(err).toMatchObject({ code: 'BACKUP_INCONSISTENT' });
+      expect(await tableCounts(dst).then((c) => c.games)).toBe(0); // nothing was restored
+    });
+
+    it('checkGameMoves: castling in either UCI spelling and promotion replay fine; a gap in plies is caught', () => {
+      const m = (ply: number, side: string, before: string, after: string, uci: string) => ({ game_id: 'g', ply, side, fen_before: before, fen_after: after, uci });
+      const f0 = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+      const f1 = 'r3k2r/8/8/8/8/8/8/R4RK1 b kq - 1 1';
+      expect(checkGameMoves(f0, f1, [m(1, 'WHITE', f0, f1, 'e1g1')])).toBeNull();
+      expect(checkGameMoves(f0, f1, [m(1, 'WHITE', f0, f1, 'e1h1')])).toBeNull();
+      expect(checkGameMoves(f0, f1, [m(2, 'WHITE', f0, f1, 'e1g1')])).toMatch(/ply 2 found where 1/);
+    });
+  });
+
   it('restore refuses while a game is ACTIVE on this phone (no restore-as-takeback)', async () => {
     const time = new FakeTime();
     const src = await freshDb();
@@ -144,9 +229,43 @@ describe('BackupService', () => {
     await expect((await makeService(dst)).restoreBackup(backup.bytes)).rejects.toMatchObject({ code: 'ACTIVE_GAME_IN_PROGRESS' });
   });
 
-  it('deleteAllData empties every table (incl. an active game and a locked Woodpecker set) and removes the token', async () => {
+  it('M-6: deleteAllData refuses while a game is ACTIVE and changes nothing', async () => {
     const db = await freshDb();
-    await seed(db, new FakeTime(), { finishGame: false, lockedWoodpecker: true });
+    const gameId = await seed(db, new FakeTime(), { finishGame: false });
+    const secrets = new MemorySecretStore();
+    await secrets.set(LICHESS_TOKEN_KEY, TOKEN);
+    const before = await tableCounts(db);
+    await expect((await makeService(db)).deleteAllData(secrets)).rejects.toMatchObject({ code: 'ACTIVE_GAME_IN_PROGRESS', message: expect.stringMatching(/resign/i) });
+    expect(await tableCounts(db)).toEqual(before);
+    expect(await secrets.get(LICHESS_TOKEN_KEY)).toBe(TOKEN);
+    expect(await db.get('SELECT status FROM games WHERE id = ?', [gameId])).toEqual({ status: 'ACTIVE' });
+  });
+
+  it.each([['WHITE', '0-1'], ['BLACK', '1-0']] as const)('M-6: with resignActiveGame a %s player\'s game is first completed as a loss (clock frozen), then everything is erased', async (color, result) => {
+    const db = await freshDb();
+    const gameId = await seed(db, new FakeTime(), { finishGame: false });
+    if (color === 'BLACK') { // make the player Black (allowed while no move depends on it: patch the raw row, bypassing identity guard)
+      await db.exec('DROP TRIGGER trg_active_game_identity');
+      await db.run("UPDATE games SET player_color = 'BLACK' WHERE id = ?", [gameId]);
+    }
+    // Spy: capture the game row right before the wipe deletes it.
+    let atWipe: Record<string, unknown> | undefined;
+    const spy: Db = { ...db, run: async (sql, params) => {
+      if (/^DELETE FROM "games"/.test(sql)) atWipe = await db.get('SELECT status, result, termination_reason, clock_running_since FROM games WHERE id = ?', [gameId]);
+      return db.run(sql, params);
+    } };
+    const secrets = new MemorySecretStore();
+    await secrets.set(LICHESS_TOKEN_KEY, TOKEN);
+    await new BackupService({ db: spy, secretStore: secrets, time: new FakeTime(), ids: seqIds('d'), openBytes: (b) => openSqlJsDb(b) })
+      .deleteAllData(secrets, { resignActiveGame: true });
+    expect(atWipe).toEqual({ status: 'COMPLETED', result, termination_reason: 'RESIGNATION', clock_running_since: null });
+    expect(Object.values(await tableCounts(db)).every((c) => c === 0)).toBe(true);
+    expect(await secrets.get(LICHESS_TOKEN_KEY)).toBeNull();
+  });
+
+  it('deleteAllData empties every table (incl. a locked Woodpecker set and a finished game) and removes the token', async () => {
+    const db = await freshDb();
+    await seed(db, new FakeTime(), { lockedWoodpecker: true });
     const secrets = new MemorySecretStore();
     await secrets.set(LICHESS_TOKEN_KEY, TOKEN);
     await secrets.set('other_key', 'kept');

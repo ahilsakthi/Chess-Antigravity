@@ -1,0 +1,112 @@
+# Curated-content verification (BRD 3.10), moved out of build.yml (C-2). Runs ONLY when content or the tools that
+# check it change, so ordinary app/Android pushes no longer wait ~15 minutes for depth-24 engine checks.
+#
+# Determinism: tools/verify_content.ts runs Stockfish with Threads=1, fixed Hash, ucinewgame before every search, and
+# re-verifies borderline results (ΔW within ±0.5 points of a threshold) at a deeper search. Passing items are cached by
+# content hash + Stockfish build, so an edit re-checks only the edited items.
+name: content-verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'tools/**'
+      - 'app/tests/tools/**'
+      - 'app/src/engine/**'
+      - 'app/src/shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/content-verify.yml'
+  pull_request:
+    paths:
+      - 'content/**'
+      - 'tools/**'
+      - 'app/tests/tools/**'
+      - 'app/src/engine/**'
+      - 'app/src/shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/content-verify.yml'
+  workflow_dispatch:
+    inputs:
+      depth:
+        description: 'Engine depth for content verification'
+        required: false
+        default: '24'
+      no_cache:
+        description: 'Ignore the verification cache (full re-check)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.20.0'          # used only when .nvmrc is absent; mirrored in docs/VERSIONS.md
+  GF_ENGINE_TIMEOUT_MS: '900000'   # deep searches on the 2-core runner can exceed the 2-minute default
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5.0.0
+
+      - name: Setup Node (.nvmrc)
+        if: hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Setup Node (pinned)
+        if: hashFiles('.nvmrc') == ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tool unit tests
+        run: npx vitest run app/tests/tools
+
+      # Cache key = lockfile (pins the Stockfish npm build; the tool also hashes the engine files itself) + content
+      # hash. An exact hit means nothing changed; the prefix restore-key reuses every still-valid item entry.
+      - name: Restore verification cache
+        if: ${{ !inputs.no_cache }}
+        uses: actions/cache@v4.2.3
+        with:
+          path: tools/.cache
+          key: content-verify-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('content/**', 'tools/verify_content.ts', 'tools/lib/**') }}
+          restore-keys: |
+            content-verify-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Verify curated content (BRD 3.10, tablebase required)
+        run: |
+          node --experimental-strip-types tools/verify_content.ts \
+            --depth "${{ inputs.depth || '24' }}" --jobs 2 --require-tablebase \
+            ${{ inputs.no_cache && '--no-cache' || '' }}
+
+      - name: Probe the Lichess tablebase for the endgame curriculum
+        run: node --experimental-strip-types tools/verify_endgames.ts --require-tablebase
+
+      - name: Release-gate dry run (build_content --strict)
+        run: node --experimental-strip-types tools/build_content.ts --strict --min-depth 24 --out "$RUNNER_TEMP/content.json"
+
+      # content/endgames/tablebase_results.json from this run is the file to commit (H-4): download this artifact,
+      # replace the file in the repo, commit. build_content --strict and the release then pass offline.
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: content-verification-reports
+          path: |
+            content/verify_report.json
+            content/endgames/tablebase_results.json
+          if-no-files-found: warn
+          retention-days: 30

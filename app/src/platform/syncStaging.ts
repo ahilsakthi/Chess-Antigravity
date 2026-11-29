@@ -46,6 +46,17 @@ export function splitNdjson(text: string): string[] {
   return text.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
 }
 
+/** Reads a staged file page by page (native pages end on line boundaries), yielding each page's lines. */
+async function* stagedLines(name: string): AsyncGenerator<string[]> {
+  let offset = 0;
+  for (;;) {
+    const page = await LichessSync.readStaged({ name, offset });
+    yield splitNdjson(page.ndjson);
+    if (page.done || page.nextOffset <= offset) return;
+    offset = page.nextOffset;
+  }
+}
+
 export async function drainStagedGames(ingestGameJson: (line: string) => Promise<void>): Promise<DrainResult> {
   const result: DrainResult = { files: 0, games: 0, keptFiles: 0 };
   if (!backgroundSyncAvailable()) return result;
@@ -53,10 +64,11 @@ export async function drainStagedGames(ingestGameJson: (line: string) => Promise
   for (const f of files) {
     result.files++;
     try {
-      const { ndjson } = await LichessSync.readStaged({ name: f.name });
-      for (const line of splitNdjson(ndjson)) {
-        await ingestGameJson(line);
-        result.games++;
+      for await (const lines of stagedLines(f.name)) {
+        for (const line of lines) {
+          await ingestGameJson(line);
+          result.games++;
+        }
       }
       await LichessSync.deleteStaged({ name: f.name });
     } catch {

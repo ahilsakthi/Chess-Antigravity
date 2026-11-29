@@ -3,7 +3,10 @@
 #   android/app/src/main/jniLibs/arm64-v8a/libstockfish.so   (official release asset; player's phone)
 #   android/app/src/main/jniLibs/x86_64/libstockfish.so      (built from the same source tag with the NDK; CI emulators only)
 # Pins and SHA-256 values are read from docs/VERSIONS.md (BRD 2.2 "Version pinning"):
-#   SF_TAG, SF_COMMIT, SF_ARM64_ASSET_SHA256, SF_ARM64_SO_SHA256
+#   SF_TAG, SF_COMMIT, SF_ARM64_ASSET_NAME, SF_ARM64_ASSET_SHA256, SF_ARM64_SO_SHA256
+# The arm64 asset is selected by EXACT NAME (SF_ARM64_ASSET_NAME, default stockfish-android-arm64-universal.tar.gz),
+# never by a name pattern. If that asset does not exist in the release: STRICT=1 is an error that prints the
+# real asset names; STRICT=0 falls back to an (unpinned) NDK source build so debug CI keeps working.
 # A value of "TO FILL IN CI ON FIRST RUN" means "not pinned yet": with STRICT=0 (build/emulator workflows) the
 # script prints the computed value as a warning so a maintainer can copy it into docs/VERSIONS.md; with
 # STRICT=1 (release workflow) an unpinned value is an error. A pinned value that does not match is ALWAYS an error.
@@ -47,6 +50,7 @@ sha() { sha256sum "$1" | awk '{print $1}'; }
 
 SF_TAG="$(pin SF_TAG)"
 SF_COMMIT="$(pin SF_COMMIT)"
+SF_ARM64_ASSET_NAME="$(pin SF_ARM64_ASSET_NAME)"
 SF_ARM64_ASSET_SHA256="$(pin SF_ARM64_ASSET_SHA256)"
 SF_ARM64_SO_SHA256="$(pin SF_ARM64_SO_SHA256)"
 
@@ -101,11 +105,14 @@ fetch_arm64() {
   list="$(gh release view "$SF_TAG" -R official-stockfish/Stockfish --json assets \
           -q '.assets[] | [.name, (.digest // "")] | @tsv')"
   echo "Release assets for $SF_TAG:"; echo "$list"
-  # Generic armv8 runs on every arm64 phone (dotprod builds need ARMv8.2+).
-  asset="$(echo "$list" | awk -F'\t' 'tolower($1) ~ /android/ && tolower($1) ~ /armv8/ && tolower($1) !~ /dotprod/ {print $1; exit}')"
-  [ -n "$asset" ] || asset="$(echo "$list" | awk -F'\t' 'tolower($1) ~ /android/ && (tolower($1) ~ /arm/ || tolower($1) ~ /aarch64/) {print $1; exit}')"
+  # Exact-name selection (build guide H-6): the old armv8/dotprod name patterns never matched.
+  asset="$(echo "$list" | awk -F'\t' -v a="$SF_ARM64_ASSET_NAME" '$1==a {print $1; exit}')"
   if [ -z "$asset" ]; then
-    echo "::warning::no Android arm64 asset in $SF_TAG; building arm64-v8a from source with the NDK instead"
+    if [ "$STRICT" = "1" ]; then
+      echo "::error::Release $SF_TAG has no asset named '$SF_ARM64_ASSET_NAME' (SF_ARM64_ASSET_NAME in docs/VERSIONS.md). Assets found: $(echo "$list" | cut -f1 | tr '\n' ' ')" >&2
+      exit 1
+    fi
+    echo "::warning::asset '$SF_ARM64_ASSET_NAME' not found in $SF_TAG; building arm64-v8a from source with the NDK instead (unpinned binary; fix SF_ARM64_ASSET_NAME)"
     local built; built="$(build_from_source arm64-v8a | tail -n1)"
     check "libstockfish.so arm64-v8a (source build)" "$SF_ARM64_SO_SHA256" "$(sha "$built")"
     install_so arm64-v8a "$built"; return

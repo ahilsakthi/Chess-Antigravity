@@ -1,0 +1,3 @@
+# Generated in CI by tools/build_puzzle_pack.ts (never committed): puzzles.ndjson.gz + puzzles.manifest.json
+*
+!.gitignore

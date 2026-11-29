@@ -15,6 +15,7 @@ export {
   drainStagedGames, splitNdjson, backgroundSyncAvailable, type BackgroundSyncSettings, type DrainResult,
 } from './syncStaging';
 export { exportFile, exportTextFile, pickFile, backupFileName, nativeFileExportAvailable, BACKUP_MIME } from './backupShare';
+export { createNativeNdjsonStreamClient, parseLichessStreamUrl } from './lichessStream';
 export { keepScreenOn, allowScreenOff } from './keepAwake';
 export { createConnectivity } from './connectivity';
 export { isNative, hasNativePlugin } from './plugins';

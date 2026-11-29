@@ -12,6 +12,7 @@ filled in. A filled-in value that does not match always fails CI.
 | :--- | :--- | :--- |
 | `SF_TAG` | sf_19 | Official Stockfish release tag (Stockfish 19, Sept 2026). |
 | `SF_COMMIT` | TO FILL IN CI ON FIRST RUN | Git commit of `SF_TAG`; checked after cloning the source for the x86_64 (and any arm64 fallback) NDK build. |
+| `SF_ARM64_ASSET_NAME` | stockfish-android-arm64-universal.tar.gz | Exact name of the official arm64 release asset (selected by exact match, never by pattern). Source: build guide H-6; confirm against the `Release assets for sf_19` list in the CI log. |
 | `SF_ARM64_ASSET_SHA256` | TO FILL IN CI ON FIRST RUN | SHA-256 of the official Android armv8 release asset (archive). Also checked against GitHub's own published asset digest. |
 | `SF_ARM64_SO_SHA256` | TO FILL IN CI ON FIRST RUN | SHA-256 of the extracted arm64 executable shipped as `libstockfish.so` (AGP is told not to strip it). |
 | x86_64 Stockfish | built from `SF_COMMIT` with NDK below, `ARCH=x86-64-sse41-popcnt COMP=ndk` | Emulator testing only (NFR-PLATFORM). Binary hash recorded in the CI job summary, not enforced (input is pinned by commit). |
@@ -66,3 +67,24 @@ stored only as encrypted GitHub Actions secrets — never in the repository:
 One-time generation (any computer with a JDK):
 `keytool -genkeypair -v -keystore release.jks -alias gmf -keyalg RSA -keysize 4096 -validity 36500`.
 Losing this key means future updates cannot be installed over the old app (uninstall = data loss unless backed up).
+
+Optional but recommended: after the first signed release, copy the line "Signing certificate SHA-256: ..." from
+that release run's job summary into a GitHub repository **variable** (not a secret) named `ANDROID_CERT_SHA256`
+(Settings > Secrets and variables > Actions > Variables). From then on `release.yml` fails if an APK is signed
+with any other key.
+
+## Release versioning
+
+Tags must be exactly `vMAJOR.MINOR.PATCH`. `versionName` is the tag; `versionCode = MAJOR*1000000 + MINOR*1000 + PATCH`
+(v1.0.0 = 1000000, v1.2.3 = 1002003), so it never depends on the workflow run number and always increases with the tag.
+
+## What must be filled in before the first release (the release workflow stops early until it is done)
+
+Run the `build` workflow on `main` once. In its "Fetch + verify Stockfish binaries" step (and job summary) copy the
+**full** computed values into the rows above: `SF_COMMIT` (full 40-character git commit of `sf_19`),
+`SF_ARM64_ASSET_SHA256` (sha256 of the `SF_ARM64_ASSET_NAME` archive) and `SF_ARM64_SO_SHA256` (sha256 of the extracted
+executable). Never type a value from memory. Also confirm `SF_ARM64_ASSET_NAME` appears in the "Release assets for sf_19" list.
+
+## Licences
+
+Component licences: `LICENSES/` (index `LICENSES/README.md`) and the user-facing `docs/NOTICES.md`.

@@ -8,6 +8,7 @@ import org.grandmasterforge.app.backup.BackupFilePlugin
 import org.grandmasterforge.app.device.KeepAwakePlugin
 import org.grandmasterforge.app.engine.Lc0Plugin
 import org.grandmasterforge.app.engine.StockfishPlugin
+import org.grandmasterforge.app.lichess.LichessStreamPlugin
 import org.grandmasterforge.app.secure.SecureStorePlugin
 
 /**
@@ -23,6 +24,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(LichessSyncPlugin::class.java)
         registerPlugin(KeepAwakePlugin::class.java)
         registerPlugin(BackupFilePlugin::class.java)
+        registerPlugin(LichessStreamPlugin::class.java)
         super.onCreate(savedInstanceState)
     }
 

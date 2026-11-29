@@ -60,9 +60,24 @@ export interface LichessSyncPlugin {
   status(): Promise<LichessSyncStatus>;
   runNow(): Promise<void>;
   listStaged(): Promise<{ files: { name: string; bytes: number }[] }>;
-  readStaged(opts: { name: string }): Promise<{ ndjson: string }>;
+  /** Paged: pass the previous page's nextOffset until done (a page always ends on a line boundary). */
+  readStaged(opts: { name: string; offset?: number; maxBytes?: number }): Promise<{ ndjson: string; nextOffset: number; done: boolean }>;
   deleteStaged(opts: { name: string }): Promise<void>;
   reset(): Promise<void>;
+}
+
+export type LichessStreamEndReason = 'closed' | 'eof' | 'http' | 'timeout' | 'error';
+
+/**
+ * LichessStreamPlugin.kt: native NDJSON streams. JS names a game (or the account event stream); the native
+ * side fixes the host, the allowed paths and reads the OAuth token itself, so no token crosses the bridge.
+ */
+export interface LichessStreamPlugin {
+  open(opts: { gameId: string } | { events: true }): Promise<{ id: string }>;
+  close(opts: { id: string }): Promise<void>;
+  closeAll(): Promise<void>;
+  addListener(event: 'line', fn: (e: { id: string; line: string }) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'end', fn: (e: { id: string; reason: LichessStreamEndReason; status: number }) => void): Promise<PluginListenerHandle>;
 }
 
 /** KeepAwakePlugin.kt */
@@ -101,6 +116,7 @@ export const Lc0 = registerPlugin<NativeUciPlugin>('Lc0');
 export const SecureStore = registerPlugin<SecureStorePlugin>('SecureStore');
 export const AnalysisService = registerPlugin<AnalysisServicePlugin>('AnalysisService');
 export const LichessSync = registerPlugin<LichessSyncPlugin>('LichessSync');
+export const LichessStream = registerPlugin<LichessStreamPlugin>('LichessStream');
 export const KeepAwake = registerPlugin<KeepAwakePlugin>('KeepAwake');
 export const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
 export const AppPlugin = registerPlugin<AppPluginLike>('App');

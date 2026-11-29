@@ -13,7 +13,7 @@ class PluginRegistrationTest {
     fun localPluginsAreRegistered() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                for (name in listOf("Stockfish", "Lc0", "SecureStore", "AnalysisService", "LichessSync", "KeepAwake", "BackupFile", "CapacitorSQLite")) {
+                for (name in listOf("Stockfish", "Lc0", "SecureStore", "AnalysisService", "LichessSync", "KeepAwake", "BackupFile", "LichessStream", "CapacitorSQLite")) {
                     assertNotNull("plugin $name not registered", activity.getBridge().getPlugin(name))
                 }
             }

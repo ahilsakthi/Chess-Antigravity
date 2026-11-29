@@ -44,6 +44,7 @@ class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(con
         if (AppVisibility.isForeground) return finish(cfg, "SKIPPED_APP_OPEN", 0, Result.success())
 
         val dir = LichessSyncConfig.stagingDir(ctx)
+        deleteStaleParts(dir)
         val pending = dir.listFiles { f -> LichessSyncConfig.STAGED_NAME.matches(f.name) }?.size ?: 0
         if (pending >= MAX_PENDING_FILES) return finish(cfg, "SKIPPED_BACKLOG", 0, Result.success())
 
@@ -80,6 +81,13 @@ class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(con
 
     private fun retryOrGiveUp(): Result = if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
 
+    /** Removes .part files left behind by a crashed/killed run (only old ones: another run may be active). */
+    private fun deleteStaleParts(dir: File) {
+        val cutoff = System.currentTimeMillis() - STALE_PART_AGE_MS
+        dir.listFiles { f -> f.name.endsWith(".ndjson.part") && f.lastModified() < cutoff }
+            ?.forEach { it.delete() }
+    }
+
     @Throws(IOException::class)
     private fun stage(cfg: LichessSyncConfig, dir: File, conn: HttpURLConnection): Result {
         val now = System.currentTimeMillis()
@@ -87,28 +95,45 @@ class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(con
         var count = 0
         var bytes = 0L
         var maxCreatedAt = cfg.sinceMs - 1
-        BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
-            part.bufferedWriter(Charsets.UTF_8).use { out ->
-                while (!isStopped) {
-                    val line = reader.readLine() ?: break
-                    if (line.isBlank()) continue
-                    try {
-                        val createdAt = JSONObject(line).optLong("createdAt", 0L)
-                        if (createdAt > maxCreatedAt) maxCreatedAt = createdAt
-                    } catch (_: JSONException) {
-                        continue // never stage a malformed line
+        var yielded = false
+        var completed = false
+        try {
+            BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
+                part.bufferedWriter(Charsets.UTF_8).use { out ->
+                    while (!isStopped) {
+                        // JS owns the single Lichess request queue while the app is open (FR-LICH-06):
+                        // re-check during the download, not only at the start.
+                        if (AppVisibility.isForeground) {
+                            yielded = true
+                            break
+                        }
+                        val line = reader.readLine() ?: break
+                        if (line.isBlank()) continue
+                        try {
+                            val createdAt = JSONObject(line).optLong("createdAt", 0L)
+                            if (createdAt > maxCreatedAt) maxCreatedAt = createdAt
+                        } catch (_: JSONException) {
+                            continue // never stage a malformed line
+                        }
+                        out.write(line)
+                        out.write("\n")
+                        count++
+                        bytes += line.length + 1
+                        if (bytes > MAX_BYTES_PER_RUN) break
                     }
-                    out.write(line)
-                    out.write("\n")
-                    count++
-                    bytes += line.length + 1
-                    if (bytes > MAX_BYTES_PER_RUN) break
                 }
             }
+            completed = true
+        } finally {
+            if (!completed) part.delete() // IOException mid-download: never leave a partial file behind
         }
         if (isStopped) {
             part.delete()
             return Result.retry()
+        }
+        if (yielded) {
+            part.delete()
+            return finish(cfg, "SKIPPED_APP_OPEN", 0, Result.success())
         }
         if (count == 0) {
             part.delete()
@@ -120,7 +145,9 @@ class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(con
             throw IOException("could not finalise staging file")
         }
         // Advance only after the file is safely in place; the next run continues after the newest game.
-        cfg.sinceMs = maxCreatedAt + 1
+        // Monotonic: never move the cursor backwards (JS may have advanced it while this run was downloading).
+        val next = maxCreatedAt + 1
+        if (next > cfg.sinceMs) cfg.sinceMs = next
         return finish(cfg, "STAGED", count, Result.success())
     }
 
@@ -138,5 +165,6 @@ class LichessSyncWorker(context: Context, params: WorkerParameters) : Worker(con
         private const val MAX_BYTES_PER_RUN = 25L * 1024 * 1024
         private const val MAX_PENDING_FILES = 30
         private const val MAX_ATTEMPTS = 3
+        private const val STALE_PART_AGE_MS = 60L * 60 * 1000
     }
 }

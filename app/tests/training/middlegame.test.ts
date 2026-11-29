@@ -44,7 +44,9 @@ describe('exercise selection', () => {
     expect((await mg.listExercises(db, { kind: 'PILLAR', pillar: 'prophylaxis', rating: 1600, maxDifficulty: 1500 })).every((e) => e.difficulty_rating <= 1500)).toBe(true);
     const blind = await mg.listExercises(db, { kind: 'BLIND', rating: 1600 });
     expect(blind.every((e) => e.pillar === 'BLIND_VISUALISATION')).toBe(true);
-    expect((await mg.listExercises(db, { kind: 'SOLITAIRE', rating: 1600 }))).toEqual([]); // no annotated model games shipped
+    const solitaire = await mg.listExercises(db, { kind: 'SOLITAIRE', rating: 1600 });
+    expect(solitaire.length).toBe(18); // engine self-play games shipped (H-8)
+    expect(solitaire.every((e) => e.pillar === 'GM_SOLITAIRE')).toBe(true);
     const weekly = await mg.listExercises(db, { kind: 'ASSESSMENT', rating: 1600 });
     expect(new Set(weekly.map((e) => e.pillar)).size).toBe(weekly.length);
     expect(weekly.length).toBe(7); // 8 pillars minus the Chaos arena

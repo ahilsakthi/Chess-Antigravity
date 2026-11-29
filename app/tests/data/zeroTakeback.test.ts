@@ -45,7 +45,7 @@ describe('zero-takeback triggers', () => {
     await expect(svc.createGame({ mode: 'COACHING', engineProfile: 'LADDER_MASTER', playerColor: 'WHITE', timeControl: { initialSec: 60, incrementSec: 0 } }))
       .rejects.toMatchObject({ code: 'ACTIVE_GAME_EXISTS' });
     await expect(db.run(
-      "INSERT INTO games (id, source, player_color, opponent_name, time_control_initial_sec, time_control_increment_sec, current_fen, white_clock_ms, black_clock_ms) VALUES ('g2','IN_APP_SPARRING','WHITE','x',60,0,'f',1,1)",
+      "INSERT INTO games (id, source, player_color, opponent_name, time_control_initial_sec, time_control_increment_sec, starting_fen, current_fen, white_clock_ms, black_clock_ms) VALUES ('g2','IN_APP_SPARRING','WHITE','x',60,0,'f','f',1,1)",
     )).rejects.toThrow(/UNIQUE/);
   });
 

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createNodeEngine } from '../../src/engine/nodeEngine';
 import type { UciEngine } from '../../src/shared/types';
 import { verifyContent } from '../../../tools/verify_content.ts';
-import { buildContent, SIGN_OFF } from '../../../tools/build_content.ts';
+import { buildContent, SIGN_OFF, StrictBuildError } from '../../../tools/build_content.ts';
 import { verifyEndgames } from '../../../tools/verify_endgames.ts';
 import { offlineHttpClient } from '../../../tools/lib/http.ts';
 import { HANGING_QUEEN_FEN, MATE_IN_ONE_FEN, MATE_IN_ONE_TB, endgame, exercise, makeContentDir, mockTablebase } from './helpers';
@@ -36,9 +36,8 @@ describe('build_content', () => {
     expect((pend.body.positions as Array<Record<string, unknown>>)[0]!.result_verification).toBe('ENGINE_VERIFIED_TABLEBASE_PENDING');
     expect(JSON.parse(readFileSync(out, 'utf8')).counts.content_items).toBe(2);
 
-    // strict mode also drops tablebase-pending items
-    const strict = buildContent({ contentDir: dir, reportPath, out, strict: true, write: false });
-    expect(strict.content_items.map((c) => c.id)).toEqual(['good']);
+    // strict mode (release gate) refuses to build while anything is excluded / pending / missing
+    expect(() => buildContent({ contentDir: dir, reportPath, out, strict: true, write: false })).toThrow(StrictBuildError);
 
     // editing an item after verification makes its report entry stale
     const edited = [{ ...items[0], explanation: 'Edited after verification.' }, items[1], items[2]];

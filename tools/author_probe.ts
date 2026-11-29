@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { INITIAL_FEN, lineCp, material, pieceCount, playLine, positionFromFen, sideToMove, uciLineToSan } from './lib/chess.ts';
-import { cachedAnalyser, EngineCache, loadNodeEngine } from './lib/engine.ts';
+import { cachedAnalyser, EngineCache, engineFingerprint, loadNodeEngine } from './lib/engine.ts';
 import { parseArgs } from './verify_content.ts';
 
 async function main() {
@@ -17,7 +17,7 @@ async function main() {
   const depth = Number(args.depth ?? 16);
   const multiPv = Number(args.multipv ?? 3);
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-  const cache = new EngineCache(join(root, 'tools/.cache/engine-cache.json'));
+  const cache = new EngineCache(join(root, 'tools/.cache/engine-cache.json'), engineFingerprint());
   const eng = await loadNodeEngine();
   const an = cachedAnalyser(eng, cache);
   const jobs: Array<{ fen: string; then: string[] }> = [];

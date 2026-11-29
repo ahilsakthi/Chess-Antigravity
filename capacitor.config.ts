@@ -6,6 +6,8 @@ const config: CapacitorConfig = {
   appId: 'org.grandmasterforge.app',
   appName: 'Grandmaster Forge',
   webDir: 'dist',
+  // H-3: Capacitor's default logging prints plugin call data (incl. the Lichess token on debug builds) to logcat.
+  loggingBehavior: 'none',
   // Bundled assets only; never point the WebView at a remote server (Invariant 1).
   server: {
     androidScheme: 'https',
@@ -15,6 +17,8 @@ const config: CapacitorConfig = {
     // webContentsDebuggingEnabled is left unset: Capacitor enables it only for debuggable (debug) builds.
     allowMixedContent: false,
     captureInput: false,
+    // Android-specific setting overrides the global one; keep both 'none'.
+    loggingBehavior: 'none',
   },
   plugins: {
     // Native HTTP for every Lichess call (Invariant 4: no WebView fetch for Lichess, no CORS).

@@ -7,7 +7,8 @@ apply plugin: 'org.jetbrains.kotlin.android'
 def envOrNull = { String k -> def v = System.getenv(k); (v == null || v.isEmpty()) ? null : v }
 def releaseKeystorePath = envOrNull('GMF_KEYSTORE_PATH')
 
-// Monotonic versionCode for sideload updates: release.yml passes GITHUB_RUN_NUMBER-based values.
+// Monotonic versionCode for sideload updates: release.yml derives it from the tag (vMAJOR.MINOR.PATCH ->
+// MAJOR*1000000 + MINOR*1000 + PATCH), never from the workflow run number. Local/CI debug builds use 1.
 def gmfVersionCode = (envOrNull('GMF_VERSION_CODE') ?: '1') as int
 def gmfVersionName = envOrNull('GMF_VERSION_NAME') ?: '0.1.0-dev'
 

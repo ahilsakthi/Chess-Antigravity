@@ -6,6 +6,7 @@ import positionalFile from '../../../content/templates/positional.json';
 import judgmentFile from '../../../content/templates/judgment.json';
 import genericFile from '../../../content/templates/generic.json';
 import rootCauseFile from '../../../content/templates/rootcause.json';
+import { parseUci } from 'chessops';
 import type { CoachingFactSheet, MistakeTier, Phase, RenderedAutopsy } from '../shared/types';
 import type { Db, IdSource } from '../shared/platform';
 import { cryptoIds } from '../shared/platform';
@@ -73,17 +74,57 @@ export function placeholdersIn(text: string): string[] {
 
 // ------------------------------------------------------------------ SAN guardrail
 /**
- * SAN-shaped tokens: castling (O-O, O-O-O and the 0-0 spelling), piece moves (Nf3, Raxd1, Qh4+),
- * pawn captures (exd5, exd8=Q) and bare pawn moves/squares (e4, e8=Q). Tokens are delimited by
- * non-alphanumerics so ordinary English words never match.
+ * M-1: a token is "move-like" if chessops can parse it as UCI (e2e4, g1f3, e7e8q, N@f3) or it has SAN shape
+ * (castling in any spelling, piece moves, pawn captures, bare squares/pawn pushes, promotions with or without '='),
+ * AFTER normalising case, figurines (♘ -> N), the multiplication sign (N×f7 -> Nxf7), Unicode dashes, fullwidth forms
+ * and zero-width characters. SAN has no position-free parser in chessops, so the SAN shape below mirrors the
+ * grammar chessops' parseSan accepts (it is applied case-insensitively, so nf3, qxh7, o-o-o and e8=n are caught).
+ * Tokens are delimited by anything outside [A-Za-z0-9=+#@-], so ordinary English words (no rank digit) never match.
  */
-const SAN_RE = /(?<![A-Za-z0-9])(?:[O0]-[O0](?:-[O0])?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=?[QRBN])?|[a-h][1-8](?:=?[QRBN])?)[+#]?(?![A-Za-z0-9])/g;
+const FIGURINES: Record<string, string> = {
+  '♔': 'K', '♕': 'Q', '♖': 'R', '♗': 'B', '♘': 'N', '♚': 'K', '♛': 'Q', '♜': 'R', '♝': 'B', '♞': 'N', '♙': '', '♟': '',
+};
+const SAN_SHAPES: RegExp[] = [
+  /^[Oo0]-[Oo0](?:-[Oo0])?$/,                                    // castling (O-O, o-o-o, 0-0-0)
+  /^[KQRBN](?:[a-h][1-8]?|[1-8])?x?[a-h][1-8]$/i,                // piece move (Nf3, Raxd1, Qh4, R1e2)
+  /^[KQRBN]?[a-h][1-8]x[a-h][1-8](?:=?[QRBN])?$/i,               // long-algebraic capture (e2xe4, Ng1xf3)
+  /^[a-h]x[a-h][1-8](?:=?[QRBN])?$/i,                            // pawn capture (exd5, exd8=Q)
+  /^[a-h][1-8](?:=?[QRBN])?$/i,                                  // pawn push / bare square / promotion (e4, e8=Q, e8n)
+];
 
-export function extractSanTokens(text: string): string[] { return [...text.matchAll(SAN_RE)].map((m) => m[0]); }
+function normalizeForGuard(text: string): string {
+  return text.normalize('NFKC')
+    .replace(/[­​-‏⁠﻿]/g, '')
+    .replace(/[♔♕♖♗♘♙♚♛♜♝♞♟]/g, (c) => ` ${FIGURINES[c] ?? ''}`)
+    .replace(/[×✕✖⨯]/g, 'x')
+    .replace(/[‐-―−]/g, '-');
+}
+
+function isMoveLike(core: string): boolean {
+  if (/^[a-h][1-8][a-h][1-8][qrbnk]?$/i.test(core) || /^[qrbnk]@[a-h][1-8]$/i.test(core)) return true;
+  if (parseUci(core.toLowerCase())) return true;
+  return SAN_SHAPES.some((re) => re.test(core));
+}
+
+/** Every move-like token of `text` (SAN, UCI, figurine, any case), normalised for spelling, suffixes kept. */
+export function extractSanTokens(text: string): string[] {
+  const out: string[] = [];
+  for (const raw of normalizeForGuard(text).match(/[A-Za-z0-9][A-Za-z0-9=+#@-]*/g) ?? []) {
+    const tok = raw.replace(/[-=@]+$/, '');
+    const core = tok.replace(/[+#]+$/, '');
+    if (SAN_SHAPES[0]!.test(core)) { out.push(tok); continue; }
+    // Hyphenated runs (e2-e4, Ng1-f3) are examined piece by piece.
+    for (const part of core.includes('-') ? core.split('-').filter(Boolean) : [core]) {
+      if (isMoveLike(part)) out.push(core.includes('-') ? part : tok);
+    }
+  }
+  return out;
+}
 const sanCore = (s: string) => s.replace(/[+#!?]+$/, '');
 
 /**
- * Verifies every SAN token in `text` is in the whitelist (compared without check/mate suffixes).
+ * Verifies every move-like token in `text` is in the whitelist (compared without check/mate suffixes, spelling
+ * normalised only for figurines and ×, never for case: `nf3` is not `Nf3`). UCI is never whitelisted.
  * Bare square tokens (e.g. "f7") are additionally accepted if listed in `squares` (fact-sheet squares such as
  * the threat target) — a square name and a pawn move are lexically identical in SAN.
  */

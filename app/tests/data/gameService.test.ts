@@ -1,6 +1,6 @@
 // GameService behaviour: §5.1, FR-RULE-03/04/05, D-17, NFR-INTEGRITY, NFR-VALID.
 import { freshDb } from '../shared/testDb';
-import { GameService, type CommitMoveResult, type CreateGameInput } from '../../src/services/gameService';
+import { GameService, HEARTBEAT_INTERVAL_MS, type CommitMoveResult, type CreateGameInput } from '../../src/services/gameService';
 import { FakeCoach, FakeEngine, FakeTime, deepKeys, fakeDrawRules, seqIds } from './helpers';
 import type { Db } from '../../src/shared/platform';
 import type { CoachPort } from '../../src/shared/ports';
@@ -62,7 +62,9 @@ describe('GameService: creation and restore', () => {
     const after = (await svc2.getActiveGame())!;
     expect(after.fen).toBe(before.fen);
     expect(after.moves.map((m) => m.uci)).toEqual(before.moves.map((m) => m.uci));
-    expect(after.clock.whiteMs).toBe(before.clock.whiteMs);
+    // L-1: the unpersisted tail of the last checkpoint interval is charged to the side to move (no refund on kill);
+    // the opponent's clock is exact.
+    expect(after.clock.whiteMs).toBe(before.clock.whiteMs - HEARTBEAT_INTERVAL_MS);
     expect(after.clock.blackMs).toBe(before.clock.blackMs);
     expect(after.paused).toBe(true);
     const rows = await db.all<{ reason: string; paused_at: string; resumed_at: string | null }>('SELECT * FROM game_interruptions');
@@ -76,7 +78,38 @@ describe('GameService: creation and restore', () => {
     time.advance(1500);
     const r = await svc2.commitMove({ gameId: game.gameId, uci: 'd2d3', clientMoveId: 'k9' });
     expect(r.move?.timeSpentMs).toBe(1500);
-    expect(r.move?.clockRemainingMs).toBe(before.clock.whiteMs - 1500 + 2000);
+    expect(r.move?.clockRemainingMs).toBe(after.clock.whiteMs - 1500 + 2000);
+  });
+});
+
+describe('GameService: L-1 kill refund', () => {
+  it('recovery charges at most one heartbeat interval, never more than the time that really passed', async () => {
+    const { svc, time, relaunch } = await make();
+    await svc.createGame(base());
+    time.advance(2000);
+    await svc.heartbeat();
+    const before = (await svc.getActiveGame())!;
+    time.advance(1200); // killed 1.2 s after the checkpoint (relaunch happens instantly)
+    const after = (await relaunch().getActiveGame())!;
+    expect(after.clock.whiteMs).toBe(before.clock.whiteMs - 1200);
+    expect(after.clock.blackMs).toBe(before.clock.blackMs);
+    time.advance(HEARTBEAT_INTERVAL_MS * 10);
+    const after2 = (await relaunch().getActiveGame())!; // a second kill while paused charges nothing more
+    expect(after2.clock.whiteMs).toBe(after.clock.whiteMs);
+  });
+
+  it('a clock that is already paused is not charged on recovery, and the charge never goes below zero', async () => {
+    const { svc, time, db, relaunch } = await make();
+    await svc.createGame(base());
+    await svc.onAppPause('BACKGROUNDED');
+    const paused = (await svc.getActiveGame())!;
+    time.advance(60_000);
+    expect((await relaunch().getActiveGame())!.clock.whiteMs).toBe(paused.clock.whiteMs);
+
+    await svc.onAppResume();
+    await db.run('UPDATE games SET white_clock_ms = 1000 WHERE white_clock_ms > 1000'); // decreasing a clock is allowed
+    time.advance(HEARTBEAT_INTERVAL_MS);
+    expect((await relaunch().getActiveGame())!.clock.whiteMs).toBe(0);
   });
 });
 

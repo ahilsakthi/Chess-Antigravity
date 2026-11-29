@@ -53,6 +53,9 @@ export interface TablebaseProber {
   readonly offline: boolean;
 }
 
+const stripUrls = (m: string) => m.replace(/\s*\(?https?:\/\/[^\s)]*\)?/g, '').trim() || 'network error';
+const noNetwork = (err: string, fenN: string) => `network unavailable (${stripUrls(err)}); no tablebase result for ${fenN}`;
+
 export function createTablebaseProber(http: HttpClient, opts: ProberOptions = {}): TablebaseProber {
   const delayMs = opts.delayMs ?? 0;
   const retry429 = opts.retryAfter429Ms ?? 60000;
@@ -75,7 +78,7 @@ export function createTablebaseProber(http: HttpClient, opts: ProberOptions = {}
       }
     } catch (e) {
       offline = (e as Error).message || 'network error';
-      return { status: 'SKIPPED_OFFLINE', reason: offline };
+      return { status: 'SKIPPED_OFFLINE', reason: noNetwork(offline, fenN) };
     }
     if (res.status !== 200) return { status: 'SKIPPED_OFFLINE', reason: `HTTP ${res.status} from tablebase` };
     let j: { category?: string; dtz?: number | null; moves?: Array<{ uci: string; san: string; category: string; dtz?: number | null }> };
@@ -95,7 +98,10 @@ export function createTablebaseProber(http: HttpClient, opts: ProberOptions = {}
     get offline() { return offline !== null; },
     async probe(fen: string) {
       const fenN = normalizeFen(fen);
-      if (offline !== null) return { status: 'SKIPPED_OFFLINE', reason: `network unavailable earlier: ${offline}` };
+      // L-8: the first failure's message embeds ITS request URL; every later position used to inherit it. Reasons now
+      // never contain URLs and always name the position they belong to, so notes are also independent of which
+      // parallel verifier job happened to probe first (deterministic reports, C-2).
+      if (offline !== null) return { status: 'SKIPPED_OFFLINE', reason: noNetwork(offline, fenN) };
       const hit = cache.get(fenN);
       if (hit) return hit;
       const r = await fetchOnce(fenN);

@@ -1,13 +1,14 @@
 # Signed release APK + puzzle pack attached to a GitHub Release (BRD 2.2 Distribution / Release signing, D-14, M8).
-# Trigger: push a tag like v1.0.0. Requires the four ANDROID_* secrets listed in docs/VERSIONS.md.
+# Trigger: push a tag like v1.0.0 (exactly vMAJOR.MINOR.PATCH). Requires the four ANDROID_* secrets listed in docs/VERSIONS.md.
+# Least privilege (build guide H-7): the `build` job is read-only and never persists the git token; only the
+# small `publish` job holds contents:write and it runs no repository code (no checkout, no npm, no gradle).
 name: release
 
 on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -20,12 +21,44 @@ env:
   ANDROID_NDK_VERSION: '27.3.13750724'
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    permissions:
+      contents: read
     steps:
-      - name: Checkout
+      - name: Checkout (read-only, token not persisted)
         uses: actions/checkout@v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Derive versionCode from the tag
+        # versionCode = MAJOR*1000000 + MINOR*1000 + PATCH, so it depends only on the tag (never on run_number,
+        # which resets if a workflow is renamed). v1.0.0 -> 1000000, v1.2.3 -> 1002003. Each of MINOR/PATCH must be < 1000.
+        run: |
+          set -euo pipefail
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is not of the form vMAJOR.MINOR.PATCH (e.g. v1.0.0); pre-release suffixes are not supported because versionCode must be unique and increasing."
+            exit 1
+          fi
+          major="${BASH_REMATCH[1]}"; minor="${BASH_REMATCH[2]}"; patch="${BASH_REMATCH[3]}"
+          if [ "$minor" -ge 1000 ] || [ "$patch" -ge 1000 ]; then echo "::error::MINOR and PATCH must be below 1000"; exit 1; fi
+          code=$(( 10#$major * 1000000 + 10#$minor * 1000 + 10#$patch ))
+          echo "GMF_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "versionCode=$code versionName=$GITHUB_REF_NAME"
+
+      - name: Check Stockfish pins are filled in (fail early with instructions)
+        run: |
+          set -euo pipefail
+          missing=""
+          for k in SF_COMMIT SF_ARM64_ASSET_SHA256 SF_ARM64_SO_SHA256; do
+            v="$(grep -E "^\| \`$k\` \|" docs/VERSIONS.md | head -n1 | awk -F'|' '{print $3}' | sed -e 's/^ *//' -e 's/ *$//' -e 's/`//g')"
+            if [ -z "$v" ] || [ "$v" = "TO FILL IN CI ON FIRST RUN" ]; then missing="$missing $k"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::docs/VERSIONS.md still has placeholders for:$missing. Run the 'build' workflow on main, copy the full 'computed value' lines from the 'Fetch + verify Stockfish binaries' step (or its job summary) into the matching rows of docs/VERSIONS.md, commit, then re-tag."
+            exit 1
+          fi
 
       - name: Check signing secrets are configured
         env:
@@ -62,21 +95,40 @@ jobs:
           npm run typecheck
           npm test
 
-      - name: Verify curated content (BRD 3.10)
-        run: npm run verify:content
+      - name: Verify curated content (depth 24, tablebase required)
+        env: { GF_ENGINE_TIMEOUT_MS: '900000' }
+        run: node --experimental-strip-types tools/verify_content.ts --depth 24 --jobs 2 --require-tablebase
 
-      - name: Build puzzle pack from database.lichess.org (CC0)
+      - name: Probe tablebase for the endgame curriculum
+        run: node --experimental-strip-types tools/verify_endgames.ts --require-tablebase
+
+      - name: Build content bundle (strict release gate)
+        run: node --experimental-strip-types tools/build_content.ts --strict --min-depth 24
+
+      - name: Cache Lichess puzzle dump
+        uses: actions/cache@v4.2.3
+        with:
+          path: ${{ runner.temp }}/puzzles
+          key: lichess-puzzle-dump-${{ hashFiles('tools/puzzle_pack.pin.json') }}
+
+      - name: Build bundled puzzle pack (pinned dump, goes into the APK)
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/puzzles" content/packs
-          curl -fL --retry 3 -o "$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv.zst" https://database.lichess.org/lichess_db_puzzle.csv.zst
-          zstd -d -q "$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv.zst" -o "$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv"
-          node --experimental-strip-types tools/build_puzzle_pack.ts \
-            --input "$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv" \
-            --out content/packs/puzzles_1000_2400.sqlite --min-rating 1000 --max-rating 2400
+          DUMP="$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv.zst"
+          [ -s "$DUMP" ] || curl -fL --retry 3 -o "$DUMP" "$(jq -r .source_url tools/puzzle_pack.pin.json)"
+          sha256sum "$DUMP"
+          node --experimental-strip-types tools/build_puzzle_pack.ts --input "$DUMP" \
+            --pin tools/puzzle_pack.pin.json --strict-pin \
+            --min-rating 1000 --max-rating 2400 --max-count 60000 --bucket 100 \
+            --min-plays 300 --min-popularity 80 --max-rd 100 --require-count 50000 \
+            --bundle-dir app/public/packs --no-sqlite
 
-      - name: Verify endgame curriculum against the Lichess tablebase
-        run: node --experimental-strip-types tools/verify_endgames.ts --require-tablebase
+      - name: Build larger optional pack for GitHub Releases (not bundled)
+        run: |
+          node --experimental-strip-types tools/build_puzzle_pack.ts --input "$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv.zst" \
+            --min-rating 1000 --max-rating 2400 --max-count 400000 --no-bundle \
+            --out content/packs/puzzles_1000_2400_400k.sqlite
 
       - name: Web build (Vite)
         run: npx vite build
@@ -117,7 +169,6 @@ jobs:
           GMF_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           GMF_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           GMF_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          GMF_VERSION_CODE: ${{ github.run_number }}
           GMF_VERSION_NAME: ${{ github.ref_name }}
         run: ./gradlew --no-daemon --stacktrace assembleRelease
 
@@ -126,12 +177,24 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Verify signature and collect assets
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner"
           mkdir -p release-assets
           for apk in android/app/build/outputs/apk/release/*-release.apk; do
-            "$APKSIGNER" verify --verbose --print-certs "$apk"
+            out="$("$APKSIGNER" verify --verbose --print-certs "$apk")"
+            echo "$out"
+            fp="$(echo "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1 | tr 'A-F' 'a-f')"
+            [ -n "$fp" ] || { echo "::error::could not read signing certificate fingerprint from $apk"; exit 1; }
+            echo "Signing certificate SHA-256: $fp" >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
+              exp="$(echo "$EXPECTED_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
+              [ "$fp" = "$exp" ] || { echo "::error::signing certificate $fp does not match repository variable ANDROID_CERT_SHA256 ($exp). Wrong or replaced keystore?"; exit 1; }
+            else
+              echo "::warning::Repository variable ANDROID_CERT_SHA256 is not set, so the signing key was not checked. Save $fp as that variable (Settings > Secrets and variables > Actions > Variables) after the first release."
+            fi
             abi="$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')"
             cp "$apk" "release-assets/grandmaster-forge-${GITHUB_REF_NAME}-${abi}.apk"
           done
@@ -141,10 +204,33 @@ jobs:
           ls release-assets/*.apk > /dev/null
           (cd release-assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
+      - name: Upload release assets for the publish job
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: release-assets
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: release-assets
+          path: release-assets
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
           cat > notes.md <<NOTES
           Install the **arm64-v8a** APK on your phone (see docs/SIDELOAD.md), then run docs/SMOKE_TEST.md.
           Source code (GPLv3, includes Stockfish): https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}
@@ -153,5 +239,5 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" release-assets/* --title "Grandmaster Forge $GITHUB_REF_NAME" --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --title "Grandmaster Forge $GITHUB_REF_NAME" --notes-file notes.md
           fi

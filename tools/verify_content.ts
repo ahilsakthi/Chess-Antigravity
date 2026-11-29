@@ -12,11 +12,15 @@
 //      Without network: SKIPPED_OFFLINE (item = PASS_PENDING_TABLEBASE); with --require-tablebase that is a failure.
 //   5. Template coverage — delegates to COACH's checkTemplateCoverage() when content/templates is populated.
 //   6. Licence — source + licence recorded; only CC0 / public domain / own work; historical attributions flagged.
+// Determinism (C-2): one thread, fixed Hash, `ucinewgame` before every search, so a search is a pure function of
+// (fen, depth, MultiPV). Items whose ΔW lands within ±0.5 percentage points of a threshold (3% near-equal, 7% wrong)
+// are re-searched at a higher depth (--escalate-depth, default depth+6) and the deeper verdict decides.
+// Passing items are cached by content hash + engine build + settings (tools/.cache/verify-cache.json).
 // Exit code 1 on any failure. Writes a JSON report (default content/verify_report.json).
 //
 // Usage: node --experimental-strip-types tools/verify_content.ts [--depth 24] [--jobs 2] [--offline]
 //        [--require-tablebase] [--require-templates] [--require-source-check] [--report path] [--content dir]
-//        [--only id1,id2] [--no-cache]
+//        [--only id1,id2] [--no-cache] [--cache path] [--escalate-depth N] [--tolerance 0.5]
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -31,7 +35,8 @@ import {
   ALLOWED_LICENSES, PILLARS, PROSE_SAN_RE, distanceToEdge, inBand, loadContent, loadEvalWording, proseStrings,
   type ContentItemDoc, type EvalWordingTable, type LoadedItem, type VerifiablePosition,
 } from './lib/content.ts';
-import { cachedAnalyser, EngineCache, loadNodeEngine, type Analyser } from './lib/engine.ts';
+import { cachedAnalyser, EngineCache, engineFingerprint, loadNodeEngine, type Analyser } from './lib/engine.ts';
+import { FileItemCache, verifyCacheKey, sha256Hex, type ItemResultCache } from './lib/verifyCache.ts';
 import { createFetchHttpClient, offlineHttpClient } from './lib/http.ts';
 import {
   createTablebaseProber, expectedToWdl, resultPreservingMoves, tablebaseEligible, type TablebaseProber,
@@ -52,6 +57,8 @@ export interface PositionReport {
     pv1?: { san: string; cp: number };
     pv2?: { san: string; cp: number };
     eval_cp_white?: number;
+    /** Checks whose ΔW was inside the tolerance band and were decided at the escalation depth. */
+    escalated?: string[];
   };
   tablebase?: { status: string; category?: string; wdl?: number | null; dtz?: number | null; best_moves?: string[] };
 }
@@ -73,6 +80,10 @@ export interface VerifyReport {
   depth_min_reached: number | null;
   engine: string;
   tablebase_mode: 'online' | 'offline';
+  /** Determinism / performance settings (C-2). */
+  determinism?: { engine_id: string; ucinewgame_per_search: boolean; escalate_depth: number; tolerance_band_pct: number };
+  cache?: { item_hits: number; item_misses: number };
+  escalations?: number;
   flags: { require_tablebase: boolean; require_templates: boolean; require_source_check: boolean };
   summary: { items: number; passed: number; pending_tablebase: number; failed: number; load_errors: number };
   global_checks: { load: CheckResult; template_coverage: CheckResult };
@@ -92,6 +103,14 @@ export interface VerifyOptions {
   requireTablebase?: boolean;
   requireTemplates?: boolean;
   requireSourceCheck?: boolean;
+  /** Depth used to re-verify checks that land inside the tolerance band (default: depth + 6). */
+  escalateDepth?: number;
+  /** Half-width (percentage points of win probability) of the band around a threshold that triggers escalation. */
+  toleranceBand?: number;
+  /** Identity of the engine build (cache key). */
+  engineId?: string;
+  /** Item-level result cache (PASS reports only). */
+  itemCache?: ItemResultCache;
   tablebaseDelayMs?: number;
   tablebaseRetry429Ms?: number;
   /** Override the template coverage hook (tests). */
@@ -193,11 +212,11 @@ export function checkSchema(doc: ContentItemDoc): string[] {
 }
 
 // ------------------------------------------------------------------ engine helpers
-interface MoveScore { ok: boolean; dW: number; cpMove: number; cpBest: number; rank: number | null }
+interface MoveScore { ok: boolean; dW: number; cpMove: number; cpBest: number; rank: number | null; escalated?: boolean; baseDW?: number; depth: number; analysis: AnalysisResult }
 
 async function scoreMove(an: Analyser, depth: number, fen: string, analysis: AnalysisResult, uci: string): Promise<MoveScore> {
   let pv1 = analysis.lines[0];
-  if (!pv1) return { ok: false, dW: 100, cpMove: 0, cpBest: 0, rank: null };
+  if (!pv1) return { ok: false, dW: 100, cpMove: 0, cpBest: 0, rank: null, depth, analysis };
   let rank = analysis.lines.findIndex((l) => l.moves[0] === uci);
   if (rank < 0) {
     // Score the move inside one wider search of the SAME position and depth (consistent comparison);
@@ -220,7 +239,22 @@ async function scoreMove(an: Analyser, depth: number, fen: string, analysis: Ana
     }
   }
   const dW = Math.max(0, winProb(cpBest) - winProb(cpMove));
-  return { ok: dW < NEAR_EQUAL_DW, dW: Math.round(dW * 100) / 100, cpMove, cpBest, rank: rank >= 0 ? rank + 1 : null };
+  return { ok: dW < NEAR_EQUAL_DW, dW: Math.round(dW * 100) / 100, cpMove, cpBest, rank: rank >= 0 ? rank + 1 : null, depth, analysis };
+}
+
+/**
+ * scoreMove plus the tolerance band (C-2): when ΔW is within ±band of `threshold` the verdict is too close to call
+ * at the base depth, so the position is re-searched at ctx.escalateDepth and the deeper result decides.
+ */
+async function scoreMoveBanded(an: Analyser, ctx: Ctx, fen: string, analysis: AnalysisResult, uci: string, threshold: number, label: string, note?: string[]): Promise<MoveScore> {
+  const s = await scoreMove(an, ctx.depth, fen, analysis, uci);
+  if (ctx.escalateDepth <= ctx.depth || Math.abs(s.dW - threshold) > ctx.toleranceBand) return s;
+  const deep = await an.analyse(fen, { depth: ctx.escalateDepth, multiPv: 2 });
+  ctx.depthSeen.push(deep.depth);
+  const d = await scoreMove(an, ctx.escalateDepth, fen, deep, uci);
+  ctx.escalations++;
+  note?.push(`${label}: ΔW ${s.dW}% at depth ${ctx.depth} is within ±${ctx.toleranceBand} of ${threshold}% → re-verified at depth ${ctx.escalateDepth}: ΔW ${d.dW}%`);
+  return { ...d, escalated: true, baseDW: s.dW };
 }
 
 /** Engine eval of a position from White's perspective (terminal positions handled without the engine). */
@@ -243,6 +277,9 @@ interface Ctx {
   requireTablebase: boolean;
   requireSourceCheck: boolean;
   depthSeen: number[];
+  escalateDepth: number;
+  toleranceBand: number;
+  escalations: number;
 }
 
 async function verifyItem(item: LoadedItem, an: Analyser, ctx: Ctx): Promise<ItemReport> {
@@ -358,28 +395,37 @@ async function verifyItem(item: LoadedItem, an: Analyser, ctx: Ctx): Promise<Ite
           pv2: pv2 ? { san: sanOf(pv2.moves[0]!), cp: lineCp(pv2) } : undefined,
         };
         if (pv1) pr.engine.eval_cp_white = heroSide === 'WHITE' ? lineCp(pv1) : -lineCp(pv1);
+        const esc: string[] = [];
+        pr.engine.escalated = esc;
         if (bestUci) {
-          const s = await scoreMove(an, ctx.depth, fen, analysis, bestUci);
+          const s = await scoreMoveBanded(an, ctx, fen, analysis, bestUci, NEAR_EQUAL_DW, 'best_move', esc);
           if (!s.ok) E(`best_move ${p.best_move} is not engine-approved: engine prefers ${pr.engine.pv1?.san} (${s.cpBest} cp) vs ${s.cpMove} cp, ΔW ${s.dW}% ≥ ${NEAR_EQUAL_DW}%`);
           else pass(checks.engine, `${p.id}: best_move ${p.best_move} ok (rank ${s.rank ?? '>2'}, ΔW ${s.dW}%)`);
         }
         for (const a of accepted) if (a.uci) {
-          const s = await scoreMove(an, ctx.depth, fen, analysis, a.uci);
+          const s = await scoreMoveBanded(an, ctx, fen, analysis, a.uci, NEAR_EQUAL_DW, `accepted ${a.m}`, esc);
           if (!s.ok) E(`accepted move ${a.m} loses ΔW ${s.dW}% vs engine best ${pr.engine.pv1?.san}`);
         }
         for (const w of wrong) if (w.uci) {
-          const s = await scoreMove(an, ctx.depth, fen, analysis, w.uci);
+          const s = await scoreMoveBanded(an, ctx, fen, analysis, w.uci, WRONG_MOVE_DW, `wrong ${w.m}`, esc);
           if (s.dW < WRONG_MOVE_DW) E(`"wrong" move ${w.m} only loses ΔW ${s.dW}% (< ${WRONG_MOVE_DW}%); the claim that it is a mistake is not supported`);
         }
         if (p.only_move) {
-          if (!pv2) E('only_move: position has a single legal move (not a real exercise)');
+          // One consistent search decides rank, PV1, PV2 and the gap (the old code mixed a MultiPV-2 search with a
+          // MultiPV-6 re-search, which could print "rank 1" next to "not engine PV1" — om-guard-g2).
+          let om = analysis;
+          if (bestUci && !om.lines.some((l) => l.moves[0] === bestUci)) om = await an.analyse(fen, { depth: ctx.depth, multiPv: 4 });
+          const o1 = om.lines[0], o2 = om.lines[1];
+          if (!o2) E('only_move: position has a single legal move (not a real exercise)');
           else {
-            const gap = lineCp(pv1!) - lineCp(pv2);
-            if (bestUci !== pv1!.moves[0]) E(`only_move: best_move ${p.best_move} is not engine PV1 (${pr.engine.pv1?.san})`);
-            if (gap < ONLY_MOVE_GAP_CP) E(`only_move: gap PV1−PV2 = ${gap} cp < ${ONLY_MOVE_GAP_CP} cp (2nd best ${pr.engine.pv2?.san})`);
+            const gap = lineCp(o1!) - lineCp(o2);
+            const omSan = (l: typeof o1) => (l ? playLine(fen, [l.moves[0]!]).steps[0]?.san ?? l.moves[0] : '?');
+            if (bestUci !== o1!.moves[0]) E(`only_move: best_move ${p.best_move} is not engine PV1 (PV1 ${omSan(o1)} ${lineCp(o1!)} cp, PV2 ${omSan(o2)} ${lineCp(o2)} cp; MultiPV ${om.lines.length} search at depth ${om.depth})`);
+            if (gap < ONLY_MOVE_GAP_CP) E(`only_move: gap PV1−PV2 = ${gap} cp < ${ONLY_MOVE_GAP_CP} cp (2nd best ${omSan(o2)})`);
             else pass(checks.engine, `${p.id}: only-move gap ${gap} cp`);
           }
         }
+        esc.forEach((m) => warnings.push(`${p.id}: ${m}`));
       }
       // recommended line
       if (lineRes) {
@@ -389,7 +435,7 @@ async function verifyItem(item: LoadedItem, an: Analyser, ctx: Ctx): Promise<Ite
           if (mode === 'first' || (mode === 'hero' && st.mover !== heroSide)) continue;
           const a = await an.analyse(st.fenBefore, { depth: ctx.depth, multiPv: 2 });
           ctx.depthSeen.push(a.depth);
-          const s = await scoreMove(an, ctx.depth, st.fenBefore, a, st.uci);
+          const s = await scoreMoveBanded(an, ctx, st.fenBefore, a, st.uci, NEAR_EQUAL_DW, `line move ${i + 1} (${st.san})`, warnings);
           if (!s.ok) {
             const best = a.lines[0] ? playLine(st.fenBefore, [a.lines[0].moves[0]!]).steps[0]?.san : '?';
             E(`line move ${i + 1} (${st.san}) not engine-approved: engine prefers ${best}, ΔW ${s.dW}%`);
@@ -514,18 +560,39 @@ export async function verifyContent(opts: VerifyOptions): Promise<VerifyReport> 
   const ctx: Ctx = {
     depth: opts.depth, table, tb, tbLock: { chain: Promise.resolve() },
     requireTablebase: !!opts.requireTablebase, requireSourceCheck: !!opts.requireSourceCheck, depthSeen: [],
+    escalateDepth: opts.escalateDepth ?? opts.depth + 6, toleranceBand: opts.toleranceBand ?? 0.5, escalations: 0,
   };
   if (!opts.analysers.length) throw new Error('verifyContent: at least one analyser required');
+  // Determinism: clear the engine state before every search when the analyser supports it.
+  const analysers: Analyser[] = opts.analysers.map((an) => (typeof an.newGame === 'function'
+    ? { newGame: () => an.newGame!(), analyse: async (fen, limits) => { await an.newGame!(); return an.analyse(fen, limits); } }
+    : an));
+  const wordingHash = sha256Hex(JSON.stringify(table));
+  const cacheStats = { item_hits: 0, item_misses: 0 };
+  const keyOf = (it: LoadedItem) => verifyCacheKey({
+    itemHash: it.hash, engineId: opts.engineId ?? opts.engineLabel ?? 'injected analyser', depth: opts.depth, escalateDepth: ctx.escalateDepth,
+    toleranceBand: ctx.toleranceBand, wordingHash, requireSourceCheck: ctx.requireSourceCheck,
+  });
 
   const reports: ItemReport[] = new Array(items.length);
   let next = 0;
-  await Promise.all(opts.analysers.map(async (an) => {
+  await Promise.all(analysers.map(async (an) => {
     while (next < items.length) {
       const idx = next++;
       const it = items[idx]!;
       const t0 = Date.now();
-      try { reports[idx] = await verifyItem(it, an, ctx); }
-      catch (e) {
+      try {
+        const key = opts.itemCache ? keyOf(it) : null;
+        const hit = key ? (opts.itemCache!.get(key) as ItemReport | undefined) : undefined;
+        if (hit && hit.hash === it.hash && hit.status === 'PASS') {
+          cacheStats.item_hits++;
+          reports[idx] = JSON.parse(JSON.stringify(hit)) as ItemReport;
+        } else {
+          if (key) cacheStats.item_misses++;
+          reports[idx] = await verifyItem(it, an, ctx);
+          if (key && reports[idx]!.status === 'PASS') opts.itemCache!.set(key, JSON.parse(JSON.stringify(reports[idx])));
+        }
+      } catch (e) {
         const c = newCheck(); fail(c, `verifier crashed: ${(e as Error).stack ?? e}`);
         reports[idx] = { id: it.doc.id, file: it.file, kind: String(it.doc.kind), hash: it.hash, status: 'FAIL',
           checks: { schema: c, legality: newCheck(), engine: newCheck(), eval_wording: newCheck(), tablebase: newCheck(), licence: newCheck(), source_check: newCheck() },
@@ -560,6 +627,9 @@ export async function verifyContent(opts: VerifyOptions): Promise<VerifyReport> 
     depth_requested: opts.depth, depth_min_reached: ctx.depthSeen.length ? Math.min(...ctx.depthSeen) : null,
     engine: opts.engineLabel ?? 'injected analyser',
     tablebase_mode: opts.tablebaseMode ?? 'online',
+    determinism: { engine_id: opts.engineId ?? opts.engineLabel ?? 'injected analyser', ucinewgame_per_search: true, escalate_depth: ctx.escalateDepth, tolerance_band_pct: ctx.toleranceBand },
+    cache: opts.itemCache ? cacheStats : undefined,
+    escalations: ctx.escalations,
     flags: { require_tablebase: !!opts.requireTablebase, require_templates: !!opts.requireTemplates, require_source_check: !!opts.requireSourceCheck },
     summary: { items: reports.length, passed, pending_tablebase: pending, failed, load_errors: errors.length },
     global_checks: { load: loadCheck, template_coverage },
@@ -587,7 +657,10 @@ async function main() {
   const jobs = Math.max(1, Number(args.jobs ?? Math.min(2, cpus().length)));
   const reportPath = resolve(String(args.report ?? join(contentDir, 'verify_report.json')));
   const offline = args.offline === true;
-  const cache = args['no-cache'] ? null : new EngineCache(resolve(String(args.cache ?? join(REPO_ROOT, 'tools/.cache/engine-cache.json'))));
+  const engineId = engineFingerprint();
+  const cacheDir = resolve(String(args['cache-dir'] ?? join(REPO_ROOT, 'tools/.cache')));
+  const cache = args['no-cache'] ? null : new EngineCache(join(cacheDir, 'engine-cache.json'), engineId);
+  const itemCache = args['no-cache'] ? undefined : new FileItemCache(join(cacheDir, 'verify-cache.json'));
   const engines = await Promise.all(Array.from({ length: jobs }, () => loadNodeEngine()));
   const t0 = Date.now();
   let report: VerifyReport;
@@ -595,6 +668,9 @@ async function main() {
     report = await verifyContent({
       contentDir, depth, analysers: engines.map((e) => cachedAnalyser(e, cache)),
       engineLabel: 'stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)',
+      engineId, itemCache,
+      escalateDepth: args['escalate-depth'] !== undefined ? Number(args['escalate-depth']) : undefined,
+      toleranceBand: args.tolerance !== undefined ? Number(args.tolerance) : undefined,
       http: offline ? offlineHttpClient : createFetchHttpClient(8000),
       tablebaseMode: offline ? 'offline' : 'online',
       requireTablebase: args['require-tablebase'] === true,
@@ -608,6 +684,7 @@ async function main() {
     cache?.save();
     await Promise.all(engines.map((e) => e.quit()));
   }
+  itemCache?.save();
   mkdirSync(dirname(reportPath), { recursive: true });
   writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
   for (const r of report.items.filter((x) => x.status === 'FAIL')) {
@@ -618,6 +695,7 @@ async function main() {
   if (g.load.status === 'FAIL') console.log(`\nLOAD ERRORS:\n  ${g.load.messages.join('\n  ')}`);
   console.log(`\ntemplate coverage: ${g.template_coverage.status} — ${g.template_coverage.messages.join('; ')}`);
   const s = report.summary;
+  if (report.cache) console.log(`item cache: ${report.cache.item_hits} hit(s), ${report.cache.item_misses} miss(es); tolerance-band escalations: ${report.escalations}`);
   console.log(`verify_content: depth ${depth} (min reached ${report.depth_min_reached}), ${s.items} items: ${s.passed} PASS, ${s.pending_tablebase} PASS_PENDING_TABLEBASE, ${s.failed} FAIL; tablebase ${report.tablebase_mode}; ${Math.round((Date.now() - t0) / 1000)} s`);
   console.log(`report: ${reportPath}`);
   process.exit(report.ok ? 0 : 1);

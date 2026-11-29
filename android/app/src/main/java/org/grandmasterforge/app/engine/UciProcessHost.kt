@@ -9,6 +9,7 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -37,9 +38,8 @@ class UciProcessHost(
     @Volatile private var writer: BufferedWriter? = null
     @Volatile private var quitting = false
     private val generation = AtomicInteger(0)
-    private val writeExecutor: ExecutorService = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "$tag-stdin").apply { isDaemon = true }
-    }
+    // Created per process start and shut down when that process has exited, so restarts never leak threads.
+    @Volatile private var writeExecutor: ExecutorService? = null
 
     val isRunning: Boolean
         get() = process?.isAlive == true
@@ -52,11 +52,20 @@ class UciProcessHost(
         if (!binary.canExecute()) throw IOException("engine binary is not executable: ${binary.name}")
         quitting = false
         val gen = generation.incrementAndGet()
-        val p = ProcessBuilder(listOf(binary.absolutePath) + args)
-            .directory(workingDir)
-            .redirectErrorStream(false)
-            .start()
+        val executor = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "$tag-stdin").apply { isDaemon = true }
+        }
+        val p = try {
+            ProcessBuilder(listOf(binary.absolutePath) + args)
+                .directory(workingDir)
+                .redirectErrorStream(false)
+                .start()
+        } catch (e: IOException) {
+            executor.shutdown()
+            throw e
+        }
         process = p
+        writeExecutor = executor
         writer = BufferedWriter(OutputStreamWriter(p.outputStream, Charsets.UTF_8))
         thread(name = "$tag-stdout", isDaemon = true) { pumpStdout(p, gen) }
         thread(name = "$tag-stderr", isDaemon = true) {
@@ -71,19 +80,24 @@ class UciProcessHost(
     /** Queues one or more UCI commands (newline-separated) for stdin. */
     fun send(commands: String) {
         val w = writer ?: throw IllegalStateException("engine not running")
+        val executor = writeExecutor ?: throw IllegalStateException("engine not running")
         val lines = commands.split('\n').map { it.trimEnd('\r') }.filter { it.isNotEmpty() }
-        writeExecutor.execute {
-            try {
-                synchronized(w) {
-                    for (l in lines) {
-                        w.write(l)
-                        w.write("\n")
+        try {
+            executor.execute {
+                try {
+                    synchronized(w) {
+                        for (l in lines) {
+                            w.write(l)
+                            w.write("\n")
+                        }
+                        w.flush()
                     }
-                    w.flush()
+                } catch (e: IOException) {
+                    Log.w(tag, "stdin write failed (engine exited?)", e)
                 }
-            } catch (e: IOException) {
-                Log.w(tag, "stdin write failed (engine exited?)", e)
             }
+        } catch (e: RejectedExecutionException) {
+            throw IllegalStateException("engine not running", e) // process exited and its executor was shut down
         }
     }
 
@@ -136,6 +150,8 @@ class UciProcessHost(
         if (gen == generation.get()) {
             process = null
             writer = null
+            writeExecutor?.shutdown() // lets queued writes drain (they fail quietly), then the thread ends
+            writeExecutor = null
             listener.onExit(code, quitting)
         }
     }

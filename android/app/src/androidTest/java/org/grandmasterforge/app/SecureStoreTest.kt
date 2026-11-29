@@ -40,6 +40,14 @@ class SecureStoreTest {
     }
 
     @Test
+    fun corruptBlobIsDiscarded() {
+        val prefs = ctx.getSharedPreferences("gmf_secure_store", Context.MODE_PRIVATE)
+        prefs.edit().putString("c", "garbage").commit()
+        assertNull(SecureStore.get(ctx, "c"))
+        assertFalse("corrupt entry must be deleted", prefs.contains("c"))
+    }
+
+    @Test
     fun clearRemovesEverything() {
         SecureStore.set(ctx, "x", "1")
         SecureStore.clear(ctx)

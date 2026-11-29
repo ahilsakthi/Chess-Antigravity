@@ -4,10 +4,20 @@ import { openSqlJsDb } from '../../src/data/sqljsDb';
 import { migrate } from '../../src/data/migrate';
 import type { Db } from '../../src/shared/platform';
 
-const schema = readFileSync(fileURLToPath(new URL('../../src/data/migrations/001_initial.sql', import.meta.url)), 'utf8');
+const read = (f: string) => readFileSync(fileURLToPath(new URL(`../../src/data/migrations/${f}`, import.meta.url)), 'utf8');
+const schema = read('001_initial.sql');
+const guards = read('002_zero_takeback_guards.sql');
 /** Fresh in-memory DB with the full schema applied. */
 export async function freshDb(): Promise<Db> {
   const db = await openSqlJsDb();
-  await migrate(db, { 1: schema });
+  await migrate(db, { 1: schema, 2: guards });
   return db;
 }
+
+/** A DB at user_version 1 only (before the zero-takeback guards): for migration tests. */
+export async function dbAtVersion1(): Promise<Db> {
+  const db = await openSqlJsDb();
+  await db.exec(schema);
+  return db;
+}
+export const migrationSql = { v1: schema, v2: guards };

@@ -7,6 +7,14 @@
 //
 // Usage: node --experimental-strip-types tools/build_content.ts [--content content] [--report content/verify_report.json]
 //        [--tablebase content/endgames/tablebase_results.json] [--out app/src/generated/content.json] [--strict]
+//        [--min-solitaire N] [--min-depth N]
+//
+// --strict is the RELEASE gate (H-4, H-8). It exits non-zero (and writes nothing) when ANY of these holds:
+//   * content/endgames/tablebase_results.json is missing, or has a PENDING or MISMATCH row;
+//   * a position with a tablebase claim has no MATCH row (stale / partial results file);
+//   * any content item was excluded (failed, stale or tablebase-pending) — a release must not silently drop content;
+//   * fewer than --min-solitaire (default 1) GM_SOLITAIRE exercises were packed (FR-MID-02);
+//   * the verification report ran at a depth below --min-depth (default 0 = not enforced; CI passes 24).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,6 +25,17 @@ import type { TbResultsFile } from './verify_endgames.ts';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const SIGN_OFF = 'CLAUDE+ENGINE_VERIFIED';
+
+/** Thrown by buildContent in strict mode; `violations` lists every reason the release gate refused. */
+export class StrictBuildError extends Error {
+  readonly violations: string[];
+  constructor(violations: string[]) {
+    const shown = violations.slice(0, 12);
+    super(`build_content --strict refused to build (${violations.length} problem${violations.length === 1 ? '' : 's'}):\n  - ${shown.join('\n  - ')}${violations.length > shown.length ? `\n  … and ${violations.length - shown.length} more (see StrictBuildError.violations)` : ''}`);
+    this.name = 'StrictBuildError';
+    this.violations = violations;
+  }
+}
 
 export interface ContentItemRow {
   id: string;
@@ -69,7 +88,7 @@ function enrichPosition(p: VerifiablePosition, rep: ItemReport | undefined, tbMa
   };
 }
 
-export function buildContent(o: { contentDir: string; reportPath: string; tablebasePath?: string; out: string; strict?: boolean; write?: boolean }): GeneratedContent {
+export function buildContent(o: { contentDir: string; reportPath: string; tablebasePath?: string; out: string; strict?: boolean; write?: boolean; minSolitaire?: number; minDepth?: number }): GeneratedContent {
   const { items, errors } = loadContent(o.contentDir);
   if (errors.length) throw new Error(`content load errors:\n${errors.join('\n')}`);
   if (!existsSync(o.reportPath)) throw new Error(`verify report not found: ${o.reportPath} — run tools/verify_content.ts first`);
@@ -83,6 +102,7 @@ export function buildContent(o: { contentDir: string; reportPath: string; tableb
     counts: {}, content_items: [], middlegame_exercises: [], tablebase_verified: [], excluded: [],
   };
   const included = new Set<string>();
+  const violations: string[] = [];
   for (const it of items) {
     const doc = it.doc as ContentItemDoc;
     const r = byId.get(doc.id);
@@ -94,6 +114,7 @@ export function buildContent(o: { contentDir: string; reportPath: string; tableb
     if (reason) { out.excluded.push({ id: doc.id, reason }); continue; }
     included.add(doc.id);
     const tbMatch = new Set((tb?.results ?? []).filter((x) => x.item_id === doc.id && x.status === 'MATCH').map((x) => x.position_id));
+    if (o.strict) for (const p of doc.positions ?? []) if (p.tablebase && !tbMatch.has(p.id)) violations.push(`${doc.id}/${p.id}: tablebase claim has no MATCH row in tablebase_results.json`);
     const { id, title, source, license, provenance_notes, kind, positions, ...rest } = doc;
     const body: Record<string, unknown> = {
       kind, ...rest,
@@ -135,10 +156,21 @@ export function buildContent(o: { contentDir: string; reportPath: string; tableb
     out.tablebase_verified.push({ fen_normalized: row.fen_normalized, wdl: row.wdl, dtz: row.dtz ?? null, best_moves: row.best_moves ?? [], verified_at: tb!.generated_at });
   }
   const count = (k: string) => out.content_items.filter((c) => (c.body.kind as string) === k).length;
+  const solitaire = out.middlegame_exercises.filter((e) => e.pillar === 'GM_SOLITAIRE').length;
   out.counts = {
+    gm_solitaire: solitaire,
     content_items: out.content_items.length, structure_playbooks: count('STRUCTURE_PLAYBOOK'), middlegame_exercises: out.middlegame_exercises.length,
     endgame_lessons: count('ENDGAME_LESSON'), opening_briefings: count('OPENING_BRIEFING'), tablebase_verified: out.tablebase_verified.length, excluded: out.excluded.length,
   };
+  if (o.strict) {
+    if (!tb) violations.push(`tablebase results file missing (${o.tablebasePath ?? 'no path given'}): run tools/verify_endgames.ts --require-tablebase`);
+    for (const r of tb?.results ?? []) if (r.status !== 'MATCH') violations.push(`tablebase ${r.status}: ${r.item_id}/${r.position_id}${r.note ? ` (${r.note.replace(/\s*\(https?:[^)]*\)/g, '')})` : ''}`);
+    for (const x of out.excluded) violations.push(`item excluded: ${x.id} — ${x.reason}`);
+    const minSol = o.minSolitaire ?? 1;
+    if (solitaire < minSol) violations.push(`GM_SOLITAIRE exercises: ${solitaire} < required ${minSol} (FR-MID-02)`);
+    if (o.minDepth && report.depth_requested < o.minDepth) violations.push(`verification ran at depth ${report.depth_requested} < required ${o.minDepth}`);
+    if (violations.length) throw new StrictBuildError(violations);
+  }
   if (o.write !== false) { mkdirSync(dirname(o.out), { recursive: true }); writeFileSync(o.out, JSON.stringify(out, null, 1) + '\n'); }
   return out;
 }
@@ -153,8 +185,10 @@ async function main() {
     tablebasePath: resolve(String(a.tablebase ?? join(contentDir, 'endgames/tablebase_results.json'))),
     out: resolve(String(a.out ?? join(REPO_ROOT, 'app/src/generated/content.json'))),
     strict: a.strict === true,
+    minSolitaire: a['min-solitaire'] !== undefined ? Number(a['min-solitaire']) : undefined,
+    minDepth: a['min-depth'] !== undefined ? Number(a['min-depth']) : undefined,
   });
-  console.log(`build_content: ${JSON.stringify(res.counts)}`);
+  console.log(`build_content${a.strict === true ? ' --strict' : ''}: ${JSON.stringify(res.counts)}`);
   for (const x of res.excluded) console.log(`  excluded ${x.id}: ${x.reason}`);
 }
 

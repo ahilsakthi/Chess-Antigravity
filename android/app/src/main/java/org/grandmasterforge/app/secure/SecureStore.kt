@@ -3,13 +3,18 @@ package org.grandmasterforge.app.secure
 import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
+import javax.crypto.BadPaddingException
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
@@ -20,8 +25,11 @@ import javax.crypto.spec.GCMParameterSpec
  * is written to the private SharedPreferences file gmf_secure_store.xml, which is excluded from Android
  * backup/transfer (res/xml/data_extraction_rules.xml, backup_rules.xml). The entry name is bound as GCM
  * associated data, so a ciphertext cannot be swapped between entries. Values are never logged.
- * If decryption fails (e.g. key lost after a restore), the entry is deleted and null is returned:
- * the player simply signs in to Lichess again.
+ * Failure policy (build guide M-10): the entry is deleted, and null returned, ONLY when the data or key is
+ * known to be permanently unusable (AEADBadTagException, KeyPermanentlyInvalidatedException,
+ * UnrecoverableKeyException, or a corrupt/unknown blob): the player then signs in to Lichess again.
+ * Transient Keystore trouble (IOException, ProviderException, other GeneralSecurityException) returns null
+ * for this call but KEEPS the stored entry, so a momentary Keystore hiccup cannot sign the player out.
  */
 object SecureStore {
     private const val TAG = "GMF-SecureStore"
@@ -39,7 +47,11 @@ object SecureStore {
     @Synchronized
     @Throws(GeneralSecurityException::class)
     private fun key(): SecretKey {
-        val ks = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+        val ks = try {
+            KeyStore.getInstance(KEYSTORE).apply { load(null) }
+        } catch (e: IOException) {
+            throw java.security.KeyStoreException("could not open keystore", e)
+        }
         (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
         gen.init(
@@ -60,37 +72,60 @@ object SecureStore {
     @Throws(GeneralSecurityException::class)
     fun set(context: Context, name: String, value: String) {
         requireName(name)
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        cipher.updateAAD(name.toByteArray(Charsets.UTF_8))
-        val ct = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-        val blob = VERSION + ":" + b64(cipher.iv) + ":" + b64(ct)
-        if (!prefs(context).edit().putString(name, blob).commit()) {
-            throw GeneralSecurityException("could not persist secret")
+        try {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, key())
+            cipher.updateAAD(name.toByteArray(Charsets.UTF_8))
+            val ct = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+            val blob = VERSION + ":" + b64(cipher.iv) + ":" + b64(ct)
+            if (!prefs(context).edit().putString(name, blob).commit()) {
+                throw GeneralSecurityException("could not persist secret")
+            }
+        } catch (e: ProviderException) {
+            // Keystore providers report transient/driver failures as unchecked ProviderException.
+            throw GeneralSecurityException("keystore provider failure", e)
         }
     }
 
     fun get(context: Context, name: String): String? {
         requireName(name)
         val blob = prefs(context).getString(name, null) ?: return null
+        val parts = blob.split(':')
+        if (parts.size != 3 || parts[0] != VERSION) return discard(context, name, "stored blob has an unknown format", null)
         return try {
-            val parts = blob.split(':')
-            if (parts.size != 3 || parts[0] != VERSION) throw GeneralSecurityException("bad format")
             val iv = Base64.decode(parts[1], Base64.NO_WRAP)
             val ct = Base64.decode(parts[2], Base64.NO_WRAP)
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, iv))
             cipher.updateAAD(name.toByteArray(Charsets.UTF_8))
             String(cipher.doFinal(ct), Charsets.UTF_8)
-        } catch (e: GeneralSecurityException) {
-            Log.w(TAG, "secret '$name' could not be decrypted; discarding it (${e.javaClass.simpleName})")
-            remove(context, name)
-            null
+        } catch (e: BadPaddingException) {
+            // AEADBadTagException (a BadPaddingException): wrong key, wrong AAD or tampered ciphertext.
+            discard(context, name, "ciphertext failed authentication", e)
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            discard(context, name, "key permanently invalidated", e)
+        } catch (e: UnrecoverableKeyException) {
+            discard(context, name, "key unrecoverable", e)
         } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "secret '$name' is corrupt; discarding it")
-            remove(context, name)
-            null
+            discard(context, name, "stored blob is corrupt", e)
+        } catch (e: GeneralSecurityException) {
+            keepButFail(name, e) // possibly transient: do NOT delete the token
+        } catch (e: ProviderException) {
+            keepButFail(name, e)
+        } catch (e: IOException) {
+            keepButFail(name, e)
         }
+    }
+
+    private fun discard(context: Context, name: String, why: String, e: Exception?): String? {
+        Log.w(TAG, "secret '$name' discarded: $why (${e?.javaClass?.simpleName ?: "n/a"})")
+        remove(context, name)
+        return null
+    }
+
+    private fun keepButFail(name: String, e: Exception): String? {
+        Log.w(TAG, "secret '$name' temporarily unreadable, kept (${e.javaClass.simpleName})")
+        return null
     }
 
     fun remove(context: Context, name: String) {
@@ -106,8 +141,10 @@ object SecureStore {
             if (ks.containsAlias(KEY_ALIAS)) ks.deleteEntry(KEY_ALIAS)
         } catch (e: GeneralSecurityException) {
             Log.w(TAG, "could not delete keystore key", e)
-        } catch (e: java.io.IOException) {
+        } catch (e: IOException) {
             Log.w(TAG, "could not open keystore", e)
+        } catch (e: ProviderException) {
+            Log.w(TAG, "keystore provider failure while clearing", e)
         }
     }
 

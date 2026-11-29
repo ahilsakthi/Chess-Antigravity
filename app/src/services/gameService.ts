@@ -28,6 +28,12 @@ import { PlayerProfileRepo } from '../data/repositories/playerProfileRepo';
 /** ΔW threshold (percentage points) used everywhere (BRD §3.1, D-15). */
 export const COACHING_DELTA_W_THRESHOLD = 7;
 
+/**
+ * The cadence at which the UI calls heartbeat(). A killed app loses at most this much unpersisted thinking
+ * time; recovery charges it back to the side to move (L-1).
+ */
+export const HEARTBEAT_INTERVAL_MS = 5000;
+
 // ------------------------------------------------------------------------------------------ errors
 export type GameServiceErrorCode =
   | 'ACTIVE_GAME_EXISTS' | 'GAME_NOT_FOUND' | 'GAME_NOT_ACTIVE' | 'NOT_YOUR_TURN' | 'ILLEGAL_MOVE' | 'GAME_PAUSED'
@@ -498,8 +504,13 @@ export class GameService {
     const g = await this.games.getActive();
     if (g && g.clock.runningSince !== null) {
       const since = g.clock.runningSince;
+      // L-1: the kill happened somewhere in the last checkpoint interval and that time was never charged.
+      // Charge the whole interval (capped by the real time that passed) so killing the app cannot refund clock.
+      const side = this.sideToMove(g);
+      const charge = Math.min(HEARTBEAT_INTERVAL_MS, elapsedSince(since, this.time.nowMs()));
+      const c = withSide(g.clock, side, Math.max(0, clockMs(g.clock, side) - charge));
       await this.db.transaction(async () => {
-        await this.games.updateClock(g.id, g.clock.whiteMs, g.clock.blackMs, null);
+        await this.games.updateClock(g.id, c.whiteMs, c.blackMs, null);
         if (!(await this.interruptions.getOpen(g.id))) await this.interruptions.open(this.ids.newId(), g.id, since, 'APP_KILLED');
       });
     }

@@ -1,19 +1,26 @@
 {
   "tool": "verify_content",
   "version": 1,
-  "generated_at": "2026-11-23T03:31:23.934Z",
+  "generated_at": "2026-11-29T09:07:36.825Z",
   "depth_requested": 18,
   "depth_min_reached": 18,
   "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
   "tablebase_mode": "offline",
+  "determinism": {
+    "engine_id": "stockfish.js@19.0.1/lite-single/sha256:38f7c90e0576527d/threads=1/hash=64",
+    "ucinewgame_per_search": true,
+    "escalate_depth": 24,
+    "tolerance_band_pct": 0.5
+  },
+  "escalations": 2,
   "flags": {
     "require_tablebase": false,
     "require_templates": false,
     "require_source_check": false
   },
   "summary": {
-    "items": 119,
-    "passed": 88,
+    "items": 137,
+    "passed": 106,
     "pending_tablebase": 31,
     "failed": 0,
     "load_errors": 0
@@ -22,7 +29,7 @@
     "load": {
       "status": "PASS",
       "messages": [
-        "119 items loaded"
+        "137 items loaded"
       ]
     },
     "template_coverage": {
@@ -61,7 +68,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for k7/8/1K6/8/8/8/8/2Q5 w - -"
           ]
         },
         "licence": {
@@ -91,7 +98,8 @@
               "san": "Qh1+",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -128,7 +136,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for k7/8/1K6/8/8/8/8/7R w - -"
           ]
         },
         "licence": {
@@ -158,7 +166,8 @@
               "san": "Rh7",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -185,7 +194,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qg7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qg7 ok (rank 3, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -195,7 +204,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for k7/2Q5/8/1K6/8/8/8/8 w - -"
           ]
         },
         "licence": {
@@ -218,14 +227,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Qg7",
-              "cp": 1000
-            },
-            "pv2": {
               "san": "Qd7",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "pv2": {
+              "san": "Qf7",
+              "cp": 1000
+            },
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -262,7 +272,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/4K2Q w - -"
           ]
         },
         "licence": {
@@ -289,10 +299,11 @@
               "cp": 1000
             },
             "pv2": {
-              "san": "Qb7",
+              "san": "Kd2",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -329,7 +340,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/R3K3 w - -"
           ]
         },
         "licence": {
@@ -353,13 +364,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rd1",
-              "cp": 612
+              "cp": 639
             },
             "pv2": {
-              "san": "Ke2",
-              "cp": 521
+              "san": "Kd2",
+              "cp": 629
             },
-            "eval_cp_white": 612
+            "eval_cp_white": 639,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -386,7 +398,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ra6 ok (rank 2, ΔW 0%)"
+            "p1: best_move Ra6 ok (rank >2, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -396,7 +408,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/RR2K3 w - -"
           ]
         },
         "licence": {
@@ -419,14 +431,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Rd1",
+              "san": "Ra5+",
               "cp": 1000
             },
             "pv2": {
-              "san": "Kd2",
+              "san": "Ke2",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -453,7 +466,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ke2 ok (rank 3, ΔW 0%)"
+            "p1: best_move Ke2 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -463,7 +476,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/2B1KB2 w - -"
           ]
         },
         "licence": {
@@ -486,14 +499,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Bb2+",
-              "cp": 314
+              "san": "Ke2",
+              "cp": 262
             },
             "pv2": {
-              "san": "Ba3",
-              "cp": 313
+              "san": "Bb2+",
+              "cp": 262
             },
-            "eval_cp_white": 314
+            "eval_cp_white": 262,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -520,7 +534,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Be2 ok (rank >2, ΔW 0%)"
+            "p1: best_move Be2 ok (rank >2, ΔW 0.16%)"
           ]
         },
         "eval_wording": {
@@ -530,7 +544,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/1N2KB2 w - -"
           ]
         },
         "licence": {
@@ -553,14 +567,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kd2",
-              "cp": 212
+              "san": "Ke2",
+              "cp": 196
             },
             "pv2": {
-              "san": "Kf2",
-              "cp": 212
+              "san": "Bd3",
+              "cp": 194
             },
-            "eval_cp_white": 212
+            "eval_cp_white": 196,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -587,7 +602,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kd6 ok (rank 2, ΔW 0.04%)"
+            "p1: best_move Kd6 ok (rank 2, ΔW 0.26%)"
           ]
         },
         "eval_wording": {
@@ -597,7 +612,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/8/4K3/4P3/8/8/8/8 w - -"
           ]
         },
         "licence": {
@@ -621,13 +636,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kf6",
-              "cp": 757
+              "cp": 603
             },
             "pv2": {
               "san": "Kd6",
-              "cp": 755
+              "cp": 595
             },
-            "eval_cp_white": 757
+            "eval_cp_white": 603,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -664,7 +680,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/4k3/8/8/4K3/8/4P3/8 w - -"
           ]
         },
         "licence": {
@@ -688,13 +704,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kf5",
-              "cp": 581
+              "cp": 594
             },
             "pv2": {
               "san": "Kd5",
-              "cp": 581
+              "cp": 594
             },
-            "eval_cp_white": 581
+            "eval_cp_white": 594,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -731,7 +748,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/8/8/8/8/8/4P3/4K3 w - -"
           ]
         },
         "licence": {
@@ -755,13 +772,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kd2",
-              "cp": 1000
+              "cp": 607
             },
             "pv2": {
               "san": "Kf2",
-              "cp": 1000
+              "cp": 607
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 607,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -798,7 +816,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/4k3/8/8/4K3/4P3/8 b - -"
           ]
         },
         "licence": {
@@ -822,13 +840,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Ke5",
-              "cp": -23
+              "cp": -20
             },
             "pv2": {
-              "san": "Kf7",
-              "cp": -1000
+              "san": "Ke7",
+              "cp": -603
             },
-            "eval_cp_white": 23
+            "eval_cp_white": 20,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -865,7 +884,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/2k5/8/P7/1K6/8/8/8 b - -"
           ]
         },
         "licence": {
@@ -889,13 +908,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kb7",
-              "cp": -22
+              "cp": 0
             },
             "pv2": {
-              "san": "Kc6",
-              "cp": -22
+              "san": "Kd7",
+              "cp": 0
             },
-            "eval_cp_white": 22
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -932,7 +952,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/P4k2/8/8/7K b - -"
           ]
         },
         "licence": {
@@ -962,7 +982,8 @@
               "san": "Ke4",
               "cp": 0
             },
-            "eval_cp_white": 0
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -999,7 +1020,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7K/8/k1P5/7p/8/8/8/8 w - -"
           ]
         },
         "licence": {
@@ -1026,10 +1047,11 @@
               "cp": 0
             },
             "pv2": {
-              "san": "c7",
-              "cp": -623
+              "san": "Kg8",
+              "cp": -951
             },
-            "eval_cp_white": 0
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1066,7 +1088,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/p1k5/P7/2K5/6P1/8 w - -"
           ]
         },
         "licence": {
@@ -1090,13 +1112,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "g4",
-              "cp": 904
+              "cp": 849
             },
             "pv2": {
               "san": "g3",
-              "cp": 904
+              "cp": 849
             },
-            "eval_cp_white": 904
+            "eval_cp_white": 849,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1133,7 +1156,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/2k5/1pP5/1P6/8/3K4/8 w - -"
           ]
         },
         "licence": {
@@ -1163,7 +1186,8 @@
               "san": "Ke2",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1190,7 +1214,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g4 ok (rank 2, ΔW 0%)"
+            "p1: best_move g4 ok (rank 5, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -1200,7 +1224,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/3k4/8/5PP1/6K1 w - -"
           ]
         },
         "licence": {
@@ -1224,13 +1248,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kh2",
-              "cp": 1000
+              "cp": 946
             },
             "pv2": {
               "san": "Kh1",
-              "cp": 997
+              "cp": 942
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 946,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1267,7 +1292,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/5K1P/8/8/8/8/4B3 w - -"
           ]
         },
         "licence": {
@@ -1297,7 +1322,8 @@
               "san": "Bb4",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1324,7 +1350,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kg8 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kg8 ok (rank 2, ΔW 1%)"
           ]
         },
         "eval_wording": {
@@ -1334,7 +1360,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/5K1P/8/8/8/8/3B4 b - -"
           ]
         },
         "licence": {
@@ -1357,14 +1383,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kg8",
-              "cp": -70
+              "san": "Kh7",
+              "cp": -51
             },
             "pv2": {
-              "san": "Kh7",
-              "cp": -70
+              "san": "Kg8",
+              "cp": -62
             },
-            "eval_cp_white": 70
+            "eval_cp_white": 51,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1391,7 +1418,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bb8+ ok (rank >2, ΔW 0%)"
+            "p1: best_move Bb8+ ok (rank >2, ΔW 1.29%)"
           ]
         },
         "eval_wording": {
@@ -1401,7 +1428,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/b3k3/8/8/2B1PK2/8/8/8 b - -"
           ]
         },
         "licence": {
@@ -1424,14 +1451,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kd7",
-              "cp": -6
+              "san": "Bf2",
+              "cp": 0
             },
             "pv2": {
-              "san": "Kd6",
-              "cp": -6
+              "san": "Bd4",
+              "cp": 0
             },
-            "eval_cp_white": 6
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1458,7 +1486,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kd5 ok (rank 2, ΔW 0.09%)"
+            "p1: best_move Kd5 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -1468,7 +1496,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/1N2K1N1 b - -"
           ]
         },
         "licence": {
@@ -1492,13 +1520,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kd6",
-              "cp": -25
+              "cp": -1
             },
             "pv2": {
-              "san": "Kd5",
-              "cp": -26
+              "san": "Kf4",
+              "cp": -6
             },
-            "eval_cp_white": 25
+            "eval_cp_white": 1,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1525,7 +1554,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qh7+ ok (rank 2, ΔW 0%)"
+            "p1: best_move Qh7+ ok (rank 2, ΔW 0.05%)"
           ]
         },
         "eval_wording": {
@@ -1535,7 +1564,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7Q/6K1/8/8/8/8/1pk5/8 w - -"
           ]
         },
         "licence": {
@@ -1558,14 +1587,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Qh2+",
-              "cp": 1000
+              "san": "Qc8+",
+              "cp": 663
             },
             "pv2": {
               "san": "Qh7+",
-              "cp": 1000
+              "cp": 661
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 663,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1602,7 +1632,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/8/1Q6/p7/1k5K b - -"
           ]
         },
         "licence": {
@@ -1626,13 +1656,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Ka1",
-              "cp": -17
+              "cp": 0
             },
             "pv2": {
               "san": "Kc1",
               "cp": -1000
             },
-            "eval_cp_white": 17
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1659,7 +1690,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kb1 ok (rank >2, ΔW 0%)"
+            "p1: best_move Kb1 ok (rank 4, ΔW 0.36%)"
           ]
         },
         "eval_wording": {
@@ -1669,7 +1700,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7Q/8/8/3k4/8/8/2r5/K7 w - -"
           ]
         },
         "licence": {
@@ -1692,14 +1723,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Qf6",
-              "cp": 291
+              "san": "Qh7",
+              "cp": 270
             },
             "pv2": {
-              "san": "Qh7",
-              "cp": 291
+              "san": "Qf6",
+              "cp": 267
             },
-            "eval_cp_white": 291
+            "eval_cp_white": 270,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1736,7 +1768,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 2K5/2P1k3/8/8/8/8/1r6/3R4 w - -"
           ]
         },
         "licence": {
@@ -1759,14 +1791,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Rd7+",
-              "cp": 479
+              "san": "Re1+",
+              "cp": 474
             },
             "pv2": {
-              "san": "Re1+",
-              "cp": 479
+              "san": "Rc1",
+              "cp": 474
             },
-            "eval_cp_white": 479
+            "eval_cp_white": 474,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1803,7 +1836,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 1K6/1P1k4/8/8/8/8/r7/2R5 w - -"
           ]
         },
         "licence": {
@@ -1826,14 +1859,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Rc7+",
-              "cp": 483
+              "san": "Rc4",
+              "cp": 465
             },
             "pv2": {
               "san": "Rd1+",
-              "cp": 483
+              "cp": 465
             },
-            "eval_cp_white": 483
+            "eval_cp_white": 465,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1860,7 +1894,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rc6 ok (rank 4, ΔW 0.18%)"
+            "p1: best_move Rc6 ok (rank 2, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -1870,7 +1904,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/R7/1r6/4PK2/8/8/8/8 b - -"
           ]
         },
         "licence": {
@@ -1894,13 +1928,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rh6",
-              "cp": 0
+              "cp": -3
             },
             "pv2": {
               "san": "Kf8",
-              "cp": -6
+              "cp": -10
             },
-            "eval_cp_white": 0
+            "eval_cp_white": 3,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1937,7 +1972,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/R7/4PK2/8/8/8/8/1r6 b - -"
           ]
         },
         "licence": {
@@ -1961,13 +1996,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rf1+",
-              "cp": -1
+              "cp": 0
             },
             "pv2": {
-              "san": "Rb8",
-              "cp": -1000
+              "san": "Rd1",
+              "cp": -618
             },
-            "eval_cp_white": 1
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -1994,7 +2030,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kf5 ok (rank 3, ΔW 0%)"
+            "p1: best_move Kf5 ok (rank 2, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -2004,7 +2040,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/R7/P5k1/8/8/6K1/r7 b - -"
           ]
         },
         "licence": {
@@ -2031,10 +2067,11 @@
               "cp": 0
             },
             "pv2": {
-              "san": "Kg4",
-              "cp": -5
+              "san": "Kf5",
+              "cp": 0
             },
-            "eval_cp_white": 0
+            "eval_cp_white": 0,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -2061,7 +2098,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bd5 ok (rank 2, ΔW 2.01%)"
+            "p1: best_move Bd5 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -2071,7 +2108,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable earlier: offline mode: network disabled (https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F2Q5%20w%20-%20-)"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/6K1/8/2b5/8/8/R7 b - -"
           ]
         },
         "licence": {
@@ -2094,14 +2131,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Bd3+",
-              "cp": -33
+              "san": "Bd5",
+              "cp": -18
             },
             "pv2": {
-              "san": "Bd5",
-              "cp": -55
+              "san": "Bd3+",
+              "cp": -20
             },
-            "eval_cp_white": 33
+            "eval_cp_white": 18,
+            "escalated": []
           },
           "tablebase": {
             "status": "SKIPPED_OFFLINE"
@@ -2134,7 +2172,7 @@
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"white_winning\" ok at 651 cp"
+            "p1: eval_claim \"white_winning\" ok at 583 cp"
           ]
         },
         "tablebase": {
@@ -2162,13 +2200,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rxd5",
-              "cp": 634
+              "cp": 624
             },
             "pv2": {
-              "san": "Qe2",
-              "cp": 577
+              "san": "Rd4",
+              "cp": 557
             },
-            "eval_cp_white": 634
+            "eval_cp_white": 624,
+            "escalated": []
           }
         }
       ],
@@ -2198,7 +2237,7 @@
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"black_winning\" ok at -802 cp"
+            "p1: eval_claim \"black_winning\" ok at -806 cp"
           ]
         },
         "tablebase": {
@@ -2226,13 +2265,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rxf5+",
-              "cp": 754
+              "cp": 735
             },
             "pv2": {
               "san": "Bc5+",
-              "cp": 699
+              "cp": 686
             },
-            "eval_cp_white": -754
+            "eval_cp_white": -735,
+            "escalated": []
           }
         }
       ],
@@ -2288,13 +2328,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nf6",
-              "cp": 461
+              "cp": 495
             },
             "pv2": {
-              "san": "Ng5",
-              "cp": 341
+              "san": "Qf4",
+              "cp": 392
             },
-            "eval_cp_white": -461
+            "eval_cp_white": -495,
+            "escalated": []
           }
         }
       ],
@@ -2350,13 +2391,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nd4+",
-              "cp": 501
+              "cp": 484
             },
             "pv2": {
               "san": "Rc8",
-              "cp": 364
+              "cp": 378
             },
-            "eval_cp_white": -501
+            "eval_cp_white": -484,
+            "escalated": []
           }
         }
       ],
@@ -2386,7 +2428,7 @@
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"white_winning\" ok at 761 cp"
+            "p1: eval_claim \"white_winning\" ok at 760 cp"
           ]
         },
         "tablebase": {
@@ -2414,13 +2456,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nxc6",
-              "cp": 745
+              "cp": 761
             },
             "pv2": {
               "san": "Rde2",
-              "cp": 686
+              "cp": 687
             },
-            "eval_cp_white": 745
+            "eval_cp_white": 761,
+            "escalated": []
           }
         }
       ],
@@ -2450,7 +2493,7 @@
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"black_winning\" ok at -651 cp"
+            "p1: eval_claim \"black_winning\" ok at -645 cp"
           ]
         },
         "tablebase": {
@@ -2478,13 +2521,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nxc2",
-              "cp": 664
+              "cp": 667
             },
             "pv2": {
               "san": "Rff8",
-              "cp": 576
+              "cp": 569
             },
-            "eval_cp_white": -664
+            "eval_cp_white": -667,
+            "escalated": []
           }
         }
       ],
@@ -2540,13 +2584,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bxg5",
-              "cp": 616
+              "cp": 611
             },
             "pv2": {
               "san": "Bd2",
-              "cp": 524
+              "cp": 530
             },
-            "eval_cp_white": 616
+            "eval_cp_white": 611,
+            "escalated": []
           }
         }
       ],
@@ -2602,13 +2647,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "hxg4",
-              "cp": 330
+              "cp": 328
             },
             "pv2": {
               "san": "Kxg4",
-              "cp": 162
+              "cp": 138
             },
-            "eval_cp_white": 330
+            "eval_cp_white": 328,
+            "escalated": []
           }
         }
       ],
@@ -2665,13 +2711,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bd4+",
-              "cp": 722
+              "cp": 827
             },
             "pv2": {
               "san": "Qxc8+",
-              "cp": -612
+              "cp": -569
             },
-            "eval_cp_white": 722
+            "eval_cp_white": 827,
+            "escalated": []
           }
         }
       ],
@@ -2728,13 +2775,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qg5+",
-              "cp": 1000
+              "cp": 926
             },
             "pv2": {
               "san": "h6+",
-              "cp": -103
+              "cp": -142
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 926,
+            "escalated": []
           }
         }
       ],
@@ -2797,7 +2845,8 @@
               "san": "Rxd1+",
               "cp": 0
             },
-            "eval_cp_white": -1000
+            "eval_cp_white": -1000,
+            "escalated": []
           }
         }
       ],
@@ -2854,13 +2903,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rxd1",
-              "cp": 899
+              "cp": 687
             },
             "pv2": {
               "san": "Rd2+",
-              "cp": 448
+              "cp": 417
             },
-            "eval_cp_white": -899
+            "eval_cp_white": -687,
+            "escalated": []
           }
         }
       ],
@@ -2922,10 +2972,11 @@
               "cp": 1000
             },
             "pv2": {
-              "san": "Ng4",
-              "cp": 1000
+              "san": "Qf4",
+              "cp": 678
             },
-            "eval_cp_white": -1000
+            "eval_cp_white": -1000,
+            "escalated": []
           }
         }
       ],
@@ -2982,13 +3033,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bxa1",
-              "cp": 664
+              "cp": 621
             },
             "pv2": {
               "san": "Nxe3",
-              "cp": 242
+              "cp": 228
             },
-            "eval_cp_white": -664
+            "eval_cp_white": -621,
+            "escalated": []
           }
         }
       ],
@@ -3045,13 +3097,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qxe4",
-              "cp": 875
+              "cp": 898
             },
             "pv2": {
               "san": "Bxd6+",
-              "cp": 452
+              "cp": 451
             },
-            "eval_cp_white": 875
+            "eval_cp_white": 898,
+            "escalated": []
           }
         }
       ],
@@ -3108,13 +3161,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bxe6",
-              "cp": 636
+              "cp": 587
             },
             "pv2": {
-              "san": "f4",
-              "cp": -628
+              "san": "Kg2",
+              "cp": -627
             },
-            "eval_cp_white": 636
+            "eval_cp_white": 587,
+            "escalated": []
           }
         }
       ],
@@ -3170,13 +3224,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qd5+",
-              "cp": 931
+              "cp": 972
             },
             "pv2": {
               "san": "Qxc2",
-              "cp": 554
+              "cp": 564
             },
-            "eval_cp_white": 931
+            "eval_cp_white": 972,
+            "escalated": []
           }
         }
       ],
@@ -3200,7 +3255,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Re8# ok (rank 1, ΔW 0%)"
+            "p1: best_move Re8# ok (rank 2, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -3231,14 +3286,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Re8#",
-              "cp": 1000
-            },
-            "pv2": {
               "san": "Rd8#",
               "cp": 1000
             },
-            "eval_cp_white": 1000
+            "pv2": {
+              "san": "Re8#",
+              "cp": 1000
+            },
+            "eval_cp_white": 1000,
+            "escalated": []
           }
         }
       ],
@@ -3297,10 +3353,11 @@
               "cp": 1000
             },
             "pv2": {
-              "san": "g3",
-              "cp": -182
+              "san": "h3",
+              "cp": -174
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           }
         }
       ],
@@ -3359,10 +3416,11 @@
               "cp": 1000
             },
             "pv2": {
-              "san": "Re1",
-              "cp": 1
+              "san": "Rf1",
+              "cp": -6
             },
-            "eval_cp_white": 1000
+            "eval_cp_white": 1000,
+            "escalated": []
           }
         }
       ],
@@ -3418,13 +3476,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nf3+",
-              "cp": 820
+              "cp": 818
             },
             "pv2": {
-              "san": "g6",
-              "cp": -435
+              "san": "h6",
+              "cp": -418
             },
-            "eval_cp_white": -820
+            "eval_cp_white": -818,
+            "escalated": []
           }
         }
       ],
@@ -3484,9 +3543,10 @@
             },
             "pv2": {
               "san": "Rfe8",
-              "cp": 70
+              "cp": 46
             },
-            "eval_cp_white": -1000
+            "eval_cp_white": -1000,
+            "escalated": []
           }
         }
       ],
@@ -3510,7 +3570,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h4 ok (rank 2, ΔW 0%)"
+            "p1: best_move h4 ok (rank 3, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -3542,13 +3602,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qe6+",
-              "cp": 0
+              "cp": 42
             },
             "pv2": {
-              "san": "h4",
-              "cp": 0
+              "san": "Qd5+",
+              "cp": 31
             },
-            "eval_cp_white": 0
+            "eval_cp_white": 42,
+            "escalated": []
           }
         }
       ],
@@ -3572,7 +3633,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qc4+ ok (rank 2, ΔW 0.18%)"
+            "p1: best_move Qc4+ ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -3603,14 +3664,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Qe4+",
-              "cp": 824
+              "san": "Qc4+",
+              "cp": 797
             },
             "pv2": {
-              "san": "Qc4+",
-              "cp": 813
+              "san": "Qe4+",
+              "cp": 795
             },
-            "eval_cp_white": 824
+            "eval_cp_white": 797,
+            "escalated": []
           }
         }
       ],
@@ -3672,9 +3734,10 @@
             },
             "pv2": {
               "san": "Re7",
-              "cp": -972
+              "cp": -914
             },
-            "eval_cp_white": 0
+            "eval_cp_white": 0,
+            "escalated": []
           }
         }
       ],
@@ -3730,13 +3793,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rxc3",
-              "cp": -216
+              "cp": -135
             },
             "pv2": {
               "san": "Rf6",
-              "cp": -388
+              "cp": -375
             },
-            "eval_cp_white": 216
+            "eval_cp_white": 135,
+            "escalated": []
           }
         }
       ],
@@ -3792,13 +3856,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "b5",
-              "cp": -71
+              "cp": -61
             },
             "pv2": {
-              "san": "a6",
-              "cp": -77
+              "san": "d6",
+              "cp": -72
             },
-            "eval_cp_white": 71
+            "eval_cp_white": 61,
+            "escalated": []
           }
         }
       ],
@@ -3854,13 +3919,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "g4",
-              "cp": 76
+              "cp": 60
             },
             "pv2": {
               "san": "Be3",
-              "cp": 65
+              "cp": 53
             },
-            "eval_cp_white": 76
+            "eval_cp_white": 60,
+            "escalated": []
           }
         }
       ],
@@ -3916,13 +3982,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "f5",
-              "cp": 56
+              "cp": 65
             },
             "pv2": {
-              "san": "Kb1",
-              "cp": 20
+              "san": "a3",
+              "cp": 34
             },
-            "eval_cp_white": 56
+            "eval_cp_white": 65,
+            "escalated": []
           }
         }
       ],
@@ -3978,13 +4045,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "f5",
-              "cp": -102
+              "cp": -164
             },
             "pv2": {
               "san": "Qa1+",
-              "cp": -230
+              "cp": -193
             },
-            "eval_cp_white": 102
+            "eval_cp_white": 164,
+            "escalated": []
           }
         }
       ],
@@ -4014,7 +4082,7 @@
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"white_better\" ok at 122 cp"
+            "p1: eval_claim \"white_better\" ok at 131 cp"
           ]
         },
         "tablebase": {
@@ -4042,13 +4110,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "g5",
-              "cp": 117
+              "cp": 130
             },
             "pv2": {
               "san": "Rxa4",
-              "cp": 0
+              "cp": -2
             },
-            "eval_cp_white": 117
+            "eval_cp_white": 130,
+            "escalated": []
           }
         }
       ],
@@ -4078,7 +4147,7 @@
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"black_winning\" ok at -512 cp"
+            "p1: eval_claim \"black_winning\" ok at -519 cp"
           ]
         },
         "tablebase": {
@@ -4106,13 +4175,1150 @@
             "depth_reached": 18,
             "pv1": {
               "san": "cxd3",
-              "cp": 504
+              "cp": 500
             },
             "pv2": {
               "san": "Bxf6",
-              "cp": 24
+              "cp": 26
             },
-            "eval_cp_white": -504
+            "eval_cp_white": -500,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-ruy-lopez-closed-m15-e5-wedge",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "ea94d764a476077e1a989b2865ea08cb43aa69a4bf13ea0f06bdadb0e92ccace",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move e5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2qr1k1/2p1bppp/p4n2/1p1p4/1n1PPB2/1PN2N1P/1P3PP1/R2QR1K1 w - - 0 15",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "e5",
+              "cp": 44
+            },
+            "pv2": {
+              "san": "exd5",
+              "cp": -18
+            },
+            "eval_cp_white": 44,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-ruy-lopez-closed-m16-recapture-e6",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "8dd9b3df2c275f19b37a4e13717a60d3bf5df72ed7744f62775e97ca2069cadd",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move fxe6 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2qr1k1/2pnbppp/p3P3/1p1p4/1n1P1B2/1PN2N1P/1P3PP1/R2QR1K1 b - - 0 16",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "fxe6",
+              "cp": -29
+            },
+            "pv2": {
+              "san": "Nf8",
+              "cp": -61
+            },
+            "eval_cp_white": 29,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-ruy-lopez-closed-m18-kick-the-rook",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "cd1376d8151ba5dbac23e38bdeab55ae08e3d0204fdb4f86b0fa5612aa2cbd78",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Nf8 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2qr1k1/3nb1pp/p3R3/1ppp4/1n1P1B2/1P3N1P/NP3PP1/R2Q2K1 b - - 1 18",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nf8",
+              "cp": -25
+            },
+            "pv2": {
+              "san": "cxd4",
+              "cp": -116
+            },
+            "eval_cp_white": 25,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-najdorf-bc4-m12-save-the-knight",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "5f0574827b5fcf0f5180aaa063032560159b13e626412475bc5c448d55877d74",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ng5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rn1q1rk1/1p2bppp/p2p4/3Bp3/4n3/1N2BQ2/PPP2PPP/R4RK1 b - - 0 12",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ng5",
+              "cp": -26
+            },
+            "pv2": {
+              "san": "Nc5",
+              "cp": -181
+            },
+            "eval_cp_white": 26,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-najdorf-bc4-m16-free-pawn-with-check",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "d23d9af722dc187efa5fda9a623c6eccb096c7444576e9e4771b378f2d3d39b0",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qxe6+ ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q1rk1/1p2b1pp/p1npp3/4p3/6QP/1N2B3/PPP2PP1/R4RK1 w - - 0 16",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qxe6+",
+              "cp": 23
+            },
+            "pv2": {
+              "san": "Rad1",
+              "cp": -79
+            },
+            "eval_cp_white": 23,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-najdorf-bc4-m20-attack-the-queen",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "63ed677b3d5e35ec1c9dbeb57b2ac832a2c623898086e13ac42f903283a8e7f2",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Nb4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1q2r1k/1p2b1pp/p1np4/3Qp3/2N4P/4B3/PPP2PP1/3R1RK1 b - - 8 20",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nb4",
+              "cp": 89
+            },
+            "pv2": {
+              "san": "Qg4",
+              "cp": -33
+            },
+            "eval_cp_white": -89,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-qgd-exchange-m17-trade-the-bishop",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "31e30ba82d191c9a62db9bff65526c21b3b3a647028f626255d338356c17d6a0",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Bxa6 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2qr1k1/4bpp1/bnp2n1p/3p4/pp1P4/P1NBPP2/1PQ1NBPP/2R2R1K w - - 0 17",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Bxa6",
+              "cp": 52
+            },
+            "pv2": {
+              "san": "axb4",
+              "cp": -25
+            },
+            "eval_cp_white": 52,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-qgd-exchange-m18-take-on-b4",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "3c774999ae9f42eb3b52552834a3c8e4c2963872b1ada84ace222905fdf33c3f",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move axb4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "3qr1k1/4bpp1/rnp2n1p/3p4/pp1P4/P1N1PP2/1PQ1NBPP/2R2R1K w - - 0 18",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "axb4",
+              "cp": 40
+            },
+            "pv2": {
+              "san": "Qd3",
+              "cp": -76
+            },
+            "eval_cp_white": 40,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-qgd-exchange-m19-central-break-e4",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "ea90529cf8d6429d116319a02642af519f28d43c4044c99463ad95eee59b794c",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move e4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "3qr1k1/5pp1/rnp2n1p/3p4/pb1P4/2N1PP2/1PQ1NBPP/2R2R1K w - - 0 19",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "e4",
+              "cp": 45
+            },
+            "pv2": {
+              "san": "Ra1",
+              "cp": 5
+            },
+            "eval_cp_white": 45,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-kid-classical-m17-support-g4",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "778c205b43b3091d7b102f26472c35a85aa619c20fa0d703890c922fa6024d2f",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move h3 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/2p1n1b1/1p1p1n2/pN1Pp1pp/2P1PpP1/5P2/PPQBBN1P/R4RK1 w - - 0 17",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "h3",
+              "cp": 21
+            },
+            "pv2": {
+              "san": "gxh5",
+              "cp": -6
+            },
+            "eval_cp_white": 21,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-kid-classical-m25-recapture-on-g4",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "73c308e601d354eaea4d0972005618df2147d55c397b4e15aa3828fa285ad437",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move fxg4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b2bk1/2p3qr/2Pp1nn1/pN1Pp1p1/4Ppp1/P1B2P1P/2Q1BN2/RR4K1 w - - 0 25",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "fxg4",
+              "cp": -76
+            },
+            "pv2": {
+              "san": "Nxc7",
+              "cp": -327
+            },
+            "eval_cp_white": -76,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-kid-classical-m29-check-then-queen-to-h2",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "17659d556f147108abb4a17196fb6b05ba6a104b61801d39b4e22b0efa59e447",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qg3+ ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b2bk1/2p4r/2Pp1n2/pN1Pp1p1/P3PnPq/R4B1P/2Q2N2/1R2B1K1 b - - 2 29",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qg3+",
+              "cp": 101
+            },
+            "pv2": {
+              "san": "Nxh3+",
+              "cp": -166
+            },
+            "eval_cp_white": -101,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-nimzo-rubinstein-m14-trade-the-bishop",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "34c382d67b0f14ab320a2d9a7743f68a4d9839fba5268719ac816eec33691ad8",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Bxc2 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q1rk1/p3nppp/1p3n2/3pNb2/2pP4/2B1PP1P/PPB3P1/R2Q1RK1 b - - 0 14",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Bxc2",
+              "cp": 6
+            },
+            "pv2": {
+              "san": "a5",
+              "cp": -49
+            },
+            "eval_cp_white": -6,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-nimzo-rubinstein-m17-retreat-the-knight",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "afa954bbbf04f92f486c9418b3a97985fbef8c0426db737b0e8bccf9aadcb834",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ng4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q1rk1/p3n1pp/1p3p2/3pN2n/2pPP3/2B2P1P/PPQ3P1/R4RK1 w - - 0 17",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ng4",
+              "cp": -36
+            },
+            "pv2": {
+              "san": "Nxc4",
+              "cp": -336
+            },
+            "eval_cp_white": -36,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-nimzo-rubinstein-m28-double-on-e5",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "5fd632320e9cba60faf791115dfd47604953da9e40d6ed17a14bcffecd958703",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Re8 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "2r3k1/6pp/1p2q1n1/p2pN2n/3P4/1P5P/3B2P1/4QRK1 b - - 4 28",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Re8",
+              "cp": 148
+            },
+            "pv2": {
+              "san": "Ra8",
+              "cp": 112
+            },
+            "eval_cp_white": -148,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-caro-kann-classical-m16-centralise-the-queen",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "851b66703b2d5b366a77f2b96722dfd9c044b09f69dfef6d41c766c8e2d66eb2",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qd5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r2q1rk1/pp2bpp1/2p1pn1p/7P/3P4/5N2/PPPBQPP1/1K1R3R b - - 2 16",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qd5",
+              "cp": -41
+            },
+            "pv2": {
+              "san": "Kh8",
+              "cp": -133
+            },
+            "eval_cp_white": 41,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "gms-caro-kann-classical-m33-knight-to-c5",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "ccec67256d86359bea6521947c687e4bf1c3757e9541e717ce4cec25cb890ea4",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Nc5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r3r3/6pk/2p1pn1p/1p5P/PpPP1P2/1P1N4/6R1/1K5R w - - 0 33",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nc5",
+              "cp": 90
+            },
+            "pv2": {
+              "san": "cxb5",
+              "cp": -12
+            },
+            "eval_cp_white": 90,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": [
+        "line move 3 (Rd2): ΔW 2.85% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 1.35%"
+      ]
+    },
+    {
+      "id": "gms-caro-kann-classical-m34-take-on-c4",
+      "file": "middlegame/gm_solitaire.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "3512392252c933d4e3d3369b4e383e9e54143e91caea09c27bb8274bbe3241f3",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move bxc4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r3r3/6pk/2p1pn1p/2N4P/PppP1P2/1P6/6R1/1K5R w - - 0 34",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "bxc4",
+              "cp": 77
+            },
+            "pv2": {
+              "san": "Re2",
+              "cp": -9
+            },
+            "eval_cp_white": 77,
+            "escalated": []
           }
         }
       ],
@@ -4137,7 +5343,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move g6 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 965 cp"
+            "p1: only-move gap 967 cp"
           ]
         },
         "eval_wording": {
@@ -4169,13 +5375,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "g6",
-              "cp": -35
+              "cp": -33
             },
             "pv2": {
               "san": "Re8",
               "cp": -1000
             },
-            "eval_cp_white": 35
+            "eval_cp_white": 33,
+            "escalated": []
           }
         }
       ],
@@ -4200,7 +5407,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Bb3 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 1104 cp"
+            "p1: only-move gap 1116 cp"
           ]
         },
         "eval_wording": {
@@ -4232,13 +5439,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bb3",
-              "cp": 565
+              "cp": 572
             },
             "pv2": {
-              "san": "f4",
-              "cp": -539
+              "san": "Qd2",
+              "cp": -544
             },
-            "eval_cp_white": 565
+            "eval_cp_white": 572,
+            "escalated": []
           }
         }
       ],
@@ -4263,7 +5471,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Rg1 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 529 cp"
+            "p1: only-move gap 535 cp"
           ]
         },
         "eval_wording": {
@@ -4295,13 +5503,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rg1",
-              "cp": -471
+              "cp": -465
             },
             "pv2": {
-              "san": "Qxf8+",
+              "san": "Qg5+",
               "cp": -1000
             },
-            "eval_cp_white": -471
+            "eval_cp_white": -465,
+            "escalated": []
           }
         }
       ],
@@ -4326,7 +5535,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Nxg6+ ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 477 cp"
+            "p1: only-move gap 513 cp"
           ]
         },
         "eval_wording": {
@@ -4358,13 +5567,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nxg6+",
-              "cp": 558
+              "cp": 532
             },
             "pv2": {
               "san": "Ng2",
-              "cp": 81
+              "cp": 19
             },
-            "eval_cp_white": 558
+            "eval_cp_white": 532,
+            "escalated": []
           }
         }
       ],
@@ -4389,7 +5599,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Qxe7 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 781 cp"
+            "p1: only-move gap 710 cp"
           ]
         },
         "eval_wording": {
@@ -4421,13 +5631,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qxe7",
-              "cp": 212
+              "cp": 218
             },
             "pv2": {
               "san": "Qh3",
-              "cp": -569
+              "cp": -492
             },
-            "eval_cp_white": 212
+            "eval_cp_white": 218,
+            "escalated": []
           }
         }
       ],
@@ -4452,7 +5663,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Rf1 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 778 cp"
+            "p1: only-move gap 781 cp"
           ]
         },
         "eval_wording": {
@@ -4484,13 +5695,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Rf1",
-              "cp": 19
+              "cp": 20
             },
             "pv2": {
               "san": "Ng4",
-              "cp": -759
+              "cp": -761
             },
-            "eval_cp_white": 19
+            "eval_cp_white": 20,
+            "escalated": []
           }
         }
       ],
@@ -4515,7 +5727,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Qa7 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 415 cp"
+            "p1: only-move gap 407 cp"
           ]
         },
         "eval_wording": {
@@ -4547,13 +5759,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qa7",
-              "cp": -73
+              "cp": -64
             },
             "pv2": {
               "san": "axb4",
-              "cp": -488
+              "cp": -471
             },
-            "eval_cp_white": 73
+            "eval_cp_white": 64,
+            "escalated": []
           }
         }
       ],
@@ -4578,7 +5791,7 @@
           "status": "PASS",
           "messages": [
             "p1: best_move Bc4+ ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 868 cp"
+            "p1: only-move gap 850 cp"
           ]
         },
         "eval_wording": {
@@ -4613,10 +5826,11 @@
               "cp": 1000
             },
             "pv2": {
-              "san": "a5",
-              "cp": 132
+              "san": "Rxg2",
+              "cp": 150
             },
-            "eval_cp_white": -1000
+            "eval_cp_white": -1000,
+            "escalated": []
           }
         }
       ],
@@ -4672,13 +5886,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "b5",
-              "cp": -44
+              "cp": -40
             },
             "pv2": {
               "san": "cxb3",
-              "cp": -123
+              "cp": -113
             },
-            "eval_cp_white": 44
+            "eval_cp_white": 40,
+            "escalated": []
           }
         }
       ],
@@ -4702,7 +5917,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f5 ok (rank 2, ΔW 0.18%)"
+            "p1: best_move f5 ok (rank 4, ΔW 1.27%)"
           ]
         },
         "eval_wording": {
@@ -4734,13 +5949,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "axb4",
-              "cp": -53
+              "cp": -56
             },
             "pv2": {
-              "san": "f5",
-              "cp": -55
+              "san": "Kh8",
+              "cp": -67
             },
-            "eval_cp_white": 53
+            "eval_cp_white": 56,
+            "escalated": []
           }
         }
       ],
@@ -4796,13 +6012,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "b4",
-              "cp": 26
+              "cp": 30
             },
             "pv2": {
-              "san": "Bxf6",
-              "cp": 25
+              "san": "h3",
+              "cp": 21
             },
-            "eval_cp_white": 26
+            "eval_cp_white": 30,
+            "escalated": []
           }
         }
       ],
@@ -4858,13 +6075,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "e4",
-              "cp": -46
+              "cp": -31
             },
             "pv2": {
               "san": "Re8",
-              "cp": -147
+              "cp": -149
             },
-            "eval_cp_white": 46
+            "eval_cp_white": 31,
+            "escalated": []
           }
         }
       ],
@@ -4920,13 +6138,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "e5",
-              "cp": -32
+              "cp": -38
             },
             "pv2": {
               "san": "Bd7",
-              "cp": -126
+              "cp": -111
             },
-            "eval_cp_white": 32
+            "eval_cp_white": 38,
+            "escalated": []
           }
         }
       ],
@@ -4982,13 +6201,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "c5",
-              "cp": -26
+              "cp": -20
             },
             "pv2": {
-              "san": "Re8",
-              "cp": -46
+              "san": "Nxe4",
+              "cp": -48
             },
-            "eval_cp_white": 26
+            "eval_cp_white": 20,
+            "escalated": []
           }
         }
       ],
@@ -5044,13 +6264,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "d5",
-              "cp": 45
+              "cp": 52
             },
             "pv2": {
               "san": "Nb3",
-              "cp": 35
+              "cp": 31
             },
-            "eval_cp_white": 45
+            "eval_cp_white": 52,
+            "escalated": []
           }
         }
       ],
@@ -5074,7 +6295,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f3 ok (rank 1, ΔW 0%)"
+            "p1: best_move f3 ok (rank 2, ΔW 0.18%)"
           ]
         },
         "eval_wording": {
@@ -5106,13 +6327,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Re1",
-              "cp": 32
+              "cp": 34
             },
             "pv2": {
-              "san": "c5",
+              "san": "f3",
               "cp": 32
             },
-            "eval_cp_white": 32
+            "eval_cp_white": 34,
+            "escalated": []
           }
         }
       ],
@@ -5168,13 +6390,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Ne5",
-              "cp": 69
+              "cp": 76
             },
             "pv2": {
               "san": "Bxf6",
-              "cp": 36
+              "cp": 35
             },
-            "eval_cp_white": 69
+            "eval_cp_white": 76,
+            "escalated": []
           }
         }
       ],
@@ -5198,7 +6421,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nbd7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nbd7 ok (rank 2, ΔW 0.62%)"
           ]
         },
         "eval_wording": {
@@ -5229,14 +6452,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Nbd7",
-              "cp": -94
+              "san": "b6",
+              "cp": -95
             },
             "pv2": {
-              "san": "b6",
+              "san": "Nbd7",
               "cp": -102
             },
-            "eval_cp_white": 94
+            "eval_cp_white": 95,
+            "escalated": []
           }
         }
       ],
@@ -5292,13 +6516,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bc2",
-              "cp": -13
+              "cp": -11
             },
             "pv2": {
               "san": "Bd5",
-              "cp": -149
+              "cp": -179
             },
-            "eval_cp_white": -13
+            "eval_cp_white": -11,
+            "escalated": []
           }
         }
       ],
@@ -5354,13 +6579,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bb7",
-              "cp": -97
+              "cp": -134
             },
             "pv2": {
               "san": "e6",
-              "cp": -165
+              "cp": -171
             },
-            "eval_cp_white": 97
+            "eval_cp_white": 134,
+            "escalated": []
           }
         }
       ],
@@ -5416,13 +6642,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nd7",
-              "cp": -119
+              "cp": -93
             },
             "pv2": {
-              "san": "Qe7",
-              "cp": -163
+              "san": "Nh7",
+              "cp": -175
             },
-            "eval_cp_white": 119
+            "eval_cp_white": 93,
+            "escalated": []
           }
         }
       ],
@@ -5478,13 +6705,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bg5",
-              "cp": 86
+              "cp": 73
             },
             "pv2": {
               "san": "Nb6",
-              "cp": 16
+              "cp": 13
             },
-            "eval_cp_white": 86
+            "eval_cp_white": 73,
+            "escalated": []
           }
         }
       ],
@@ -5508,7 +6736,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bf4 ok (rank 2, ΔW 0.18%)"
+            "p1: best_move Bf4 ok (rank 2, ΔW 1.55%)"
           ]
         },
         "eval_wording": {
@@ -5539,14 +6767,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Bb1",
-              "cp": 40
+              "san": "Bg5",
+              "cp": 57
             },
             "pv2": {
               "san": "Bf4",
-              "cp": 38
+              "cp": 40
             },
-            "eval_cp_white": 40
+            "eval_cp_white": 57,
+            "escalated": []
           }
         }
       ],
@@ -5570,7 +6799,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nf1 ok (rank 2, ΔW 0.37%)"
+            "p1: best_move Nf1 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -5601,14 +6830,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "h3",
-              "cp": 24
+              "san": "Nf1",
+              "cp": 10
             },
             "pv2": {
-              "san": "Nf1",
-              "cp": 20
+              "san": "h3",
+              "cp": 10
             },
-            "eval_cp_white": 24
+            "eval_cp_white": 10,
+            "escalated": []
           }
         }
       ],
@@ -5668,9 +6898,10 @@
             },
             "pv2": {
               "san": "f3",
-              "cp": 47
+              "cp": 44
             },
-            "eval_cp_white": 92
+            "eval_cp_white": 92,
+            "escalated": []
           }
         }
       ],
@@ -5729,10 +6960,11 @@
               "cp": 109
             },
             "pv2": {
-              "san": "Rb1",
-              "cp": 23
+              "san": "Qe1",
+              "cp": 10
             },
-            "eval_cp_white": 109
+            "eval_cp_white": 109,
+            "escalated": []
           }
         }
       ],
@@ -5788,13 +7020,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "d6",
-              "cp": 45
+              "cp": 60
             },
             "pv2": {
               "san": "O-O-O",
               "cp": -12
             },
-            "eval_cp_white": -45
+            "eval_cp_white": -60,
+            "escalated": []
           }
         }
       ],
@@ -5850,13 +7083,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "h3",
-              "cp": 51
+              "cp": 55
             },
             "pv2": {
-              "san": "a3",
-              "cp": 33
+              "san": "Rac1",
+              "cp": 36
             },
-            "eval_cp_white": 51
+            "eval_cp_white": 55,
+            "escalated": []
           }
         }
       ],
@@ -5880,7 +7114,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h5 ok (rank 2, ΔW 0.73%)"
+            "p1: best_move h5 ok (rank 2, ΔW 0.37%)"
           ]
         },
         "eval_wording": {
@@ -5916,9 +7150,10 @@
             },
             "pv2": {
               "san": "h5",
-              "cp": -38
+              "cp": -34
             },
-            "eval_cp_white": 30
+            "eval_cp_white": 30,
+            "escalated": []
           }
         }
       ],
@@ -5942,7 +7177,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a4 ok (rank 2, ΔW 0.46%)"
+            "p1: best_move a4 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -5973,14 +7208,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kh1",
-              "cp": 38
+              "san": "a4",
+              "cp": 36
             },
             "pv2": {
-              "san": "a4",
-              "cp": 33
+              "san": "h3",
+              "cp": 25
             },
-            "eval_cp_white": 38
+            "eval_cp_white": 36,
+            "escalated": []
           }
         }
       ],
@@ -6036,13 +7272,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Kh1",
-              "cp": 34
+              "cp": 31
             },
             "pv2": {
-              "san": "Qe1",
-              "cp": 26
+              "san": "Bf3",
+              "cp": 24
             },
-            "eval_cp_white": 34
+            "eval_cp_white": 31,
+            "escalated": []
           }
         }
       ],
@@ -6098,13 +7335,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "a3",
-              "cp": 45
+              "cp": 63
             },
             "pv2": {
-              "san": "Nb3",
-              "cp": 32
+              "san": "Bb1",
+              "cp": 31
             },
-            "eval_cp_white": 45
+            "eval_cp_white": 63,
+            "escalated": []
           }
         }
       ],
@@ -6160,13 +7398,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "h3",
-              "cp": 52
+              "cp": 38
             },
             "pv2": {
-              "san": "d4",
-              "cp": 33
+              "san": "a4",
+              "cp": 29
             },
-            "eval_cp_white": 52
+            "eval_cp_white": 38,
+            "escalated": []
           }
         }
       ],
@@ -6190,7 +7429,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nbd2 ok (rank 4, ΔW 0.28%)"
+            "p1: best_move Nbd2 ok (rank 2, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -6222,13 +7461,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "b4",
-              "cp": 20
+              "cp": 24
             },
             "pv2": {
-              "san": "Re1",
-              "cp": 14
+              "san": "h3",
+              "cp": 18
             },
-            "eval_cp_white": 20
+            "eval_cp_white": 24,
+            "escalated": []
           }
         }
       ],
@@ -6284,13 +7524,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Be6",
-              "cp": -29
+              "cp": -31
             },
             "pv2": {
               "san": "Be7",
               "cp": -33
             },
-            "eval_cp_white": 29
+            "eval_cp_white": 31,
+            "escalated": []
           }
         }
       ],
@@ -6314,7 +7555,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nxd4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nxd4 ok (rank 2, ΔW 0.27%)"
           ]
         },
         "eval_wording": {
@@ -6345,14 +7586,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Nxd4",
-              "cp": -63
+              "san": "Nd7",
+              "cp": -61
             },
             "pv2": {
-              "san": "Re8",
-              "cp": -65
+              "san": "Nxd4",
+              "cp": -64
             },
-            "eval_cp_white": 63
+            "eval_cp_white": 61,
+            "escalated": []
           }
         }
       ],
@@ -6408,13 +7650,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qb6",
-              "cp": -41
+              "cp": -38
             },
             "pv2": {
               "san": "Bd7",
-              "cp": -42
+              "cp": -41
             },
-            "eval_cp_white": 41
+            "eval_cp_white": 38,
+            "escalated": []
           }
         }
       ],
@@ -6438,7 +7681,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e6 ok (rank 2, ΔW 0.37%)"
+            "p1: best_move e6 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -6469,14 +7712,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Ngf6",
-              "cp": -35
+              "san": "e6",
+              "cp": -42
             },
             "pv2": {
-              "san": "e6",
-              "cp": -39
+              "san": "Ngf6",
+              "cp": -42
             },
-            "eval_cp_white": 35
+            "eval_cp_white": 42,
+            "escalated": []
           }
         }
       ],
@@ -6532,13 +7776,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bg5",
-              "cp": 28
+              "cp": 31
             },
             "pv2": {
               "san": "Nf3",
-              "cp": 16
+              "cp": 20
             },
-            "eval_cp_white": 28
+            "eval_cp_white": 31,
+            "escalated": []
           }
         }
       ],
@@ -6549,254 +7794,6 @@
       "file": "openings/briefings.json",
       "kind": "OPENING_BRIEFING",
       "hash": "a0c32c59b2ebdca16b7d59fff99549ebd8e2d902fa2d938ed957918702f40210",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move O-O ok (rank >2, ΔW 0.92%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "rn1qk2r/pp3ppp/2p1pn2/5b2/PbBP4/2N1PN2/1P3PPP/R1BQ1RK1 b kq - 2 8",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Nbd7",
-              "cp": -24
-            },
-            "pv2": {
-              "san": "O-O",
-              "cp": -29
-            },
-            "eval_cp_white": 24
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "briefing-kings-indian-classical",
-      "file": "openings/briefings.json",
-      "kind": "OPENING_BRIEFING",
-      "hash": "2843097b443e29c297534f9f8bcf34ec0a3c0ff0d80649b75c5de5913d73cbd0",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Ne8 ok (rank 4, ΔW 0.27%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 2 9",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Nd7",
-              "cp": -70
-            },
-            "pv2": {
-              "san": "a5",
-              "cp": -74
-            },
-            "eval_cp_white": 70
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "briefing-nimzo-indian-rubinstein",
-      "file": "openings/briefings.json",
-      "kind": "OPENING_BRIEFING",
-      "hash": "19cb85fcb8650072d4acf1c7f188b58d490bb5897bbc1a2eddc8e152f115586a",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move dxc4 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "rnbq1rk1/pp3ppp/4pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 1 7",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Nc6",
-              "cp": -6
-            },
-            "pv2": {
-              "san": "b6",
-              "cp": -17
-            },
-            "eval_cp_white": 6
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "briefing-modern-benoni",
-      "file": "openings/briefings.json",
-      "kind": "OPENING_BRIEFING",
-      "hash": "659b356945da97b02ddb38bc7615b342071a299b2d10be62869f51341ea05bf2",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Bg4 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "rnbqk2r/pp3pbp/3p1np1/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 3 8",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Bg4",
-              "cp": -49
-            },
-            "pv2": {
-              "san": "a6",
-              "cp": -66
-            },
-            "eval_cp_white": 49
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "briefing-dutch-stonewall",
-      "file": "openings/briefings.json",
-      "kind": "OPENING_BRIEFING",
-      "hash": "83cc1c8b628443f888ca65299a8199a8df75b012c93beb281826349d97d13bba",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -6837,18 +7834,271 @@
       "positions": [
         {
           "id": "p1",
+          "fen": "rn1qk2r/pp3ppp/2p1pn2/5b2/PbBP4/2N1PN2/1P3PPP/R1BQ1RK1 b kq - 2 8",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nbd7",
+              "cp": -30
+            },
+            "pv2": {
+              "san": "O-O",
+              "cp": -33
+            },
+            "eval_cp_white": 30,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-kings-indian-classical",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "2843097b443e29c297534f9f8bcf34ec0a3c0ff0d80649b75c5de5913d73cbd0",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ne8 ok (rank 6, ΔW 0.72%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 2 9",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nd7",
+              "cp": -75
+            },
+            "pv2": {
+              "san": "a5",
+              "cp": -75
+            },
+            "eval_cp_white": 75,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-nimzo-indian-rubinstein",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "19cb85fcb8650072d4acf1c7f188b58d490bb5897bbc1a2eddc8e152f115586a",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move dxc4 ok (rank 2, ΔW 0.09%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rnbq1rk1/pp3ppp/4pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 1 7",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "b6",
+              "cp": -13
+            },
+            "pv2": {
+              "san": "dxc4",
+              "cp": -14
+            },
+            "eval_cp_white": 13,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-modern-benoni",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "659b356945da97b02ddb38bc7615b342071a299b2d10be62869f51341ea05bf2",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Bg4 ok (rank 2, ΔW 0.18%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rnbqk2r/pp3pbp/3p1np1/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 3 8",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "a6",
+              "cp": -69
+            },
+            "pv2": {
+              "san": "Bg4",
+              "cp": -71
+            },
+            "eval_cp_white": 69,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-dutch-stonewall",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "83cc1c8b628443f888ca65299a8199a8df75b012c93beb281826349d97d13bba",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move O-O ok (rank >2, ΔW 0.09%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
           "fen": "rnbqk2r/pp4pp/2pbpn2/3p1p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 b kq - 0 7",
           "engine": {
             "depth_reached": 18,
             "pv1": {
               "san": "O-O",
-              "cp": -36
+              "cp": -31
             },
             "pv2": {
               "san": "Qe7",
-              "cp": -38
+              "cp": -39
             },
-            "eval_cp_white": 36
+            "eval_cp_white": 31,
+            "escalated": []
           }
         }
       ],
@@ -6872,7 +8122,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bf6 ok (rank 2, ΔW 0.09%)"
+            "p1: best_move Bf6 ok (rank 2, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -6903,14 +8153,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Nf6",
-              "cp": -37
+              "san": "Bd7",
+              "cp": -29
             },
             "pv2": {
               "san": "Bf6",
-              "cp": -38
+              "cp": -29
             },
-            "eval_cp_white": 37
+            "eval_cp_white": 29,
+            "escalated": []
           }
         }
       ],
@@ -6934,7 +8185,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rab1 ok (rank 2, ΔW 1.28%)"
+            "p1: best_move Rab1 ok (rank 2, ΔW 2.47%)"
           ]
         },
         "eval_wording": {
@@ -6966,13 +8217,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "h3",
-              "cp": 51
+              "cp": 55
             },
             "pv2": {
-              "san": "a3",
-              "cp": 33
+              "san": "Rac1",
+              "cp": 36
             },
-            "eval_cp_white": 51
+            "eval_cp_white": 55,
+            "escalated": []
           }
         }
       ],
@@ -7030,13 +8282,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nc2",
-              "cp": 67
+              "cp": 71
             },
             "pv2": {
-              "san": "Re1",
-              "cp": 60
+              "san": "Qd2",
+              "cp": 51
             },
-            "eval_cp_white": 67
+            "eval_cp_white": 71,
+            "escalated": []
           }
         }
       ],
@@ -7060,7 +8313,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ba3 ok (rank 2, ΔW 0.28%)"
+            "p1: best_move Ba3 ok (rank 2, ΔW 0.92%)"
           ]
         },
         "eval_wording": {
@@ -7091,14 +8344,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Ne1",
-              "cp": 15
+              "san": "Qe3",
+              "cp": 33
             },
             "pv2": {
               "san": "Ba3",
-              "cp": 12
+              "cp": 23
             },
-            "eval_cp_white": 15
+            "eval_cp_white": 33,
+            "escalated": []
           }
         }
       ],
@@ -7122,7 +8376,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a3 ok (rank 3, ΔW 2%)"
+            "p1: best_move a3 ok (rank 2, ΔW 0.09%)"
           ]
         },
         "eval_wording": {
@@ -7153,18 +8407,21 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "b4",
-              "cp": 66
+              "san": "Rb1",
+              "cp": 48
             },
             "pv2": {
-              "san": "Rb1",
-              "cp": 53
+              "san": "a3",
+              "cp": 47
             },
-            "eval_cp_white": 66
+            "eval_cp_white": 48,
+            "escalated": []
           }
         }
       ],
-      "warnings": []
+      "warnings": [
+        "line move 3 (Rb1): ΔW 2.63% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 2.63%"
+      ]
     },
     {
       "id": "structure-benoni",
@@ -7184,7 +8441,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nbd7 ok (rank 3, ΔW 1.62%)"
+            "p1: best_move Nbd7 ok (rank 4, ΔW 1.43%)"
           ]
         },
         "eval_wording": {
@@ -7216,13 +8473,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Na6",
-              "cp": -78
+              "cp": -69
             },
             "pv2": {
               "san": "a6",
-              "cp": -80
+              "cp": -75
             },
-            "eval_cp_white": 78
+            "eval_cp_white": 69,
+            "escalated": []
           }
         }
       ],
@@ -7246,7 +8504,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nh6 ok (rank 3, ΔW 1.47%)"
+            "p1: best_move Nh6 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -7278,13 +8536,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Nge7",
-              "cp": -48
+              "cp": -38
             },
             "pv2": {
               "san": "a5",
-              "cp": -50
+              "cp": -41
             },
-            "eval_cp_white": 48
+            "eval_cp_white": 38,
+            "escalated": []
           }
         }
       ],
@@ -7340,13 +8599,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Ne4",
-              "cp": 40
+              "cp": 35
             },
             "pv2": {
               "san": "Kb1",
-              "cp": 26
+              "cp": 22
             },
-            "eval_cp_white": 40
+            "eval_cp_white": 35,
+            "escalated": []
           }
         }
       ],
@@ -7402,13 +8662,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Ne5",
-              "cp": 36
+              "cp": 35
             },
             "pv2": {
               "san": "Bb2",
-              "cp": 31
+              "cp": 25
             },
-            "eval_cp_white": 36
+            "eval_cp_white": 35,
+            "escalated": []
           }
         }
       ],
@@ -7432,13 +8693,13 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qa3 ok (rank 2, ΔW 0.09%)"
+            "p1: best_move Qa3 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
           "status": "PASS",
           "messages": [
-            "p1: eval_claim \"equal\" ok at 0 cp"
+            "p1: eval_claim \"equal\" ok at -16 cp"
           ]
         },
         "tablebase": {
@@ -7465,14 +8726,15 @@
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Bb5",
-              "cp": -12
+              "san": "Qa3",
+              "cp": -16
             },
             "pv2": {
-              "san": "Qa3",
-              "cp": -13
+              "san": "Be2",
+              "cp": -20
             },
-            "eval_cp_white": -12
+            "eval_cp_white": -16,
+            "escalated": []
           }
         }
       ],
@@ -7528,13 +8790,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Qe1",
-              "cp": 28
+              "cp": 44
             },
             "pv2": {
               "san": "Bg1",
-              "cp": 27
+              "cp": 34
             },
-            "eval_cp_white": 28
+            "eval_cp_white": 44,
+            "escalated": []
           }
         }
       ],
@@ -7558,7 +8821,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move cxd4 ok (rank 2, ΔW 0.37%)"
+            "p1: best_move cxd4 ok (rank 2, ΔW 1.1%)"
           ]
         },
         "eval_wording": {
@@ -7590,13 +8853,14 @@
             "depth_reached": 18,
             "pv1": {
               "san": "Bd7",
-              "cp": -46
+              "cp": -42
             },
             "pv2": {
               "san": "cxd4",
-              "cp": -50
+              "cp": -54
             },
-            "eval_cp_white": 46
+            "eval_cp_white": 42,
+            "escalated": []
           }
         }
       ],

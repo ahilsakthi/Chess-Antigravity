@@ -2,13 +2,14 @@ package org.grandmasterforge.app.engine
 
 import android.content.Context
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.TimeUnit
 
 /**
  * Shared engine lifecycle for StockfishPlugin and Lc0Plugin: locate the executable in
@@ -25,9 +26,13 @@ class EngineController(
     private val libName: String,
     private val emit: (event: String, data: JSObject) -> Unit,
 ) {
-    private val main = Handler(Looper.getMainLooper())
+    // Crash restarts (ProcessBuilder.start) must not run on the main thread (build guide M-10).
+    private val restartExecutor = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "$tag-restart").apply { isDaemon = true }
+    }
     private val crashTimes = ArrayDeque<Long>()
-    private var host: UciProcessHost? = null
+    @Volatile private var host: UciProcessHost? = null
+    @Volatile private var shutDown = false
     private var extraArgs: List<String> = emptyList()
 
     val binary: File
@@ -83,7 +88,8 @@ class EngineController(
 
     @Synchronized
     fun shutdown() {
-        main.removeCallbacksAndMessages(null)
+        shutDown = true
+        restartExecutor.shutdownNow()
         host?.quit()
         host = null
     }
@@ -109,20 +115,25 @@ class EngineController(
             put("crashed", true)
             put("willRestart", willRestart)
         })
-        if (willRestart) {
-            main.postDelayed({
-                try {
-                    synchronized(this) { start(extraArgs) }
-                    emit("restarted", JSObject())
-                } catch (e: IOException) {
-                    Log.e(tag, "engine restart failed", e)
-                    emit("exit", JSObject().apply {
-                        put("code", -1)
-                        put("crashed", true)
-                        put("willRestart", false)
-                    })
-                }
-            }, RESTART_DELAY_MS)
+        if (willRestart && !shutDown) {
+            try {
+                restartExecutor.schedule(Runnable {
+                    if (shutDown) return@Runnable
+                    try {
+                        start(extraArgs) // @Synchronized
+                        emit("restarted", JSObject())
+                    } catch (e: IOException) {
+                        Log.e(tag, "engine restart failed", e)
+                        emit("exit", JSObject().apply {
+                            put("code", -1)
+                            put("crashed", true)
+                            put("willRestart", false)
+                        })
+                    }
+                }, RESTART_DELAY_MS, TimeUnit.MILLISECONDS)
+            } catch (_: RejectedExecutionException) {
+                // shutdown() raced with this crash: nothing to restart
+            }
         }
     }
 

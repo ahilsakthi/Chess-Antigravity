@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5.0.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node (.nvmrc)
         if: hashFiles('.nvmrc') != ''
@@ -52,12 +54,6 @@ jobs:
 
       - name: Unit tests (vitest)
         run: npm test
-
-      - name: Verify curated content (BRD 3.10)
-        run: npm run verify:content
-        continue-on-error: false
-        env:
-          GF_ENGINE_TIMEOUT_MS: '900000'   # deep (depth 24) searches on the 2-core runner can exceed the 2-min default
 
       - name: Web build (Vite)
         run: npx vite build

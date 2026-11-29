@@ -8,8 +8,12 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import org.grandmasterforge.app.numberLong
 import org.grandmasterforge.app.secure.SecureStore
+import org.grandmasterforge.app.numberInt
 import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 
 /**
@@ -82,11 +86,40 @@ class LichessSyncPlugin : Plugin() {
         call.resolve(JSObject().apply { put("files", arr) })
     }
 
+    /**
+     * Reads one page of a staged file (build guide M-10: no more single 25 MB string over the bridge).
+     * Args: name, offset (byte offset from a previous page's nextOffset, default 0), maxBytes (soft page size,
+     * default 1 MiB, clamped to 64 KiB..4 MiB; a page always ends on a line boundary).
+     * Result: {ndjson, nextOffset, done}.
+     */
     @PluginMethod
     fun readStaged(call: PluginCall) {
         val f = stagedFile(call) ?: return
+        val offset = call.numberLong("offset") ?: 0L
+        val maxBytes = (call.numberInt("maxBytes") ?: DEFAULT_PAGE_BYTES).coerceIn(MIN_PAGE_BYTES, MAX_PAGE_BYTES)
+        if (offset < 0) {
+            call.reject("offset must be >= 0", "BAD_ARGS")
+            return
+        }
         try {
-            call.resolve(JSObject().apply { put("ndjson", f.readText(Charsets.UTF_8)) })
+            val out = ByteArrayOutputStream()
+            var pos = offset
+            FileInputStream(f).use { fis ->
+                fis.channel.position(offset)
+                val input = BufferedInputStream(fis, 64 * 1024)
+                while (true) {
+                    val b = input.read()
+                    if (b < 0) break
+                    out.write(b)
+                    pos++
+                    if (b == '\n'.code && out.size() >= maxBytes) break
+                }
+            }
+            call.resolve(JSObject().apply {
+                put("ndjson", out.toString("UTF-8"))
+                put("nextOffset", pos)
+                put("done", pos >= f.length())
+            })
         } catch (e: IOException) {
             call.reject("could not read staged file", "IO_ERROR", e)
         }
@@ -107,6 +140,12 @@ class LichessSyncPlugin : Plugin() {
         LichessSyncConfig.applySchedule(context)
         LichessSyncConfig.stagingDir(context).listFiles()?.forEach { it.delete() }
         call.resolve()
+    }
+
+    private companion object {
+        const val DEFAULT_PAGE_BYTES = 1024 * 1024
+        const val MIN_PAGE_BYTES = 64 * 1024
+        const val MAX_PAGE_BYTES = 4 * 1024 * 1024
     }
 
     private fun stagedFile(call: PluginCall): File? {
