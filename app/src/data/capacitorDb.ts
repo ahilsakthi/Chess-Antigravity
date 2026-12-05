@@ -57,6 +57,10 @@ export async function openCapacitorDb(opts: CapacitorDbOptions): Promise<Db> {
   const fk = await conn.query('PRAGMA foreign_keys;');
   const fkRow = (fk.values ?? [])[0] as Record<string, unknown> | undefined;
   if (!fkRow || Number(fkRow.foreign_keys) !== 1) throw new Error('capacitorDb: PRAGMA foreign_keys could not be enabled');
+  // Read back, like foreign_keys: a silently ignored pragma would let INSERT OR REPLACE skip the zero-takeback DELETE triggers.
+  const rt = await conn.query('PRAGMA recursive_triggers;');
+  const rtRow = (rt.values ?? [])[0] as Record<string, unknown> | undefined;
+  if (!rtRow || Number(rtRow.recursive_triggers) !== 1) throw new Error('capacitorDb: PRAGMA recursive_triggers could not be enabled');
 
   let depth = 0;
   let closed = false;

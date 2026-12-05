@@ -2,20 +2,21 @@ import { useState } from 'react';
 import type { AutopsyOutput } from '../../shared/ports';
 import type { ExplanationReport } from '../../ui/services';
 import { errorText } from '../../ui/hooks';
+import { moveLabelAtPly, STANDARD_START_FEN } from '../../domain/startPosition';
 import { explainTerms, Term } from '../common/Term';
 
 const TIER_TERM: Record<string, string> = { INACCURACY: 'inaccuracy', MISTAKE: 'mistake', BLUNDER: 'blunder' };
 const TIER_LABEL: Record<string, string> = { BEST: 'Best move', GOOD: 'Good move', INACCURACY: 'Inaccuracy', MISTAKE: 'Mistake', BLUNDER: 'Blunder' };
 
 /** 4-layer explanation from templates (§3.4). Every term is explained on first use; every card can be reported. */
-export function AutopsyCard({ output, san, ply, moveId, onReport }: {
-  output: AutopsyOutput; san?: string; ply?: number; moveId?: string; onReport?(r: ExplanationReport): Promise<void>;
+export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport }: {
+  output: AutopsyOutput; san?: string; ply?: number; /** the game's own starting FEN (labels move numbers correctly for FEN starts) */ startingFen?: string; moveId?: string; onReport?(r: ExplanationReport): Promise<void>;
 }) {
   const fs = output.factSheet;
   const r = output.rendered;
   const tier = fs.error_tier;
   const moveLabel = san ?? fs.played_move_san;
-  const moveNo = ply ? `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '…'} ` : '';
+  const moveNo = ply ? `${moveLabelAtPly(startingFen ?? STANDARD_START_FEN, ply)} ` : '';
   return (
     <article className={`autopsy tier-${tier.toLowerCase()}`} aria-label={`Explanation for ${moveNo}${moveLabel}`}>
       <header className="autopsy-head">

@@ -100,16 +100,31 @@ const CONFUSABLES: Record<string, string> = {
   'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ζ': 'Z', 'Η': 'H', 'Ι': 'I', 'Κ': 'K', 'Μ': 'M', 'Ν': 'N', 'Ο': 'O', 'Ρ': 'P', 'Τ': 'T', 'Υ': 'Y', 'Χ': 'X',
   'ο': 'o', 'ɑ': 'a', 'ɡ': 'g', 'ʙ': 'B', 'ᴀ': 'A', 'ᴄ': 'C', 'ᴅ': 'D', 'ᴇ': 'E', 'ᴋ': 'K', 'ɴ': 'N', 'ʀ': 'R', 'ꓚ': 'C', 'ꓖ': 'G', 'ꓒ': 'D', 'ꓰ': 'E',
 };
+/** ASCII value of a decimal digit written in another script (Arabic-Indic, Devanagari, Bengali...): NFKC only folds the fullwidth and math forms. */
+function asciiDigit(c: string): string {
+  let cp = c.codePointAt(0)!;
+  const at = cp;
+  while (/^\p{Nd}$/u.test(String.fromCodePoint(cp - 1))) cp -= 1; // start of this run of decimal digits (each script block is a run of 10)
+  return String((at - cp) % 10);
+}
 function normalizeForGuard(text: string): string {
   return text.normalize('NFKC').normalize('NFD').replace(/\p{M}+/gu, '') // combining marks (e + U+0301 + 4) never hide a square
-    .replace(/[­​-‏⁠﻿]/g, '')
+    .replace(/[­​-‏‪-‮⁠⁦-⁩﻿︀-️]|[\u{E0000}-\u{E007F}]/gu, '') // invisibles: zero-width, bidi controls, variation selectors, Unicode tag characters
+    .replace(/[^\x00-\x7f]/g, (c) => (/^\p{Nd}$/u.test(c) ? asciiDigit(c) : c)) // Arabic-Indic / Devanagari / ... digits next to a file letter
     .replace(/[^\x00-\x7f]/g, (c) => CONFUSABLES[c] ?? c)
     .replace(/[♔♕♖♗♘♙♚♛♜♝♞♟]/g, (c) => ` ${FIGURINES[c] ?? ''}`)
     .replace(/[×✕✖⨯]/g, 'x')
     .replace(/[‐-―−]/g, '-')
     // A piece letter, file and rank split by spaces or hyphens is still one move ("N f 3", "N-f3", "Q h-5"); so is "e-4".
     .replace(/(?<![A-Za-z0-9])([KQRBN])[ \t\u00a0-]*([a-h])[ \t\u00a0-]*([1-8])(?![A-Za-z0-9])/g, '$1$2$3')
-    .replace(/(?<![A-Za-z0-9])([a-h])-([1-8])(?![A-Za-z0-9])/g, '$1$2');
+    // Castling split by spaces (a bare hyphen is the normal spelling and is left alone) ("O O", "O - O - O", "0 - 0", "o -o"): written back as the bare "OO" / "OOO", which the SAN
+    // shapes reject and which never equals a whitelisted "O-O" (like the unsplit "OO", a split spelling is never the whitelisted move).
+    .replace(/(?<![A-Za-z0-9])([Oo0])(?:[ \t\u00a0]+-?[ \t\u00a0]*|-[ \t\u00a0]+)([Oo0])(?:(?:[ \t\u00a0]+-?[ \t\u00a0]*|-[ \t\u00a0]+)([Oo0]))?(?![A-Za-z0-9])/g,
+      (_m, a: string, b: string, c?: string) => 'O'.repeat(c ? 3 : 2))
+    // A pawn square split by ONE separator ("e-4", "e_4", "e.4", "e/4", "e 4"). The article "a 4-move" is prose, so the file letter a is
+    // only joined across a non-space separator.
+    .replace(/(?<![A-Za-z0-9])([a-h])([_./-])([1-8])(?![A-Za-z0-9])/g, '$1$3')
+    .replace(/(?<![A-Za-z0-9])([b-h])[ \t\u00a0]([1-8])(?![A-Za-z0-9])/g, '$1$2');
 }
 
 function isMoveLike(core: string): boolean {

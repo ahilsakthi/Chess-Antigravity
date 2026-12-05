@@ -62,7 +62,8 @@ class MainActivity : BridgeActivity() {
             return null // ClassCastException when EXTRA_STREAM holds something other than a Uri
         }
         if (uri.scheme != "content") return null
-        if (uri.authority == "$packageName.fileprovider") return null
+        // URI authorities are case-insensitive: "ORG.GRANDMASTERFORGE.APP.FILEPROVIDER" must not slip past this check.
+        if (uri.authority?.equals("$packageName.fileprovider", ignoreCase = true) == true) return null
         val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
         return try {
             val task = executor.submit(java.util.concurrent.Callable<String?> {

@@ -370,7 +370,11 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   // Persisted bot-game lock (M-2 audit): from the moment the LICHESS_BOT_GAME audit row is written (before the challenge is
   // even sent) until a LICHESS_BOT_GAME_ENDED row exists, analysis stays locked, even when the stream cannot be (re)opened
   // (signed out, token discarded) or the app crashed between the challenge and the game id being stored.
-  interface BotLock { key: string; lichessGameId: string | null }
+  // `pending` = this process is inside the challenge round trip (intent persisted, game id not stored yet); `sinceMs` = when the
+  // intent was written. Re-audit M-2: a lock in either state is never lifted by a (possibly stale) empty /api/account/playing.
+  interface BotLock { key: string; lichessGameId: string | null; sinceMs: number; pending: boolean }
+  const MIN_LOCK_AGE_MS = 60_000;
+  const lockReleasableByLichess = (l: BotLock) => !l.pending && time.nowMs() - l.sinceMs >= MIN_LOCK_AGE_MS;
   let persistedLock: BotLock | null = null;
   const LOCK_MESSAGE = 'A Lichess game you started has not been confirmed as finished. Analysis stays locked (fair play) until Lichess confirms it, or you confirm in Settings that the game is over.';
   const REMOTE_LOCK_CACHE_MS = 10_000;
@@ -388,7 +392,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     if (persistedLock) {
       if (await deps.connectivity.isOnline().catch(() => false)) {
         const r = await fetchNowPlaying(queue, getToken);
-        if (r.kind === 'clear') await releasePersistedLock('LICHESS_CONFIRMED');
+        if (r.kind === 'clear' && persistedLock && lockReleasableByLichess(persistedLock)) await releasePersistedLock('LICHESS_CONFIRMED');
       }
       if (persistedLock) return LOCK_MESSAGE;
     }
@@ -510,14 +514,18 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   const persistBotIntent = async (info: { botName: string; botId: string; initialSec: number; incrementSec: number; startedAtMs: number }): Promise<string> => {
     const rowId = `botgame-intent-${ids.newId()}`;
     await db.run('INSERT INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [rowId, BOT_GAME_EVENT, JSON.stringify({ ...info, lichessGameId: null, intent: true }), time.nowIso()]);
-    persistedLock = { key: lockKeyOf(rowId), lichessGameId: null };
+    persistedLock = { key: lockKeyOf(rowId), lichessGameId: null, sinceMs: info.startedAtMs, pending: true };
     return lockKeyOf(rowId);
   };
   /** The challenge returned a game id: store it on the intent row. */
   const attachBotGameId = async (key: string, lichessGameId: string) => {
     await db.run("UPDATE audit_log SET detail = json_set(detail, '$.lichessGameId', ?) WHERE id = ?", [lichessGameId, `botgame-${key}`]);
-    if (persistedLock?.key === key) persistedLock = { key, lichessGameId };
+    // Re-arm unconditionally: the challenge round trip is over and a real game exists, so the lock must hold (even if something
+    // cleared the in-memory lock meanwhile). It then waits for an ENDED row, Lichess (after MIN_LOCK_AGE_MS) or the player.
+    persistedLock = { key, lichessGameId, sinceMs: persistedLock?.key === key ? persistedLock.sinceMs : time.nowMs(), pending: false };
   };
+  /** The challenge request failed without a definite refusal: the round trip is over, the lock stays (age rule still applies). */
+  const endChallengePending = (key: string) => { if (persistedLock?.key === key) persistedLock = { ...persistedLock, pending: false }; };
   const markBotGameEnded = async (b: { lichessGameId: string; lockKey?: string }, st?: BotGameState, how?: string) => {
     const key = b.lockKey ?? b.lichessGameId;
     await db.run('INSERT OR IGNORE INTO audit_log (id, event, detail, created_at) VALUES (?, ?, ?, ?)', [
@@ -545,7 +553,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     // Only the newest can still be running (a challenge needs no ongoing game); older unended rows are history.
     for (const old of open.slice(1)) await markBotGameEnded({ lichessGameId: old.lichessGameId ?? '', lockKey: old.key });
     const d = open[0]!;
-    persistedLock = { key: d.key, lichessGameId: d.lichessGameId }; // the lock holds from here, whatever follows
+    persistedLock = { key: d.key, lichessGameId: d.lichessGameId, sinceMs: d.startedAtMs, pending: false }; // the lock holds from here, whatever follows
     if (!bridge || !d.lichessGameId) return; // nothing to resume: Lichess confirmation or the player's confirmation lifts it
     const moves = (await db.all<{ detail: string }>("SELECT detail FROM audit_log WHERE event = 'LICHESS_BOT_MOVE' ORDER BY rowid")).flatMap((r) => {
       try { const m = JSON.parse(r.detail) as { lichessGameId?: string; ply?: number; uci?: string }; return m.lichessGameId === d.lichessGameId && m.uci && m.ply ? [m as { ply: number; uci: string }] : []; } catch { return []; }
@@ -957,7 +965,8 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         if (await deps.connectivity.isOnline().catch(() => false)) {
           const r = await fetchNowPlaying(queue, getToken);
           if (r.kind === 'playing') return { cleared: false, message: 'Lichess says you are still playing a game. Finish it first.' };
-          if (r.kind === 'clear') { await releasePersistedLock('LICHESS_CONFIRMED'); return { cleared: true, message: 'Lichess confirms no game is running. Analysis is unlocked.' }; }
+          if (r.kind === 'clear' && lockReleasableByLichess(persistedLock)) { await releasePersistedLock('LICHESS_CONFIRMED'); return { cleared: true, message: 'Lichess confirms no game is running. Analysis is unlocked.' }; }
+          if (r.kind === 'clear' && !opts?.confirmedGameOver) return { cleared: false, message: 'The game was only just started, so Lichess may not list it yet. Try again in a minute.' };
         }
         if (!opts?.confirmedGameOver) return { cleared: false, message: 'Lichess could not be asked (offline or signed out). Confirm that your game is over to unlock analysis.' };
         await releasePersistedLock('PLAYER_CONFIRMED');
@@ -1011,6 +1020,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
             // A definite refusal (HTTP 4xx) means no game exists. Anything else (timeout, 5xx, dropped connection) may have
             // started a game: the lock then stays until Lichess or the player confirms.
             if (lockKey && e instanceof LichessHttpError && e.status >= 400 && e.status < 500) await markBotGameEnded({ lichessGameId: '', lockKey }, undefined, 'CHALLENGE_REFUSED');
+            else if (lockKey) endChallengePending(lockKey);
             throw e;
           }
           const { challengeId, bot } = challenged;

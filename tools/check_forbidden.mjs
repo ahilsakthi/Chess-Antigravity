@@ -16,6 +16,9 @@
 //     pathToFileURL/new URL(import.meta.url)); no remote or data: module specifiers; no eval / new Function.
 //  4. Network (Invariants 1 and 4): every URL (literal, concatenated, template, protocol-relative, in any scanned
 //     file) must start with an allowlisted URL prefix; a URL whose host is computed is rejected.
+//     In app/src every fetch / sendBeacon / new WebSocket / new EventSource target must be a literal (or a same-file constant, or a
+//     constant host with a computed path); XMLHttpRequest is refused; two wrapper files are allowlisted by name.
+//     SQL REPLACE semantics (OR REPLACE, REPLACE INTO, ON CONFLICT REPLACE, OnConflictStrategy.REPLACE) are refused repo-wide.
 //  5. Token hygiene (Invariant 4): access tokens never in the same file as localStorage / console logging.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
@@ -31,6 +34,11 @@ const SKIP_PATH_PARTS = ['android/app/src/main/assets/public'];
 const JS_EXT = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs', '.jsx', '.mts', '.cts']);
 const TEXT_EXT = new Set(['.kt', '.java', '.json', '.xml', '.gradle', '.kts', '.yml', '.yaml', '.properties', '.sh', '.toml', '.pro', '.html', '.htm', '.css', '.sql']);
 const SELF = 'tools/check_forbidden.mjs';
+// Files in app/src allowed to pass a non-literal target to fetch (see the runtime-URL rule in analyseSource).
+const NETWORK_CALL_ALLOWED_FILES = new Set([
+  'app/src/data/capacitorDb.ts',  // fetch(Capacitor.convertFileSrc(<local database file URL>)): reads the app's own file through the WebView server
+  'app/src/data/puzzlePack.ts',   // fetchFn(url): the release-asset URL is checked against the GitHub Releases allowlist by the caller (puzzle packs)
+]);
 
 // AI / LLM / on-device generative-model packages (npm).
 const AI_NPM = [
@@ -49,13 +57,15 @@ const AI_NPM = [
 const AI_GRADLE = /(generativeai|generative-ai|tasks-genai|mediapipe[:.-]+genai|aallam\.openai|com\.openai|anthropic|vertexai|firebase-ai|langchain4j|llama[-._]?cpp|llamacpp|ai\.edge\.aicore|gemini-?nano|ai\.djl|onnxruntime-genai|executorch|mlc[-._]llm|ollama|gpt4all|play-services-\w*genai|mlkit[.-]genai)/i;
 
 // SQL that silently deletes rows without firing DELETE triggers when recursive_triggers is off (audit H1, migration 004).
-const REPLACE_SQL = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
-const REPLACE_SCOPE = /^(app\/src|tools)\//;
+// Also `ON CONFLICT REPLACE` (a column / table constraint in CREATE TABLE, or the statement form) and Room's OnConflictStrategy.REPLACE.
+const REPLACE_SQL = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b|\bON\s+CONFLICT\s+REPLACE\b|\bOnConflictStrategy\s*\.\s*REPLACE\b/i;
+const REPLACE_SCOPE = /^/; // the whole repository (app/src, tools, android/, .github, root files)
 
 // Takeback vocabulary, matched on the camelCase / snake_case words of a name (lower-cased).
 const TAKEBACK_SINGLE = new Set(['undo', 'takeback', 'takebacks', 'retract', 'retraction', 'rewind', 'unmove', 'unplay', 'unmake']);
 const DELETERS = new Set(['delete', 'remove', 'pop', 'erase', 'discard', 'truncate']);
 const REVERTERS = new Set(['revert', 'rollback', 'reverse']);
+const LAST = new Set(['last', 'previous', 'prev']);
 const MOVE_NOUNS = new Set(['move', 'moves', 'ply', 'plies']);
 const LIVE_GAME_PATH = /(^|\/)(services\/gameService\.ts|engine\/|components\/board\/|screens\/Play\/|lichess\/botBridge\.ts|lichess\/lichessStream)/;
 
@@ -111,10 +121,13 @@ export function takebackReason(name, live = false) {
     }
     if (TAKEBACK_SINGLE.has(w[i])) return `"${w[i]}"`;
     if (w[i] === 'take' && w[i + 1] === 'back') return '"take back"';
+    if (w[i] === 'walk' && w[i + 1] === 'back') return '"walk back"'; // walkBack(): a takeback by another name
+    if (w[i] === 'clear' && LAST.has(w[i + 1]) && MOVE_NOUNS.has(w[i + 2])) return `"clear ${w[i + 1]} ${w[i + 2]}"`; // clearLastMove
+    if (REVERTERS.has(w[i]) && LAST.has(w[i + 1]) && w[i + 2] === undefined) return `"${w[i]} ${w[i + 1]}"`; // revertLast, rollbackLast
     if (w[i] === 'set' && w[i + 1] === 'position') return '"set position"';
     if (DELETERS.has(w[i]) || REVERTERS.has(w[i])) {
       let j = i + 1;
-      const last = w[j] === 'last' || w[j] === 'previous' || w[j] === 'prev';
+      const last = LAST.has(w[j]);
       if (last) j++;
       if (MOVE_NOUNS.has(w[j]) || (REVERTERS.has(w[i]) && w[j] === 'position')) return `"${w[i]} ${w[j]}"`;
     }
@@ -131,10 +144,12 @@ export function aiPackage(spec) {
   return AI_NPM.some((re) => re.test(pkg) || re.test(s)) ? pkg : null;
 }
 
-function urlAllowed(url, allow) {
+function urlAllowed(url, allow, protocolRelative = false) {
   const u = url.replace(/^(https?):/i, (m) => m.toLowerCase());
   const m = /^https?:\/\/([^/?#\u0001]*)/i.exec(u);
-  if (m && LOCAL_HOSTS.has(m[1].toLowerCase().replace(/:\d+$/, ''))) return true;
+  // A protocol-relative //localhost/x.js or //10.0.2.2/x.js is not an explicit local-development URL: it takes the page's scheme
+  // and is how a script gets pulled from a LAN host, so only the allowlisted hosts pass.
+  if (!protocolRelative && m && LOCAL_HOSTS.has(m[1].toLowerCase().replace(/:\d+$/, ''))) return true;
   return allow.some((p) => {
     if (!u.startsWith(p)) return false;
     if (p.endsWith('/')) return true;
@@ -143,7 +158,7 @@ function urlAllowed(url, allow) {
   });
 }
 
-const URL_RE = /(?:(?<![A-Za-z0-9+.-])(?:https?|wss?|ftp):\/\/|(?<![A-Za-z0-9:/.\\])\/\/(?=[A-Za-z0-9-]+\.[A-Za-z]|localhost))((?:\$\{[^}\s]*\}|[^\s'"`<>\\)\]},;])*)/gi;
+const URL_RE = /(?:(?<![A-Za-z0-9+.-])(?:https?|wss?|ftp):\/\/|(?<![A-Za-z0-9:/.\\])\/\/(?=[A-Za-z0-9-]+\.[A-Za-z0-9]|[A-Za-z0-9-]+[/?#:]|\[[0-9A-Fa-f:]+\]))((?:\$\{[^}\s]*\}|[^\s'"`<>\\)\]},;])*)/gi;
 
 /** Problems for every URL found in `text` (already constant-folded when it comes from code). */
 function urlProblems(text, allow, where) {
@@ -157,7 +172,7 @@ function urlProblems(text, allow, where) {
     if (rest.startsWith(DYN)) { out.push(`${where}: URL with a computed host (${lead}…) cannot be checked against the allowlist (Invariant 1)`); continue; }
     if (rest === '') continue; // a bare scheme on its own ('https://') is not a URL
     if (/^[^/?#]*@/.test(rest)) { out.push(`${where}: URL with user-info ${shown} (Invariant 1)`); continue; }
-    if (!urlAllowed(url, allow)) out.push(`${where}: non-allowlisted URL ${shown} (Invariant 1)`);
+    if (!urlAllowed(url, allow, lead.startsWith('//'))) out.push(`${where}: non-allowlisted URL ${shown} (Invariant 1)`);
   }
   return out;
 }
@@ -237,6 +252,33 @@ export function analyseSource(rel, src) {
   };
   const seen = new Set();
 
+  // Runtime-decoded URLs (atob, String.fromCharCode in a variable, a config value...) cannot be proven against the allowlist
+  // statically, so in app/src every fetch / sendBeacon call and every new WebSocket / EventSource must target a string literal
+  // (or a same-file const that folds to one with no computed part). XMLHttpRequest is refused outright (nothing uses it).
+  // Only the files in NETWORK_CALL_ALLOWED_FILES may pass a variable, each for a documented reason. Limit: this cannot see
+  // `const f = fetch; f(x)` or a computed `globalThis['fe' + 'tch']`; the AI/URL literal checks above still apply to every string.
+  const GLOBALS = new Set(['globalThis', 'window', 'self', 'global']);
+  const networkCallee = (c) => {
+    if (ts.isIdentifier(c) && c.text === 'fetch') return 'fetch';
+    if (ts.isPropertyAccessExpression(c) && ts.isIdentifier(c.expression)) {
+      if (c.name.text === 'fetch' && GLOBALS.has(c.expression.text)) return 'fetch';
+      if (c.name.text === 'sendBeacon' && c.expression.text === 'navigator') return 'sendBeacon';
+    }
+    return null;
+  };
+  const networkCtor = (c) => {
+    const name = ts.isIdentifier(c) ? c.text : ts.isPropertyAccessExpression(c) && ts.isIdentifier(c.expression) && GLOBALS.has(c.expression.text) ? c.name.text : null;
+    return name === 'WebSocket' || name === 'EventSource' || name === 'XMLHttpRequest' ? name : null;
+  };
+  const requireLiteralTarget = (n, what) => {
+    if (what === 'XMLHttpRequest') { report(n, 'XMLHttpRequest is not used in this app; use the native HTTP client (Invariants 1 and 4)'); return; }
+    const arg = n.arguments?.[0];
+    const f = arg ? fold(arg) : null;
+    // A constant scheme + host with a computed path / query (`https://host/x?fen=${fen}`) is fine: the host is what the allowlist checks.
+    const hostFixed = f !== null && /^(?:https?|wss?):\/\/[^\u0001/?#]+/.test(f);
+    if (f === null || (f.includes(DYN) && !hostFixed)) report(n, `${what}() target is not a string literal or a constant, so it cannot be checked against the URL allowlist (Invariant 1)`);
+  };
+
   const visit = (n) => {
     // ---- imports / require / dynamic import
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) checkSpecifier(n, n.moduleSpecifier.text, 'import');
@@ -262,7 +304,15 @@ export function analyseSource(rel, src) {
       if (inApp && ts.isIdentifier(callee) && (callee.text === 'eval' || callee.text === 'Function')) report(n, `${callee.text}() is forbidden (it hides computed calls)`);
       if (live && ts.isElementAccessExpression(callee) && fold(callee.argumentExpression) === null)
         report(n, 'computed member call in live-game code (a takeback could hide behind a computed name)');
+      if (inApp && !NETWORK_CALL_ALLOWED_FILES.has(rel)) {
+        const net = networkCallee(callee);
+        if (net) requireLiteralTarget(n, net);
+      }
     } else if (inApp && ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'Function') report(n, 'new Function() is forbidden');
+    if (inApp && ts.isNewExpression(n) && !NETWORK_CALL_ALLOWED_FILES.has(rel)) {
+      const net = networkCtor(n.expression);
+      if (net) requireLiteralTarget(n, net);
+    }
 
     // ---- takeback names: identifiers, property names, string keys, folded computed names
     if (inApp) {
@@ -323,10 +373,13 @@ export function analyseText(rel, srcRaw) {
   const ext = extname(rel);
   let src = ext === '.properties' ? srcRaw.replace(/\\:/g, ':') : srcRaw;
   if (/\.(kt|java|gradle|kts)$/.test(rel)) src = joinAdjacentLiterals(src);
-  if (ext === '.sql') {
-    // Comments may talk about REPLACE; code may not use it. Blank the comments (keeping newlines) before the check.
-    const code = src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/--[^\n]*/g, '');
-    if (REPLACE_SCOPE.test(rel) && REPLACE_SQL.test(code)) problems.push(`${rel}: SQL "OR REPLACE" / "REPLACE INTO" deletes rows without firing delete guards (use INSERT .. ON CONFLICT DO UPDATE)`);
+  if (ext === '.sql' || /\.(kt|java|gradle|kts)$/.test(rel)) {
+    // Comments may talk about REPLACE; code (and SQL inside Kotlin / Java strings) may not use it. Blank the comments (keeping
+    // newlines) before the check. Kotlin / Java comments are blanked too, which may over-blank a `//` inside a string: only
+    // the REPLACE check looks at this copy.
+    let code = src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+    code = ext === '.sql' ? code.replace(/--[^\n]*/g, '') : code.replace(/(^|[^:"'])\/\/[^\n]*/g, '$1');
+    if (REPLACE_SCOPE.test(rel) && REPLACE_SQL.test(code)) problems.push(`${rel}: SQL "OR REPLACE" / "REPLACE INTO" / "ON CONFLICT REPLACE" deletes rows without firing delete guards (use INSERT .. ON CONFLICT DO UPDATE)`);
   }
   if (/\.html?$/.test(rel)) {
     if (/<script\b[^>]*\bsrc\s*=\s*["']?\s*(?:data:|blob:|javascript:)/i.test(src)) problems.push(`${rel}: script loaded from a data:/blob:/javascript: URL (Invariant 1)`);

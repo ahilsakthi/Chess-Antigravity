@@ -81,8 +81,8 @@ jobs:
             exit 1
           fi
           pin="$(jq -r '.input_sha256 // empty' tools/puzzle_pack.pin.json)"
-          if ! [[ "$pin" =~ ^[0-9a-fA-F]{64}$ ]]; then
-            echo "::error::tools/puzzle_pack.pin.json input_sha256 is empty or not 64 hex characters, so the release puzzle pack cannot be built. Run the 'puzzle-pin' workflow (Actions tab > puzzle-pin > Run workflow), copy the sha256 it prints into input_sha256 (and check expected_rows), commit to main, then re-tag."
+          if ! [[ "$pin" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::tools/puzzle_pack.pin.json input_sha256 is empty or not 64 lowercase hex characters, so the release puzzle pack cannot be built. Run the 'puzzle-pin' workflow (Actions tab > puzzle-pin > Run workflow), copy the sha256 it prints into input_sha256 (and check expected_rows), commit to main, then re-tag."
             exit 1
           fi
 

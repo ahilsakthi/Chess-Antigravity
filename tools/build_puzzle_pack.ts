@@ -256,7 +256,7 @@ export async function buildPuzzlePack(o: PuzzlePackOptions): Promise<PuzzlePackR
     if (!pin) errs.push('--strict-pin needs a pin (--pin tools/puzzle_pack.pin.json)');
     else {
       if (!pin.input_sha256) errs.push(`pin has no input_sha256 yet — first CI run: record ${rep.input_sha256} in the pin file`);
-      else if (pin.input_sha256 !== rep.input_sha256) errs.push(`input SHA-256 ${rep.input_sha256} != pinned ${pin.input_sha256} (Lichess published a new dump? update the pin deliberately)`);
+      else if (pin.input_sha256.trim().toLowerCase() !== rep.input_sha256.trim().toLowerCase()) errs.push(`input SHA-256 ${rep.input_sha256} != pinned ${pin.input_sha256} (Lichess published a new dump? update the pin deliberately)`);
       if (pin.expected_rows !== null && pin.expected_rows !== rep.rows_read) errs.push(`input has ${rep.rows_read} rows, pin expects ${pin.expected_rows}`);
     }
     if (errs.length) throw new Error(`puzzle pin check failed:\n  - ${errs.join('\n  - ')}`);

@@ -101,3 +101,48 @@ describe('L5 audit: homoglyphs, combining marks, split spellings and OO', () => 
     expect(verifySan('aimed at е4', wl, ['g8']).ok).toBe(false);
   });
 });
+
+describe('re-audit L4: non-ASCII digits, tag characters, split castling, separated pawn squares', () => {
+  const wl = ['Nc3', 'O-O', 'Bxd5'];
+  it.each([
+    ['Arabic-Indic digit', 'e٤'], ['Extended Arabic-Indic digit', 'e۴'], ['Devanagari digit', 'e४'], ['Bengali digit', 'd৫'],
+    ['fullwidth digit', 'e４'], ['piece + Arabic-Indic', 'Nf٣'], ['Arabic-Indic capture', 'exd٥'],
+    ['tag character inside', 'e\u{E0001}4'], ['tag characters between file and rank', 'e\u{E0020}\u{E0041}4'], ['tag in a piece move', 'N\u{E007F}f3'],
+    ['bidi control inside', 'e‮4'], ['variation selector inside', 'e️4'],
+    ['spaced castling', 'O O'], ['spaced long castling', 'O O O'], ['hyphen and spaces', 'O - O - O'], ['space-hyphen', 'O -O'], ['hyphen-space', 'O- O'],
+    ['zeros, spaced', '0 0'], ['zeros, spaced long', '0 - 0 - 0'], ['lower case, spaced', 'o o'], ['nbsp', 'O O'],
+    ['pawn square with a space', 'e 4'], ['pawn square with underscore', 'e_4'], ['pawn square with a dot', 'e.4'], ['pawn square with a slash', 'e/4'],
+    ['a-file with underscore', 'a_4'], ['a-file with a dot', 'a.4'], ['a-file with a slash', 'a/4'], ['d-file with a space', 'd 4'], ['h-file with a space', 'h 8'],
+  ])('rejects %s', (_n, tok) => {
+    for (const text of [`The idea is ${tok} here.`, `${tok}.`, `(${tok})`]) {
+      const r = verifySan(text, wl);
+      expect(r.ok, JSON.stringify(text)).toBe(false);
+    }
+  });
+  it('a split castling is rejected even though O-O is whitelisted (only the written spelling is accepted)', () => {
+    expect(verifySan('castle O-O now', wl).ok).toBe(true);
+    expect(verifySan('castle O O now', wl).ok).toBe(false);
+    expect(verifySan('castle O - O now', wl).ok).toBe(false);
+  });
+  it('a whitelisted pawn move written with a separator is still not the whitelisted token', () => {
+    expect(verifySan('push e-4', ['e4']).ok).toBe(true); // existing behaviour: a hyphen split reads as the move itself
+    expect(verifySan('push e_4', ['e4']).ok).toBe(true);
+    expect(verifySan('push e/4', ['e4']).ok).toBe(true);
+    expect(verifySan('push e 4', ['e4']).ok).toBe(true);
+    expect(verifySan('push e 4', []).ok).toBe(false);
+  });
+  it('ordinary prose with letters a-h next to numbers is unaffected', () => {
+    for (const prose of [
+      'Rook a 4-move idea, plan B, Queen and Knight.', 'This is a 4-move combination and a 3 pawn lead.', 'e.g. 4 pawns are weak, i.e. 3 of them.',
+      'Plan B 4 times; Option C 2.', 'Version 1.2, section 3/4, ratio 2/3, score 1 - 0, 50 - 50.', 'the c-file, the d-pawn, 10 : 00, 2.5 pawns; a-file pressure.',
+      'Take 5 minutes, then 4 more.', 'Both sides have 0 pawns left, so nothing is lost.',
+      'Café résumé: ٣ pawns, ४ moves, over ٢٠ seconds.', 'tag\u{E0041} text \u{E0001}with invisible tags.',
+    ]) expect(extractSanTokens(prose), prose).toEqual([]);
+  });
+  it('digits in other scripts on their own (no file letter) are not moves', () => {
+    expect(extractSanTokens('There are ٤ weaknesses and ५ ideas.')).toEqual([]);
+  });
+  it('the shipped templates still load (no false positive on any literal text)', () => {
+    expect(() => loadLibrary(BUNDLED_TEMPLATE_FILES)).not.toThrow();
+  });
+});

@@ -4,6 +4,7 @@ import { applyUci, boardMoveToUci, legalDests, turnOf, uciLineToSan } from '../.
 import type { ReviewAnalysisContext, ReviewView } from '../../ui/services';
 import { errorText } from '../../ui/hooks';
 import { BoardSurface } from './BoardSurface';
+import { fullMoveNumberAtPly } from '../../domain/startPosition';
 
 interface VarMove { uci: string; san: string; fen: string; }
 interface Variation { fromIdx: number; moves: VarMove[]; }
@@ -97,7 +98,7 @@ export function ReviewLayer({ review, orientation, onAnalyse }: { review: Review
         {moves.map((m, i) => (
           <button key={m.id} type="button" className={`mv-btn${!variation && idx === i + 1 ? ' mv-current' : ''}${m.isRootCause ? ' mv-root' : ''}`}
             onClick={() => { setVariation(null); setIdx(i + 1); }}>
-            {m.side === 'WHITE' ? `${Math.ceil(m.ply / 2)}. ` : ''}{m.san}{m.tier ? TIER_GLYPH[m.tier] ?? '' : ''}
+            {m.side === 'WHITE' ? `${fullMoveNumberAtPly(review.startingFen, m.ply)}. ` : i === 0 ? `${fullMoveNumberAtPly(review.startingFen, m.ply)}… ` : ''}{m.san}{m.tier ? TIER_GLYPH[m.tier] ?? '' : ''}
           </button>
         ))}
         {variation && <span className="variation">({variation.moves.map((m) => m.san).join(' ')})</span>}

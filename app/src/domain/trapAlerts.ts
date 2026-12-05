@@ -10,6 +10,7 @@
 import type { Db } from '../shared/platform';
 import type { Color } from '../shared/types';
 import { ecoInSpec } from '../data/seedContent';
+import { fullMoveNumberAtPly, STANDARD_START_FEN } from './startPosition';
 
 export interface TrapAlertRow {
   nodeId: string; arsenalId: string; arsenalName: string; moveNumber: number; san: string; fen: string; playerColor: Color;
@@ -21,6 +22,12 @@ interface NodeRow { id: string; repertoire_id: string; name: string; color: Colo
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap((x) => (typeof x === 'string' && x.trim() ? [x.trim()] : x && typeof x === 'object' && typeof (x as { text?: unknown }).text === 'string' ? [String((x as { text: string }).text).trim()] : [])) : []);
 const parse = (s: string): unknown => { try { return JSON.parse(s); } catch { return null; } };
+
+/** Move number of a repertoire node: the fullmove counter of the position before the move; repertoires start from the standard position, so that is the fallback. */
+function moveNumberBeforeMove(fenBefore: string, ply: number): number {
+  const n = Number.parseInt(fenBefore.trim().split(/\s+/)[5] ?? '', 10);
+  return Number.isInteger(n) && n > 0 ? n : fullMoveNumberAtPly(STANDARD_START_FEN, ply);
+}
 
 /** Alerts for the player's own moves in his arsenals (optionally one arsenal), most useful (shallowest) first. */
 export async function listTrapAlerts(db: Db, arsenalId?: string, nodeIds?: readonly string[]): Promise<TrapAlertRow[]> {
@@ -36,7 +43,7 @@ export async function listTrapAlerts(db: Db, arsenalId?: string, nodeIds?: reado
     const threats = strings((parse(n.concept_briefing) as { opponent_threats?: unknown } | null)?.opponent_threats);
     const alerts = own.length ? own : threats;
     if (alerts.length === 0) continue;
-    out.push({ nodeId: n.id, arsenalId: n.repertoire_id, arsenalName: n.name, moveNumber: Math.ceil(n.ply / 2), san: n.san, fen: n.fen_before, playerColor: n.color, alerts, source: own.length ? 'REPERTOIRE_NOTE' : 'BRIEFING' });
+    out.push({ nodeId: n.id, arsenalId: n.repertoire_id, arsenalName: n.name, moveNumber: moveNumberBeforeMove(n.fen_before, n.ply), san: n.san, fen: n.fen_before, playerColor: n.color, alerts, source: own.length ? 'REPERTOIRE_NOTE' : 'BRIEFING' });
   }
   return out;
 }

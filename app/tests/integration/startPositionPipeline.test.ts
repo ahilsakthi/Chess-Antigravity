@@ -38,6 +38,22 @@ describe('standard-start helpers', () => {
     expect(isStandardStart('8/8/8/4k3/8/8/8/4K2Q w - - 0 1')).toBe(false);
     expect(isStandardStart(null)).toBe(false);
   });
+  it('is case-sensitive: the colour-flipped placement and upper-cased fields are not the standard start', async () => {
+    const flipped = 'RNBQKBNR/PPPPPPPP/8/8/8/8/pppppppp/rnbqkbnr w KQkq - 0 1';
+    const variants = [flipped, 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR W KQkq - 0 1', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 1',
+      'RNBQKBNR/PPPPPPPP/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -x 0 1'];
+    const db = await freshDb();
+    await insertGame(db, { id: 'std', completedAt: '2026-11-20T00:00:00Z' });
+    await insertGame(db, { id: 'nocounters', completedAt: '2026-11-20T00:00:00Z' });
+    await db.run("UPDATE games SET starting_fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -' WHERE id = 'nocounters'");
+    for (const [i, f] of variants.entries()) {
+      expect(isStandardStart(f)).toBe(false);
+      await insertGame(db, { id: `v${i}`, completedAt: '2026-11-20T00:00:00Z' });
+      await db.run('UPDATE games SET starting_fen = ? WHERE id = ?', [f, `v${i}`]);
+    }
+    const ids = (await db.all<{ id: string }>(`SELECT id FROM games WHERE ${STANDARD_START_SQL()} ORDER BY id`)).map((r) => r.id);
+    expect(ids).toEqual(['nocounters', 'std']);
+  });
   it('fullMoveNumberAtPly numbers from the game\'s own start (white or black to move, any fullmove)', () => {
     expect(fullMoveNumberAtPly(STANDARD_START_FEN, 1)).toBe(1);
     expect(fullMoveNumberAtPly(STANDARD_START_FEN, 2)).toBe(1);

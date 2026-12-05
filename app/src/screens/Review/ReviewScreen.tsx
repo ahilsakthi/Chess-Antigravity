@@ -9,6 +9,7 @@ import { AutopsyCard } from '../../components/coaching/AutopsyCard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 import { OtbImportCard } from './OtbImport';
 import { Term } from '../../components/common/Term';
+import { fullMoveNumberAtPly, moveLabelAtPly } from '../../domain/startPosition';
 
 const RESULT_FOR = (g: GameSummary) => g.result === '*' ? (g.status === 'COMPLETED' ? 'no result' : 'in progress') : g.result === '1/2-1/2' ? 'draw' : (g.result === '1-0') === (g.playerColor === 'WHITE') ? 'win' : 'loss';
 
@@ -56,7 +57,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
       {rv.openingDebrief && rv.openingDebrief.exitPly !== null && (
         <Card title="Opening debrief">
           <p>
-            The game left your repertoire at move {Math.ceil(rv.openingDebrief.exitPly / 2)}:{' '}
+            The game left your repertoire at move {fullMoveNumberAtPly(rv.startingFen, rv.openingDebrief.exitPly)}:{' '}
             {rv.openingDebrief.deviatedBy === 'PLAYER' ? 'you' : 'your opponent'} played <strong>{rv.openingDebrief.playedSan}</strong>
             {rv.openingDebrief.bookSan && <> instead of the book move <strong>{rv.openingDebrief.bookSan}</strong></>}.
           </p>
@@ -68,7 +69,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
           <ol className="chain">
             {c.chain.map((l) => (
               <li key={l.moveId} className={l.isRoot ? 'chain-root' : ''}>
-                <strong>{Math.ceil(l.ply / 2)}{l.ply % 2 ? '.' : '…'} {l.san}</strong> — {l.note}
+                <strong>{moveLabelAtPly(rv.startingFen, l.ply)} {l.san}</strong> — {l.note}
               </li>
             ))}
           </ol>
@@ -77,7 +78,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
       <h2 className="section-title">Explanations ({rv.autopsies.length})</h2>
       {rv.autopsies.length === 0 && <p className="muted">No <Term id="inaccuracy">inaccuracies</Term>, mistakes or blunders were found — or analysis is still running.</p>}
       {rv.autopsies.map((a) => (
-        <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
+        <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
       ))}
     </Screen>
   );

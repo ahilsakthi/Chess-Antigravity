@@ -46,7 +46,7 @@ describe('zero-takeback triggers', () => {
       .rejects.toMatchObject({ code: 'ACTIVE_GAME_EXISTS' });
     await expect(db.run(
       "INSERT INTO games (id, source, player_color, opponent_name, time_control_initial_sec, time_control_increment_sec, starting_fen, current_fen, white_clock_ms, black_clock_ms) VALUES ('g2','IN_APP_SPARRING','WHITE','x',60,0,'f','f',1,1)",
-    )).rejects.toThrow(/UNIQUE/);
+    )).rejects.toThrow(/UNIQUE|another game is already active/); // migration 006 trigger fires before the index
   });
 
   it('service exposes no takeback-style API and the source passes the CI guard regex', () => {

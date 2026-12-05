@@ -180,4 +180,54 @@ describe('live-game lock (Invariant 5, audit round 3)', () => {
       b.H.dispose();
     });
   });
+
+  // ------------------------------------------------------------------------------------------- M2 (re-audit)
+  describe('M2 re-audit: an empty /api/account/playing cannot release a lock inside the challenge round trip', () => {
+    it('a young intent row survives an empty Lichess answer; it is released only after 60 s', async () => {
+      const db = await newDb();
+      const clock = new FakeClock();
+      await plantStart(db, 'botgame-intent-young', { lichessGameId: null, intent: true, botName: 'maia1', botId: 'maia1', initialSec: 600, incrementSec: 0, startedAtMs: clock.nowMs() });
+      const http = new MockHttp().on('https://lichess.org/api/account/playing', json(200, { nowPlaying: [] }));
+      const a = await boot(db, { signedIn: true, http, clock });
+      expect(await a.s.lichess.liveGameLock()).toMatchObject({ locked: true });
+      expect(await a.s.lichess.clearLiveGameLock()).toMatchObject({ cleared: false });
+      expect(await ended(db)).toBe(0);
+      await clock.advance(61_000);
+      expect(await a.s.lichess.liveGameLock()).toMatchObject({ locked: false });
+      expect(await ended(db)).toBe(1);
+      a.H.dispose();
+    });
+
+    it('concurrent lock check with an empty answer during the challenge does not release; after attach and a restart the lock holds until an ENDED row', async () => {
+      const db = await newDb();
+      const clock = new FakeClock();
+      let concurrent: Promise<unknown> | null = null;
+      let a: Awaited<ReturnType<typeof boot>>;
+      const http = new MockHttp()
+        .on('https://lichess.org/api/user/maia1', json(200, { id: 'maia1', username: 'maia1', title: 'BOT' }))
+        .on('https://lichess.org/api/challenge/maia1', () => {
+          // intent row is persisted; a second caller asks Lichess, which (not yet listing the game) answers "clear"
+          concurrent = a.s.lichess.liveGameLock();
+          return json(200, { id: 'bot00001', status: 'created' });
+        })
+        .on('https://lichess.org/api/account/playing', json(200, { nowPlaying: [] }));
+      a = await boot(db, { signedIn: true, http, stream: new Streams(), clock });
+      await a.s.settings.update({ botSparring: true });
+      await a.s.lichess.bot.challenge({ botUsername: 'maia1', initialSec: 600, incrementSec: 0 });
+      await concurrent;
+      expect(await ended(db)).toBe(0);
+      expect(await a.s.lichess.liveGameLock()).toMatchObject({ locked: true });
+      const row = await db.get<{ detail: string }>("SELECT detail FROM audit_log WHERE event = 'LICHESS_BOT_GAME'");
+      expect(JSON.parse(row!.detail).lichessGameId).toBe('bot00001');
+      a.H.dispose();
+      // restart offline and signed out (no stream to resume, Lichess cannot be asked): the persisted row alone holds the lock
+      const b = await boot(db, { signedIn: false, http, online: () => false, clock });
+      expect(await b.s.lichess.liveGameLock()).toMatchObject({ locked: true });
+      expect(await ended(db)).toBe(0);
+      expect(await b.s.lichess.clearLiveGameLock({ confirmedGameOver: true })).toMatchObject({ cleared: true });
+      expect(await ended(db)).toBe(1);
+      expect((await b.s.lichess.liveGameLock()).locked).toBe(false);
+      b.H.dispose();
+    });
+  });
 });

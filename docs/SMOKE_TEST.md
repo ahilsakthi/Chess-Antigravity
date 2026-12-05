@@ -60,6 +60,10 @@ Tick each box. Times are a guide.
       moves, press Home for 10 seconds and come back: the game is still live and moves continue. Turn Wi-Fi off and
       on mid-game: the game recovers (or ends cleanly) and analysis stays locked until Lichess says the game is over.
       This exercises the native streaming plugin, which cannot be tested by the free test machines.
+- [ ] **Offline lock (only after a Lichess bot game was started):** if the phone is offline or you are signed out, the app cannot ask
+      Lichess whether your game has finished, so analysis stays locked (fair play) until you confirm. Settings → **My game is over** (then confirm with "Yes, my game is over")
+      lifts it (never while Lichess itself reports a game in progress). Check that the button is present and that analysis unlocks only after
+      you press it.
 - [ ] Leave the app closed overnight on Wi-Fi: the next morning new games appear shortly after opening.
 
 Result: ☐ All passed  ☐ Failed at step ____ — details: __________________________

@@ -1,7 +1,8 @@
 -- 004 (user_version 4): close the INSERT OR REPLACE hole found by the independent audit (build guide Section 10).
 -- With recursive_triggers OFF (the SQLite default) a REPLACE deletes the old row WITHOUT firing DELETE triggers, which
--- bypassed every zero-takeback guard. The connection now sets PRAGMA recursive_triggers = ON on open, and these BEFORE INSERT
--- triggers are a second line of defence that does not depend on the pragma: no row of an ACTIVE game can be re-inserted.
+-- bypassed every zero-takeback guard. The connection sets PRAGMA recursive_triggers = ON on open (and now verifies it), and these
+-- BEFORE INSERT triggers are a second line of defence that does not depend on the pragma, but ONLY for a re-insert of the SAME id:
+-- a REPLACE that collides on a different unique key (one-active-game index, games.external_id) is closed by migration 006.
 CREATE TRIGGER trg_no_replace_active_game BEFORE INSERT ON games
 WHEN EXISTS (SELECT 1 FROM games WHERE id = NEW.id AND status = 'ACTIVE')
 BEGIN SELECT RAISE(ABORT, 'Zero-takeback: an active game cannot be replaced'); END;

@@ -37,6 +37,15 @@ describe('trap & anti-theory alerts', () => {
     expect(alerts[0]).toMatchObject({ source: 'REPERTOIRE_NOTE', alerts: ["Watch for the Noah's Ark trap", 'Do not grab the e5 pawn too early'] });
   });
 
+  it('the move number is the fullmove counter of the position before the move (not ceil(ply / 2))', async () => {
+    const { db, rep } = await spanish();
+    const node = (await db.get<{ id: string; fen_before: string; ply: number }>('SELECT id, fen_before, ply FROM repertoire_nodes WHERE repertoire_id = ? AND is_player_move = 1 ORDER BY ply LIMIT 1', [rep]))!;
+    await db.run('UPDATE repertoire_nodes SET trap_alerts = ?, fen_before = ? WHERE id = ?', [JSON.stringify(['x']), node.fen_before.replace(/\d+$/, '9'), node.id]);
+    expect((await listTrapAlerts(db, rep, [node.id]))[0]!.moveNumber).toBe(9);
+    await db.run('UPDATE repertoire_nodes SET fen_before = ? WHERE id = ?', ['garbage', node.id]);
+    expect((await listTrapAlerts(db, rep, [node.id]))[0]!.moveNumber).toBe(Math.ceil(node.ply / 2)); // fallback: standard start
+  });
+
   it('nothing is invented for a repertoire without briefings or notes', async () => {
     const db = await freshDb();
     const time = new FakeTime();

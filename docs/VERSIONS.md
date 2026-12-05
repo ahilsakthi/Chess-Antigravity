@@ -100,6 +100,14 @@ malformed (wrong length, not hexadecimal).
    reference to a missing environment would create an unprotected one silently); once it exists, add `environment: release` to the `build`
    job so every release waits for your approval. `release.yml` already refuses a tag that is not on `main`.
 
+## Database schema and backups (pre-release notes)
+- The database is at `PRAGMA user_version` 6 (`app/src/data/migrations/001`-`006`). A backup records the schema version it was made at, and
+  **restore only accepts a backup made at the same version as the running build** (`SCHEMA_VERSION_MISMATCH`, nothing changed). A backup made by an
+  older build therefore cannot be restored by a newer one. This is accepted while the app is pre-release (no installed base); a restore path
+  that migrates an older backup forward is not built yet and must exist before the first public release that changes the schema.
+- Analysed games keep the numbers they were analysed with. Rows analysed before decision D-24 (BO-03 counts Blunders in Moves 13-35) keep
+  their old BO-03 counts until the games are analysed again.
+
 ## Licences
 
 Component licences: `LICENSES/` (index `LICENSES/README.md`) and the user-facing `docs/NOTICES.md`.

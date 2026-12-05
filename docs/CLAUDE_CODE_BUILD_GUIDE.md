@@ -117,7 +117,7 @@ Android phone (everything runs here)
   Domain/services (TypeScript): gameService, coachService, trainingServices, analysisPipeline,
        orchestrator, engineBridge, complexityIndex, drawRules, srsScheduler, woodpecker, journal,
        calibration, planGenerator, readinessEngine, dossier, middlegame, endgames, openingsLab
-  SQLite (@capacitor-community/sqlite) — schema app/src/data/migrations/001_initial.sql + 002-005 guards (user_version 5; 005 forbids deleting a locked Woodpecker set row by row)
+  SQLite (@capacitor-community/sqlite) — schema app/src/data/migrations/001_initial.sql + 002-006 guards (user_version 6; 005 forbids deleting a locked Woodpecker set row by row; 006 = BEFORE INSERT guards that hold even with recursive_triggers OFF)
   Kotlin plugins: StockfishPlugin (libstockfish.so via ProcessBuilder), Lc0Plugin (unavailable until bundled),
        SecureStorePlugin (Keystore AES-GCM), AnalysisService (foreground), LichessSyncWorker (WorkManager),
        KeepAwakePlugin, BackupFilePlugin

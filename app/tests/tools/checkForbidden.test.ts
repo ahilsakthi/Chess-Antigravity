@@ -319,6 +319,69 @@ describe('repository walk: .github, *.gradle, generated/ and the lockfile are sc
   });
 });
 
+describe('re-audit L3: protocol-relative hosts, REPLACE everywhere, takeback names, runtime URL targets', () => {
+  it.each([
+    ['IPv4', "const s = document.createElement('script'); s.src = '//10.0.0.1/x.js';"],
+    ['single-label host', "s.src = '//localhost/x';"],
+    ['intranet host', "s.src = '//intranet/lib.js';"],
+    ['host with port', "s.src = '//192.168.1.5:8080/a.js';"],
+    ['IPv6', "s.src = '//[::1]/x.js';"],
+    ['template', 's.src = `//10.0.0.1/${name}.js`;'],
+  ])('flags protocol-relative %s', (_n, src) => { expect(app(src).join()).toMatch(/non-allowlisted URL/); });
+  it('still allows a protocol-relative allowlisted host, an explicit localhost URL and ordinary paths', () => {
+    expect(app("const u = '//lichess.org/api/x'; const l = 'http://localhost:5173/'; const p = 'a//b/c'; const q = '/x//y';")).toEqual([]);
+  });
+  it('flags a protocol-relative IP / single-label host in non-JS files too', () => {
+    expect(guard.analyseText('android/app/src/main/res/x.xml', '<a href="//10.0.0.1/x.js"/>').join()).toMatch(/non-allowlisted URL/);
+    expect(guard.analyseText('app/index.html', '<script src="//localhost/x.js"></script>').join()).toMatch(/non-allowlisted URL/);
+  });
+
+  it.each([
+    ['Kotlin string', 'android/app/src/main/java/a/Db.kt', 'class Db { fun w() { db.execSQL("INSERT OR REPLACE INTO games VALUES (1)") } }'],
+    ['Kotlin REPLACE INTO', 'android/app/src/main/java/a/Db.kt', 'val q = "REPLACE INTO t (a) VALUES (1)"'],
+    ['Java string', 'android/app/src/main/java/a/Db.java', 'class Db { String q = "INSERT OR REPLACE INTO t VALUES (1)"; }'],
+    ['Room strategy', 'android/app/src/main/java/a/Dao.kt', '@Insert(onConflict = OnConflictStrategy.REPLACE) fun put(x: X)'],
+    ['gradle', 'android/app/build.gradle', 'task t { doLast { sql.execute("INSERT OR REPLACE INTO t VALUES (1)") } }'],
+    ['SQL ON CONFLICT REPLACE statement', 'app/src/data/migrations/009_x.sql', 'INSERT INTO t (a) VALUES (1) ON CONFLICT REPLACE;'],
+    ['SQL column constraint', 'app/src/data/migrations/009_x.sql', 'CREATE TABLE t (id TEXT PRIMARY KEY ON CONFLICT REPLACE, a TEXT);'],
+    ['SQL unique constraint, lower case, split', 'app/src/data/migrations/009_x.sql', 'CREATE TABLE t (a TEXT UNIQUE\n  on  conflict\n  replace);'],
+    ['SQL outside app/src', 'android/app/src/main/assets/seed.sql', 'INSERT OR REPLACE INTO t VALUES (1);'],
+  ])('flags REPLACE in %s', (_n, rel, src) => { expect(guard.analyseText(rel, src).join()).toMatch(/REPLACE/); });
+  it('flags ON CONFLICT REPLACE in TS strings and ignores comments in Kotlin / SQL', () => {
+    expect(guard.analyseSource('app/src/data/x.ts', "db.exec('CREATE TABLE t (a TEXT UNIQUE ON CONFLICT REPLACE)');").join()).toMatch(/REPLACE/);
+    expect(guard.analyseText('android/app/src/main/java/a/Db.kt', '// INSERT OR REPLACE is banned\n/* ON CONFLICT REPLACE */\nclass Db { fun f() = "INSERT INTO t VALUES (1) ON CONFLICT(a) DO UPDATE SET b = 2" }')).toEqual([]);
+    expect(guard.analyseText('app/src/data/migrations/009_x.sql', 'CREATE TABLE t (a TEXT UNIQUE ON CONFLICT ABORT); -- not ON CONFLICT REPLACE')).toEqual([]);
+  });
+
+  it.each([['walkBack', 'game.walkBack();'], ['revertLast', 'const revertLast = () => 1;'], ['clearLastMove', 'svc.clearLastMove();'],
+    ['walk_back', 'const walk_back = 1;'], ['rollbackLast', 'x.rollbackLast();'], ['clearPreviousPly', 'clearPreviousPly();'],
+  ])('flags takeback name %s', (_n, src) => { expect(flagged(src)).toBe(true); });
+  it('does not flag neighbouring ordinary names, and flags the Kotlin declaration', () => {
+    expect(app('const walkthrough = 1; clearMoves(); const lastMove = 1; clearCache(); revertColor(); walkTree();')).toEqual([]);
+    expect(guard.analyseText('android/app/src/main/java/a/B.kt', 'class B { fun walkBack() {} }').join()).toMatch(/walk back/);
+  });
+
+  it.each([
+    ['variable', 'declare const u: string; fetch(u);'],
+    ['decoded', "fetch(atob('aHR0cHM6Ly9ldmlsLmV4YW1wbGUv'));"],
+    ['member of globalThis', 'globalThis.fetch(cfg.url);'],
+    ['window.fetch', 'window.fetch(String.fromCharCode(...codes));'],
+    ['template with a computed host', 'fetch(`https://${host}/x`);'],
+    ['template with a computed scheme', 'fetch(`${proto}://lichess.org/x`);'],
+    ['new WebSocket', 'new WebSocket(decode(blob));'],
+    ['new EventSource', 'new EventSource(u);'],
+    ['XMLHttpRequest', 'const x = new XMLHttpRequest(); x.open("GET", "https://lichess.org/");'],
+    ['sendBeacon', 'navigator.sendBeacon(endpoint, data);'],
+    ['fetch(new Request(..))', 'fetch(new Request(u));'],
+  ])('flags a non-literal network target: %s', (_n, src) => { expect(app(src).join()).toMatch(/not a string literal|XMLHttpRequest/); });
+  it('allows literal and same-file constant targets, and the two documented wrapper files', () => {
+    expect(app("const API = 'https://lichess.org/api/x'; fetch(API); fetch('https://lichess.org/a'); new EventSource('https://lichess.org/s'); fetch(API + '/y'); fetch(`https://lichess.org/api/${id}`);")).toEqual([]);
+    expect(app('fetch(Capacitor.convertFileSrc(url));', 'app/src/data/capacitorDb.ts')).toEqual([]);
+    expect(app('const f = (i) => globalThis.fetch(i);', 'app/src/data/puzzlePack.ts')).toEqual([]);
+    expect(app('fetch(u);', 'tools/x.ts')).toEqual([]); // build tools are not part of the shipped app
+  });
+});
+
 describe('the real repository', () => {
   it('prints OK', () => {
     const r = spawnSync('node', [SCRIPT], { cwd: REPO, encoding: 'utf8' });

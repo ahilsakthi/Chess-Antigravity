@@ -1,7 +1,7 @@
 // capacitorDb adapter against a mocked @capacitor-community/sqlite connection.
 import { openCapacitorDb, type SqliteConnectionLike, type SqliteDbConnectionLike } from '../../src/data/capacitorDb';
 
-function mockPlugin(opts: { fkOn?: boolean; existing?: boolean } = {}) {
+function mockPlugin(opts: { fkOn?: boolean; rtOn?: boolean; existing?: boolean } = {}) {
   const log: string[] = [];
   const conn = {
     open: vi.fn(async () => { log.push('open'); }),
@@ -10,6 +10,7 @@ function mockPlugin(opts: { fkOn?: boolean; existing?: boolean } = {}) {
     query: vi.fn(async (sql: string, values?: unknown[]) => {
       log.push(`query:${sql}${values?.length ? `:${JSON.stringify(values)}` : ''}`);
       if (sql.startsWith('PRAGMA foreign_keys;')) return { values: [{ foreign_keys: opts.fkOn === false ? 0 : 1 }] };
+      if (sql.startsWith('PRAGMA recursive_triggers;')) return { values: [{ recursive_triggers: opts.rtOn === false ? 0 : 1 }] };
       if (sql.startsWith('SELECT')) return { values: [{ a: 1 }, { a: 2 }] };
       return { values: [] };
     }),
@@ -34,7 +35,7 @@ describe('capacitorDb', () => {
     const m = mockPlugin();
     await openCapacitorDb({ sqlite: m.sqlite, database: 'forge' });
     expect(m.raw.createConnection).toHaveBeenCalledWith('forge', false, 'no-encryption', 1, false);
-    expect(m.log.slice(0, 5)).toEqual(['open', 'execute:PRAGMA foreign_keys = ON;:false', 'execute:PRAGMA recursive_triggers = ON;:false', 'query:PRAGMA journal_mode = WAL;', 'query:PRAGMA foreign_keys;']);
+    expect(m.log.slice(0, 6)).toEqual(['open', 'execute:PRAGMA foreign_keys = ON;:false', 'execute:PRAGMA recursive_triggers = ON;:false', 'query:PRAGMA journal_mode = WAL;', 'query:PRAGMA foreign_keys;', 'query:PRAGMA recursive_triggers;']);
   });
 
   it('re-uses an existing connection', async () => {
@@ -47,6 +48,11 @@ describe('capacitorDb', () => {
   it('fails loudly if foreign keys cannot be enabled', async () => {
     const m = mockPlugin({ fkOn: false });
     await expect(openCapacitorDb({ sqlite: m.sqlite, database: 'forge' })).rejects.toThrow(/foreign_keys/);
+  });
+
+  it('fails loudly if recursive_triggers cannot be enabled (REPLACE would skip the DELETE guards)', async () => {
+    const m = mockPlugin({ rtOn: false });
+    await expect(openCapacitorDb({ sqlite: m.sqlite, database: 'forge' })).rejects.toThrow(/recursive_triggers/);
   });
 
   it('maps run/all/get/exec with the plugin auto-transaction disabled', async () => {

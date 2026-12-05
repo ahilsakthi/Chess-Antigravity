@@ -9,6 +9,7 @@ import { parseCsvLine } from '../../../tools/lib/csv.ts';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/puzzles_sample.csv', import.meta.url));
 const MIGRATION = fileURLToPath(new URL('../../src/data/migrations/001_initial.sql', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 async function openPack(path: string) {
   const SQL = await initSqlJs();
@@ -162,6 +163,20 @@ describe('build_puzzle_pack bundled app pack (C-3)', () => {
     expect(existsSync(join(dir, 'b/puzzles.manifest.json'))).toBe(false); // nothing written on a failed pin
     // non-strict never fails on a pin
     await buildPuzzlePack({ input: FIXTURE, bundleDir: join(dir, 'e'), pin: { ...ok, input_sha256: 'f'.repeat(64) } });
+  });
+
+  it('re-audit L5: the pin comparison ignores hex case, and the release gate accepts lowercase hex only', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gmf-case-'));
+    const sha = createHash('sha256').update(readFileSync(FIXTURE)).digest('hex');
+    const ok = { dump_date: '2026-11-11', source_url: null, expected_rows: 10 };
+    await buildPuzzlePack({ input: FIXTURE, bundleDir: join(dir, 'up'), pin: { ...ok, input_sha256: sha.toUpperCase() }, strictPin: true });
+    await buildPuzzlePack({ input: FIXTURE, bundleDir: join(dir, 'lo'), pin: { ...ok, input_sha256: sha }, strictPin: true });
+    const mixed = sha.slice(0, 32).toUpperCase() + sha.slice(32);
+    await buildPuzzlePack({ input: FIXTURE, bundleDir: join(dir, 'mix'), pin: { ...ok, input_sha256: mixed }, strictPin: true });
+    await expect(buildPuzzlePack({ input: FIXTURE, bundleDir: join(dir, 'bad'), pin: { ...ok, input_sha256: 'F'.repeat(64) }, strictPin: true })).rejects.toThrow(/!= pinned/);
+    const wf = readFileSync(join(REPO_ROOT, '.github/workflows/release.yml'), 'utf8');
+    expect(wf).toContain('"$pin" =~ ^[0-9a-f]{64}$');
+    expect(wf).not.toMatch(/\^\[0-9a-fA-F\]\{64\}\$/);
   });
 
   it('--require-count fails an empty/truncated pack', async () => {
