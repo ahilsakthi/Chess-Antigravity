@@ -1,0 +1,207 @@
+// In-app update (BRD D-26). Reads the project's OWN GitHub Releases (no token, no account) and drives the native
+// UpdatePlugin.kt (download -> SHA-256 check -> Android PackageInstaller). Only app/src/platform may import Capacitor;
+// the UI uses the functions below and the pure policy `shouldBlockForUpdate`.
+import type { HttpClient } from '../shared/platform';
+import {
+  AppUpdate, hasNativePlugin,
+  type AppUpdateInstallResult, type AppUpdateInstalledVersion, type AppUpdatePlugin, type AppUpdateProgress,
+} from './plugins';
+
+export type { AppUpdateInstallResult, AppUpdateInstalledVersion, AppUpdateProgress };
+
+/** Fixed endpoints: the only two places the updater talks to besides the release CDN that GitHub redirects to. */
+export const LATEST_RELEASE_URL = 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases/latest';
+const RELEASE_DOWNLOAD_PREFIX = 'https://github.com/ahilsakthi/grandmaster-forge/releases/download/';
+export const SUMS_ASSET_NAME = 'SHA256SUMS.txt';
+export const ARM64_ABI = 'arm64-v8a';
+
+// ---- version maths (MUST match .github/workflows/release.yml "Derive version" step) -------------------------
+
+export interface ParsedTag { major: number; minor: number; patch: number }
+
+/** `v1.2.3` only. No pre-release suffixes, no missing parts, minor/patch < 1000, major <= 2100 (int32 versionCode). */
+export function parseReleaseTag(tag: unknown): ParsedTag | null {
+  if (typeof tag !== 'string') return null;
+  const m = /^v(\d{1,4})\.(\d{1,3})\.(\d{1,3})$/.exec(tag);
+  if (!m) return null;
+  const major = Number(m[1]); const minor = Number(m[2]); const patch = Number(m[3]);
+  if (major > 2100 || minor > 999 || patch > 999) return null;
+  return { major, minor, patch };
+}
+
+/** MAJOR*1000000 + MINOR*1000 + PATCH — identical to release.yml. */
+export function versionCodeFromTag(tag: unknown): number | null {
+  const p = parseReleaseTag(tag);
+  return p ? p.major * 1_000_000 + p.minor * 1_000 + p.patch : null;
+}
+
+export const apkAssetName = (tag: string): string => `grandmaster-forge-${tag}-${ARM64_ABI}.apk`;
+
+/** Parses `sha256sum` output ("<64 hex>  <name>" or "<64 hex> *<name>") and returns the hash for `fileName`. */
+export function parseSha256Sums(text: string, fileName: string): string | null {
+  for (const raw of text.split(/\r?\n/)) {
+    const m = /^([0-9a-fA-F]{64}) [ *](.+?)\s*$/.exec(raw);
+    if (m && m[2] === fileName) return m[1]!.toLowerCase();
+  }
+  return null;
+}
+
+// ---- release evaluation (pure) -----------------------------------------------------------------------------
+
+export interface UpdateOffer {
+  versionName: string; // the tag, e.g. "v1.2.3" (same as the installed versionName, which release.yml sets to the tag)
+  versionCode: number;
+  apkUrl: string;
+  size: number;
+  notes: string;
+  /** Where SHA256SUMS.txt is downloaded from. */
+  sumsUrl: string;
+}
+
+export type ReleaseVerdict =
+  | { kind: 'newer'; offer: UpdateOffer }
+  | { kind: 'not-newer' }
+  | { kind: 'ignored'; reason: 'draft' | 'prerelease' | 'bad-tag' | 'bad-json' }
+  | { kind: 'incomplete'; reason: 'no-apk' | 'no-sums' | 'bad-url' };
+
+interface ReleaseAsset { name?: unknown; size?: unknown; browser_download_url?: unknown }
+
+function isOwnDownloadUrl(u: unknown): u is string {
+  return typeof u === 'string' && u.toLowerCase().startsWith(RELEASE_DOWNLOAD_PREFIX);
+}
+
+/** Decides what to do with the GitHub "latest release" JSON. Drafts, pre-releases and unparsable tags are ignored. */
+export function evaluateRelease(release: unknown, installedVersionCode: number): ReleaseVerdict {
+  if (!release || typeof release !== 'object') return { kind: 'ignored', reason: 'bad-json' };
+  const r = release as { tag_name?: unknown; draft?: unknown; prerelease?: unknown; body?: unknown; assets?: unknown };
+  if (r.draft === true) return { kind: 'ignored', reason: 'draft' };
+  if (r.prerelease === true) return { kind: 'ignored', reason: 'prerelease' };
+  const code = versionCodeFromTag(r.tag_name);
+  if (code === null) return { kind: 'ignored', reason: 'bad-tag' };
+  if (code <= installedVersionCode) return { kind: 'not-newer' };
+  const tag = r.tag_name as string;
+  const assets: ReleaseAsset[] = Array.isArray(r.assets) ? (r.assets as ReleaseAsset[]) : [];
+  const apk = assets.find((a) => a && a.name === apkAssetName(tag));
+  if (!apk) return { kind: 'incomplete', reason: 'no-apk' };
+  const sums = assets.find((a) => a && a.name === SUMS_ASSET_NAME);
+  if (!sums) return { kind: 'incomplete', reason: 'no-sums' };
+  if (!isOwnDownloadUrl(apk.browser_download_url) || !isOwnDownloadUrl(sums.browser_download_url)) {
+    return { kind: 'incomplete', reason: 'bad-url' };
+  }
+  const size = typeof apk.size === 'number' && Number.isFinite(apk.size) && apk.size > 0 ? Math.floor(apk.size) : 0;
+  return {
+    kind: 'newer',
+    offer: {
+      versionName: tag, versionCode: code, apkUrl: apk.browser_download_url, size,
+      notes: typeof r.body === 'string' ? r.body : '', sumsUrl: sums.browser_download_url,
+    },
+  };
+}
+
+// ---- check (network) ----------------------------------------------------------------------------------------
+
+export type UpdateUnknownReason = 'offline' | 'rate-limited' | 'http-error' | 'bad-response' | 'no-release' | 'incomplete-release' | 'no-hash';
+
+export type UpdateCheckResult =
+  | { status: 'available'; available: true; versionName: string; versionCode: number; apkUrl: string; sha256: string; size: number; notes: string }
+  | { status: 'up-to-date'; available: false }
+  | { status: 'unknown'; available: false; reason: UpdateUnknownReason };
+
+const unknown = (reason: UpdateUnknownReason): UpdateCheckResult => ({ status: 'unknown', available: false, reason });
+
+/**
+ * One read-only GET of the latest release plus (only if newer) one GET of SHA256SUMS.txt. Never throws: offline,
+ * rate limit (403/429), malformed data or a missing hash all yield `unknown` and the app carries on.
+ */
+export async function checkForUpdate(http: HttpClient, installed: { versionCode: number }): Promise<UpdateCheckResult> {
+  let json: unknown;
+  try {
+    const res = await http.request({ method: 'GET', url: LATEST_RELEASE_URL, headers: { Accept: 'application/vnd.github+json' }, timeoutMs: 15_000 });
+    if (res.status === 403 || res.status === 429) return unknown('rate-limited');
+    if (res.status === 404) return unknown('no-release');
+    if (res.status !== 200) return unknown('http-error');
+    try { json = JSON.parse(res.body); } catch { return unknown('bad-response'); }
+  } catch {
+    return unknown('offline');
+  }
+  const verdict = evaluateRelease(json, installed.versionCode);
+  if (verdict.kind === 'not-newer') return { status: 'up-to-date', available: false };
+  if (verdict.kind === 'ignored') return verdict.reason === 'bad-json' ? unknown('bad-response') : { status: 'up-to-date', available: false };
+  if (verdict.kind === 'incomplete') return unknown('incomplete-release');
+  const { offer } = verdict;
+  let sha: string | null = null;
+  try {
+    const res = await http.request({ method: 'GET', url: offer.sumsUrl, timeoutMs: 15_000 });
+    if (res.status === 200) sha = parseSha256Sums(res.body, apkAssetName(offer.versionName));
+    else if (res.status === 403 || res.status === 429) return unknown('rate-limited');
+  } catch {
+    return unknown('offline');
+  }
+  if (!sha) return unknown('no-hash'); // never offer an update we cannot verify
+  return {
+    status: 'available', available: true, versionName: offer.versionName, versionCode: offer.versionCode,
+    apkUrl: offer.apkUrl, sha256: sha, size: offer.size, notes: offer.notes,
+  };
+}
+
+// ---- policy (pure) ------------------------------------------------------------------------------------------
+
+export type UpdateGate = 'BLOCK' | 'ASK_LATER' | 'NONE';
+
+/**
+ * Sponsor rule (D-26): mandatory update, but never interrupt a game and never need the network to play.
+ *  - nothing newer            -> NONE
+ *  - newer, online, no game and no persisted bot-game lock -> BLOCK (full-screen "Update now")
+ *  - newer but offline, or a game / bot lock is active     -> ASK_LATER (app keeps working; ask afterwards)
+ */
+export function shouldBlockForUpdate(s: { available: boolean; online: boolean; gameActive: boolean; botLockActive: boolean }): UpdateGate {
+  if (!s.available) return 'NONE';
+  return s.online && !s.gameActive && !s.botLockActive ? 'BLOCK' : 'ASK_LATER';
+}
+
+// ---- native wrappers ----------------------------------------------------------------------------------------
+
+export class AppUpdateError extends Error {
+  constructor(readonly code: string, message: string) { super(message); this.name = 'AppUpdateError'; }
+}
+
+function wrap(e: unknown): AppUpdateError {
+  if (e instanceof AppUpdateError) return e;
+  const code = (e as { code?: unknown } | null)?.code;
+  const msg = e instanceof Error ? e.message : 'update failed';
+  return new AppUpdateError(typeof code === 'string' ? code : 'UNKNOWN', msg);
+}
+
+export interface AppUpdater {
+  /** False off-device (web/demo): the UI must not offer updates there. */
+  available(): boolean;
+  installedVersion(): Promise<AppUpdateInstalledVersion>;
+  canInstall(): Promise<boolean>;
+  openInstallSettings(): Promise<void>;
+  /** Resolves only after the native side verified the SHA-256. Rejects with AppUpdateError (codes: HASH_MISMATCH, CANCELLED, NETWORK_ERROR, ...). */
+  download(offer: { apkUrl: string; sha256: string; size?: number }, onProgress?: (p: AppUpdateProgress) => void): Promise<void>;
+  /** Hands the verified file to Android. Returns an unsubscribe function for `onResult` events. */
+  install(onResult: (r: AppUpdateInstallResult) => void): Promise<() => void>;
+  cancelDownload(): Promise<void>;
+}
+
+export function createAppUpdater(plugin: AppUpdatePlugin = AppUpdate, isAvailable: () => boolean = () => hasNativePlugin('AppUpdate')): AppUpdater {
+  return {
+    available: isAvailable,
+    async installedVersion() { try { return await plugin.getInstalledVersion(); } catch (e) { throw wrap(e); } },
+    async canInstall() { try { return (await plugin.canInstall()).allowed; } catch (e) { throw wrap(e); } },
+    async openInstallSettings() { try { await plugin.openInstallSettings(); } catch (e) { throw wrap(e); } },
+    async download(offer, onProgress) {
+      const handle = onProgress ? await plugin.addListener('downloadProgress', onProgress) : null;
+      try {
+        await plugin.download({ url: offer.apkUrl, sha256: offer.sha256, ...(offer.size ? { expectedSize: offer.size } : {}) });
+      } catch (e) { throw wrap(e); } finally { await handle?.remove(); }
+    },
+    async install(onResult) {
+      const handle = await plugin.addListener('installResult', onResult);
+      try { await plugin.install(); } catch (e) { await handle.remove(); throw wrap(e); }
+      return () => { void handle.remove(); };
+    },
+    async cancelDownload() { try { await plugin.cancelDownload(); } catch (e) { throw wrap(e); } },
+  };
+}

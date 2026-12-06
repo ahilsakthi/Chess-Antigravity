@@ -14,3 +14,9 @@
 # Keep line numbers for readable crash reports the player can share.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Compile-time-only annotations referenced by Tink (via androidx.security-crypto) and other libraries. They are not shipped in the APK;
+# R8 fails the release build with "Missing class" unless told to ignore them (first CI release build, 6 Dec 2026).
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn javax.annotation.concurrent.**

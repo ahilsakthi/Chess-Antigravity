@@ -94,6 +94,25 @@ export interface BackupFilePlugin {
   pick(opts?: { mimeTypes?: string[] }): Promise<{ cancelled: true } | { cancelled: false; name: string | null; size: number; data: string }>;
 }
 
+export interface AppUpdateInstalledVersion { versionCode: number; versionName: string }
+export interface AppUpdateDownloadResult { size: number; sha256: string; host: string }
+export interface AppUpdateProgress { received: number; /** -1 when the server did not say. */ total: number }
+export type AppUpdateInstallStatus =
+  | 'pending_user_action' | 'success' | 'aborted' | 'incompatible' | 'conflict' | 'storage' | 'invalid' | 'blocked' | 'failure';
+export interface AppUpdateInstallResult { status: AppUpdateInstallStatus; code: number; message: string }
+
+/** UpdatePlugin.kt — in-app update (BRD D-26): download from the project's GitHub Releases, hand to PackageInstaller. */
+export interface AppUpdatePlugin {
+  getInstalledVersion(): Promise<AppUpdateInstalledVersion>;
+  canInstall(): Promise<{ allowed: boolean }>;
+  openInstallSettings(): Promise<void>;
+  download(opts: { url: string; sha256: string; expectedSize?: number }): Promise<AppUpdateDownloadResult>;
+  install(): Promise<{ started: boolean; sessionId: number }>;
+  cancelDownload(): Promise<void>;
+  addListener(event: 'downloadProgress', fn: (e: AppUpdateProgress) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'installResult', fn: (e: AppUpdateInstallResult) => void): Promise<PluginListenerHandle>;
+}
+
 // ---- optional official plugins (proposed in the ANDROID hand-off; used only if installed) ----------------
 /** Subset of @capacitor/app. */
 export interface AppPluginLike {
@@ -119,5 +138,6 @@ export const LichessSync = registerPlugin<LichessSyncPlugin>('LichessSync');
 export const LichessStream = registerPlugin<LichessStreamPlugin>('LichessStream');
 export const KeepAwake = registerPlugin<KeepAwakePlugin>('KeepAwake');
 export const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
+export const AppUpdate = registerPlugin<AppUpdatePlugin>('AppUpdate');
 export const AppPlugin = registerPlugin<AppPluginLike>('App');
 export const NetworkPlugin = registerPlugin<NetworkPluginLike>('Network');

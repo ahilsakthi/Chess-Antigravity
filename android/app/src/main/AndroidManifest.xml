@@ -5,6 +5,8 @@
   FOREGROUND_SERVICE + FOREGROUND_SERVICE_DATA_SYNC: long post-game analysis (FR-COACH-09).
   POST_NOTIFICATIONS: progress notification for that service (asked at runtime on Android 13+).
   WAKE_LOCK: keeps the CPU on during long analysis and is used by WorkManager.
+  REQUEST_INSTALL_PACKAGES: lets the in-app updater hand a downloaded, SHA-256-verified update APK from the
+  project's own GitHub Releases to Android's installer (BRD D-26). The user still taps Install.
   android:extractNativeLibs is NOT set here: app/build.gradle sets packaging.jniLibs.useLegacyPackaging = true,
   which makes AGP write extractNativeLibs="true" into the merged manifest (engine executables, BRD 2.2).
   Backups: Android auto-backup is disabled; the player uses the in-app backup file (FR-DATA-01). The
@@ -19,6 +21,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- WorkManager merges RECEIVE_BOOT_COMPLETED (to re-schedule the daily job after reboot); that is expected. -->
 

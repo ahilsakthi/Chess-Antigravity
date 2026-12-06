@@ -21,3 +21,9 @@ export { planReminders, REMINDER_IDS, REMINDER_TIMES, type ReminderSpec } from '
 export { keepScreenOn, allowScreenOff } from './keepAwake';
 export { createConnectivity } from './connectivity';
 export { isNative, hasNativePlugin } from './plugins';
+export {
+  createAppUpdater, checkForUpdate, shouldBlockForUpdate, parseReleaseTag, versionCodeFromTag, parseSha256Sums, evaluateRelease,
+  AppUpdateError, LATEST_RELEASE_URL,
+  type AppUpdater, type UpdateCheckResult, type UpdateGate, type UpdateOffer, type UpdateUnknownReason,
+  type AppUpdateInstallResult, type AppUpdateInstalledVersion, type AppUpdateProgress,
+} from './appUpdate';

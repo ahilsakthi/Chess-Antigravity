@@ -111,3 +111,22 @@ malformed (wrong length, not hexadecimal).
 ## Licences
 
 Component licences: `LICENSES/` (index `LICENSES/README.md`) and the user-facing `docs/NOTICES.md`.
+
+### Every update must be signed with the SAME keystore (D-26)
+
+Android only installs an update over an existing app if the new APK is signed with the same key as the installed one.
+Every release (including the very first one the sponsor installs) must therefore be built by `release.yml` with these
+four secrets unchanged. A different key makes the in-app update fail with "App not installed" and the only way out
+is uninstalling, which deletes the player's data (unless backed up). Never rotate the key without a backup + migration plan.
+
+## In-app update contract (D-26)
+
+| Item | Rule | Where enforced |
+| :--- | :--- | :--- |
+| Tag | strictly `vMAJOR.MINOR.PATCH` (MINOR, PATCH < 1000; MAJOR <= 2100). Other tags are ignored by the app and rejected by CI. | `release.yml` "Derive version from tag", `parseReleaseTag` in `app/src/platform/appUpdate.ts` |
+| versionCode | `MAJOR*1000000 + MINOR*1000 + PATCH` (e.g. v1.2.3 = 1002003). Must be strictly greater than the previous published release, or the release job fails. | `release.yml` "Verify update contract", `versionCodeFromTag` |
+| versionName | the tag (e.g. `v1.2.3`) | `release.yml` |
+| Assets | `grandmaster-forge-<tag>-arm64-v8a.apk` and `SHA256SUMS.txt` (lists that file name). The emulator APK and puzzle pack are also uploaded. | `release.yml`, `checkForUpdate` |
+| Endpoints the app calls | `https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases/latest`, then the asset URLs on `github.com` (redirecting to `objects.githubusercontent.com` / `release-assets.githubusercontent.com`). No token, no account. | `tools/check_forbidden.mjs`, `UpdateUrlPolicy.kt` |
+| Pre-releases and drafts | ignored by the app (GitHub's "latest" never returns them) | `evaluateRelease` |
+
