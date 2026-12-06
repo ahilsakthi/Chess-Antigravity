@@ -474,6 +474,27 @@ export interface FilesService {
 export interface PuzzlePackProgress { status: 'IDLE' | 'IMPORTING' | 'IMPORTED' | 'ALREADY_IMPORTED' | 'NO_PACK' | 'FAILED'; imported: number; total: number; error?: string }
 export interface PuzzlePackService { progress(): PuzzlePackProgress; subscribe(cb: (p: PuzzlePackProgress) => void): () => void }
 
+// ---------------------------------------------------------------- in-app update (BRD D-26)
+export type UpdateGateState = 'BLOCK' | 'ASK_LATER' | 'NONE';
+export interface AppUpdateStatus { gate: UpdateGateState; versionName?: string; notes?: string; sizeMb?: number }
+/** What the update screen shows: a progress bar, then "confirm in the Android window", or a plain failure message. */
+export type AppUpdatePhase =
+  | { phase: 'DOWNLOADING'; fraction: number | null }
+  | { phase: 'CONFIRM' }
+  | { phase: 'DONE' }
+  | { phase: 'CANCELLED' }
+  | { phase: 'FAILED'; message: string };
+export interface AppUpdateService {
+  /** Never throws. Offline / rate limit / nothing newer all read as gate NONE (the app keeps working). */
+  check(): Promise<AppUpdateStatus>;
+  /** True while Android still needs the one-time "allow installs from this app" switch. */
+  needsInstallPermission(): Promise<boolean>;
+  openInstallPermission(): Promise<void>;
+  /** Download (SHA-256 verified natively) and hand to Android's installer. Progress and the final outcome go to `onPhase`. */
+  start(onPhase: (p: AppUpdatePhase) => void): Promise<void>;
+  cancel(): Promise<void>;
+}
+
 export interface AppServices {
   gameService: GameService;
   coach: CoachService;
@@ -485,6 +506,8 @@ export interface AppServices {
   settings: SettingsService;
   files: FilesService;
   puzzlePack: PuzzlePackService;
+  /** Absent in the browser demo build: only the Android app can install updates. */
+  appUpdate?: AppUpdateService;
   /** Re-plans local reminders; `askPermission` only from a player action. */
   syncReminders(askPermission?: boolean): Promise<void>;
 }

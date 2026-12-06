@@ -11,7 +11,7 @@ import { EngineBridge } from '../engine/engineBridge';
 import { wasmEngineFactory, type WorkerLike } from '../engine/wasmEngine';
 import {
   closeAllLichessStreams, createBackgroundJobNotifier, createCapacitorHttpClient, createConnectivity, createNativeEngine,
-  createNativeNdjsonStreamClient, createReminderScheduler, createSecretStore, drainStagedGames, exportFile, hasNativePlugin,
+  createAppUpdater, createNativeNdjsonStreamClient, createReminderScheduler, createSecretStore, drainStagedGames, exportFile, hasNativePlugin,
   isNativeEngineAvailable, onDeepLink, OAUTH_REDIRECT_PREFIX, resetBackgroundSync, watchAppLifecycle,
 } from '../platform';
 import { createAssetPackSource } from '../data/puzzlePack';
@@ -47,6 +47,7 @@ export async function createNativeServices(): Promise<{ services: AppServices & 
   });
   const handle = await createRealServices({
     db, engine, nativeEngineConfigured: nativeOk,
+    updater: createAppUpdater(),
     secrets: createSecretStore(), http: createCapacitorHttpClient(), connectivity: createConnectivity(),
     openBytes: (bytes) => openSqlJsDb(bytes, { locateFile: () => sqlWasmUrl }),
     watchLifecycle: (cb) => watchAppLifecycle(cb),

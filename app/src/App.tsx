@@ -18,6 +18,7 @@ import { ReviewScreen } from './screens/Review/ReviewScreen';
 import { PlanScreen } from './screens/Plan/PlanScreen';
 import { CalibrationScreen } from './screens/Calibration/CalibrationScreen';
 import { AboutScreen } from './screens/About/AboutScreen';
+import { UpdateGate } from './screens/Update/UpdateGate';
 import { Icon, type IconName } from './components/common/icons';
 import { onDeepLink, parseSharedPgnUrl } from './platform/deepLinks';
 
@@ -79,6 +80,7 @@ function Shell() {
   const tab = parent?.tab ?? route;
   return (
     <div className="app">
+      <UpdateGate />
       <main className="app-main" key={`${route}:${params.gameId ?? ''}`}>
         {parent && !locked && (
           <button type="button" className="back-link" onClick={() => go(parent.back ?? parent.tab)}><Icon name="back" />{parent.label}</button>

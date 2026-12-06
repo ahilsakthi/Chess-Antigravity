@@ -47,6 +47,8 @@ import { importBundledPuzzlePack, type PackSource, type PuzzlePackStatus } from 
 import { planReminders } from '../platform/reminderPlan';
 import type { ReminderScheduler } from '../platform/reminders';
 import type { ExportResult } from '../platform/backupShare';
+import { checkForUpdate, shouldBlockForUpdate, type AppUpdater, type UpdateCheckResult } from '../platform/appUpdate';
+import type { AppUpdatePhase, AppUpdateService } from '../ui/services';
 import type { Day30Pending, MaintenanceReport } from '../services/trainingServices';
 import type { KpiId } from '../domain/readinessEngine';
 
@@ -90,6 +92,8 @@ export interface RealServicesDeps {
   /** Lichess queue scheduler (tests). */
   scheduler?: Scheduler;
   watchLifecycle?: LifecycleWatcher;
+  /** Android in-app updater (BRD D-26). Absent off-device: the update screen then never appears. */
+  updater?: AppUpdater;
   /** Background Lichess import hand-off (platform/syncStaging.drainStagedGames). */
   drainStagedGames?: (ingest: (line: string) => Promise<void>) => Promise<unknown>;
   resetBackgroundSync?: () => Promise<void>;
@@ -1172,6 +1176,57 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       return { ...out, count: r.count };
     },
   };
+
+  // ---- in-app update (D-26): mandatory when online and idle, never during a game, never needed to play offline ----
+  let updateOffer: Extract<UpdateCheckResult, { available: true }> | null = null;
+  let updateRunning = false;
+  const appUpdate: AppUpdateService | undefined = deps.updater && deps.updater.available() ? ((u: AppUpdater): AppUpdateService => ({
+    async check() {
+      try {
+        const installed = await u.installedVersion();
+        const r = await checkForUpdate(deps.http, installed);
+        updateOffer = r.status === 'available' ? r : null;
+        if (!updateOffer) return { gate: 'NONE' };
+        const online = await deps.connectivity.isOnline().catch(() => false);
+        const gameActive = !!(await gamesRepo.getActive()) || !!botGame?.ongoing;
+        const botLockActive = (await botLockReason().catch(() => 'unknown')) !== null;
+        const gate = shouldBlockForUpdate({ available: true, online, gameActive, botLockActive });
+        return { gate, versionName: updateOffer.versionName, notes: updateOffer.notes, ...(updateOffer.size ? { sizeMb: Math.max(1, Math.round(updateOffer.size / 1_048_576)) } : {}) };
+      } catch { return { gate: 'NONE' }; }
+    },
+    async needsInstallPermission() { try { return !(await u.canInstall()); } catch { return false; } },
+    async openInstallPermission() { await u.openInstallSettings(); },
+    async start(onPhase) {
+      const fail = (message: string) => onPhase({ phase: 'FAILED', message });
+      const offer = updateOffer;
+      if (!offer) return fail('No update is ready. Please try again.');
+      if (updateRunning) return;
+      updateRunning = true;
+      let unsubscribe: (() => void) | null = null;
+      const finish = () => { updateRunning = false; unsubscribe?.(); unsubscribe = null; };
+      try {
+        onPhase({ phase: 'DOWNLOADING', fraction: null });
+        await u.download({ apkUrl: offer.apkUrl, sha256: offer.sha256, size: offer.size }, (p) => {
+          onPhase({ phase: 'DOWNLOADING', fraction: p.total > 0 ? Math.min(1, p.received / p.total) : null });
+        });
+        unsubscribe = await u.install((r) => {
+          if (r.status === 'pending_user_action') onPhase({ phase: 'CONFIRM' });
+          else if (r.status === 'success') { finish(); onPhase({ phase: 'DONE' }); }
+          else if (r.status === 'aborted') { finish(); onPhase({ phase: 'CANCELLED' }); }
+          else { finish(); fail('Android could not install this update. Please try again in a moment.'); }
+        });
+      } catch (e) {
+        finish();
+        const code = (e as { code?: string } | null)?.code;
+        if (code === 'CANCELLED') onPhase({ phase: 'CANCELLED' });
+        else if (code === 'HASH_MISMATCH') fail('The download was damaged, so it was not installed. Please try again.');
+        else if (code === 'NETWORK_ERROR') fail('The download stopped. Check your internet and try again.');
+        else fail('The update could not be installed. Please try again.');
+      }
+    },
+    async cancel() { try { await u.cancelDownload(); } catch { /* nothing to cancel */ } },
+  }))(deps.updater) : undefined;
+  if (appUpdate) Object.assign(services, { appUpdate });
 
   const puzzlePackApi = { progress: () => packProgress, subscribe(cb: (p: PuzzlePackProgress) => void) { packListeners.add(cb); return () => { packListeners.delete(cb); }; } };
   Object.assign(services, { files, puzzlePack: puzzlePackApi, syncReminders });
