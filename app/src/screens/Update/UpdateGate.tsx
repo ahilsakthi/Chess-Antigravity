@@ -20,11 +20,15 @@ export function UpdateGate() {
   const [phase, setPhase] = useState<AppUpdatePhase | null>(null);
   const [needsPermission, setNeedsPermission] = useState(false);
   const busy = useRef(false);
+  const seq = useRef(0);
 
   const recheck = useCallback(async () => {
     if (!appUpdate || busy.current) return;
+    const mine = ++seq.current;
     const next = await appUpdate.check();
-    setStatus(next);
+    // A newer check superseded this one, or a game started while it was in flight: never show the blocking screen then.
+    if (mine !== seq.current) return;
+    setStatus(useNav.getState().locked && next.gate === 'BLOCK' ? { ...next, gate: 'ASK_LATER' } : next);
     if (next.gate !== 'NONE') setNeedsPermission(await appUpdate.needsInstallPermission());
   }, [appUpdate]);
 
@@ -38,7 +42,8 @@ export function UpdateGate() {
     return () => { globalThis.removeEventListener?.('online', again); document.removeEventListener('visibilitychange', onVisible); };
   }, [recheck]);
 
-  if (!appUpdate || status.gate === 'NONE') return null;
+  // Never over a live game, whatever an earlier check said.
+  if (!appUpdate || status.gate === 'NONE' || (locked && status.gate === 'BLOCK')) return null;
 
   const start = () => {
     busy.current = true;
@@ -78,6 +83,7 @@ export function UpdateGate() {
         )}
         {downloading && <p className="muted">{pct !== null ? `Downloading… ${pct}%` : 'Downloading…'}</p>}
         {confirming && <p>Tap <strong>Install</strong> in the Android window.</p>}
+        {confirming && <button type="button" className="btn btn-block" onClick={start}>Show it again</button>}
         {phase?.phase === 'FAILED' && <p role="alert" className="update-error">{phase.message}</p>}
         {phase?.phase === 'CANCELLED' && <p role="alert">The update was cancelled. It is needed to keep using the app.</p>}
         {!downloading && !confirming && needsPermission && (

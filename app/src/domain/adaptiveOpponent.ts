@@ -51,7 +51,9 @@ export function outcomesFromGames(games: readonly HistoryGame[]): GameOutcome[] 
 }
 
 /** Maps the offset onto the existing engine ladder profiles. */
-export function opponentFor(rating: number, offset: number): AdaptiveOpponent {
+export function opponentFor(ratingIn: number, offset: number): AdaptiveOpponent {
+  const rating = Number.isFinite(ratingIn) ? ratingIn : 1608; // a corrupt rating must never reach the engine cap
+  if (!Number.isFinite(offset)) offset = 300;
   const o = Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, Math.round(offset)));
   if (o <= 150) return { profile: 'LADDER_SPARRING_HUMANLIKE', strengthCap: rating + o, offset: o, approxElo: rating + o };
   if (o <= 600) return { profile: 'LADDER_CLUB_PLUS', strengthCap: rating + o, offset: o, approxElo: rating + o };

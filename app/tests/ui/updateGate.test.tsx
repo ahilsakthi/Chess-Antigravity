@@ -1,5 +1,5 @@
 // BRD D-26: the mandatory in-app update screen (UI) and the real-services update service (policy wiring).
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '../../src/App';
 import { createDemoServices } from '../../src/ui/demoServices';
 import { resetUiStores } from '../../src/ui/stores';
@@ -66,6 +66,33 @@ test('offline or mid-game: a quiet banner only, the app keeps working', async ()
   expect(await screen.findByText(/Connect to the internet to install it/)).toBeTruthy();
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
+});
+
+test('a BLOCK result that arrives after a game started never covers the live game', async () => {
+  const f = fake({ gate: 'BLOCK', versionName: 'v1.2.0' });
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((r) => { release = r; });
+  const slow: AppUpdateService = { ...f.svc, async check() { await gate; return { gate: 'BLOCK', versionName: 'v1.2.0' }; } };
+  const s = withUpdate(slow);
+  render(<App services={s} />);
+  const nav = screen.getByRole('navigation', { name: 'Main' });
+  fireEvent.click(within(nav).getByRole('button', { name: 'Play' }));
+  const main = screen.getByRole('main');
+  await waitFor(() => expect((within(main).getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(within(main).getByRole('button', { name: 'Play' }));
+  await screen.findByRole('button', { name: /resign/i });
+  await act(async () => { release(); await gate; });
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(screen.getByRole('button', { name: /resign/i })).toBeTruthy();
+});
+
+test('the Android confirmation step has a way out', async () => {
+  const f = fake({ gate: 'BLOCK', versionName: 'v1.2.0' });
+  render(<App services={withUpdate(f.svc)} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Update now' }));
+  act(() => f.emit({ phase: 'CONFIRM' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Show it again' }));
+  await waitFor(() => expect(f.calls.filter((c) => c === 'start')).toHaveLength(2));
 });
 
 // ---- real services wiring (policy inputs come from the real game / lock / connectivity state) ----

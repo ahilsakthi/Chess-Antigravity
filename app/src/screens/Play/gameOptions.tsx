@@ -10,7 +10,7 @@ import { TIME_PRESETS } from './timeControls';
 export function useAdaptiveOpponent(): { opponent: AdaptiveOpponent | null; rating: number } {
   const s = useServices();
   const cal = useAsync(() => s.training.calibration.status(), []);
-  const games = useAsync(() => s.gameService.listGames(60), []);
+  const games = useAsync(() => s.gameService.listGames(400), []);
   const rating = cal.data?.calibratedRating ?? cal.data?.seedRating ?? 1608;
   if (!cal.data || !games.data) return { opponent: null, rating };
   return { opponent: opponentFor(rating, offsetFromOutcomes(outcomesFromGames(games.data))), rating };

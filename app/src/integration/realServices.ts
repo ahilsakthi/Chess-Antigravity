@@ -1180,6 +1180,8 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   // ---- in-app update (D-26): mandatory when online and idle, never during a game, never needed to play offline ----
   let updateOffer: Extract<UpdateCheckResult, { available: true }> | null = null;
   let updateRunning = false;
+  let updateGeneration = 0;
+  let unsubscribeUpdate: (() => void) | null = null;
   const appUpdate: AppUpdateService | undefined = deps.updater && deps.updater.available() ? ((u: AppUpdater): AppUpdateService => ({
     async check() {
       try {
@@ -1188,6 +1190,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         updateOffer = r.status === 'available' ? r : null;
         if (!updateOffer) return { gate: 'NONE' };
         const online = await deps.connectivity.isOnline().catch(() => false);
+        // Game state is read AFTER the network calls so a game started meanwhile is seen.
         const gameActive = !!(await gamesRepo.getActive()) || !!botGame?.ongoing;
         const botLockActive = (await botLockReason().catch(() => 'unknown')) !== null;
         const gate = shouldBlockForUpdate({ available: true, online, gameActive, botLockActive });
@@ -1200,21 +1203,26 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       const fail = (message: string) => onPhase({ phase: 'FAILED', message });
       const offer = updateOffer;
       if (!offer) return fail('No update is ready. Please try again.');
-      if (updateRunning) return;
+      // A second start (the "Show it again" button) replaces any earlier hand-off instead of being ignored.
+      updateGeneration += 1;
+      const generation = updateGeneration;
+      unsubscribeUpdate?.(); unsubscribeUpdate = null;
       updateRunning = true;
-      let unsubscribe: (() => void) | null = null;
-      const finish = () => { updateRunning = false; unsubscribe?.(); unsubscribe = null; };
+      let ended = false;
+      const finish = () => { ended = true; if (generation !== updateGeneration) return; updateRunning = false; unsubscribeUpdate?.(); unsubscribeUpdate = null; };
       try {
         onPhase({ phase: 'DOWNLOADING', fraction: null });
         await u.download({ apkUrl: offer.apkUrl, sha256: offer.sha256, size: offer.size }, (p) => {
           onPhase({ phase: 'DOWNLOADING', fraction: p.total > 0 ? Math.min(1, p.received / p.total) : null });
         });
-        unsubscribe = await u.install((r) => {
+        const off = await u.install((r) => {
+          if (generation !== updateGeneration) return;
           if (r.status === 'pending_user_action') onPhase({ phase: 'CONFIRM' });
           else if (r.status === 'success') { finish(); onPhase({ phase: 'DONE' }); }
           else if (r.status === 'aborted') { finish(); onPhase({ phase: 'CANCELLED' }); }
           else { finish(); fail('Android could not install this update. Please try again in a moment.'); }
         });
+        if (generation === updateGeneration && !ended) { unsubscribeUpdate = off; onPhase({ phase: 'CONFIRM' }); } else off();
       } catch (e) {
         finish();
         const code = (e as { code?: string } | null)?.code;
