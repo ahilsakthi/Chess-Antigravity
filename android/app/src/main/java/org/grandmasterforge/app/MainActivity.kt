@@ -13,6 +13,7 @@ import org.grandmasterforge.app.engine.Lc0Plugin
 import org.grandmasterforge.app.engine.StockfishPlugin
 import org.grandmasterforge.app.lichess.LichessStreamPlugin
 import org.grandmasterforge.app.secure.SecureStorePlugin
+import org.grandmasterforge.app.update.UpdatePlugin
 
 /**
  * Single activity hosting the Capacitor WebView. Local (in-app) plugins must be registered
@@ -28,6 +29,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(KeepAwakePlugin::class.java)
         registerPlugin(BackupFilePlugin::class.java)
         registerPlugin(LichessStreamPlugin::class.java)
+        registerPlugin(UpdatePlugin::class.java)
         // Share-to-app (FR-LICH-05): a shared PGN becomes a grandmasterforge://import?pgn=... VIEW intent BEFORE the bridge
         // reads the launch intent, so the web layer receives it like any deep link (app/src/platform/deepLinks.ts).
         shareToImportIntent(intent)?.let { intent = it }

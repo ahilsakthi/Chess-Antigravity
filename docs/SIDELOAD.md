@@ -20,9 +20,22 @@ about five minutes. You need an Android 10 (or newer) phone.
 
 ## Updating to a new version
 
-Repeat steps 2–6 with the new release. Install it **over** the existing app — do not uninstall first.
-Your training data stays. (Only release APKs from the Releases page can update each other. Test builds
-from the "Actions" tab are signed differently and would need an uninstall, which deletes your data.)
+You do not need to visit the Releases page again. When a new version exists and your phone is online, the app shows
+an **Update now** screen. (It never interrupts a game: if you are in the middle of a game, or the phone is offline,
+it keeps working and asks you afterwards.)
+
+**One-time step (first update only): allow the app to install updates.**
+1. Tap **Update now**. The app downloads the new version (a progress bar shows).
+2. If Android says installs from this app are not allowed, the app takes you to a settings page. Switch on
+   **Allow from this source** (also worded "Allow installs from this app"), then press back to return to the app.
+3. Android then shows its own **Install** screen. Tap **Install**. The app restarts on the new version.
+You only do step 2 once; later updates need just the one **Install** tap.
+
+Your training data stays. Updates only work between official release builds from the Releases page; test builds
+from the "Actions" tab are signed differently and would need an uninstall, which deletes your data.
+
+If you prefer, the manual way still works: repeat steps 2–6 of "First install" with the new release, **over** the
+existing app (do not uninstall first).
 
 ## Moving to a new phone
 
@@ -39,6 +52,6 @@ in the repository variable `ANDROID_CERT_SHA256`. If a future update refuses to 
 
 ## If something goes wrong
 
-- *"App not installed"*: you probably have a test build installed. Back up (**Export backup**), uninstall it, install the release, then **Restore from file**.
+- *"App not installed"* (also during an in-app update): you probably have a test build installed. Back up (**Export backup**), uninstall it, install the release, then **Restore from file**.
 - *Install button greyed out*: close any screen-dimming or bubble apps (they block the install button), then retry.
 - Anything else: note what you tapped and what you saw, and send it to the sponsor.

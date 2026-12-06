@@ -76,6 +76,10 @@ const RUNTIME_URLS = [
   'https://lichess.org', 'https://explorer.lichess.org', 'https://tablebase.lichess.ovh',
   'https://github.com/ahilsakthi/grandmaster-forge',      // the project's own source / Releases (optional puzzle packs)
   'https://objects.githubusercontent.com',                // GitHub Releases asset download redirect
+  'https://release-assets.githubusercontent.com',         // newer GitHub Releases asset CDN (in-app update, D-26)
+  // In-app update (D-26): read-only listing of the project's own releases; no other api.github.com path is allowed at runtime.
+  'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases',
+  'https://api.github.com/repos/ahilsakthi/grandmaster-forge/releases',
   'https://www.gnu.org/licenses/',                        // licence text shown in About
   ...NAMESPACE_URLS,
 ];

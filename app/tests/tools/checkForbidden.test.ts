@@ -382,6 +382,32 @@ describe('re-audit L3: protocol-relative hosts, REPLACE everywhere, takeback nam
   });
 });
 
+describe('in-app update allowlist (D-26)', () => {
+  const REL = 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases';
+  it('allows the project releases API and release asset hosts in app code', () => {
+    for (const u of [`${REL}/latest`, REL, 'https://api.github.com/repos/ahilsakthi/grandmaster-forge/releases/latest',
+      'https://release-assets.githubusercontent.com/github-production-release-asset/abc?x=1',
+      'https://objects.githubusercontent.com/github-production-release-asset-2e65be/abc',
+      'https://github.com/ahilsakthi/grandmaster-forge/releases/download/v1.0.0/a.apk']) {
+      expect(app(`const u = '${u}';`), u).toEqual([]);
+    }
+  });
+  it('rejects every other api.github.com path, other repos and look-alike hosts', () => {
+    for (const u of ['https://api.github.com/', 'https://api.github.com/user', 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge',
+      'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/issues', 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releasesX',
+      'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases-evil', 'https://api.github.com/repos/someoneelse/Grandmaster-forge/releases/latest',
+      'https://api.github.com/repos/ahilsakthi/other-repo/releases/latest', 'https://api.github.com/graphql',
+      'https://raw.githubusercontent.com/x', 'https://githubusercontent.com/x', 'https://github.com.evil.example/x',
+      'https://api.github.com.evil.example/repos/ahilsakthi/Grandmaster-forge/releases']) {
+      expect(flagged(`const u = '${u}';`), u).toBe(true);
+    }
+  });
+  it('catches the same URLs in Kotlin', () => {
+    expect(guard.analyseText('android/app/src/main/java/x/A.kt', 'val u = "https://api.github.com/user"').length).toBeGreaterThan(0);
+    expect(guard.analyseText('android/app/src/main/java/x/A.kt', `val u = "${REL}/latest"`)).toEqual([]);
+  });
+});
+
 describe('the real repository', () => {
   it('prints OK', () => {
     const r = spawnSync('node', [SCRIPT], { cwd: REPO, encoding: 'utf8' });

@@ -66,6 +66,7 @@
 | D-22 | Force-kill clock | A force-killed live game resumes with up to **5 s** charged to the side to move (heartbeat interval), so a kill cannot refund thinking time. This is a deliberate, sponsor-approved departure from "exact clocks on resume". | Sponsor decision, 29 Nov 2026 |
 | D-23 | Live-game lock | Engine analysis is locked while **any** game is in progress on the player's Lichess account (including correspondence), and while a persisted bot game has no confirmed end. A stuck lock lifts only when Lichess confirms no game is running, or when the player confirms "my game is over" in Settings; there is no timeout. Offline or signed out, the app cannot know (documented residual risk). | Sponsor decision, 29 Nov 2026 |
 | D-24 | BO-03 window | BO-03 counts Blunders in the middlegame phase **and** within Moves 13–35 (fullmove number of the position before the move). | Sponsor decision, 29 Nov 2026 |
+| D-26 | Updates | **In-app mandatory update via the project's own GitHub Releases.** New versions install from inside the app (download the signed arm64 APK, verify SHA-256, hand to Android's installer; the user taps Install once). When a newer version exists, the phone is online and no game or bot-game lock is active, the app shows a full-screen "Update now" until updated; offline or during a game it keeps working and asks afterwards. Only the project's own GitHub Releases are contacted (zero cost; see docs/VERSIONS.md). | Sponsor input |
 
 ---
 
