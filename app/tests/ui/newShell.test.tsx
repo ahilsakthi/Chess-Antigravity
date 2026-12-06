@@ -1,0 +1,210 @@
+// D-25: four tabs, no in-app guide text, Today's one-button session, adaptive Play, and every earlier feature still reachable.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { App } from '../../src/App';
+import { createDemoServices } from '../../src/ui/demoServices';
+import type { AppServices } from '../../src/ui/services';
+import { resetUiStores, useNav } from '../../src/ui/stores';
+
+beforeEach(() => resetUiStores());
+
+const GUIDE_WORDS = /\b(tutorials?|guides?|how to|how-to|tips?:|walkthrough|onboarding|glossary|getting started|learn more)\b/i;
+
+function boot(services: AppServices = createDemoServices()) {
+  render(<App services={services} />);
+  return {
+    tab: async (name: string) => { fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name })); },
+    tap: async (name: string | RegExp) => { fireEvent.click(await screen.findByRole('button', { name })); },
+  };
+}
+
+describe('no in-app guide text', () => {
+  it.each(['Today', 'Play', 'Train', 'Progress'])('the %s tab has no tutorial / guide / how-to / tip wording and no glossary terms', async (name) => {
+    const ui = boot();
+    await ui.tab(name);
+    await screen.findByRole('heading', { level: 1, name });
+    await waitFor(() => expect(screen.queryByText(/^Loading/)).toBeNull());
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(GUIDE_WORDS);
+    expect(document.querySelector('.term-word, .term-def, [role="tooltip"]')).toBeNull();
+  });
+
+  it.each([
+    ['Openings', /^Openings/], ['Middlegames', /^Middlegames/], ['Puzzles', /^Puzzles/], ['Endgames', /^Endgames/], ['Special games', /^Special games/],
+  ])('the Train > %s screen has no guide wording', async (heading, btn) => {
+    const ui = boot();
+    await ui.tab('Train');
+    await ui.tap(btn);
+    await screen.findByRole('heading', { level: 1, name: heading });
+    await waitFor(() => expect(screen.queryByText(/^Loading/)).toBeNull());
+    expect(document.body.textContent ?? '').not.toMatch(GUIDE_WORDS);
+  });
+
+  it('none of the old jargon is used as a navigation or card label', async () => {
+    const ui = boot();
+    for (const name of ['Today', 'Play', 'Train', 'Progress']) {
+      await ui.tab(name);
+      await screen.findByRole('heading', { level: 1, name });
+      const labels = screen.getAllByRole('button').map((b) => b.textContent ?? '').join(' | ');
+      expect(labels).not.toMatch(/war room|woodpecker|calibration|\bPCI\b|arsenal|syzygy|novelty/i);
+    }
+  });
+});
+
+describe('Today', () => {
+  it('has one big primary button and at most three quiet lines', async () => {
+    boot();
+    const main = await screen.findByRole('main');
+    await within(main).findByRole('button', { name: /check your level/i });
+    expect(main.querySelectorAll('.btn-primary')).toHaveLength(1);
+    expect(main.querySelectorAll('.quiet-lines li').length).toBeLessThanOrEqual(3);
+  });
+
+  it('before the level check the button leads to it', async () => {
+    const ui = boot();
+    await ui.tap(/check your level/i);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
+  });
+
+  it('the button opens the picked step and ticks it off, so the next press continues the plan', async () => {
+    const s = createDemoServices();
+    await s.training.calibration.complete();
+    const complete = vi.spyOn(s.plans, 'completeStep');
+    const ui = boot(s);
+    await ui.tap(/start today's training/i);
+    await screen.findByRole('heading', { level: 1, name: 'Puzzles' });
+    expect(screen.getByRole('tab', { name: 'Warm-up' }).getAttribute('aria-selected')).toBe('true');
+    expect(complete).toHaveBeenCalledWith('WARMUP');
+    await ui.tab('Today');
+    expect(await screen.findByRole('button', { name: /continue today's training/i })).toBeTruthy();
+  });
+});
+
+describe('Play', () => {
+  it('is one Play button with a collapsed Options row and no difficulty menu', async () => {
+    const ui = boot();
+    await ui.tab('Play');
+    const main = screen.getByRole('main');
+    await waitFor(() => expect((within(main).getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false));
+    expect(main.querySelectorAll('.btn-primary')).toHaveLength(1);
+    expect(main.querySelector('details.options')?.hasAttribute('open')).toBe(false);
+    expect(screen.queryByRole('radio', { name: /master|club\+|sparring|hard/i })).toBeNull();
+    expect(main.textContent).toMatch(/opponent strength: about \d+/i);
+  });
+
+  it('starts a standard game against a strong adaptive opponent (above the player rating)', async () => {
+    const s = createDemoServices();
+    const create = vi.spyOn(s.gameService, 'createGame');
+    const ui = boot(s);
+    await ui.tab('Play');
+    const main = screen.getByRole('main');
+    await waitFor(() => expect((within(main).getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(within(main).getByRole('button', { name: 'Play' }));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    const o = create.mock.calls[0]![0];
+    expect(o.mode).toBe('SPARRING');
+    expect(o.engineProfile).toBe('LADDER_CLUB_PLUS');
+    expect(o.engineStrengthCap).toBeGreaterThan(1608);
+  });
+
+  it('softens only slightly after a loss', async () => {
+    const s = createDemoServices();
+    const g = await s.gameService.createGame({ mode: 'SPARRING', engineProfile: 'LADDER_CLUB_PLUS', playerColor: 'WHITE', timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' } });
+    await s.gameService.resign(g.id); // a loss softens only slightly
+    const first = vi.spyOn(s.gameService, 'createGame');
+    const ui = boot(s);
+    await ui.tab('Play');
+    const main = screen.getByRole('main');
+    await waitFor(() => expect((within(main).getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(within(main).getByRole('button', { name: 'Play' }));
+    await waitFor(() => expect(first).toHaveBeenCalled());
+    const cap = first.mock.calls[0]![0].engineStrengthCap!;
+    expect(cap).toBeGreaterThan(1608); // still above the player's rating after one loss
+    expect(cap).toBeLessThan(1608 + 300); // and a little softer than the start
+  });
+});
+
+describe('every earlier feature is still reachable', () => {
+  async function path(ui: ReturnType<typeof boot>, steps: [string, string | RegExp][]) {
+    for (const [tab, btn] of steps) {
+      if (tab) await ui.tab(tab);
+      if (btn) await ui.tap(btn);
+    }
+  }
+
+  it('Train: openings (with study sync, novelty, scouting), middlegame, puzzles, endgames', async () => {
+    const ui = boot();
+    await path(ui, [['Train', /^Openings/]]);
+    for (const t of ['My openings', 'Practice', 'After games', 'New ideas', 'Opponent prep']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
+    await ui.tab('Train'); await ui.tap(/^Middlegames/);
+    for (const t of ['Key skills', 'Without a board', 'Master games', 'Only move', 'Pawn structures', 'Unusual games', 'Weekly test']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
+    await ui.tab('Train'); await ui.tap(/^Puzzles/);
+    for (const t of ['Puzzles', 'Warm-up', 'Repeat rounds', 'My mistakes', 'Missed puzzles']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
+    await ui.tab('Train'); await ui.tap(/^Endgames/);
+    for (const t of ['Positions', 'Perfect play', 'From your games', 'Your results']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
+  });
+
+  it('Train > Special games: every specialist mode and the Lichess bot', async () => {
+    const ui = boot();
+    await path(ui, [['Train', /^Special games/]]);
+    for (const n of ['Coached game', 'Slow squeeze', 'Tricky opponent', 'Down material', 'Lost position', 'Winning position', 'Long tournament day']) expect(await screen.findByRole('radio', { name: new RegExp(n) })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Challenge bot' })).toBeTruthy();
+  });
+
+  it('Progress: game history + OTB import, detailed stats, schedule + tournament, level check', async () => {
+    const ui = boot();
+    await path(ui, [['Progress', /^Game history/]]);
+    expect(await screen.findByText('Import an over-the-board game')).toBeTruthy();
+    await ui.tab('Progress'); await ui.tap(/^Detailed stats/);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Detailed stats' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /export markdown/i })).toBeTruthy();
+    await ui.tab('Progress'); await ui.tap(/^Schedule/);
+    expect(await screen.findByText('Tournament countdown')).toBeTruthy();
+    await ui.tab('Progress'); await ui.tap(/^Level check/);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
+  });
+
+  it('Progress > gear > Settings: Lichess sign-in, backup, delete-all; About & licences below it', async () => {
+    const ui = boot();
+    await ui.tab('Progress');
+    await ui.tap('Settings');
+    expect(await screen.findByRole('button', { name: /sign in with lichess/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /export backup/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /restore from file/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /delete all data/i })).toBeTruthy();
+    await ui.tap(/licences and source code/i);
+    expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeTruthy();
+    await ui.tap('Settings'); // back link
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
+  });
+
+  it('the live-game lock card is in Settings', async () => {
+    const s = createDemoServices();
+    s.lichess.liveGameLock = async () => ({ locked: true, reason: 'A Lichess game may still be running.' });
+    const ui = boot(s);
+    await ui.tab('Progress'); await ui.tap('Settings');
+    expect(await screen.findByText('Analysis is locked')).toBeTruthy();
+  });
+
+  it('the Day-30 proposal card appears on Progress', async () => {
+    const s = createDemoServices({ day30Pending: { day: 31, proposals: [{ kpiId: 'BO-01', baseline: 71, proposedTarget: 80, rule: 'FIXED_SPEC_TARGET' }] } });
+    const ui = boot(s);
+    await ui.tab('Progress');
+    expect(await screen.findByText(/day-30 targets: your decision/i)).toBeTruthy();
+  });
+
+  it('the puzzle-pack banner shows on Puzzles', async () => {
+    const base = createDemoServices();
+    const s: AppServices = { ...base, puzzlePack: { progress: () => ({ status: 'NO_PACK', imported: 0, total: 0 }), subscribe: () => () => undefined } };
+    const ui = boot(s);
+    await ui.tab('Train'); await ui.tap(/^Puzzles/);
+    expect(await screen.findByRole('status', { name: /puzzle pack/i })).toBeTruthy();
+  });
+
+  it('a finished game can be reviewed and exported from Game history', async () => {
+    useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
+    boot();
+    expect(await screen.findByRole('button', { name: /export pgn/i })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Progress' }).some((b) => b.classList.contains('back-link'))).toBe(true);
+    cleanup();
+  });
+});

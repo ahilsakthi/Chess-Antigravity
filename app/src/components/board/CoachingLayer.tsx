@@ -4,7 +4,6 @@ import { applyUci, sanLineToUci } from '../../ui/chess';
 import type { CoachingPause, ExplanationReport, SandboxLine } from '../../ui/services';
 import { errorText } from '../../ui/hooks';
 import { AutopsyCard } from '../coaching/AutopsyCard';
-import { Term } from '../common/Term';
 import { BoardSurface } from './BoardSurface';
 
 interface Sandbox { fens: string[]; sans: string[]; idx: number; }
@@ -45,7 +44,7 @@ export function CoachingLayer({ pause, orientation, onLoadSandbox, onResumeLive,
   const fen = sandbox ? sandbox.fens[sandbox.idx]! : pause.fenAfter;
   return (
     <div className="coaching-layer">
-      {sandbox && <div className="sandbox-badge" role="status">READ-ONLY SANDBOX <span className="small">(<Term id="sandbox">practice copy</Term>)</span></div>}
+      {sandbox && <div className="sandbox-badge" role="status">READ-ONLY SANDBOX</div>}
       <BoardSurface fen={fen} orientation={orientation} movableColor={null} dests={noDests} draggable={false} showDests={false}
         arrows={sandbox ? [] : fs.board_arrows} label={sandbox ? 'Sandbox board' : 'Coaching board'} />
       <div className="bottom-sheet" role="dialog" aria-label="Coach explanation">

@@ -7,17 +7,18 @@ import { useStartGame } from '../../ui/useStartGame';
 import type { MiddlegameKind } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Tabs } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
+import { useNav } from '../../ui/stores';
 
 type Tab = 'pillars' | 'blind' | 'solitaire' | 'onlymove' | 'structures' | 'chaos' | 'weekly';
 
 export function MiddlegameScreen() {
-  const [tab, setTab] = useState<Tab>('pillars');
+  const initial = useNav((n) => n.params.tab) as Tab | undefined;
+  const [tab, setTab] = useState<Tab>(initial ?? 'pillars');
   return (
-    <Screen title="Middlegame" subtitle="Planning, pawn structures and calculating without moving the pieces.">
+    <Screen title="Middlegames">
       <Tabs<Tab> label="Middlegame sections" value={tab} onChange={setTab} tabs={[
-        { id: 'pillars', label: '5 Pillars' }, { id: 'blind', label: 'Blind Gym' }, { id: 'solitaire', label: 'GM Solitaire' },
-        { id: 'onlymove', label: 'Only-Move' }, { id: 'structures', label: 'Structures' }, { id: 'chaos', label: 'Chaos' }, { id: 'weekly', label: 'Weekly check' },
+        { id: 'pillars', label: 'Key skills' }, { id: 'blind', label: 'Without a board' }, { id: 'solitaire', label: 'Master games' },
+        { id: 'onlymove', label: 'Only move' }, { id: 'structures', label: 'Pawn structures' }, { id: 'chaos', label: 'Unusual games' }, { id: 'weekly', label: 'Weekly test' },
       ]} />
       {tab === 'pillars' && <Pillars />}
       {tab === 'blind' && <BlindGym />}
@@ -34,13 +35,13 @@ function Pillars() {
   const s = useServices();
   const p = useAsync(() => s.training.middlegame.pillars(), []);
   const [pillar, setPillar] = useState<string | null>(null);
-  if (pillar) return <><button type="button" className="btn" onClick={() => setPillar(null)}>All pillars</button><ExerciseRunner kind="PILLAR" pillar={pillar} withPlan={pillar === 'prophylaxis'} /></>;
+  if (pillar) return <><button type="button" className="btn" onClick={() => setPillar(null)}>All skills</button><ExerciseRunner kind="PILLAR" pillar={pillar} withPlan={pillar === 'prophylaxis'} /></>;
   return (
     <>
       {p.loading && <Loading />}
       <ErrorNote error={p.error} />
       {p.data?.map((x) => (
-        <Card key={x.id} title={x.id === 'prophylaxis' ? <Term id="prophylaxis">{x.name}</Term> : x.name}>
+        <Card key={x.id} title={x.name}>
           <p className="small">{x.plain}</p>
           <div className="meter"><span style={{ width: `${(100 * x.done) / Math.max(1, x.total)}%` }} /></div>
           <p className="small muted">{x.done}/{x.total} done</p>
@@ -80,7 +81,7 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
   const [t0, setT0] = useState(() => Date.now());
   if (list.loading) return <Loading />;
   if (!list.data) return <ErrorNote error={list.error} />;
-  if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly check done" tone="ok"><p>Your results feed next week&apos;s plan.</p></Card>;
+  if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly test done" tone="ok"><p>Your results feed next week&apos;s plan.</p></Card>;
   const ex = list.data[i % Math.max(1, list.data.length)];
   if (!ex) return <p className="muted">{kind === 'SOLITAIRE' ? 'No annotated model games are installed yet.' : 'No exercises available yet.'}</p>;
   if (over) return <Card title="Run over" tone="warn"><p>Only-move streak: {streak}.</p><button type="button" className="btn" onClick={() => { setOver(false); setStreak(0); }}>Try again</button></Card>;
@@ -150,7 +151,7 @@ function Chaos() {
   const list = useAsync(() => s.training.middlegame.list('CHAOS'), []);
   const { start, error, busy } = useStartGame();
   return (
-    <Card title="Chaos & material-imbalance arena">
+    <Card title="Unusual material">
       <p className="small">Unusual material balances (engine-verified starting positions). Tournament rules: no feedback until the game ends.</p>
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
@@ -172,14 +173,14 @@ function Weekly() {
   const [running, setRunning] = useState(false);
   if (running) return <ExerciseRunner kind="ASSESSMENT" assessment />;
   return (
-    <Card title="Weekly middlegame check">
+    <Card title="Weekly test">
       <p className="small">One exercise per pillar near your level. The result feeds next week&apos;s plan: a weak week keeps extra middlegame time in it.</p>
       {a.data && (
         <p className="small">Last 7 days: {a.data.attempts} exercises · pass rate {a.data.passRate === null ? '—' : `${Math.round(a.data.passRate * 100)}%`}
           {a.data.weakestPillar && <> · weakest: {a.data.weakestPillar.replace(/_/g, ' ').toLowerCase()}</>}{a.data.needsWork && <> · <strong>extra middlegame work planned</strong></>}</p>
       )}
       <ErrorNote error={a.error} />
-      <button type="button" className="btn btn-primary" onClick={() => setRunning(true)}>Start this week&apos;s check</button>
+      <button type="button" className="btn btn-primary" onClick={() => setRunning(true)}>Start this week&apos;s test</button>
     </Card>
   );
 }

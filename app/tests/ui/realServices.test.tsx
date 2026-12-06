@@ -88,7 +88,7 @@ describe('Settings on the real services', () => {
 
   it('Delete all data: the game in progress is resigned (a loss) only after the warning is confirmed, then everything is wiped', async () => {
     const { H, db } = await boot(() => ({ ok: true, via: 'saveAs' }));
-    localStorage.setItem('gf.seenTerms', '{"fork":true}');
+    localStorage.setItem('gf.example', '{"fork":true}');
     const g = await H.services.gameService.createGame({ mode: 'SPARRING', engineProfile: 'LADDER_SPARRING_HUMANLIKE', playerColor: 'WHITE', timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' } });
     // The service itself refuses a silent delete during a game, with a code the UI understands.
     await expect(H.services.backup.deleteAllData()).rejects.toMatchObject({ code: 'ACTIVE_GAME_IN_PROGRESS' });
@@ -104,7 +104,7 @@ describe('Settings on the real services', () => {
     await H.idle();
     expect(await H.services.gameService.getActiveGame()).toBeNull();
     expect(Number((await db.get<{ c: number }>('SELECT COUNT(*) AS c FROM games'))!.c)).toBe(0);
-    expect(localStorage.getItem('gf.seenTerms')).toBeNull();
+    expect(localStorage.getItem('gf.example')).toBeNull();
     // shipped content came back (delete-all re-seeds it)
     expect(Number((await db.get<{ c: number }>('SELECT COUNT(*) AS c FROM content_items WHERE published = 1'))!.c)).toBeGreaterThan(0);
     H.dispose();
@@ -128,7 +128,7 @@ describe('War Room on the real services', () => {
     expect(await H.services.analytics.day30Proposals()).toBeNull();
     await expect(H.services.analytics.acceptDay30({ acceptedIds: [] })).rejects.toThrow(/no KPI target proposals/i);
     renderUi(<WarRoomScreen />, { services: H.services });
-    await screen.findByText(/targets \(kpis\)/i, undefined, { timeout: 20000 });
+    await screen.findByText(/^targets$/i, undefined, { timeout: 20000 });
     expect(screen.queryByText(/day-30 targets/i)).toBeNull();
     H.dispose();
   }, 60000);

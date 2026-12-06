@@ -22,11 +22,12 @@ test('"Report this explanation" calls the coach service with the template ids', 
   expect(await screen.findByText(/report saved/i)).toBeTruthy();
 });
 
-test('chess terms in explanations are explained on first use', async () => {
+test('explanations are plain text: no glossary pop-ups or inline definitions (D-25)', async () => {
   const s = createDemoServices();
   const review = await s.gameService.getReview('sample-1');
   renderUi(<AutopsyCard output={review.autopsies[0]!.output} />, { services: s });
-  expect(screen.getAllByRole('note').some((n) => /captured for free/.test(n.textContent ?? ''))).toBe(true);
+  expect(screen.queryAllByRole('note')).toHaveLength(0);
+  expect(document.querySelector('.term-word, .term-def')).toBeNull();
 });
 
 test('Review screen wires the report button to coach.reportExplanation', async () => {

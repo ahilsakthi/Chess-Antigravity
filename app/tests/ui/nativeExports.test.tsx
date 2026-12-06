@@ -91,10 +91,10 @@ describe('Delete all data (M-6, L-4)', () => {
   }
 
   it('without a game in progress: no resign flag, and every gf.* key is cleared', async () => {
-    localStorage.setItem('gf.seenTerms', '{"blunder":true}');
+    localStorage.setItem('gf.example', '{"blunder":true}');
     localStorage.setItem('gf.other', '1');
     localStorage.setItem('unrelated', 'keep');
-    useUi.getState().markSeen('fork');
+    useUi.getState().setSharedPgn('1. e4 *');
     const s = createDemoServices();
     const del = vi.spyOn(s.backup, 'deleteAllData');
     renderUi(<SettingsScreen />, { services: s });
@@ -102,10 +102,10 @@ describe('Delete all data (M-6, L-4)', () => {
     await confirmDelete();
     expect(await screen.findByText(/all data deleted/i)).toBeTruthy();
     expect(del).toHaveBeenCalledWith(undefined);
-    expect(localStorage.getItem('gf.seenTerms')).toBeNull();
+    expect(localStorage.getItem('gf.example')).toBeNull();
     expect(localStorage.getItem('gf.other')).toBeNull();
     expect(localStorage.getItem('unrelated')).toBe('keep');
-    expect(useUi.getState().seenTerms).toEqual({});
+    expect(useUi.getState().sharedPgn).toBeNull();
   });
 
   it('with a game in progress: warns it resigns and records a loss, and passes resignActiveGame only after confirmation', async () => {
@@ -127,12 +127,12 @@ describe('Delete all data (M-6, L-4)', () => {
   it('ACTIVE_GAME_IN_PROGRESS from the service is explained and nothing is claimed deleted', async () => {
     const s = createDemoServices();
     s.backup.deleteAllData = vi.fn(async () => { throw Object.assign(new Error('Resign your game in progress first'), { code: 'ACTIVE_GAME_IN_PROGRESS' }); });
-    localStorage.setItem('gf.seenTerms', '{"a":true}');
+    localStorage.setItem('gf.example', '{"a":true}');
     renderUi(<SettingsScreen />, { services: s });
     await confirmDelete();
     expect((await screen.findByRole('alert')).textContent).toMatch(/nothing was deleted/i);
     expect(screen.queryByText(/all data deleted/i)).toBeNull();
-    expect(localStorage.getItem('gf.seenTerms')).not.toBeNull(); // not wiped on failure
+    expect(localStorage.getItem('gf.example')).not.toBeNull(); // not wiped on failure
   });
 });
 
@@ -166,7 +166,7 @@ describe('Day-30 KPI proposals in the War Room (H-5 / H-11)', () => {
 
   it('shows nothing when there is no proposal', async () => {
     renderUi(<WarRoomScreen />, { services: createDemoServices() });
-    await screen.findByText(/targets \(kpis\)/i);
+    await screen.findByText(/^targets$/i);
     expect(screen.queryByText(/day-30 targets/i)).toBeNull();
   });
 });
@@ -198,7 +198,7 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
     renderUi(<TacticsScreen />, { services });
     expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/does not include the puzzle pack/i);
     expect(await screen.findByText(/no puzzle pack in this build/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: /mistake journal/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /my mistakes/i }));
     expect(screen.queryByRole('status', { name: /puzzle pack/i })).toBeNull();
   });
 

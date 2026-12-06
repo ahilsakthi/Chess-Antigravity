@@ -9,19 +9,19 @@ import { useNav } from '../../ui/stores';
 import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
 
 type Tab = 'arsenals' | 'srs' | 'debrief' | 'novelty' | 'scouting';
 const ARSENAL_NAME = { CLASSICAL_PRIMARY: 'Main (Classical)', SHARP_MUST_WIN: 'Aggressive (must-win)', BULLETPROOF_SOLID: 'Safe (solid)', SURPRISE_SIDELINE: 'Surprise' } as const;
 const COVERAGE_NAME: Record<Coverage, string> = { WHITE_ALL: 'all first moves', BLACK_VS_E4: 'vs 1.e4', BLACK_VS_D4_C4_NF3: 'vs 1.d4 / 1.c4 / 1.Nf3' };
 
 export function OpeningsScreen() {
-  const [tab, setTab] = useState<Tab>('arsenals');
+  const initial = useNav((n) => n.params.tab) as Tab | undefined;
+  const [tab, setTab] = useState<Tab>(initial ?? 'arsenals');
   return (
-    <Screen title="Openings" subtitle="Your four opening sets per colour, drilled with spaced repetition.">
+    <Screen title="Openings">
       <Tabs<Tab> label="Openings sections" value={tab} onChange={setTab} tabs={[
-        { id: 'arsenals', label: 'Arsenals' }, { id: 'srs', label: 'Drill' }, { id: 'debrief', label: 'Debrief' },
-        { id: 'novelty', label: 'Novelty Lab' }, { id: 'scouting', label: 'Scouting' },
+        { id: 'arsenals', label: 'My openings' }, { id: 'srs', label: 'Practice' }, { id: 'debrief', label: 'After games' },
+        { id: 'novelty', label: 'New ideas' }, { id: 'scouting', label: 'Opponent prep' },
       ]} />
       {tab === 'arsenals' && <Arsenals />}
       {tab === 'srs' && <SrsSessionView />}
@@ -192,7 +192,7 @@ function SrsSessionView() {
           </div>
         )}
         <ModelGameLinks nodeId={card.nodeId} />
-        <p className="small muted">{q.length} left · <Term id="srs" /> · <Term id="shock">surprise sidelines</Term> {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play. No take-backs.</p>
+        <p className="small muted">{q.length} left · surprise lines {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play. No take-backs.</p>
       </>}
       onAnswer={async (uci) => {
         const r = await s.training.srs.review(card.nodeId, uci);
@@ -258,7 +258,7 @@ function NoveltyLab() {
   return (
     <Card title="Human-Killer Novelty Lab">
       <OfflineBanner online={online} feature="The Novelty Lab" />
-      <p className="small">Finds sound lines (within ±0.20) that score over 60% in human games around your level, inside an <Term id="eco" /> family. Runs in the background; you can leave this screen.</p>
+      <p className="small">Finds sound lines (within ±0.20) that score over 60% in human games around your level, inside one opening family. Runs in the background; you can leave this screen.</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); void start(); }}>
         <label className="field">ECO code<input value={eco} onChange={(e) => setEco(e.target.value.toUpperCase())} /></label>
         <button type="submit" className="btn" disabled={!online || running}>{running ? 'Scanning…' : 'Scan'}</button>

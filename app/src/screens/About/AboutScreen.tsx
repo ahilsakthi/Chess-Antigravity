@@ -1,16 +1,14 @@
 // About: licence of the app, the source-code link (GPL obligation, BRD Invariant 8) and the full third-party notices.
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
-import { useNav } from '../../ui/stores';
 import { Notices } from '../../components/common/Notices';
 import { Card, ErrorNote, Loading, Screen } from '../../components/common/ui';
 
 export function AboutScreen() {
   const s = useServices();
-  const go = useNav((n) => n.go);
   const lic = useAsync(() => s.settings.licences(), []);
   return (
-    <Screen title="About" subtitle="Free software, no warranty." actions={<button type="button" className="btn" onClick={() => go('settings')}>Settings</button>}>
+    <Screen title="About" subtitle="Free software, no warranty.">
       {lic.loading && <Loading />}
       <ErrorNote error={lic.error} />
       {lic.data && (

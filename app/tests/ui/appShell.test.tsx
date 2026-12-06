@@ -6,22 +6,26 @@ import { resetUiStores } from '../../src/ui/stores';
 
 beforeEach(() => resetUiStores());
 
-test('bottom navigation reaches every main screen', async () => {
+test('four tabs, each reaches its screen', async () => {
   render(<App services={createDemoServices()} />);
   const nav = screen.getByRole('navigation', { name: 'Main' });
-  for (const [label, heading] of [['Openings', 'Openings'], ['Middle', 'Middlegame'], ['Tactics', 'Tactics'], ['Endgames', 'Endgames'], ['War Room', 'War Room'], ['More', 'More'], ['Play', 'Play']] as const) {
-    fireEvent.click(within(nav).getByRole('button', { name: new RegExp(label) }));
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
+  expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Today', 'Play', 'Train', 'Progress']);
+  for (const label of ['Play', 'Train', 'Progress', 'Today']) {
+    fireEvent.click(within(nav).getByRole('button', { name: label }));
+    expect(await screen.findByRole('heading', { level: 1, name: label })).toBeTruthy();
   }
 });
 
-test('starting a game hides the bottom navigation (player locked into the live game)', async () => {
+test('starting a game hides the bottom navigation; the live screen is board, clocks and resign only', async () => {
   render(<App services={createDemoServices()} />);
-  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /Play/ }));
-  fireEvent.click(await screen.findByRole('button', { name: /start game/i }));
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Play' }));
+  const main = screen.getByRole('main');
+  await waitFor(() => expect((within(main).getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(within(main).getByRole('button', { name: 'Play' }));
   await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull());
   expect(await screen.findByRole('button', { name: /resign/i })).toBeTruthy();
-  expect(screen.getAllByText(/no take-backs/i).length).toBeGreaterThan(0);
+  expect(screen.queryByText(/take-?backs?|tournament rules|hints?/i)).toBeNull();
+  expect(screen.queryByRole('button', { name: /back|settings/i })).toBeNull();
 });
 
 test('an active game is restored on app start', async () => {
@@ -36,8 +40,9 @@ test('Lichess features show the offline banner when offline', async () => {
   const s = createDemoServices({ online: () => false });
   Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
   render(<App services={s} />);
-  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /Openings/ }));
-  fireEvent.click(await screen.findByRole('tab', { name: 'Novelty Lab' }));
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Train' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Openings/ }));
+  fireEvent.click(await screen.findByRole('tab', { name: 'New ideas' }));
   expect(screen.getByText(/needs internet/i)).toBeTruthy();
   Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
 });

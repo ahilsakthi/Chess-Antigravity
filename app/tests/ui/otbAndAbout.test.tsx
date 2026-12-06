@@ -118,7 +118,7 @@ describe('Openings: trap alerts, model games, Novelty job', () => {
     const session = await s.training.srs.buildSession();
     s.training.srs.buildSession = async () => ({ ...session, cards: session.cards.map((c) => ({ ...c, firstTime: false, traps: ['A bishop pin on g4 (that is why h3 matters)'] })) });
     renderUi(<OpeningsScreen />, { services: s });
-    fireEvent.click(screen.getByRole('tab', { name: 'Drill' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Practice' }));
     expect((await screen.findByRole('note', { name: /trap alert/i })).textContent).toMatch(/h3 matters/);
     expect(await screen.findByLabelText(/model games for this line/i)).toBeTruthy();
   });
@@ -134,7 +134,7 @@ describe('Openings: trap alerts, model games, Novelty job', () => {
       const cancel = vi.fn(() => { st = { ...st, state: 'CANCELLED' }; });
       s.training.openings.noveltyCancel = cancel;
       renderUi(<OpeningsScreen />, { services: s });
-      fireEvent.click(screen.getByRole('tab', { name: 'Novelty Lab' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'New ideas' }));
       fireEvent.click(screen.getByRole('button', { name: 'Scan' }));
       expect((await screen.findByRole('status')).textContent).toMatch(/looked at 7 positions/i);
       await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Cancel' })); });
@@ -145,7 +145,7 @@ describe('Openings: trap alerts, model games, Novelty job', () => {
 
   it('Novelty Lab shows the lines when the job is done', async () => {
     renderUi(<OpeningsScreen />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Novelty Lab' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'New ideas' }));
     fireEvent.click(screen.getByRole('button', { name: 'Scan' }));
     expect(await screen.findByText(/scores 63%/)).toBeTruthy();
   });

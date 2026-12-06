@@ -5,22 +5,23 @@ import { errorText, useAsync, useNow, usePuzzlePack } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
+import { useNav } from '../../ui/stores';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 
 type Tab = 'ladder' | 'warmup' | 'woodpecker' | 'journal' | 'failed';
 
 export function TacticsScreen() {
-  const [tab, setTab] = useState<Tab>('ladder');
+  const initial = useNav((n) => n.params.tab) as Tab | undefined;
+  const [tab, setTab] = useState<Tab>(initial ?? 'ladder');
   const pack = usePuzzlePack();
   // While the first-run import runs the puzzle sections have nothing to show yet; the banner explains why (C-3).
   const needsPuzzles = tab !== 'journal';
   const preparing = pack.status === 'IMPORTING';
   return (
-    <Screen title="Tactics" subtitle="Puzzles, Woodpecker rounds and your own past mistakes.">
+    <Screen title="Puzzles">
       <Tabs<Tab> label="Tactics sections" value={tab} onChange={setTab} tabs={[
-        { id: 'ladder', label: 'Ladder' }, { id: 'warmup', label: 'Warm-up' }, { id: 'woodpecker', label: 'Woodpecker' },
-        { id: 'journal', label: 'Mistake Journal' }, { id: 'failed', label: 'Failed set' },
+        { id: 'ladder', label: 'Puzzles' }, { id: 'warmup', label: 'Warm-up' }, { id: 'woodpecker', label: 'Repeat rounds' },
+        { id: 'journal', label: 'My mistakes' }, { id: 'failed', label: 'Missed puzzles' },
       ]} />
       {needsPuzzles && <PuzzlePackBanner />}
       {!(needsPuzzles && preparing) && (
@@ -64,7 +65,7 @@ function WarmUp({ noPack = false }: { noPack?: boolean }) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const now = useNow(startedAt !== null, 1000);
   if (startedAt === null) {
-    return <Card title="Daily 15-minute warm-up"><p>Quick puzzles to wake up your pattern recognition before training.</p><button type="button" className="btn btn-primary" onClick={() => setStartedAt(Date.now())}>Start warm-up</button></Card>;
+    return <Card title="15-minute warm-up"><p>Quick puzzles to wake up your pattern recognition before training.</p><button type="button" className="btn btn-primary" onClick={() => setStartedAt(Date.now())}>Start warm-up</button></Card>;
   }
   const left = Math.max(0, 15 * 60_000 - (now - startedAt));
   if (left === 0) return <Card title="Warm-up done" tone="ok"><p>15 minutes completed.</p></Card>;
@@ -82,7 +83,7 @@ function Woodpecker() {
   const cooling = !!w.cooldownUntil && Date.parse(w.cooldownUntil) > now;
   const act = async (fn: () => Promise<typeof w>) => { setError(null); try { st.setData(await fn()); } catch (e) { setError(errorText(e)); } };
   return (
-    <Card title={<Term id="woodpecker">Woodpecker cycles</Term>}>
+    <Card title="Repeat rounds">
       <p className="small">The same set every round: 28 → 14 → 7 → 4 → 2 → 1 days. The set is locked once round 1 starts.</p>
       {w.setId ? (
         <>
@@ -90,7 +91,7 @@ function Woodpecker() {
           {w.locked && <p className="small muted">🔒 Set locked (cannot change puzzles).</p>}
           {cooling ? (
             <div className="banner banner-warn" role="status">
-              <Term id="cooldown">Cooldown</Term> until {new Date(w.cooldownUntil!).toLocaleString()}.
+              Next round opens {new Date(w.cooldownUntil!).toLocaleString()}.
               {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Override (logged)</button>}
             </div>
           ) : (
@@ -115,7 +116,7 @@ function Journal() {
   if (due.loading) return <Loading />;
   const items = due.data ?? [];
   const item = items[i];
-  if (!item) return <Card title="Mistake Journal" tone="ok"><p>Nothing due. Each past mistake comes back until you solve it 3 times in a row.</p></Card>;
+  if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing due. Each past mistake comes back until you solve it 3 times in a row.</p></Card>;
   return (
     <DrillBoard key={item.id + i} fen={item.fen} playerColor={item.playerColor}
       header={<p className="small muted">From your game · {item.phase.toLowerCase()} · {item.theme} · clean solves in a row: {item.streak}/3</p>}

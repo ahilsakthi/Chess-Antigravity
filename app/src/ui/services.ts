@@ -490,7 +490,8 @@ export interface AppServices {
 }
 
 export type RouteName =
-  | 'calibration' | 'plan' | 'play' | 'openings' | 'middlegame' | 'tactics' | 'endgames'
-  | 'review' | 'warroom' | 'settings' | 'about' | 'more';
+  | 'today' | 'play' | 'train' | 'progress'
+  | 'calibration' | 'plan' | 'openings' | 'middlegame' | 'tactics' | 'endgames' | 'modes'
+  | 'review' | 'warroom' | 'settings' | 'about';
 
 export type { BoardArrow };

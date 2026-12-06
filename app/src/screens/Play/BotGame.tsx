@@ -23,8 +23,7 @@ export function BotSparringCard({ onStarted }: { onStarted(v: BotGameView): void
   const [error, setError] = useState<string | null>(null);
   const ok = av.data?.available ?? false;
   return (
-    <Card title="Spar a Lichess bot">
-      <p className="small">Play a Lichess BOT account from your own (normal) account. Casual, unrated, no take-backs; analysis stays locked until the game ends.</p>
+    <Card>
       {av.data && !ok && <p className="banner" role="status">{av.data.reason}</p>}
       <form onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setError(null);
@@ -67,8 +66,7 @@ export function BotGame({ initial, onExit }: { initial: BotGameView; onExit(): v
   };
   return (
     <div className="live-game">
-      <div className="live-head small muted">Lichess bot game vs {g.botName} — tournament rules: no hints, no evaluation, no take-backs.</div>
-      <p className="small">{g.botName}: {fmt(g.playerColor === 'WHITE' ? g.blackMs : g.whiteMs)} · You: {fmt(g.playerColor === 'BLACK' ? g.blackMs : g.whiteMs)}</p>
+      <p className="small bot-clocks">{g.botName}: {fmt(g.playerColor === 'WHITE' ? g.blackMs : g.whiteMs)} · You: {fmt(g.playerColor === 'BLACK' ? g.blackMs : g.whiteMs)}</p>
       <IronChessboard mode="LIVE" fen={g.fen} playerColor={g.playerColor ?? 'WHITE'} interactive={myTurn && !busy}
         lastMove={last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined} onMove={(u) => void onMove(u)} resyncKey={resync} />
       {g.message && <p className="small muted" role="status">{g.message}</p>}
@@ -80,10 +78,9 @@ export function BotGame({ initial, onExit }: { initial: BotGameView; onExit(): v
       ) : (
         <div className="card result" role="status" aria-label="Game result">
           <h2>Game over · {g.result}</h2>
-          <p className="small muted">The game is imported and analysed like your other Lichess games.</p>
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => go('review')}>Go to Review</button>
-            <button type="button" className="btn" onClick={onExit}>Back to the Arena</button>
+            <button type="button" className="btn btn-primary" onClick={() => go('review')}>Review games</button>
+            <button type="button" className="btn" onClick={onExit}>Done</button>
           </div>
         </div>
       )}

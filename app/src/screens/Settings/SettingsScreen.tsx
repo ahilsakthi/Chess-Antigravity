@@ -103,7 +103,7 @@ export function SettingsScreen() {
               </select>
             </label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default</label>
-            <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board on by default (Blind Gym)</label>
+            <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board on by default (without-a-board drills)</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.keepAwake} onChange={(e) => void update({ keepAwake: e.target.checked })} /> Keep screen awake during games</label>
             <label className="field">Surprise sidelines in opening drills: {prefs.data.shockPct}%
               <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
@@ -122,7 +122,7 @@ export function SettingsScreen() {
           </ul>
         ) : <Loading />}
         <button type="button" className="btn" onClick={() => void act(async () => { await s.training.calibration.runBenchmark(); engine.reload(); return 'Speed test finished.'; })}>Re-run phone speed test</button>
-        <button type="button" className="btn" onClick={() => go('calibration')}>Calibration</button>
+        <button type="button" className="btn" onClick={() => go('calibration')}>Level check</button>
       </Card>
 
       <Card title="About & licences">
@@ -143,7 +143,7 @@ export function SettingsScreen() {
               if ((e as { code?: string }).code === 'ACTIVE_GAME_IN_PROGRESS') { activeGame.reload(); throw new Error('Your game in progress is still running, so nothing was deleted. Resign it, then try again.'); }
               throw e;
             }
-            clearLocalAppData(); // L-4: gf.seenTerms and every other gf.* key
+            clearLocalAppData(); // L-4: every gf.* key
             setTheme('system');
             lichess.reload(); reports.reload(); activeGame.reload();
             return 'All data deleted.';

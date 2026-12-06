@@ -1,4 +1,4 @@
-// Round-7 Fatigue Gauntlet, part 2 (FR-TOUR-02): right after the full classical game comes a 20-minute Only-Move sprint
+// Round-7 Fatigue Gauntlet, part 2 (FR-TOUR-02): right after the full classical game comes a 20-minute Only-move sprint
 // (FR-MID-05 exercises, engine-verified: one move holds the position). It measures how well you still find the only move
 // when tired. The sprint is a stamina measure, so a miss does NOT end it (the sudden-death Gauntlet in the Middlegame tab
 // does); the score is solved / attempted when the 20 minutes run out. The timer is wall-clock and starts when this opens.
@@ -28,13 +28,13 @@ export function OnlyMoveSprint({ onDone, durationMs = SPRINT_MS }: { onDone(): v
   if (list.loading) return <Loading what="Preparing the sprint" />;
   if (!list.data) return <ErrorNote error={list.error} />;
   const items = list.data;
-  if (items.length === 0) return <Card title="Only-Move sprint"><p className="muted">No Only-Move exercises are installed, so the sprint cannot run.</p><button type="button" className="btn" onClick={onDone}>Back to the Arena</button></Card>;
+  if (items.length === 0) return <Card title="Only-move sprint"><p className="muted">No only-move exercises are installed, so the sprint cannot run.</p><button type="button" className="btn" onClick={onDone}>Done</button></Card>;
   if (over) {
     return (
       <Card title="Sprint finished" tone="ok">
         <p role="status">You found the only move in <strong>{tally.correct}</strong> of <strong>{tally.attempted}</strong> positions in 20 minutes.</p>
         <p className="small muted">Compare this with your fresh-mind results: a big drop is what a long tournament day does to you.</p>
-        <button type="button" className="btn btn-primary" onClick={onDone}>Back to the Arena</button>
+        <button type="button" className="btn btn-primary" onClick={onDone}>Done</button>
       </Card>
     );
   }
@@ -43,7 +43,7 @@ export function OnlyMoveSprint({ onDone, durationMs = SPRINT_MS }: { onDone(): v
     <DrillBoard key={`${ex.id}-${i}`} fen={ex.solveFen ?? ex.fen} playerColor={ex.playerColor}
       header={(
         <div>
-          <p className="banner" role="timer" aria-label="Sprint time left">Only-Move sprint · {mmss(left)} left · solved {tally.correct} of {tally.attempted}</p>
+          <p className="banner" role="timer" aria-label="Sprint time left">Only-move sprint · {mmss(left)} left · solved {tally.correct} of {tally.attempted}</p>
           <h3>{ex.title}</h3>
           <p className="small">{ex.prompt}</p>
         </div>

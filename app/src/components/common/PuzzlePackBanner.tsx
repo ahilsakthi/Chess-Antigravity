@@ -9,7 +9,7 @@ export function puzzlePackMessage(p: { status: string; imported: number; total: 
       return { tone: 'busy', text: `Preparing your puzzles…${pct}${p.total > 0 ? ` (${p.imported.toLocaleString()} of ${p.total.toLocaleString()})` : ''} This happens once; the rest of the app keeps working. Puzzle training opens when it finishes.` };
     }
     case 'NO_PACK':
-      return { tone: 'warn', text: 'This build does not include the puzzle pack, so there are no rated puzzles on this phone: the ladder, warm-up, Woodpecker sets and the calibration puzzle test cannot run. Everything else works. Install a release build that includes the pack.' };
+      return { tone: 'warn', text: 'This build does not include the puzzle pack, so there are no rated puzzles on this phone: puzzles, the warm-up, repeat rounds and the level-check puzzle test cannot run. Everything else works. Install a release build that includes the pack.' };
     case 'FAILED':
       return { tone: 'error', text: `The puzzles could not be prepared${p.error ? ` (${p.error})` : ''}. Close and reopen the app to try again. Nothing else is affected.` };
     default:

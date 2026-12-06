@@ -5,7 +5,7 @@ import { DrillBoard } from '../../src/components/board/DrillBoard';
 import { EndgamesScreen } from '../../src/screens/Endgames/EndgamesScreen';
 import { MiddlegameScreen } from '../../src/screens/Middlegame/MiddlegameScreen';
 import { OpeningsScreen } from '../../src/screens/Openings/OpeningsScreen';
-import { PlayScreen } from '../../src/screens/Play/PlayScreen';
+import { SpecialGamesScreen } from '../../src/screens/Play/SpecialGamesScreen';
 import { createDemoServices } from '../../src/ui/demoServices';
 import { resetUiStores } from '../../src/ui/stores';
 import { recorder, renderUi } from './helpers';
@@ -44,9 +44,9 @@ describe('DrillBoard multi-move', () => {
 });
 
 describe('screen entry points', () => {
-  test('Play offers "Spar a Lichess bot" with a clear availability message', async () => {
-    renderUi(<PlayScreen />);
-    expect(await screen.findByText('Spar a Lichess bot')).toBeTruthy();
+  test('Special games offers a Lichess bot with a clear availability message', async () => {
+    renderUi(<SpecialGamesScreen />);
+    expect(await screen.findByText('Against a Lichess bot')).toBeTruthy();
     expect(await screen.findByText(/only in the Android app/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Challenge bot' }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -62,9 +62,9 @@ describe('screen entry points', () => {
 
   test('Middlegame shows structure playbooks and the weekly check; Endgames shows sparring results', async () => {
     renderUi(<MiddlegameScreen />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Structures' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pawn structures' }));
     expect(await screen.findByText('Carlsbad')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Weekly check' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Weekly test' }));
     expect(await screen.findByText(/extra middlegame work planned/)).toBeTruthy();
     resetUiStores();
     renderUi(<EndgamesScreen />);

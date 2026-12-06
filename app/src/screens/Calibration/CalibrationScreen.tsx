@@ -7,7 +7,6 @@ import { useStartGame } from '../../ui/useStartGame';
 import type { CalibrationStatus } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Stat } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 
 export function CalibrationScreen() {
@@ -20,9 +19,9 @@ export function CalibrationScreen() {
   const [testing, setTesting] = useState(false);
   const set = (c: CalibrationStatus) => st.setData(c);
 
-  if (st.loading && !st.data) return <Screen title="Calibration"><Loading /></Screen>;
+  if (st.loading && !st.data) return <Screen title="Level check"><Loading /></Screen>;
   const c = st.data;
-  if (!c) return <Screen title="Calibration"><ErrorNote error={st.error} /></Screen>;
+  if (!c) return <Screen title="Level check"><ErrorNote error={st.error} /></Screen>;
   if (testing) return <PuzzleTest onDone={(c2) => { set(c2); setTesting(false); }} />;
 
   const runBench = async () => {
@@ -33,7 +32,7 @@ export function CalibrationScreen() {
   const gamesDone = c.assessmentGamesPlayed >= c.assessmentGamesRequired;
 
   return (
-    <Screen title="Calibration" subtitle={<>A short <Term id="calibration" /> sets your starting level. Seeded from your Lichess Rapid {c.seedRating}.</>}>
+    <Screen title="Level check" subtitle={`Starting estimate from your Lichess Rapid rating: ${c.seedRating}.`}>
       <Card title={`1 · Phone speed test ${c.benchmarkDone ? '✓' : ''}`} tone={c.benchmarkDone ? 'ok' : undefined}>
         <p>About 10 seconds. It measures how fast the engine runs on this phone so the app never freezes.</p>
         {c.budgets && <p className="small muted">Threads {c.budgets.threads} · memory {c.budgets.hashMb} MB · human-like engine {c.budgets.lc0Enabled ? 'on' : 'off (Stockfish versions used)'}</p>}
@@ -56,7 +55,7 @@ export function CalibrationScreen() {
           <>
             <div className="stats"><Stat label="Working rating" value={c.calibratedRating} /><Stat label="Puzzle rating" value={c.puzzleRating ?? '—'} /></div>
             <p className="small">Your 30-day baseline has started: the app measures without judging, then proposes targets on day 30.</p>
-            <button type="button" className="btn btn-primary" onClick={() => go('plan')}>See today's plan</button>
+            <button type="button" className="btn btn-primary" onClick={() => go('today')}>Back to Today</button>
           </>
         ) : (
           <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || !c.puzzleTestDone} onClick={() => void complete()}>Finish calibration</button>

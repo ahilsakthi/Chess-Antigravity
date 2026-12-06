@@ -1,5 +1,6 @@
 // Small shared UI building blocks.
 import { useState, type ReactNode } from 'react';
+import { Icon } from './icons';
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
   return (
@@ -41,7 +42,7 @@ export function ErrorNote({ error }: { error: string | null }) { return error ? 
 /** "Lichess features need internet" (§5.2 queue rules, Invariant 6). */
 export function OfflineBanner({ online, feature = 'This feature' }: { online: boolean; feature?: string }) {
   if (online) return null;
-  return <div className="banner banner-offline" role="status">📡 {feature} needs internet (Lichess). Everything else keeps working offline.</div>;
+  return <div className="banner banner-offline" role="status">{feature} needs internet (Lichess). Everything else keeps working offline.</div>;
 }
 
 /** Two-step confirmation for destructive actions. */
@@ -70,4 +71,14 @@ export function ConfirmButton({ label, confirmLabel, prompt, onConfirm, danger, 
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return <div className="stat"><div className="stat-value">{value}</div><div className="stat-label">{label}</div>{hint && <div className="muted small">{hint}</div>}</div>;
+}
+
+/** A large tappable row that leads to another screen: one title, at most one quiet line, a chevron. */
+export function RowLink({ title, note, onClick }: { title: string; note?: ReactNode; onClick(): void }) {
+  return (
+    <button type="button" className="row-link" onClick={onClick}>
+      <span className="row-link-text"><strong>{title}</strong>{note && <span className="muted small">{note}</span>}</span>
+      <Icon name="chevron" />
+    </button>
+  );
 }

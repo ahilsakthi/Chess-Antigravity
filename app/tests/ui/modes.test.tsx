@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { LiveGame } from '../../src/screens/Play/LiveGame';
-import { PlayScreen } from '../../src/screens/Play/PlayScreen';
+import { SpecialGamesScreen } from '../../src/screens/Play/SpecialGamesScreen';
 import { OnlyMoveSprint, mmss } from '../../src/screens/Play/OnlyMoveSprint';
 import { bandedStartsFor, pickBandedStart } from '../../src/screens/Play/bandedStarts';
 import { createDemoServices } from '../../src/ui/demoServices';
@@ -44,11 +44,11 @@ describe('banded start positions (data)', () => {
   });
 });
 
-describe('Play screen modes', () => {
+describe('Special games', () => {
   async function startWith(label: RegExp, color: 'White' | 'Black' = 'White') {
     const s = createDemoServices();
     const create = vi.spyOn(s.gameService, 'createGame');
-    renderUi(<PlayScreen />, { services: s });
+    renderUi(<SpecialGamesScreen />, { services: s });
     fireEvent.click(await screen.findByRole('radio', { name: label }));
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Colour' })).getByRole('radio', { name: color }));
     fireEvent.click(screen.getByRole('button', { name: /start game/i }));
@@ -56,7 +56,7 @@ describe('Play screen modes', () => {
     return create.mock.calls[0]![0] as CreateGameOptions;
   }
 
-  it.each([['Swindle', /swindle/i, 'SWINDLE'], ['Clutch Conversion', /clutch conversion/i, 'CONVERSION'], ['Asymmetric Torture', /asymmetric torture/i, 'TORTURE']] as const)(
+  it.each([['Lost position', /lost position/i, 'SWINDLE'], ['Winning position', /winning position/i, 'CONVERSION'], ['Down material', /down material/i, 'TORTURE']] as const)(
     '%s starts from an engine-verified banded position (no hard-coded demo FEN)', async (_n, label, mode) => {
       for (const color of ['White', 'Black'] as const) {
         const o = await startWith(label, color);
@@ -70,13 +70,13 @@ describe('Play screen modes', () => {
       }
     });
 
-  it('Fatigue Gauntlet is classical only', async () => {
+  it('the long tournament day is classical only', async () => {
     const s = createDemoServices();
     const create = vi.spyOn(s.gameService, 'createGame');
-    renderUi(<PlayScreen />, { services: s });
-    fireEvent.click(await screen.findByRole('radio', { name: /fatigue gauntlet/i }));
+    renderUi(<SpecialGamesScreen />, { services: s });
+    fireEvent.click(await screen.findByRole('radio', { name: /long tournament day/i }));
     expect((screen.getByRole('radio', { name: /^15 \+ 10/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('radio', { name: /custom/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('radio', { name: /custom/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /start game/i }));
     await waitFor(() => expect(create).toHaveBeenCalled());
     const o = create.mock.calls[0]![0];
@@ -90,7 +90,7 @@ describe('Fatigue Gauntlet: Only-Move sprint right after the game (FR-TOUR-02)',
     const s = createDemoServices();
     const done = liveGame({ mode: 'FATIGUE', status: 'COMPLETED', result: '0-1', terminationReason: 'RESIGNATION' });
     renderUi(<LiveGame initial={done} onExit={() => undefined} />, { services: s });
-    fireEvent.click(await screen.findByRole('button', { name: /start the 20-minute sprint now/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /start the sprint/i }));
     const timer = await screen.findByRole('timer', { name: /sprint time left/i });
     expect(timer.textContent).toMatch(/20:00 left|19:5\d left/);
     expect(timer.textContent).toMatch(/solved 0 of 0/);
@@ -107,7 +107,7 @@ describe('Fatigue Gauntlet: Only-Move sprint right after the game (FR-TOUR-02)',
     expect(await screen.findByRole('timer')).toBeTruthy();
     expect(await screen.findByText(/sprint finished/i, undefined, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByRole('status').textContent).toMatch(/0<\/strong> of|0 of 0/);
-    fireEvent.click(screen.getByRole('button', { name: /back to the arena/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^done$/i }));
     expect(onDone).toHaveBeenCalled();
   });
 

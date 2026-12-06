@@ -6,17 +6,18 @@ import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
 import type { EndgamePosition } from '../../ui/services';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Stat, Tabs } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
+import { useNav } from '../../ui/stores';
 
 type Tab = 'curriculum' | 'torture' | 'decomposition' | 'sparring';
 const VERIFIED: Record<EndgamePosition['verification'], string> = { TABLEBASE: 'Tablebase-verified', ENGINE: 'Engine/literature-verified', LITERATURE: 'Engine/literature-verified' };
 
 export function EndgamesScreen() {
-  const [tab, setTab] = useState<Tab>('curriculum');
+  const initial = useNav((n) => n.params.tab) as Tab | undefined;
+  const [tab, setTab] = useState<Tab>(initial ?? 'curriculum');
   return (
-    <Screen title="Endgames" subtitle="Practise endings against the engine with exact draw rules.">
+    <Screen title="Endgames">
       <Tabs<Tab> label="Endgame sections" value={tab} onChange={setTab} tabs={[
-        { id: 'curriculum', label: 'Curriculum' }, { id: 'torture', label: 'Syzygy Torture' }, { id: 'decomposition', label: 'From your games' }, { id: 'sparring', label: 'Your results' },
+        { id: 'curriculum', label: 'Positions' }, { id: 'torture', label: 'Perfect play' }, { id: 'decomposition', label: 'From your games' }, { id: 'sparring', label: 'Your results' },
       ]} />
       {tab === 'curriculum' && <Curriculum />}
       {tab === 'torture' && <Torture />}
@@ -47,7 +48,7 @@ function Curriculum() {
       {c.data?.map((p) => (
         <Card key={p.id} title={p.title}>
           <p className="small">{p.goal === 'WIN' ? 'Goal: win' : 'Goal: hold the draw'} · {p.pieces} pieces · <span className="chip-static">{VERIFIED[p.verification]}</span>
-            {p.verification === 'TABLEBASE' && <> (<Term id="tablebase" />, works offline)</>}</p>
+            {p.verification === 'TABLEBASE' && <> (works offline)</>}</p>
           {p.explanation && <p className="small">{p.explanation}</p>}
           <PracticeButton p={p} />
         </Card>
@@ -65,7 +66,7 @@ function Torture() {
     <>
       <OfflineBanner online={online} feature="Exact tablebase feedback for new positions" />
       <Card>
-        <p className="small">Play perfect-defence endings with exact feedback after each move (win/draw/loss and <Term id="dtz" />).
+        <p className="small">Play perfect-defence endings with exact feedback after each move (win, draw or loss).
           Offline, only positions with a stored tablebase result can be played.</p>
       </Card>
       <ErrorNote error={t.error} />
@@ -73,7 +74,7 @@ function Torture() {
       {t.data?.positions.map((p) => (
         <Card key={p.id} title={p.title}>
           <p className="small">{p.pieces} pieces · {p.available ? (t.data!.online ? 'live tablebase' : 'pre-verified (offline)') : 'needs internet'}</p>
-          {p.available ? <PracticeButton p={p} label="Start torture" /> : <p className="banner banner-offline" role="status">{p.reason ?? 'Needs internet'}</p>}
+          {p.available ? <PracticeButton p={p} label="Start" /> : <p className="banner banner-offline" role="status">{p.reason ?? 'Needs internet'}</p>}
         </Card>
       ))}
     </>

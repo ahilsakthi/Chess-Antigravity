@@ -13,7 +13,6 @@ import { Clocks } from '../../components/board/Clocks';
 import { PauseOverlay } from '../../components/board/PauseOverlay';
 import { EngineFallbackBanner } from '../../components/board/EngineFallbackBanner';
 import { ConfirmButton } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
 import { OnlyMoveSprint } from './OnlyMoveSprint';
 
 /** FR-OPEN-10: the Opening-to-Middlegame Bridge lasts 15 moves each (matches BRIDGE_CAP_PLIES in gameService). */
@@ -86,10 +85,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
   return (
     <div className="live-game">
       <EngineFallbackBanner active={game.engineFallback || game.engineImpl === 'STOCKFISH_WASM'} />
-      <div className="live-head small muted">
-        {isCoaching ? 'Coaching Mode — the coach stops you after inaccuracies, mistakes and blunders.' : 'Tournament rules: no hints, no evaluation, no take-backs.'}
-        {isBridge && <> Opening-to-Middlegame Bridge: move {Math.min(BRIDGE_CAP_MOVES, bridgeMovesDone + (active && turn === game.playerColor ? 1 : 0))} of {BRIDGE_CAP_MOVES}; it ends after {BRIDGE_CAP_MOVES} moves each, with no result.</>}
-      </div>
+      {isBridge && <div className="live-head small muted">Move {Math.min(BRIDGE_CAP_MOVES, bridgeMovesDone + (active && turn === game.playerColor ? 1 : 0))} of {BRIDGE_CAP_MOVES}</div>}
       <Clocks clock={game.clock} turn={turn} playerColor={game.playerColor} status={game.status} opponentName={game.opponentName} />
       <IronChessboard mode={isCoaching ? 'COACHING' : 'LIVE'} fen={game.fen} playerColor={game.playerColor}
         interactive={active && !paused && !busy && !coaching} lastMove={last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined}
@@ -100,7 +96,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
       {error && <p className="error" role="alert">{error}</p>}
       {game.mode === 'ENDGAME' && tb && (
         <p className={`small ${tb.available ? (tb.resultKept === false ? 'error' : '') : 'muted'}`} role="status" aria-label="Tablebase feedback">
-          <Term id="tablebase" />: {tb.message}
+          {tb.message}
         </p>
       )}
       {active && !coaching && (
@@ -114,14 +110,13 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
           <p>{RESULT_TEXT[game.terminationReason ?? ''] ?? game.terminationReason}</p>
           {game.mode === 'FATIGUE' && (
             <div className="banner" role="status">
-              <strong>Round-7 Fatigue Gauntlet, part 2:</strong> a 20-minute Only-Move sprint. It starts when you press the button and cannot be paused.
-              <div><button type="button" className="btn btn-primary" onClick={() => setSprint(true)}>Start the 20-minute sprint now</button></div>
+              <strong>Part 2:</strong> a 20-minute only-move sprint. It starts when you press the button and cannot be paused.
+              <div><button type="button" className="btn btn-primary" onClick={() => setSprint(true)}>Start the sprint</button></div>
             </div>
           )}
-          <p className="small muted">Your game is being analysed on the phone. Every <Term id="inaccuracy" />, <Term id="mistake" /> and <Term id="blunder" /> becomes a review puzzle.</p>
           <div className="row">
             <button type="button" className="btn btn-primary" onClick={() => go('review', { gameId: game.id })}>Review this game</button>
-            <button type="button" className="btn" onClick={onExit}>Back to the Arena</button>
+            <button type="button" className="btn" onClick={onExit}>Done</button>
           </div>
         </div>
       )}

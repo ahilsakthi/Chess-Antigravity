@@ -8,7 +8,6 @@ import { IronChessboard } from '../../components/board/IronChessboard';
 import { AutopsyCard } from '../../components/coaching/AutopsyCard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 import { OtbImportCard } from './OtbImport';
-import { Term } from '../../components/common/Term';
 import { fullMoveNumberAtPly, moveLabelAtPly } from '../../domain/startPosition';
 
 const RESULT_FOR = (g: GameSummary) => g.result === '*' ? (g.status === 'COMPLETED' ? 'no result' : 'in progress') : g.result === '1/2-1/2' ? 'draw' : (g.result === '1-0') === (g.playerColor === 'WHITE') ? 'win' : 'loss';
@@ -22,11 +21,11 @@ export function ReviewScreen() {
 
   if (selected) return <GameReview gameId={selected} onBack={() => { setSelected(null); go('review'); }} />;
   return (
-    <Screen title="Review" subtitle="Replay finished games freely, with explanations of every flagged move.">
+    <Screen title="Game history">
       <OtbImportCard onImported={list.reload} />
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
-      {list.data?.length === 0 && <p className="muted">No games yet. Play one from the Play tab.</p>}
+      {list.data?.length === 0 && <p className="muted">No games yet.</p>}
       <ul className="list">
         {list.data?.map((g) => (
           <li key={g.id}>
@@ -76,7 +75,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
         </Card>
       ))}
       <h2 className="section-title">Explanations ({rv.autopsies.length})</h2>
-      {rv.autopsies.length === 0 && <p className="muted">No <Term id="inaccuracy">inaccuracies</Term>, mistakes or blunders were found — or analysis is still running.</p>}
+      {rv.autopsies.length === 0 && <p className="muted">No inaccuracies, mistakes or blunders were found — or analysis is still running.</p>}
       {rv.autopsies.map((a) => (
         <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
       ))}

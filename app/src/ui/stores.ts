@@ -1,4 +1,4 @@
-// UI-only state (zustand). Domain state lives in services; nothing here is persisted except seen glossary terms.
+// UI-only state (zustand). Domain state lives in services; nothing here is persisted.
 import { create } from 'zustand';
 import type { RouteName } from './services';
 
@@ -12,17 +12,12 @@ export interface NavState {
 }
 
 export const useNav = create<NavState>((set) => ({
-  route: 'plan',
+  route: 'today',
   params: {},
   locked: false,
   go: (route, params = {}) => set({ route, params }),
   setLocked: (locked) => set({ locked }),
 }));
-
-const SEEN_KEY = 'gf.seenTerms';
-function loadSeen(): Record<string, true> {
-  try { return JSON.parse(globalThis.localStorage?.getItem(SEEN_KEY) ?? '{}') as Record<string, true>; } catch { return {}; }
-}
 
 export interface UiState {
   theme: 'system' | 'light' | 'dark';
@@ -30,30 +25,17 @@ export interface UiState {
   /** PGN text handed to the app by the Android share sheet (FR-LICH-05); the Review screen offers to import it. */
   sharedPgn: string | null;
   setSharedPgn(text: string | null): void;
-  seenTerms: Record<string, true>;
-  markSeen(id: string): void;
 }
 
-export const useUi = create<UiState>((set, get) => ({
+export const useUi = create<UiState>((set) => ({
   theme: 'system',
   setTheme: (theme) => set({ theme }),
   sharedPgn: null,
   setSharedPgn: (sharedPgn) => set({ sharedPgn }),
-  seenTerms: loadSeen(),
-  markSeen: (id) => {
-    if (get().seenTerms[id]) return;
-    const seenTerms = { ...get().seenTerms, [id]: true as const };
-    set({ seenTerms });
-    try { globalThis.localStorage?.setItem(SEEN_KEY, JSON.stringify(seenTerms)); } catch { /* storage unavailable */ }
-  },
 }));
 
-/** Which component instance "owns" the first use of a term in this session (stable across StrictMode re-renders). */
-export const termFirstOwner = new Map<string, string>();
-
 /**
- * After "Delete all data" (FR-DATA-03, L-4): every `gf.*` key the app keeps in localStorage (seen glossary terms and any
- * other UI convenience) is removed and the in-memory copies are reset. Storage errors are ignored (private windows).
+ * After "Delete all data" (FR-DATA-03, L-4): every `gf.*` key the app keeps in localStorage (UI conveniences) is removed and the in-memory copies are reset. Storage errors are ignored (private windows).
  */
 export function clearLocalAppData(): void {
   try {
@@ -64,13 +46,10 @@ export function clearLocalAppData(): void {
       for (const k of keys) ls.removeItem(k);
     }
   } catch { /* storage unavailable */ }
-  useUi.setState({ theme: 'system', seenTerms: {}, sharedPgn: null });
-  termFirstOwner.clear();
+  useUi.setState({ theme: 'system', sharedPgn: null });
 }
 
 export function resetUiStores(): void {
-  useNav.setState({ route: 'plan', params: {}, locked: false });
-  useUi.setState({ theme: 'system', seenTerms: {}, sharedPgn: null });
-  termFirstOwner.clear();
-  try { globalThis.localStorage?.removeItem(SEEN_KEY); } catch { /* ignore */ }
+  useNav.setState({ route: 'today', params: {}, locked: false });
+  useUi.setState({ theme: 'system', sharedPgn: null });
 }

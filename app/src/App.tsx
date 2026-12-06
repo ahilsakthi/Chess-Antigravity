@@ -4,6 +4,10 @@ import { ServicesProvider, useServices } from './ui/ServicesContext';
 import { useNav, useUi } from './ui/stores';
 import type { AppServices, RouteName } from './ui/services';
 import { PlayScreen } from './screens/Play/PlayScreen';
+import { SpecialGamesScreen } from './screens/Play/SpecialGamesScreen';
+import { TodayScreen } from './screens/Today/TodayScreen';
+import { TrainScreen } from './screens/Train/TrainScreen';
+import { ProgressScreen } from './screens/Progress/ProgressScreen';
 import { OpeningsScreen } from './screens/Openings/OpeningsScreen';
 import { MiddlegameScreen } from './screens/Middlegame/MiddlegameScreen';
 import { TacticsScreen } from './screens/Tactics/TacticsScreen';
@@ -13,24 +17,31 @@ import { SettingsScreen } from './screens/Settings/SettingsScreen';
 import { ReviewScreen } from './screens/Review/ReviewScreen';
 import { PlanScreen } from './screens/Plan/PlanScreen';
 import { CalibrationScreen } from './screens/Calibration/CalibrationScreen';
-import { MoreScreen } from './screens/More/MoreScreen';
 import { AboutScreen } from './screens/About/AboutScreen';
+import { Icon, type IconName } from './components/common/icons';
 import { onDeepLink, parseSharedPgnUrl } from './platform/deepLinks';
 
-const NAV: { route: RouteName; label: string; icon: string }[] = [
-  { route: 'play', label: 'Play', icon: '♟' },
-  { route: 'openings', label: 'Openings', icon: '📖' },
-  { route: 'middlegame', label: 'Middle', icon: '♞' },
-  { route: 'tactics', label: 'Tactics', icon: '⚡' },
-  { route: 'endgames', label: 'Endgames', icon: '♔' },
-  { route: 'warroom', label: 'War Room', icon: '📊' },
-  { route: 'more', label: 'More', icon: '☰' },
+/** The four tabs. Every other screen belongs to exactly one tab and shows a back link to its parent. */
+export const TABS: { route: RouteName; label: string; icon: IconName }[] = [
+  { route: 'today', label: 'Today', icon: 'today' },
+  { route: 'play', label: 'Play', icon: 'play' },
+  { route: 'train', label: 'Train', icon: 'train' },
+  { route: 'progress', label: 'Progress', icon: 'progress' },
 ];
-const MORE_ROUTES: RouteName[] = ['more', 'plan', 'review', 'calibration', 'settings', 'about'];
+
+/** Screen -> [tab it lives under, screen the back link returns to (default: the tab itself), back-link label]. */
+export const PARENT: Partial<Record<RouteName, { tab: RouteName; back?: RouteName; label: string }>> = {
+  openings: { tab: 'train', label: 'Train' }, middlegame: { tab: 'train', label: 'Train' }, tactics: { tab: 'train', label: 'Train' },
+  endgames: { tab: 'train', label: 'Train' }, modes: { tab: 'train', label: 'Train' },
+  review: { tab: 'progress', label: 'Progress' }, warroom: { tab: 'progress', label: 'Progress' }, plan: { tab: 'progress', label: 'Progress' },
+  calibration: { tab: 'progress', label: 'Progress' }, settings: { tab: 'progress', label: 'Progress' },
+  about: { tab: 'progress', back: 'settings', label: 'Settings' },
+};
 
 const SCREENS: Record<RouteName, () => ReactElement> = {
-  play: PlayScreen, openings: OpeningsScreen, middlegame: MiddlegameScreen, tactics: TacticsScreen, endgames: EndgamesScreen,
-  warroom: WarRoomScreen, settings: SettingsScreen, review: ReviewScreen, plan: PlanScreen, calibration: CalibrationScreen, about: AboutScreen, more: MoreScreen,
+  today: TodayScreen, play: PlayScreen, train: TrainScreen, progress: ProgressScreen,
+  openings: OpeningsScreen, middlegame: MiddlegameScreen, tactics: TacticsScreen, endgames: EndgamesScreen, modes: SpecialGamesScreen,
+  warroom: WarRoomScreen, settings: SettingsScreen, review: ReviewScreen, plan: PlanScreen, calibration: CalibrationScreen, about: AboutScreen,
 };
 
 export function App({ services }: { services: AppServices }) {
@@ -64,19 +75,23 @@ function Shell() {
   }, [theme]);
 
   const Current = SCREENS[route];
+  const parent = PARENT[route];
+  const tab = parent?.tab ?? route;
   return (
     <div className="app">
-      <main className="app-main" key={`${route}:${params.gameId ?? ''}`}><Current /></main>
+      <main className="app-main" key={`${route}:${params.gameId ?? ''}`}>
+        {parent && !locked && (
+          <button type="button" className="back-link" onClick={() => go(parent.back ?? parent.tab)}><Icon name="back" />{parent.label}</button>
+        )}
+        <Current />
+      </main>
       {!locked && (
         <nav className="bottom-nav" aria-label="Main">
-          {NAV.map((n) => {
-            const current = n.route === route || (n.route === 'more' && MORE_ROUTES.includes(route));
-            return (
-              <button key={n.route} type="button" className={`nav-btn${current ? ' active' : ''}`} aria-current={current ? 'page' : undefined} onClick={() => go(n.route)}>
-                <span className="nav-icon" aria-hidden="true">{n.icon}</span><span className="nav-label">{n.label}</span>
-              </button>
-            );
-          })}
+          {TABS.map((n) => (
+            <button key={n.route} type="button" className={`nav-btn${n.route === tab ? ' active' : ''}`} aria-current={n.route === tab ? 'page' : undefined} onClick={() => go(n.route)}>
+              <Icon name={n.icon} /><span className="nav-label">{n.label}</span>
+            </button>
+          ))}
         </nav>
       )}
     </div>

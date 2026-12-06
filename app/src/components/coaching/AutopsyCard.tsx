@@ -3,12 +3,10 @@ import type { AutopsyOutput } from '../../shared/ports';
 import type { ExplanationReport } from '../../ui/services';
 import { errorText } from '../../ui/hooks';
 import { moveLabelAtPly, STANDARD_START_FEN } from '../../domain/startPosition';
-import { explainTerms, Term } from '../common/Term';
 
-const TIER_TERM: Record<string, string> = { INACCURACY: 'inaccuracy', MISTAKE: 'mistake', BLUNDER: 'blunder' };
 const TIER_LABEL: Record<string, string> = { BEST: 'Best move', GOOD: 'Good move', INACCURACY: 'Inaccuracy', MISTAKE: 'Mistake', BLUNDER: 'Blunder' };
 
-/** 4-layer explanation from templates (§3.4). Every term is explained on first use; every card can be reported. */
+/** 4-layer explanation from templates (§3.4). Every card can be reported. */
 export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport }: {
   output: AutopsyOutput; san?: string; ply?: number; /** the game's own starting FEN (labels move numbers correctly for FEN starts) */ startingFen?: string; moveId?: string; onReport?(r: ExplanationReport): Promise<void>;
 }) {
@@ -20,7 +18,7 @@ export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport }:
   return (
     <article className={`autopsy tier-${tier.toLowerCase()}`} aria-label={`Explanation for ${moveNo}${moveLabel}`}>
       <header className="autopsy-head">
-        <span className="tier-badge">{TIER_TERM[tier] ? <Term id={TIER_TERM[tier]!}>{TIER_LABEL[tier]}</Term> : TIER_LABEL[tier]}</span>
+        <span className="tier-badge">{TIER_LABEL[tier]}</span>
         <strong>{moveNo}{moveLabel}</strong>
         <span className="muted small">−{fs.win_prob_drop.toFixed(0)}% winning chances</span>
       </header>
@@ -28,10 +26,10 @@ export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport }:
         <p className="judgment">Judgment call: <strong>{fs.played_move_san}</strong> and <strong>{fs.best_move_san}</strong> are almost equally good here.</p>
       )}
       <ol className="layers">
-        <li><span className="layer-name">What it allows</span> {explainTerms(r.layer1_tactical_refutation)}</li>
-        <li><span className="layer-name">Why it's wrong</span> {explainTerms(r.layer2_positional_cause)}</li>
-        <li><span className="layer-name">What to ask first</span> {explainTerms(r.layer3_missed_prophylaxis)}</li>
-        <li><span className="layer-name">Better plan</span> {explainTerms(r.layer4_superior_plan)}</li>
+        <li><span className="layer-name">What it allows</span> {r.layer1_tactical_refutation}</li>
+        <li><span className="layer-name">Why it's wrong</span> {r.layer2_positional_cause}</li>
+        <li><span className="layer-name">What to ask first</span> {r.layer3_missed_prophylaxis}</li>
+        <li><span className="layer-name">Better plan</span> {r.layer4_superior_plan}</li>
       </ol>
       {fs.best_line_san.length > 0 && <p className="small">Best line: <code>{fs.best_line_san.join(' ')}</code></p>}
       {r.generation_source === 'GENERIC_FALLBACK_TEMPLATE' && <p className="muted small">General explanation (no specific template matched yet).</p>}

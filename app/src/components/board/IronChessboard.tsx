@@ -9,7 +9,6 @@ import type { ClaimableDraw } from '../../shared/ports';
 import type { BoardArrow, Color, PvLine } from '../../shared/types';
 import { boardMoveToUci, legalDests, turnOf } from '../../ui/chess';
 import type { CoachingPause, ExplanationReport, GameStatus, ReviewAnalysisContext, ReviewView, SandboxLine } from '../../ui/services';
-import { Term } from '../common/Term';
 import { BlindKeypad } from './BlindKeypad';
 import { BoardSurface } from './BoardSurface';
 import { CoachingLayer } from './CoachingLayer';
@@ -52,7 +51,6 @@ export interface IronChessboardProps {
 }
 
 const DRAW_LABEL: Record<ClaimableDraw, string> = { THREEFOLD: 'threefold repetition', FIFTY_MOVE: '50-move rule' };
-const DRAW_TERM: Record<ClaimableDraw, string> = { THREEFOLD: 'threefold', FIFTY_MOVE: 'fiftymove' };
 
 export function IronChessboard(props: IronChessboardProps) {
   const { mode } = props;
@@ -131,7 +129,7 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
         label={blind ? 'Blind board' : 'Game board'} />
       {props.touchMoveStrict && !blind && (
         <p className="small muted" role="status">
-          <Term id="touchmove">Touch-move</Term> is on{touched ? `: you must move the piece on ${touched}.` : '.'}
+          Touch-move is on{touched ? `: you must move the piece on ${touched}.` : '.'}
         </p>
       )}
       {blind && hidden && <p className="small muted" role="status">The pieces have faded. Picture the board in your head.</p>}
@@ -141,7 +139,6 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
           {claimable.map((rule) => (
             <span key={rule} className="draw-claim-item">
               <button type="button" className="btn btn-big" onClick={() => props.onClaimDraw?.(rule)}>Claim draw ({DRAW_LABEL[rule]})</button>
-              <span className="small"> <Term id={DRAW_TERM[rule]} /></span>
             </span>
           ))}
         </div>

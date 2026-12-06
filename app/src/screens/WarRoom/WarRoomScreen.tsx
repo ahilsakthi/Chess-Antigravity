@@ -5,7 +5,6 @@ import { errorText, exportNotice, useAsync, type ExportNotice } from '../../ui/h
 import { useServices } from '../../ui/ServicesContext';
 import { BarChart, Gauge, LineChart, Matrix, RadarChart, ScatterChart } from '../../components/charts/Charts';
 import { Card, ErrorNote, Loading, Screen, Tabs } from '../../components/common/ui';
-import { Term } from '../../components/common/Term';
 import type { Day30Pending, KpiStatus, TrendPoint } from '../../ui/services';
 
 const pts = (t: TrendPoint[]) => t.map((p) => ({ label: p.date.slice(5), value: p.value }));
@@ -19,7 +18,7 @@ export function WarRoomScreen() {
     try { const r = await s.files.exportSelfReport(fmt); setMsg(exportNotice(r, `Saved ${r.fileName}`)); } catch (e) { setMsg({ tone: 'error', text: errorText(e) }); }
   };
   return (
-    <Screen title="War Room" subtitle="Your training numbers, reported honestly.">
+    <Screen title="Detailed stats">
       <Tabs<'30' | '90' | '365'> label="Time range" value={days} onChange={setDays} tabs={[{ id: '30', label: '30 days' }, { id: '90', label: '90 days' }, { id: '365', label: '1 year' }]} />
       {d.loading && <Loading />}
       <ErrorNote error={d.error} />
@@ -30,9 +29,9 @@ export function WarRoomScreen() {
           )}
           <Day30Card kpis={d.data.kpis} onDecided={d.reload} />
           <Card>
-            <Gauge value={d.data.readiness} label={<Term id="readiness" />} />
+            <Gauge value={d.data.readiness} label="Readiness" />
           </Card>
-          <Card title="Targets (KPIs)">
+          <Card title="Targets">
             <table className="kpis">
               <thead><tr><th>Measure</th><th>Now</th><th>Target</th></tr></thead>
               <tbody>
@@ -45,8 +44,8 @@ export function WarRoomScreen() {
           </Card>
           <Matrix title="Accuracy by phase (quiet vs sharp positions)" cols={['Quiet', 'Sharp']}
             rows={d.data.phaseMatrix.map((r) => ({ label: r.phase.charAt(0) + r.phase.slice(1).toLowerCase(), values: [r.quiet, r.sharp] }))} />
-          <BarChart title="Root-cause Pareto: points lost by mistake type" bars={d.data.pareto.map((p) => ({ label: p.theme, value: p.pointsLost }))} />
-          <p className="small muted"><Term id="pareto" /> — fix the top bar first.</p>
+          <BarChart title="Points lost by mistake type" bars={d.data.pareto.map((p) => ({ label: p.theme, value: p.pointsLost }))} />
+          <p className="small muted">The tallest bar costs you the most points.</p>
           <RadarChart title="Opening vulnerability (eval at move 15, by opening)" axes={d.data.openingRadar.map((o) => ({ label: o.eco, value: o.evalAt15 }))} />
           <ScatterChart title="Clock vs complexity" xLabel="complexity" yLabel="seconds used"
             points={d.data.clockVsComplexity.map((p) => ({ x: p.complexity, y: p.seconds, tone: p.flag === 'IMPULSIVE_BLITZ' ? 'bad' : p.flag === 'TIME_SINKHOLE' ? 'warn' : 'ok' }))} />
@@ -79,7 +78,7 @@ const RULE_TEXT: Record<string, string> = {
  * Day-30 KPI recalibration (H-11, D-06): after the 30-day baseline the app PROPOSES targets; nothing changes until the
  * player decides. One decision is recorded: accept the ticked targets, or decline them all. It is never asked again.
  */
-function Day30Card({ kpis, onDecided }: { kpis: KpiStatus[]; onDecided(): void }) {
+export function Day30Card({ kpis, onDecided }: { kpis: KpiStatus[]; onDecided(): void }) {
   const s = useServices();
   const pending = useAsync<Day30Pending | null>(() => s.analytics.day30Proposals(), []);
   const [chosen, setChosen] = useState<Record<string, boolean>>({});
