@@ -8,10 +8,21 @@ import type { Color, EngineProfile } from '../shared/types';
 
 export type GameOutcome = 'WIN' | 'DRAW' | 'LOSS';
 
-export const START_OFFSET = 300;
-export const MIN_OFFSET = 100;
+// D-27 ("game difficulty should be high"): the opponent starts well above the player, never drops below +300,
+// climbs fast on wins and eases off only slowly on losses.
+export const START_OFFSET = 500;
+export const MIN_OFFSET = 300;
 export const MAX_OFFSET = 1100;
-export const OFFSET_DELTA: Record<GameOutcome, number> = { WIN: 100, DRAW: 20, LOSS: -40 };
+export const OFFSET_DELTA: Record<GameOutcome, number> = { WIN: 150, DRAW: 20, LOSS: -25 };
+/** Offsets above this leave the strength-limited Club+ step and play Master (full-strength engine, shorter search). */
+export const MASTER_FROM_OFFSET = 700;
+/** Offsets above this play Hard-Apex (full strength, longest search, draw refusal, tablebase). */
+export const APEX_FROM_OFFSET = 950;
+/** Stockfish's UCI_Elo ceiling (3190): a cap above ~3000 cannot be expressed, so that range is played unlimited instead. */
+const CLUB_PLUS_MAX_TARGET = 3000;
+const FALLBACK_RATING = 1608;
+const MIN_RATING = 400;
+const MAX_RATING = 3000;
 /** How many of the latest completed games count. */
 export const HISTORY_GAMES = 20;
 
@@ -25,7 +36,8 @@ export interface AdaptiveOpponent {
 }
 
 export function nextOffset(offset: number, outcome: GameOutcome): number {
-  return Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, offset + OFFSET_DELTA[outcome]));
+  const from = Number.isFinite(offset) ? offset : START_OFFSET;
+  return Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, from + (OFFSET_DELTA[outcome] ?? 0)));
 }
 
 /** Oldest -> newest. */
@@ -50,13 +62,14 @@ export function outcomesFromGames(games: readonly HistoryGame[]): GameOutcome[] 
     .filter((o): o is GameOutcome => o !== null);
 }
 
-/** Maps the offset onto the existing engine ladder profiles. */
+/** Maps the offset onto the existing engine ladder profiles. The target Elo is always rating + offset (never below the player). */
 export function opponentFor(ratingIn: number, offset: number): AdaptiveOpponent {
-  const rating = Number.isFinite(ratingIn) ? ratingIn : 1608; // a corrupt rating must never reach the engine cap
-  if (!Number.isFinite(offset)) offset = 300;
-  const o = Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, Math.round(offset)));
-  if (o <= 150) return { profile: 'LADDER_SPARRING_HUMANLIKE', strengthCap: rating + o, offset: o, approxElo: rating + o };
-  if (o <= 600) return { profile: 'LADDER_CLUB_PLUS', strengthCap: rating + o, offset: o, approxElo: rating + o };
-  if (o <= 900) return { profile: 'LADDER_MASTER', strengthCap: 2400, offset: o, approxElo: 2400 };
-  return { profile: 'LADDER_HARD_APEX', strengthCap: undefined, offset: o, approxElo: 2800 };
+  // A corrupt or absurd rating must never reach the engine cap.
+  const rating = Number.isFinite(ratingIn) ? Math.min(MAX_RATING, Math.max(MIN_RATING, ratingIn)) : FALLBACK_RATING;
+  const o = Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, Math.round(Number.isFinite(offset) ? offset : START_OFFSET)));
+  const target = Math.round(rating + o);
+  if (o <= 150) return { profile: 'LADDER_SPARRING_HUMANLIKE', strengthCap: target, offset: o, approxElo: target }; // legacy low band, unreachable with MIN_OFFSET 300
+  if (o <= MASTER_FROM_OFFSET && target <= CLUB_PLUS_MAX_TARGET) return { profile: 'LADDER_CLUB_PLUS', strengthCap: target, offset: o, approxElo: target };
+  if (o <= APEX_FROM_OFFSET && target <= CLUB_PLUS_MAX_TARGET) return { profile: 'LADDER_MASTER', strengthCap: undefined, offset: o, approxElo: target };
+  return { profile: 'LADDER_HARD_APEX', strengthCap: undefined, offset: o, approxElo: Math.max(target, 2800) };
 }

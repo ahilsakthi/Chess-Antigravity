@@ -161,6 +161,10 @@ describe('profiles & caps (stub)', () => {
     expect(effectiveUciElo(800)).toBe(1320);
     expect(effectiveUciElo(1608)).toBe(1608);
     expect(effectiveUciElo(4000)).toBe(3190);
+    expect(effectiveUciElo(1320)).toBe(1320);
+    expect(effectiveUciElo(3190)).toBe(3190);
+    expect(effectiveUciElo(Number.NaN)).toBe(2000); // corrupt cap: strong fallback, never NaN and never the 1320 floor
+    expect(effectiveUciElo(Number.POSITIVE_INFINITY)).toBe(2000);
     expect(nearestExplorerBand(1608)).toBe(1600);
   });
   it('Sparring uses UCI_LimitStrength + UCI_Elo and the engine bestmove (not PV1)', async () => {
@@ -169,10 +173,10 @@ describe('profiles & caps (stub)', () => {
     expect(d).toMatchObject({ uci: 'a2a3', impl: 'STOCKFISH_LIMITED' });
     expect(eng.calls[0]!.options).toEqual({ UCI_LimitStrength: true, UCI_Elo: 1320 });
   });
-  it('Club+ default cap = player + 400', async () => {
+  it('Club+ default cap = player + 500 (D-27)', async () => {
     const eng = new StubEngine(() => [line('e2e4', 30, 1)]);
     await new Orchestrator({ engine: eng }).chooseMove(req(START, 'LADDER_CLUB_PLUS'));
-    expect(eng.calls[0]!.options).toEqual({ UCI_LimitStrength: true, UCI_Elo: 2008 });
+    expect(eng.calls[0]!.options).toEqual({ UCI_LimitStrength: true, UCI_Elo: 2108 });
   });
   it('Lc0 used for Sparring/Boa only when enabled; illegal or failing Lc0 falls back', async () => {
     const budgets = { perMode: {}, threads: 1, hashMb: 16, lc0Enabled: true, measuredAt: '' };
@@ -197,6 +201,25 @@ describe('profiles & caps (stub)', () => {
     const eng = new StubEngine(() => [line('e2e4', 30, 1)]);
     await new Orchestrator({ engine: eng }).chooseMove(req(START, 'LADDER_HARD_APEX', { remainingMs: 30_000 }));
     expect(eng.calls[0]!.limits.movetimeMs).toBe(1000);
+  });
+  it('limited profiles search up to 2 s, Master up to 1.5 s, Apex the full device budget (D-27)', async () => {
+    const budgets = { perMode: { SPARRING: { depth: 20, movetimeMs: 4000 } }, threads: 1, hashMb: 16, lc0Enabled: false, measuredAt: '' };
+    const eng = new StubEngine(() => [line('e2e4', 30, 1)]);
+    const o = new Orchestrator({ engine: eng, budgets });
+    expect(o.limitsFor(req(START, 'LADDER_CLUB_PLUS'))).toMatchObject({ movetimeMs: 2000, depth: 20 });
+    expect(o.limitsFor(req(START, 'LADDER_MASTER'))).toMatchObject({ movetimeMs: 1500, depth: 16 });
+    expect(o.limitsFor(req(START, 'LADDER_HARD_APEX'))).toMatchObject({ movetimeMs: 4000, depth: 20 });
+  });
+  it('the clock still wins: a nearly flagged engine never thinks longer than 1/30 of its time, floor 100 ms', async () => {
+    const o = new Orchestrator({ engine: new StubEngine(() => [line('e2e4', 30, 1)]) });
+    expect(o.limitsFor(req(START, 'LADDER_HARD_APEX', { remainingMs: 3_000 })).movetimeMs).toBe(100);
+    expect(o.limitsFor(req(START, 'LADDER_CLUB_PLUS', { remainingMs: 900_000 })).movetimeMs).toBe(2000); // 15+10 start: full 2 s
+    expect(o.limitsFor(req(START, 'LADDER_CLUB_PLUS', { remainingMs: 0 })).movetimeMs).toBe(100);
+  });
+  it('a NaN strength cap never reaches the engine as NaN', async () => {
+    const eng = new StubEngine(() => [line('e2e4', 30, 1)]);
+    await new Orchestrator({ engine: eng }).chooseMove(req(START, 'LADDER_CLUB_PLUS', { strengthCap: Number.NaN }));
+    expect(eng.calls[0]!.options).toEqual({ UCI_LimitStrength: true, UCI_Elo: 2000 });
   });
   it('rejects terminal positions and non-engine profiles', async () => {
     const o = new Orchestrator({ engine: new StubEngine(() => []) });

@@ -45,7 +45,7 @@ export interface OrchestratorConfig {
   explorerMinSamples: number;
   /** Calibrated rating (D-01 seed 1608) used when a request has no strengthCap. */
   playerRating: number;
-  /** PROPOSED: Club+ default cap = player + 400 Elo when no strengthCap is given. */
+  /** PROPOSED: Club+ default cap = player + 500 Elo when no strengthCap is given (D-27; matches the adaptive START_OFFSET). */
   clubPlusMarginElo: number;
   /** PROPOSED: Boa (Stockfish) quiet-move window. */
   boaMarginCp: number;
@@ -62,7 +62,7 @@ export const DEFAULT_ORCHESTRATOR_CONFIG: OrchestratorConfig = {
   explorerTimeoutMs: 1500,
   explorerMinSamples: 20,
   playerRating: 1608,
-  clubPlusMarginElo: 400,
+  clubPlusMarginElo: 500,
   boaMarginCp: 15,
   clockFraction: 30,
   nightmare: {
@@ -75,14 +75,18 @@ export const DEFAULT_ORCHESTRATOR_CONFIG: OrchestratorConfig = {
 /** PROPOSED defaults used when DeviceBudgets has no entry for a mode. */
 export const DEFAULT_MODE_BUDGET: SearchLimits = { movetimeMs: 2000, depth: 22 };
 export const DEFAULT_NIGHTMARE_BUDGET: SearchLimits = { movetimeMs: 10000, depth: 20 };
-/** PROPOSED Master budget ceiling ("titled strength, modest budget"). */
-export const MASTER_CEILING: SearchLimits = { movetimeMs: 1000, depth: 16 };
-/** PROPOSED ceiling for strength-limited searches (UCI_LimitStrength plays on time). */
-export const LIMITED_CEILING_MS = 1000;
+/** PROPOSED Master budget ceiling ("titled strength, modest budget"; D-27 raised 1000 ms to 1500 ms). */
+export const MASTER_CEILING: SearchLimits = { movetimeMs: 1500, depth: 16 };
+/** PROPOSED ceiling for strength-limited searches (UCI_LimitStrength plays on time; D-27 raised 1000 ms to 2000 ms:
+ *  UCI_Elo is calibrated on long searches, so a 1 s search plays below its label). */
+export const LIMITED_CEILING_MS = 2000;
+/** Used for a non-finite cap (corrupt data): strong, never the 1320 minimum. */
+const FALLBACK_UCI_ELO = 2000;
 /** Lichess Explorer rating buckets. */
 export const EXPLORER_RATING_BANDS = [400, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500];
 
 export function effectiveUciElo(cap: number): number {
+  if (!Number.isFinite(cap)) return FALLBACK_UCI_ELO;
   return Math.round(Math.min(SF_MAX_UCI_ELO, Math.max(SF_MIN_UCI_ELO, cap)));
 }
 

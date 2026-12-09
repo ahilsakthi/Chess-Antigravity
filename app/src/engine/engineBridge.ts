@@ -112,8 +112,10 @@ export class EngineBridge implements AnalysisProvider, UciEngine, OptionedEngine
 
   newGame(): Promise<void> { return this.enqueue(() => this.run((e) => e.newGame())); }
 
+  /** Plain analysis (post-game review, coach, content) always runs at FULL strength: a Club+/Sparring game leaves
+   *  UCI_LimitStrength on in the remembered options, which must never weaken later analysis. */
   analyse(fen: string, limits: SearchLimits): Promise<AnalysisResult> {
-    return this.analyseWith(fen, limits, {});
+    return this.analyseWith(fen, limits, { UCI_LimitStrength: false });
   }
 
   /** Applies `options` (only those that changed) and searches, atomically within the queue. */

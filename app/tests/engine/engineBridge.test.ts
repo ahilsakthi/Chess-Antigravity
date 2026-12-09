@@ -24,6 +24,15 @@ describe('EngineBridge (stub engines)', () => {
     expect(seen).toEqual(['NATIVE_INIT']);
   });
 
+  it('plain analyse() runs at full strength even after a strength-limited game search', async () => {
+    const w = new StubUci('STOCKFISH_WASM');
+    const b = new EngineBridge({ wasm: async () => w });
+    await b.analyseWith(FEN, { depth: 4 }, { UCI_LimitStrength: true, UCI_Elo: 1500 });
+    expect(w.options.filter(([k]) => k === 'UCI_LimitStrength').at(-1)?.[1]).toBe(true);
+    await b.analyse(FEN, { depth: 4 });
+    expect(w.options.filter(([k]) => k === 'UCI_LimitStrength').at(-1)?.[1]).toBe(false);
+  });
+
   it('crash mid-search → re-runs the same FEN/limits on WASM with remembered options, no game reset', async () => {
     const n = new StubUci('STOCKFISH_NATIVE'), w = new StubUci('STOCKFISH_WASM');
     n.failOnAnalyse = [2];
