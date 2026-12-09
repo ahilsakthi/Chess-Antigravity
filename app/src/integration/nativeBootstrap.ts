@@ -58,7 +58,7 @@ export async function createNativeServices(): Promise<{ services: AppServices & 
     ...(hasNativePlugin('LichessStream') ? { stream: createNativeNdjsonStreamClient() } : {}),
     closeStreams: closeAllLichessStreams,
     // C-3: the pack the build ships inside the app (app/public/packs → <webroot>/packs); a plain fetch of our own asset.
-    puzzlePack: { source: createAssetPackSource({ base: import.meta.env.BASE_URL }) },
+    puzzlePack: { source: createAssetPackSource({ base: import.meta.env.BASE_URL }), yieldMs: 30, startDelayMs: 4000 },
     // H-10: tournament + weekly-backup reminders (inexact local notifications).
     reminders: createReminderScheduler(),
     // C-1: backup / self-report / explanation reports leave the app only through the native exporter.

@@ -113,7 +113,7 @@ export interface RealServicesDeps {
   /** Kick off background analysis of pending games at start-up (default true). */
   analyseOnStart?: boolean;
   /** Where the bundled puzzle pack is read from (C-3). Omitted ⇒ no first-run import. */
-  puzzlePack?: { source: PackSource; batchRows?: number };
+  puzzlePack?: { source: PackSource; batchRows?: number; yieldMs?: number; startDelayMs?: number };
   /** Local notifications for tournament / weekly-backup reminders (H-10). Omitted ⇒ no reminders. */
   reminders?: ReminderScheduler;
   /** Saves / shares a file through the native layer (platform/backupShare.exportFile). Omitted ⇒ file exports report failure. */
@@ -597,13 +597,15 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   let packRun: Promise<void> | null = null;
   /** Imports the bundled pack in the background (skips an already-imported one; tolerates a missing pack). */
   const startPuzzlePackImport = (): Promise<void> => {
-    if (!deps.puzzlePack) return Promise.resolve();
+    const pk = deps.puzzlePack;
+    if (!pk) return Promise.resolve();
     if (packRun) return packRun;
     setPack({ status: 'IMPORTING', imported: 0, total: 0 });
-    packRun = importBundledPuzzlePack(db, deps.puzzlePack.source, {
-      nowIso: () => time.nowIso(), ...(deps.puzzlePack.batchRows ? { batchRows: deps.puzzlePack.batchRows } : {}),
+    const lead = pk.startDelayMs ? new Promise<void>((r) => setTimeout(r, pk.startDelayMs)) : Promise.resolve();
+    packRun = lead.then(() => importBundledPuzzlePack(db, pk.source, {
+      nowIso: () => time.nowIso(), ...(pk.yieldMs ? { yieldMs: pk.yieldMs } : {}), ...(pk.batchRows ? { batchRows: pk.batchRows } : {}),
       onProgress: (imported, total) => setPack({ status: 'IMPORTING', imported, total }),
-    }).then((r) => setPack({ status: r.status, imported: r.puzzles, total: r.puzzles }), async (e: unknown) => {
+    })).then((r) => setPack({ status: r.status, imported: r.puzzles, total: r.puzzles }), async (e: unknown) => {
       const error = e instanceof Error ? e.message : String(e);
       setPack({ status: 'FAILED', imported: 0, total: 0, error });
       try { await db.run("INSERT INTO audit_log (id, event, detail, created_at) VALUES (?, 'PUZZLE_PACK_IMPORT_FAILED', ?, ?)", [ids.newId(), JSON.stringify({ error }), time.nowIso()]); } catch { /* best effort */ }

@@ -139,6 +139,8 @@ export interface ImportOptions {
   batchRows?: number;
   nowIso?: () => string;
   onProgress?: (imported: number, total: number) => void;
+  /** Pause after every couple of batches so the screen keeps painting while a pack imports (0 in tests). */
+  yieldMs?: number;
 }
 export type PuzzlePackStatus = 'IMPORTED' | 'ALREADY_IMPORTED' | 'NO_PACK';
 export interface ImportResult { status: PuzzlePackStatus; puzzles: number; packId: string | null }
@@ -169,9 +171,9 @@ export async function importPuzzlePack(db: Db, manifestJson: unknown, gz: Uint8A
     const batch = puzzles.slice(i, i + batchRows);
     await db.run(insertSql(batch.length), batch.flatMap(puzzleParams));
     done += batch.length;
-    o.onProgress?.(done, puzzles.length);
+    if (done === puzzles.length || (i / batchRows) % 8 === 0) o.onProgress?.(done, puzzles.length);
     // Hand the thread back to the UI every few batches, so taps stay instant while a pack imports on first launch.
-    if ((i / batchRows) % 4 === 3) await new Promise<void>((r) => setTimeout(r, 0));
+    if ((i / batchRows) % 2 === 1) await new Promise<void>((r) => setTimeout(r, o.yieldMs ?? 0));
   }
   await db.run('INSERT OR IGNORE INTO puzzle_themes (puzzle_id, theme) SELECT p.puzzle_id, j.value FROM puzzles p, json_each(p.themes) j');
   await db.run('INSERT OR IGNORE INTO puzzle_openings (puzzle_id, opening_tag) SELECT p.puzzle_id, j.value FROM puzzles p, json_each(p.opening_tags) j');
