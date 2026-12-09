@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
-APK="$(ls android/app/build/outputs/apk/debug/*.apk | head -n1)"
+APK="$(ls android/app/build/outputs/apk/debug/*x86_64*.apk | head -n1)"
 echo "installing $APK"; adb install -r -g "$APK"
 adb shell pm list packages | grep grandmaster
 adb shell dumpsys package org.grandmasterforge.app | grep -E "versionName|signatures|Signing" | head -5 || true
