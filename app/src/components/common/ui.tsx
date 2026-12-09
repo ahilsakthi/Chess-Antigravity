@@ -44,9 +44,8 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
 
 /** Quiet loading state: nothing flashes for fast loads; after a short delay a muted line appears. */
 export function Loading({ what = 'Loading' }: { what?: string }) {
-  const [late, setLate] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setLate(true), 400); return () => clearTimeout(t); }, []);
-  return <p className="muted loading-slot" role="status">{late ? `${what}…` : ''}</p>;
+  // Shown at once (a blank screen after a tap reads as "stuck"): a small spinner plus the word.
+  return <p className="muted loading-slot loading-row" role="status"><span className="spinner" aria-hidden="true" />{what}…</p>;
 }
 export function ErrorNote({ error }: { error: string | null }) { return error ? <p className="error" role="alert">{error}</p> : null; }
 

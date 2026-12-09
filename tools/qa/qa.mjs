@@ -60,6 +60,33 @@ await click('Progress'); await sleep(800);
 for (const label of ['Settings', 'About']) { const ok = await page.evaluate((l) => { const x = [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith(l)); if (x) { x.click(); return true; } return false; }, label); await sleep(1000); const x = await txt(); await shot(`03-${label}`); report.notes.push(`${label} clicked=${ok}: ${x.slice(0, 200)}`); check(`${label} screen has no old name`, !/Grandmaster Forge/i.test(x)); }
 await click('Play'); await sleep(800);
 
+// --- The three problems Ahil hit in the old app: lag on tap, dead-end Openings page, puzzles not loading ---
+const tapMs = async (label) => page.evaluate((label) => new Promise((resolve) => {
+  const btn = [...document.querySelectorAll('.nav-btn')].find((b) => b.textContent.trim() === label);
+  const before = document.querySelector('main')?.innerText;
+  const t0 = performance.now(); let long = 0;
+  const po = new PerformanceObserver((l) => { long += l.getEntries().length; }); try { po.observe({ entryTypes: ['longtask'] }); } catch {}
+  btn.click();
+  const tick = () => { const active = btn.classList.contains('active'); const changed = document.querySelector('main')?.innerText !== before;
+    if (active && (changed || label === 'Play')) { po.disconnect(); resolve({ ms: Math.round(performance.now() - t0), long }); } else if (performance.now() - t0 > 5000) { po.disconnect(); resolve({ ms: 5000, long }); } else requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}), label);
+for (const tab of ['Today', 'Train', 'Progress', 'Today', 'Train', 'Play']) { const r = await tapMs(tab); report.notes.push(`tap ${tab}: ${r.ms} ms, long tasks ${r.long}`); check(`tapping ${tab} switches the screen within 250 ms`, r.ms <= 250, `${r.ms} ms`); await sleep(500); }
+await click('Train'); await sleep(800); await shot('15-train');
+const openedOpenings = await page.evaluate(() => { const b = [...document.querySelectorAll('.big-card')].find((x) => x.textContent.includes('Openings')); if (b) { b.click(); return true; } return false; }); await sleep(1500);
+let ot = await txt(); await shot('16-openings');
+check('Openings opens and explains itself', openedOpenings && /Your opening sets/.test(ot) && /Add lines/.test(ot), ot.slice(0, 160));
+check('Openings has no dead-end "No lines here yet"', !/No lines here yet/.test(ot));
+await click('Train'); await sleep(800);
+await page.evaluate(() => [...document.querySelectorAll('.big-card')].find((x) => x.textContent.includes('Puzzles'))?.click()); await sleep(1500);
+let pt = ''; for (let i = 0; i < 90; i++) { pt = await txt(); if (!/Preparing|Importing|Loading/i.test(pt)) break; await sleep(1000); } await sleep(1500); pt = await txt(); await shot('17-puzzles');
+report.notes.push('puzzles screen: ' + pt.slice(0, 300));
+check('Puzzles screen has no pack error', !/could not be prepared|missing from the app/i.test(pt), pt.slice(0, 200));
+check('Puzzles are available (not "No puzzles")', !/No puzzles available/i.test(pt), pt.slice(0, 160));
+await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Warm-up')?.click()); await sleep(2500); const wt = await txt(); await shot('18-warmup');
+check('Warm-up opens a puzzle board', await page.evaluate(() => !!document.querySelector('cg-board')), wt.slice(0, 160));
+await click('Play'); await sleep(1000);
+
 // Game 1: random-ish player (White) against the engine until a result
 check('game 1 starts', await startGame('White')); await shot('04-game-start');
 const t0 = Date.now(); let moves = 0, ended = false;

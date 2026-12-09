@@ -259,3 +259,16 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .cg-wrap coords.ranks { right: 2px; }
 .cg-wrap coords.files { bottom: 1px; }
 .stat-value { white-space: nowrap; } .stats-3 .stat-value { font-size: 1.5rem; }
+
+/* Touch feedback: every tappable thing reacts the instant a finger lands (no 300 ms wait, visible pressed state). */
+button, a, summary, label, select, input, .nav-btn, .big-card, .chip { touch-action: manipulation; }
+button { -webkit-user-select: none; user-select: none; }
+.nav-btn, .big-card, .chip, .btn, .back-link { transition: transform 60ms ease-out, background-color 60ms ease-out, opacity 60ms ease-out; }
+.nav-btn:active { transform: scale(0.92); background: var(--surface-2); }
+.big-card:active { transform: scale(0.985); background: var(--surface-2); }
+.chip:active, .btn:active, .back-link:active { transform: scale(0.96); opacity: 0.85; }
+.btn-hero:active { transform: scale(0.98); }
+.loading-row { display: flex; align-items: center; gap: 8px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--primary); animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }

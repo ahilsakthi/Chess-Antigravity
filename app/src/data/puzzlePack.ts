@@ -163,6 +163,8 @@ export async function importPuzzlePack(db: Db, manifestJson: unknown, gz: Uint8A
     await db.run(insertSql(batch.length), batch.flatMap(puzzleParams));
     done += batch.length;
     o.onProgress?.(done, puzzles.length);
+    // Hand the thread back to the UI every few batches, so taps stay instant while a pack imports on first launch.
+    if ((i / batchRows) % 4 === 3) await new Promise<void>((r) => setTimeout(r, 0));
   }
   await db.run('INSERT OR IGNORE INTO puzzle_themes (puzzle_id, theme) SELECT p.puzzle_id, j.value FROM puzzles p, json_each(p.themes) j');
   await db.run('INSERT OR IGNORE INTO puzzle_openings (puzzle_id, opening_tag) SELECT p.puzzle_id, j.value FROM puzzles p, json_each(p.opening_tags) j');

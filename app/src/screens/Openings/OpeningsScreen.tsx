@@ -33,9 +33,40 @@ export function OpeningsScreen() {
   );
 }
 
+function AddLines({ arsenals, onAdded }: { arsenals: ArsenalSummary[]; onAdded(): void }) {
+  const s = useServices();
+  const [id, setId] = useState('');
+  const [pgn, setPgn] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const target = id || arsenals[0]?.id || '';
+  if (arsenals.length === 0) return null;
+  const add = async () => {
+    setBusy(true); setError(null); setDone(null);
+    try { const a = await s.training.repertoire.importPgn(target, pgn); setDone(`Added. ${a.name} now has ${a.lineCount} lines.`); setPgn(''); onAdded(); }
+    catch (e) { setError(errorText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <Card title="Add lines">
+      <p className="muted small">Paste a game or study (PGN) to add its lines to one of your sets. You then practise them in the Practice tab.</p>
+      <label className="field">Add to
+        <select value={target} onChange={(e) => setId(e.target.value)}>
+          {arsenals.map((a) => <option key={a.id} value={a.id}>{ARSENAL_NAME[a.arsenalType]} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
+        </select>
+      </label>
+      <label className="field">Moves (PGN)<textarea rows={4} value={pgn} onChange={(e) => { setPgn(e.target.value); setDone(null); }} placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5" /></label>
+      <button type="button" className="btn btn-primary" disabled={busy || !pgn.trim()} onClick={() => void add()}>{busy ? 'Adding…' : 'Add lines'}</button>
+      {done && <p className="small" role="status">{done}</p>}
+      <ErrorNote error={error} />
+    </Card>
+  );
+}
+
 function Arsenals() {
   const s = useServices();
-  const list = useAsync(() => s.training.repertoire.list(), []);
+  const [rev, setRev] = useState(0);
+  const list = useAsync(() => s.training.repertoire.list(), [rev]);
   if (list.loading) return <Loading />;
   const by = (c: Color) => (list.data ?? []).filter((a) => a.color === c);
   const group = (c: Color) => {
@@ -44,7 +75,7 @@ function Arsenals() {
       const items = by(c).filter((a) => a.arsenalType === t);
       return (
         <Card key={`${c}-${t}`} title={ARSENAL_NAME[t]}>
-          {items.length === 0 && <p className="muted small">No lines here yet.</p>}
+          {items.length === 0 && <p className="muted small">Empty. Add lines with the box below.</p>}
           {items.map((a) => <ArsenalRow key={a.id} a={a} />)}
         </Card>
       );
@@ -53,8 +84,10 @@ function Arsenals() {
   return (
     <>
       <ErrorNote error={list.error} />
+      <p className="muted small">Your opening sets: groups of lines you drill in the Practice tab. {(list.data ?? []).every((a) => a.lineCount === 0) ? 'They are empty until you add lines below.' : ''}</p>
       <h2 className="section-title">White</h2>{group('WHITE')}
       <h2 className="section-title">Black</h2>{group('BLACK')}
+      <AddLines arsenals={list.data ?? []} onAdded={() => setRev((n) => n + 1)} />
       <TrapAlertsCard />
       <StudySync arsenals={list.data ?? []} />
     </>
