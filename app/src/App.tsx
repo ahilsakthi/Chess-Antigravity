@@ -58,6 +58,8 @@ function Shell() {
   useEffect(() => {
     // On every app start: restore an active game and lock the player into it (§6.1.1, Invariant 2).
     void s.gameService.getActiveGame().then((g) => { if (g) go('play'); }, () => undefined);
+    // A resumed Lichess bot game locks the player in just the same: open Play so the game (and the hidden nav) show at once.
+    void s.lichess.bot.current().then((b) => { if (b && b.ongoing) go('play'); }, () => undefined);
     void s.settings.get().then((p) => setTheme(p.theme), () => undefined);
   }, [s, go, setTheme]);
 

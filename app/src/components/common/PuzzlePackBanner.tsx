@@ -6,12 +6,12 @@ export function puzzlePackMessage(p: { status: string; imported: number; total: 
   switch (p.status) {
     case 'IMPORTING': {
       const pct = p.total > 0 ? ` ${Math.min(100, Math.floor((p.imported / p.total) * 100))}%` : '';
-      return { tone: 'busy', text: `Preparing your puzzles…${pct}${p.total > 0 ? ` (${p.imported.toLocaleString()} of ${p.total.toLocaleString()})` : ''} This happens once; the rest of the app keeps working. Puzzle training opens when it finishes.` };
+      return { tone: 'busy', text: `Preparing puzzles…${pct}` };
     }
     case 'NO_PACK':
-      return { tone: 'warn', text: 'This build does not include the puzzle pack, so there are no rated puzzles on this phone: puzzles, the warm-up, repeat rounds and the level-check puzzle test cannot run. Everything else works. Install a release build that includes the pack.' };
+      return { tone: 'warn', text: 'No puzzles in this build.' };
     case 'FAILED':
-      return { tone: 'error', text: `The puzzles could not be prepared${p.error ? ` (${p.error})` : ''}. Close and reopen the app to try again. Nothing else is affected.` };
+      return { tone: 'error', text: `Puzzles could not be prepared${p.error ? ` (${p.error})` : ''}. Reopen the app to retry.` };
     default:
       return null;
   }

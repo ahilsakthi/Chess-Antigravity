@@ -138,7 +138,7 @@ describe('every earlier feature is still reachable', () => {
     await ui.tab('Train'); await ui.tap(/^Middlegames/);
     for (const t of ['Key skills', 'Without a board', 'Master games', 'Only move', 'Pawn structures', 'Unusual games', 'Weekly test']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
     await ui.tab('Train'); await ui.tap(/^Puzzles/);
-    for (const t of ['Puzzles', 'Warm-up', 'Repeat rounds', 'My mistakes', 'Missed puzzles']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
+    for (const t of ['Solve', 'Warm-up', 'Repeat rounds', 'My mistakes', 'Missed puzzles']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
     await ui.tab('Train'); await ui.tap(/^Endgames/);
     for (const t of ['Positions', 'Perfect play', 'From your games', 'Your results']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
   });
@@ -206,5 +206,102 @@ describe('every earlier feature is still reachable', () => {
     expect(await screen.findByRole('button', { name: /export pgn/i })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Progress' }).some((b) => b.classList.contains('back-link'))).toBe(true);
     cleanup();
+  });
+});
+
+// ---- Widened scan: every screen, sub-tab and state must stay free of instruction-style wording (D-25) ----
+const INSTRUCTION = /\b(tap|press|tapping|pressing)\s|\byou can\b|\bhow to\b|\btips?\b|\btutorials?\b|\bguides?\b|\bstep 1\b(?!\s+of)|\bhint:|\bplease\b|\bclick\b/i;
+/** Documented allowlist: the update screen has to tell the player what to do in Android's own installer window (D-26). */
+const ALLOWED_INSTRUCTIONS = [/Tap Install in the Android window\./];
+
+function stripAllowed(text: string): string {
+  return ALLOWED_INSTRUCTIONS.reduce((t, re) => t.replace(re, ''), text);
+}
+
+async function settle() {
+  await waitFor(() => expect(screen.queryByText(/^Loading/)).toBeNull());
+  await new Promise((r) => setTimeout(r, 20));
+}
+
+function assertPlain(where: string) {
+  const text = stripAllowed(document.body.textContent ?? '');
+  expect({ where, bad: text.match(INSTRUCTION)?.[0] ?? null }).toEqual({ where, bad: null });
+  expect({ where, bad: text.match(GUIDE_WORDS)?.[0] ?? null }).toEqual({ where, bad: null });
+  expect(document.querySelector('.term-word, .term-def, [role="tooltip"]')).toBeNull();
+}
+
+describe('no instruction wording anywhere', () => {
+  it('scans every route and every sub-tab', async () => {
+    const s = createDemoServices();
+    await s.training.calibration.complete();
+    const routes = ['today', 'play', 'train', 'progress', 'calibration', 'plan', 'openings', 'middlegame', 'tactics', 'endgames', 'modes', 'review', 'warroom', 'settings', 'about'] as const;
+    for (const route of routes) {
+      cleanup();
+      useNav.setState({ route, params: {}, locked: false });
+      render(<App services={s} />);
+      await screen.findByRole('heading', { level: 1 });
+      await settle();
+      assertPlain(route);
+      for (const tab of screen.queryAllByRole('tab')) {
+        fireEvent.click(tab);
+        await settle();
+        assertPlain(`${route}/${tab.textContent}`);
+      }
+    }
+    cleanup();
+  }, 60_000);
+
+  it('scans Play options, the game history import, the review screen and the result card', async () => {
+    const s = createDemoServices();
+    const ui = boot(s);
+    await ui.tab('Play');
+    await waitFor(() => expect(screen.getByRole('main').querySelector('details.options')).not.toBeNull());
+    screen.getByRole('main').querySelector('details.options')!.setAttribute('open', '');
+    assertPlain('play options');
+    cleanup();
+    useNav.setState({ route: 'review', params: { gameId: 'sample-1' }, locked: false });
+    render(<App services={s} />);
+    await screen.findByRole('button', { name: /export pgn/i });
+    await settle();
+    assertPlain('review');
+    cleanup();
+    useNav.setState({ route: 'review', params: {}, locked: false });
+    render(<App services={s} />);
+    await screen.findByRole('heading', { level: 1, name: 'Game history' });
+    document.querySelector('details.options')?.setAttribute('open', '');
+    assertPlain('game history');
+    cleanup();
+  }, 30_000);
+
+  it('the update screen contains only its documented install instruction', async () => {
+    const svc = {
+      async check() { return { gate: 'BLOCK' as const, versionName: 'v1.2.0', notes: '## New\n- faster', sizeMb: 70 }; },
+      async needsInstallPermission() { return false; },
+      async openInstallPermission() { return undefined; },
+      async start(onPhase: (p: { phase: 'CONFIRM' }) => void) { onPhase({ phase: 'CONFIRM' }); },
+      async cancel() { return undefined; },
+    };
+    render(<App services={{ ...createDemoServices(), appUpdate: svc }} />);
+    const dlg = await screen.findByRole('alertdialog');
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Update now' }));
+    await within(dlg).findByText(/Install/);
+    expect(dlg.textContent).toMatch(/Tap Install in the Android window\./);
+    expect(stripAllowed(dlg.textContent ?? '')).not.toMatch(INSTRUCTION);
+    cleanup();
+  });
+});
+
+describe('an app start with a resumed Lichess bot game', () => {
+  it('opens Play with the live bot game and the navigation hidden', async () => {
+    const base = createDemoServices();
+    const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const bot: AppServices['lichess']['bot'] = {
+      ...base.lichess.bot,
+      async current() { return { lichessGameId: 'abc123', botName: 'maia1', playerColor: 'WHITE', startingFen: START, fen: START, moves: [], whiteMs: 600_000, blackMs: 600_000, status: 'started', ongoing: true, result: '*' }; },
+    };
+    boot({ ...base, lichess: { ...base.lichess, bot } });
+    expect(await screen.findByRole('button', { name: 'Resign' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    expect(useNav.getState().route).toBe('play');
   });
 });

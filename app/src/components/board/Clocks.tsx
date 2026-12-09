@@ -1,6 +1,7 @@
 import type { ClockState, Color } from '../../shared/types';
 import { useNow } from '../../ui/hooks';
 import type { GameStatus } from '../../ui/services';
+import { displayOpponent } from '../common/names';
 
 export function formatClock(ms: number): string {
   const t = Math.max(0, ms);
@@ -39,7 +40,7 @@ export function Clocks({ clock, turn, playerColor, status, opponentName }: {
   };
   return (
     <div className="clocks">
-      {face(opp, opponentName ?? 'Opponent')}
+      {face(opp, displayOpponent(opponentName))}
       {frozen && <span className="clock-frozen" role="status" aria-label="Clocks frozen">❄ Frozen</span>}
       {face(playerColor, 'You')}
     </div>

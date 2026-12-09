@@ -110,7 +110,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
           <p>{RESULT_TEXT[game.terminationReason ?? ''] ?? game.terminationReason}</p>
           {game.mode === 'FATIGUE' && (
             <div className="banner" role="status">
-              <strong>Part 2:</strong> a 20-minute only-move sprint. It starts when you press the button and cannot be paused.
+              <strong>Part 2:</strong> 20-minute only-move sprint.
               <div><button type="button" className="btn btn-primary" onClick={() => setSprint(true)}>Start the sprint</button></div>
             </div>
           )}

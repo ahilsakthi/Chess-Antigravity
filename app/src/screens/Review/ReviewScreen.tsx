@@ -8,6 +8,7 @@ import { IronChessboard } from '../../components/board/IronChessboard';
 import { AutopsyCard } from '../../components/coaching/AutopsyCard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 import { OtbImportCard } from './OtbImport';
+import { displayOpponent } from '../../components/common/names';
 import { fullMoveNumberAtPly, moveLabelAtPly } from '../../domain/startPosition';
 
 const RESULT_FOR = (g: GameSummary) => g.result === '*' ? (g.status === 'COMPLETED' ? 'no result' : 'in progress') : g.result === '1/2-1/2' ? 'draw' : (g.result === '1-0') === (g.playerColor === 'WHITE') ? 'win' : 'loss';
@@ -22,7 +23,6 @@ export function ReviewScreen() {
   if (selected) return <GameReview gameId={selected} onBack={() => { setSelected(null); go('review'); }} />;
   return (
     <Screen title="Game history">
-      <OtbImportCard onImported={list.reload} />
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
       {list.data?.length === 0 && <p className="muted">No games yet.</p>}
@@ -30,12 +30,16 @@ export function ReviewScreen() {
         {list.data?.map((g) => (
           <li key={g.id}>
             <button type="button" className="list-item" disabled={g.status !== 'COMPLETED'} onClick={() => setSelected(g.id)}>
-              <span><strong>{g.opponentName}</strong> · {g.playerColor === 'WHITE' ? 'White' : 'Black'} · {RESULT_FOR(g)}</span>
-              <span className="small muted">{g.openingName ?? (g.mode ?? (g.source === 'OTB_PGN_UPLOAD' ? 'OTB game' : 'Lichess game')).toLowerCase()} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · review unlocks after the game ends' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
+              <span><strong>{displayOpponent(g.opponentName)}</strong> · {g.playerColor === 'WHITE' ? 'White' : 'Black'} · {RESULT_FOR(g)}</span>
+              <span className="small muted">{g.openingName ?? (g.mode ? g.mode.replace(/_/g, ' ').toLowerCase() : g.source === 'OTB_PGN_UPLOAD' ? 'over the board' : 'Lichess game')} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · in progress' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
             </button>
           </li>
         ))}
       </ul>
+      <details className="options hist-import">
+        <summary>Import a game</summary>
+        <div className="options-body"><OtbImportCard onImported={list.reload} /></div>
+      </details>
     </Screen>
   );
 }
@@ -49,7 +53,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
   const rv = r.data;
   const lastFen = rv.moves[rv.moves.length - 1]?.fenAfter ?? rv.startingFen;
   return (
-    <Screen title="Review" subtitle={`${rv.game.opponentName} · ${rv.game.result}`} actions={back}>
+    <Screen title="Review" subtitle={`${displayOpponent(rv.game.opponentName)} · ${rv.game.result}`} actions={back}>
       <IronChessboard mode="REVIEW" fen={lastFen} orientation={rv.game.playerColor} gameStatus={rv.game.status} review={rv}
         onAnalyse={(fen, ctx) => s.gameService.analysePosition(fen, ctx)} />
       <ShareGame gameId={gameId} />
@@ -101,7 +105,6 @@ function ShareGame({ gameId }: { gameId: string }) {
   };
   return (
     <Card title="Share this game">
-      <p className="small">The PGN includes engine evaluations, clock times, board arrows and the root-cause notes.</p>
       <div className="row">
         <button type="button" className="btn" disabled={busy} onClick={() => void exportPgn()}>Export PGN</button>
       </div>

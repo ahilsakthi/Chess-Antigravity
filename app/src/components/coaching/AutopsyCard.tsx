@@ -46,7 +46,7 @@ export function ReportExplanation({ templateIds, moveId, onReport }: { templateI
   const [note, setNote] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
-  if (state === 'sent') return <p className="ok small" role="status">Thanks — report saved on this phone. You can share reports from Settings.</p>;
+  if (state === 'sent') return <p className="ok small" role="status">Thanks — report saved.</p>;
   if (!open) return <button type="button" className="btn btn-small" onClick={() => setOpen(true)}>Report this explanation</button>;
   return (
     <form className="report-form" onSubmit={async (e) => {

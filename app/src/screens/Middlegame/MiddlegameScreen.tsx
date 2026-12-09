@@ -60,7 +60,6 @@ function BlindGym() {
   return (
     <>
       <Card>
-        <p className="small">Dragging is off: type your moves on the keypad. Play the announced moves in your head, then give your whole line — the opponent&apos;s replies are told to you, and nothing is graded until the line is complete.</p>
         <label className="toggle"><input type="checkbox" checked={fade} onChange={(e) => setFading(e.target.checked)} /> Fading board (pieces disappear after 60 seconds)</label>
       </Card>
       <ExerciseRunner kind="BLIND" blind fading={fade} />
@@ -81,7 +80,7 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
   const [t0, setT0] = useState(() => Date.now());
   if (list.loading) return <Loading />;
   if (!list.data) return <ErrorNote error={list.error} />;
-  if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly test done" tone="ok"><p>Your results feed next week&apos;s plan.</p></Card>;
+  if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly test done" tone="ok"><p>All exercises finished.</p></Card>;
   const ex = list.data[i % Math.max(1, list.data.length)];
   if (!ex) return <p className="muted">{kind === 'SOLITAIRE' ? 'No annotated model games are installed yet.' : 'No exercises available yet.'}</p>;
   if (over) return <Card title="Run over" tone="warn"><p>Only-move streak: {streak}.</p><button type="button" className="btn" onClick={() => { setOver(false); setStreak(0); }}>Try again</button></Card>;
@@ -122,7 +121,6 @@ function Structures() {
   return (
     <>
       <Card title="12 core pawn structures">
-        <p className="small">Plans, pawn breaks and good squares for each side. Structures your repertoire reaches are drilled first.</p>
         <button type="button" className="btn" onClick={() => setDrill('')}>Drill all structures</button>
       </Card>
       {books.loading && <Loading />}
@@ -152,7 +150,6 @@ function Chaos() {
   const { start, error, busy } = useStartGame();
   return (
     <Card title="Unusual material">
-      <p className="small">Unusual material balances (engine-verified starting positions). Tournament rules: no feedback until the game ends.</p>
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
       {list.data?.length === 0 && <p className="muted">No imbalance positions installed.</p>}
@@ -174,7 +171,6 @@ function Weekly() {
   if (running) return <ExerciseRunner kind="ASSESSMENT" assessment />;
   return (
     <Card title="Weekly test">
-      <p className="small">One exercise per pillar near your level. The result feeds next week&apos;s plan: a weak week keeps extra middlegame time in it.</p>
       {a.data && (
         <p className="small">Last 7 days: {a.data.attempts} exercises · pass rate {a.data.passRate === null ? '—' : `${Math.round(a.data.passRate * 100)}%`}
           {a.data.weakestPillar && <> · weakest: {a.data.weakestPillar.replace(/_/g, ' ').toLowerCase()}</>}{a.data.needsWork && <> · <strong>extra middlegame work planned</strong></>}</p>

@@ -34,31 +34,29 @@ export function CalibrationScreen() {
   return (
     <Screen title="Level check" subtitle={`Starting estimate from your Lichess Rapid rating: ${c.seedRating}.`}>
       <Card title={`1 · Phone speed test ${c.benchmarkDone ? '✓' : ''}`} tone={c.benchmarkDone ? 'ok' : undefined}>
-        <p>About 10 seconds. It measures how fast the engine runs on this phone so the app never freezes.</p>
-        {c.budgets && <p className="small muted">Threads {c.budgets.threads} · memory {c.budgets.hashMb} MB · human-like engine {c.budgets.lc0Enabled ? 'on' : 'off (Stockfish versions used)'}</p>}
-        <button type="button" className="btn" disabled={running} onClick={() => void runBench()}>{running ? 'Measuring…' : c.benchmarkDone ? 'Run again' : 'Run speed test'}</button>
+        <p>About 10 seconds.</p>
+        <button type="button" className={c.benchmarkDone ? 'btn' : 'btn btn-primary'} disabled={running} onClick={() => void runBench()}>{running ? 'Measuring…' : c.benchmarkDone ? 'Run again' : 'Run speed test'}</button>
       </Card>
       <Card title={`2 · Assessment games (${c.assessmentGamesPlayed}/${c.assessmentGamesRequired}) ${gamesDone ? '✓' : ''}`} tone={gamesDone ? 'ok' : undefined}>
-        <p>Rapid 15+10 games against an engine that adapts to you. Tournament rules apply.</p>
-        <button type="button" className="btn" disabled={!c.benchmarkDone || gamesDone || busy}
+        <p>{c.assessmentGamesRequired} games at 15+10.</p>
+        <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || gamesDone || busy}
           onClick={() => void start({ mode: 'CALIBRATION', engineProfile: 'LADDER_SPARRING_HUMANLIKE', engineStrengthCap: c.seedRating, playerColor: c.assessmentGamesPlayed % 2 ? 'BLACK' : 'WHITE', timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' } })}>
           Play assessment game {Math.min(c.assessmentGamesPlayed + 1, c.assessmentGamesRequired)}
         </button>
       </Card>
       <Card title={`3 · Puzzle test ${c.puzzleTestDone ? '✓' : ''}`} tone={c.puzzleTestDone ? 'ok' : undefined}>
-        <p>Adaptive puzzles to estimate your tactics level.</p>
         <PuzzlePackBanner />
-        <button type="button" className="btn" disabled={!c.benchmarkDone || c.puzzleTestDone} onClick={() => setTesting(true)}>Start puzzle test</button>
+        <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || c.puzzleTestDone} onClick={() => setTesting(true)}>Start puzzle test</button>
       </Card>
       <Card title="4 · Result">
         {c.calibratedRating ? (
           <>
             <div className="stats"><Stat label="Working rating" value={c.calibratedRating} /><Stat label="Puzzle rating" value={c.puzzleRating ?? '—'} /></div>
-            <p className="small">Your 30-day baseline has started: the app measures without judging, then proposes targets on day 30.</p>
+            <p className="small">Your 30-day baseline has started.</p>
             <button type="button" className="btn btn-primary" onClick={() => go('today')}>Back to Today</button>
           </>
         ) : (
-          <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || !c.puzzleTestDone} onClick={() => void complete()}>Finish calibration</button>
+          <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || !c.puzzleTestDone} onClick={() => void complete()}>Finish level check</button>
         )}
       </Card>
       <ErrorNote error={error ?? startErr} />

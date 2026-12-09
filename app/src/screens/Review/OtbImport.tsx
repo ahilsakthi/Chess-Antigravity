@@ -38,7 +38,6 @@ export function OtbImportCard({ onImported }: { onImported(): void }) {
 
   return (
     <Card title="Import an over-the-board game">
-      <p className="small">Paste a PGN, choose a .pgn file, or share one to this app from another app. Finished games only. Clock times ([%clk]) are used when present. Your mistakes go into the Mistake Journal after the analysis.</p>
       <label className="field">PGN text
         <textarea aria-label="PGN text" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={'[Event "Club night"]\n[White "…"]\n[Black "…"]\n[Result "1-0"]\n\n1. e4 e5 …'} />
       </label>
@@ -58,7 +57,7 @@ export function OtbImportCard({ onImported }: { onImported(): void }) {
       {result && (
         <div role="status" aria-label="Import result">
           <p className={result.imported > 0 ? 'ok' : 'muted'}>
-            Imported {result.imported} game{result.imported === 1 ? '' : 's'}{result.imported > 0 ? ' (analysis runs in the background)' : ''}.
+            Imported {result.imported} game{result.imported === 1 ? '' : 's'}.
             {result.duplicates > 0 && <> {result.duplicates} already in the app.</>}
           </p>
           {result.errors.length > 0 && <ul className="plain small error">{result.errors.map((e) => <li key={e.index}>Game {e.index + 1}: {e.message}</li>)}</ul>}

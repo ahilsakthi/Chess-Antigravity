@@ -25,7 +25,7 @@ export function WarRoomScreen() {
       {d.data && (
         <>
           {d.data.baselineDay !== null && d.data.baselineDay <= 30 && (
-            <div className="banner" role="status">Baseline period: day {d.data.baselineDay} of 30. The app is measuring, not judging. Targets are proposed on day 30.</div>
+            <div className="banner" role="status">Baseline: day {d.data.baselineDay} of 30.</div>
           )}
           <Day30Card kpis={d.data.kpis} onDecided={d.reload} />
           <Card>
@@ -45,18 +45,15 @@ export function WarRoomScreen() {
           <Matrix title="Accuracy by phase (quiet vs sharp positions)" cols={['Quiet', 'Sharp']}
             rows={d.data.phaseMatrix.map((r) => ({ label: r.phase.charAt(0) + r.phase.slice(1).toLowerCase(), values: [r.quiet, r.sharp] }))} />
           <BarChart title="Points lost by mistake type" bars={d.data.pareto.map((p) => ({ label: p.theme, value: p.pointsLost }))} />
-          <p className="small muted">The tallest bar costs you the most points.</p>
           <RadarChart title="Opening vulnerability (eval at move 15, by opening)" axes={d.data.openingRadar.map((o) => ({ label: o.eco, value: o.evalAt15 }))} />
           <ScatterChart title="Clock vs complexity" xLabel="complexity" yLabel="seconds used"
             points={d.data.clockVsComplexity.map((p) => ({ x: p.complexity, y: p.seconds, tone: p.flag === 'IMPULSIVE_BLITZ' ? 'bad' : p.flag === 'TIME_SINKHOLE' ? 'warn' : 'ok' }))} />
-          <p className="small muted">Red: moved too fast in a sharp position. Amber: spent too long on a simple one.</p>
           <LineChart title="Stamina: accuracy by move number" points={d.data.stamina.map((x) => ({ label: x.moveBucket, value: x.accuracy }))} unit="%" />
           <LineChart title="Opening retention" points={pts(d.data.trends.retention)} unit="%" />
           <LineChart title="Puzzle rating" points={pts(d.data.trends.puzzleRating)} />
           <LineChart title="Sparring accuracy" points={pts(d.data.trends.sparringAccuracy)} unit="%" />
           <LineChart title="Lichess rating (reported, not promised)" points={pts(d.data.trends.lichessRating)} />
           <Card title="Export self-report">
-            <p className="small">A file you can keep or share yourself. Nothing is sent anywhere.</p>
             <div className="row">
               <button type="button" className="btn" onClick={() => void exportReport('md')}>Export Markdown</button>
               <button type="button" className="btn" onClick={() => void exportReport('pdf')}>Export PDF</button>
@@ -101,7 +98,7 @@ export function Day30Card({ kpis, onDecided }: { kpis: KpiStatus[]; onDecided():
   };
   return (
     <Card title="Day-30 targets: your decision">
-      <p className="small">Your 30-day baseline is complete (day {p.day}). These targets are proposals from your own numbers. Nothing changes until you choose.</p>
+      <p className="small">Baseline complete (day {p.day}). Nothing changes until you choose.</p>
       <ul className="plain">
         {p.proposals.map((x) => (
           <li key={x.kpiId}>
