@@ -119,7 +119,7 @@ describe('Play', () => {
     await waitFor(() => expect(first).toHaveBeenCalled());
     const cap = first.mock.calls[0]![0].engineStrengthCap!;
     expect(cap).toBeGreaterThan(1608); // still above the player's rating after one loss
-    expect(cap).toBeLessThan(1608 + 300); // and a little softer than the start
+    expect(cap).toBeLessThan(1608 + 500); // and a little softer than the start (D-27: start is +500)
   });
 });
 
