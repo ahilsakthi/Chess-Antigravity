@@ -41,12 +41,14 @@ export function CalibrationScreen() {
         <p>{c.assessmentGamesRequired} games at 15+10.</p>
         <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || gamesDone || busy}
           onClick={() => void start({ mode: 'CALIBRATION', engineProfile: 'LADDER_SPARRING_HUMANLIKE', engineStrengthCap: c.seedRating, playerColor: c.assessmentGamesPlayed % 2 ? 'BLACK' : 'WHITE', timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' } })}>
-          Play assessment game {Math.min(c.assessmentGamesPlayed + 1, c.assessmentGamesRequired)}
+          {gamesDone ? 'All games played' : `Play assessment game ${c.assessmentGamesPlayed + 1}`}
         </button>
+        {!c.benchmarkDone && <p className="small muted">Run the speed test first.</p>}
       </Card>
       <Card title={`3 · Puzzle test ${c.puzzleTestDone ? '✓' : ''}`} tone={c.puzzleTestDone ? 'ok' : undefined}>
         <PuzzlePackBanner />
-        <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || c.puzzleTestDone} onClick={() => setTesting(true)}>Start puzzle test</button>
+        <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || c.puzzleTestDone} onClick={() => setTesting(true)}>{c.puzzleTestDone ? 'Puzzle test done' : 'Start puzzle test'}</button>
+        {!c.puzzleTestDone && (!c.benchmarkDone || !gamesDone) && <p className="small muted">Unlocks after the assessment games.</p>}
       </Card>
       <Card title="4 · Result">
         {c.calibratedRating ? (
@@ -56,7 +58,10 @@ export function CalibrationScreen() {
             <button type="button" className="btn btn-primary" onClick={() => go('today')}>Back to Today</button>
           </>
         ) : (
-          <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || !c.puzzleTestDone} onClick={() => void complete()}>Finish level check</button>
+          <>
+            <button type="button" className="btn btn-primary" disabled={!c.benchmarkDone || !gamesDone || !c.puzzleTestDone} onClick={() => void complete()}>Finish level check</button>
+            {!(c.benchmarkDone && gamesDone && c.puzzleTestDone) && <p className="small muted">Unlocks after the three steps above.</p>}
+          </>
         )}
       </Card>
       <ErrorNote error={error ?? startErr} />

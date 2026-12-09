@@ -65,7 +65,7 @@ describe('Today', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
   });
 
-  it('the button opens the picked step and ticks it off, so the next press continues the plan', async () => {
+  it('the button opens the picked step but does not tick it off (a step counts only when finished, PM-08)', async () => {
     const s = createDemoServices();
     await s.training.calibration.complete();
     const complete = vi.spyOn(s.plans, 'completeStep');
@@ -73,9 +73,9 @@ describe('Today', () => {
     await ui.tap(/start today's training/i);
     await screen.findByRole('heading', { level: 1, name: 'Puzzles' });
     expect(screen.getByRole('tab', { name: 'Warm-up' }).getAttribute('aria-selected')).toBe('true');
-    expect(complete).toHaveBeenCalledWith('WARMUP');
+    expect(complete).not.toHaveBeenCalled();
     await ui.tab('Today');
-    expect(await screen.findByRole('button', { name: /continue today's training/i })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /start today's training/i })).toBeTruthy();
   });
 });
 

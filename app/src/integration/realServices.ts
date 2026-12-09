@@ -835,6 +835,11 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         { const lock = await botLockReason(); if (lock) throw new Error('Finish your Lichess bot game first (or confirm in Settings that it is over).'); }
         let cap = o.engineStrengthCap;
         if (o.mode === 'CALIBRATION' && cap === undefined) cap = await cal.currentRating(db);
+        // The Level check screen only plays the games; a run must be open for onGameCompleted() to count them (PM-01).
+        if (o.mode === 'CALIBRATION' && !(await db.get('SELECT 1 FROM calibration_runs WHERE completed_at IS NULL LIMIT 1'))) {
+          const initialDone = !!(await db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1"));
+          await cal.startCalibration(db, ids, time, initialDone ? 'MONTHLY' : 'INITIAL');
+        }
         pendingLineTestId = o.mode === 'LINE_TEST' && o.lineTestId ? o.lineTestId : null;
         const r = await games.createGame({
           mode: o.mode, engineProfile: o.engineProfile, ...(cap !== undefined ? { engineStrengthCap: cap } : {}), playerColor: o.playerColor,

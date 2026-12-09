@@ -1,12 +1,13 @@
 // Tactics: rated ladder (FR-TAC-01), Woodpecker cycles & cooldown (FR-TAC-03), Mistake Journal (FR-COACH-04/05, FR-TAC-06),
 // 15-minute warm-up (FR-TAC-05), permanent failed set.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { errorText, useAsync, useNow, usePuzzlePack } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
+import { FINISH_RULES, useItemCounter } from '../../ui/useStepCompletion';
 
 type Tab = 'ladder' | 'warmup' | 'woodpecker' | 'journal' | 'failed';
 
@@ -37,12 +38,17 @@ export function TacticsScreen() {
   );
 }
 
-function PuzzleRunner({ mode, noPack = false }: { mode: 'LADDER' | 'WARMUP' | 'FAILED'; noPack?: boolean }) {
+function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'LADDER' | 'WARMUP' | 'FAILED' | 'ROUND'; noPack?: boolean; onSubmitted?(): void; onEmpty?(): void }) {
   const s = useServices();
   const [n, setN] = useState(0);
   const pz = useAsync(() => s.training.tactics.nextPuzzle(mode), [mode, n]);
   const rating = useAsync(() => s.training.tactics.rating(), []);
   const [t0, setT0] = useState(() => Date.now());
+  // Plan steps (PM-08): five answered warm-up puzzles finish the warm-up; ten answered puzzles finish a Tactics focus step.
+  const warm = mode === 'WARMUP';
+  const answered = useItemCounter(warm ? FINISH_RULES.warmupPuzzles : FINISH_RULES.tacticsItems, warm ? 'WARMUP' : 'FOCUS', warm ? {} : { target: 'tactics' });
+  // A finished Repeat-rounds cycle has no next puzzle: tell the parent so it can show the cooldown / next round.
+  useEffect(() => { if (!pz.loading && !pz.data && !pz.error && mode === 'ROUND') onEmpty?.(); }, [pz.loading, pz.data, pz.error, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pz.loading) return <Loading />;
   if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No missed puzzles.' : noPack ? 'No puzzles yet.' : 'No puzzles available.'}</p>;
   const p = pz.data;
@@ -55,9 +61,10 @@ function PuzzleRunner({ mode, noPack = false }: { mode: 'LADDER' | 'WARMUP' | 'F
       onComplete={async (line) => {
         const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
         if (r.newRating) rating.setData(r.newRating);
+        answered();
         return { correct: r.correct, text: r.correct ? `Solution: ${r.solutionSan.join(' ')}` : `Solution: ${r.solutionSan.join(' ')}. Added to your failed set.` };
       }}
-      onNext={() => { setN(n + 1); setT0(Date.now()); }} nextLabel="Next puzzle" />
+      onNext={() => { setN(n + 1); setT0(Date.now()); onSubmitted?.(); }} nextLabel="Next puzzle" />
   );
 }
 
@@ -68,7 +75,7 @@ function WarmUp({ noPack = false }: { noPack?: boolean }) {
     return <Card title="15-minute warm-up"><button type="button" className="btn btn-primary" onClick={() => setStartedAt(Date.now())}>Start warm-up</button></Card>;
   }
   const left = Math.max(0, 15 * 60_000 - (now - startedAt));
-  if (left === 0) return <Card title="Warm-up done" tone="ok"><p>15 minutes completed.</p></Card>;
+  if (left === 0) return <Card title="Warm-up done" tone="ok"><p>15 minutes completed.</p><button type="button" className="btn" onClick={() => setStartedAt(Date.now())}>Start another warm-up</button></Card>;
   return <><p className="small muted" role="timer">{Math.floor(left / 60000)}:{String(Math.floor((left % 60000) / 1000)).padStart(2, '0')} left</p><PuzzleRunner mode="WARMUP" noPack={noPack} /></>;
 }
 
@@ -80,7 +87,7 @@ function Woodpecker() {
   const now = Date.now();
   if (!st.data) return st.loading ? <Loading /> : <ErrorNote error={st.error} />;
   const w = st.data;
-  const cooling = !!w.cooldownUntil && Date.parse(w.cooldownUntil) > now;
+  const cooling = w.status !== 'ACTIVE' && !!w.cooldownUntil && Date.parse(w.cooldownUntil) > now;
   const act = async (fn: () => Promise<typeof w>) => { setError(null); try { st.setData(await fn()); } catch (e) { setError(errorText(e)); } };
   return (
     <Card title="Repeat rounds">
@@ -89,7 +96,12 @@ function Woodpecker() {
         <>
           <div className="stats"><Stat label="Set size" value={w.size} /><Stat label="Round" value={w.cycle || '—'} /><Stat label="Days this round" value={w.cycle ? w.cycleDays : '—'} /><Stat label="Solved" value={`${w.solved}/${w.size}`} /></div>
           {w.locked && <p className="small muted">🔒 Set locked (cannot change puzzles).</p>}
-          {cooling ? (
+          {w.status === 'ACTIVE' && w.locked ? (
+            <>
+              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A wrong answer goes to Missed puzzles.</p>
+              <PuzzleRunner mode="ROUND" onSubmitted={() => { void s.training.woodpecker.state().then(st.setData, () => undefined); }} onEmpty={() => st.reload()} />
+            </>
+          ) : cooling ? (
             <div className="banner banner-warn" role="status">
               Next round opens {new Date(w.cooldownUntil!).toLocaleString()}.
               {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Override (logged)</button>}

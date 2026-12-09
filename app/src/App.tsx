@@ -78,7 +78,10 @@ function Shell() {
   }, [theme]);
 
   const Current = SCREENS[route];
-  const parent = PARENT[route];
+  const base = PARENT[route];
+  // A screen opened from another tab (Today > Level check, Play result > Review) goes back to where the player came from (PM-09).
+  const origin = params.from ? TABS.find((t) => t.route === params.from) : undefined;
+  const parent = base && origin ? { tab: origin.route, label: origin.label } : base;
   const tab = parent?.tab ?? route;
   return (
     <div className="app">

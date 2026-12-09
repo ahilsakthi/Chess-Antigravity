@@ -1,11 +1,12 @@
 // Opening Warfare Lab: arsenals ×4 per colour (FR-OPEN-01), SRS session (FR-OPEN-04), debrief & line-test (FR-OPEN-06),
 // Novelty Lab (FR-OPEN-08, online), Scouting (FR-OPEN-09).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Color } from '../../shared/types';
 import { errorText, useAsync, useOnline } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
 import { useNav } from '../../ui/stores';
+import { FINISH_RULES, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
 import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
@@ -43,7 +44,7 @@ function Arsenals() {
       const items = by(c).filter((a) => a.arsenalType === t);
       return (
         <Card key={`${c}-${t}`} title={ARSENAL_NAME[t]}>
-          {items.length === 0 && <p className="muted small">Empty — import a PGN to start.</p>}
+          {items.length === 0 && <p className="muted small">No lines here yet.</p>}
           {items.map((a) => <ArsenalRow key={a.id} a={a} />)}
         </Card>
       );
@@ -78,9 +79,9 @@ function StudySync({ arsenals }: { arsenals: ArsenalSummary[] }) {
   return (
     <Card title="Sync with Lichess study">
       <OfflineBanner online={online} feature="Study sync" />
-      {arsenals.length === 0 ? <p className="muted small">Import an arsenal first.</p> : (
+      {arsenals.length === 0 ? <p className="muted small">No openings to sync yet.</p> : (
         <>
-          <label className="field">Arsenal
+          <label className="field">Opening set
             <select value={id} onChange={(e) => { setArsenalId(e.target.value); setView(null); }}>
               {arsenals.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
             </select>
@@ -153,6 +154,10 @@ function SrsSessionView() {
   const [requeue, setRequeue] = useState(false);
   const [seq, setSeq] = useState(0);
   const { start } = useStartGame();
+  // Plan step (PM-08): the Practice session counts when it reaches "Session complete" after at least one line was drilled.
+  const finish = useStepCompletion();
+  const drilled = useRef(0);
+  useOnceWhen(!!sess.data && (queue ?? sess.data.cards).length === 0 && drilled.current >= FINISH_RULES.openingsLines, () => void finish('FOCUS', { target: 'openings' }));
   if (sess.loading) return <Loading />;
   if (!sess.data) return <ErrorNote error={sess.error} />;
   const q = queue ?? sess.data.cards;
@@ -194,6 +199,7 @@ function SrsSessionView() {
       </>}
       onAnswer={async (uci) => {
         const r = await s.training.srs.review(card.nodeId, uci);
+        drilled.current += 1;
         if (r.offerBridgeFen) setBridge({ fen: r.offerBridgeFen, color: card.playerColor });
         setRequeue(r.requeued);
         return { correct: r.correct, text: r.explanation ?? `Repertoire move: ${r.expectedSan}` };
@@ -221,7 +227,7 @@ function Debrief() {
         </ul>
       </Card>
       <Card title="Blitz line test">
-        {lt.data?.length === 0 && <p className="muted small">Import an arsenal to get lines to test.</p>}
+        {lt.data?.length === 0 && <p className="muted small">No lines to test yet.</p>}
         <ErrorNote error={lt.error} />
         {lt.data?.map((l) => (
           <button key={l.lineId} type="button" className="btn" onClick={() => void start({ mode: 'LINE_TEST', engineProfile: 'LADDER_CLUB_PLUS', playerColor: l.playerColor, timeControl: { initialSec: 180, incrementSec: 2, preset: '3+2' }, startingFen: l.startingFen, lineTestId: l.lineId })}>

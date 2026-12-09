@@ -215,6 +215,10 @@ export interface DrillReply { replyUci: string | null; done: boolean; }
 export interface WoodpeckerState {
   setId: string | null; size: number; cycle: number; cycleDays: number; solved: number;
   cooldownUntil: string | null; locked: boolean; overrideAllowed: boolean;
+  /** DRAFT = set made, round 1 not started; ACTIVE = a round is being solved; COOLDOWN = round finished, next one waits. */
+  status?: 'DRAFT' | 'ACTIVE' | 'COOLDOWN';
+  /** Puzzles already attempted (right or wrong) in the current round. */
+  attempted?: number;
 }
 
 export interface JournalItem {
@@ -292,7 +296,8 @@ export interface TrainingServices {
     playbooks(): Promise<StructurePlaybook[]>;
   };
   tactics: {
-    nextPuzzle(mode: 'LADDER' | 'WARMUP' | 'FAILED'): Promise<Puzzle | null>;
+    /** ROUND = the next unsolved puzzle of the current Repeat-rounds cycle (null when the round is finished). */
+    nextPuzzle(mode: 'LADDER' | 'WARMUP' | 'FAILED' | 'ROUND'): Promise<Puzzle | null>;
     /** Next opponent reply of the solution. silent (blind / calibration) = no early stop on a wrong move. */
     reply(puzzleId: string, uciLine: string[], opts?: { silent?: boolean }): Promise<DrillReply>;
     /** uciLine = the whole line from the puzzle position (your moves + replies). */
@@ -402,7 +407,8 @@ export interface WarRoomData {
   stamina: { moveBucket: string; accuracy: number }[];
   trends: { retention: TrendPoint[]; puzzleRating: TrendPoint[]; sparringAccuracy: TrendPoint[]; lichessRating: TrendPoint[] };
   kpis: KpiStatus[];
-  readiness: number;
+  /** 0-100, or null while nothing but the takeback count has been measured (no honest number yet). */
+  readiness: number | null;
 }
 /** Day-30 KPI target proposal (H-11). `baseline` is the player's own 30-day measurement. */
 export interface Day30Proposal { kpiId: string; baseline: number | null; proposedTarget: number; rule: string }
