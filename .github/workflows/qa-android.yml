@@ -136,6 +136,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Play the app on the emulator (tools/qa)
+        timeout-minutes: 32
         uses: reactivecircus/android-emulator-runner@v2.35.0
         with:
           api-level: ${{ matrix.api-level }}
