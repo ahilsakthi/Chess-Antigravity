@@ -16,7 +16,10 @@ async function attach() {
       sh(`adb forward tcp:9222 localabstract:${sock}`);
       try {
         browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null });
-        const pages = await browser.pages(); page = pages.find((p) => /localhost|capacitor/.test(p.url())) || pages[0];
+        let pages = await browser.pages();
+        for (let k = 0; k < 10 && pages.length === 0; k++) { await sleep(500); const ts = browser.targets(); for (const t of ts) { try { const pg = await t.page(); if (pg) pages.push(pg); } catch { /* ignore */ } } }
+        if (pages.length === 0 && i % 8 === 0) console.log('no pages; targets=', browser.targets().map((t) => t.type() + ':' + t.url()).join(','), 'json=', sh('curl -s http://127.0.0.1:9222/json').slice(0, 500));
+        page = pages.find((p) => /localhost|capacitor/.test(p.url())) || pages[0];
         if (page) { page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERR ' + String(e.message).slice(0, 300))); return true; }
       } catch (e) { if (i % 8 === 0) console.log('connect error', sock, String(e.message).slice(0, 200), sh('curl -s http://127.0.0.1:9222/json/version').slice(0, 200)); }
     }
