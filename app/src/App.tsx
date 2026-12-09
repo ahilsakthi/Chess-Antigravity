@@ -1,4 +1,5 @@
 // App shell: state-based routing (no router lib), bottom navigation, light/dark theme via CSS variables.
+import { ScreenGuard } from './components/common/ScreenGuard';
 import { useEffect, type ReactElement } from 'react';
 import { ServicesProvider, useServices } from './ui/ServicesContext';
 import { useNav, useUi } from './ui/stores';
@@ -92,7 +93,7 @@ function Shell() {
         {parent && !locked && (
           <button type="button" className="back-link" onClick={() => go(parent.back ?? parent.tab)}><Icon name="back" />{parent.label}</button>
         )}
-        <Current />
+        <ScreenGuard><Current /></ScreenGuard>
       </main>
       {!locked && (
         <nav className="bottom-nav" aria-label="Main">

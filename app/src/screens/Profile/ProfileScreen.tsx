@@ -57,7 +57,7 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
       <div className="stats stats-3">
         <Stat label="Rating" value={rating ?? '—'} />
         <Stat label="Readiness" value={w.readiness === null ? '—' : Math.round(w.readiness)} />
-        <Stat label="Puzzles" value={w.trends.puzzleRating.at(-1) ? Math.round(w.trends.puzzleRating.at(-1)!.value) : '—'} />
+        <Stat label="Puzzles" value={w.trends.puzzleRating.length ? Math.round(w.trends.puzzleRating[w.trends.puzzleRating.length - 1]!.value) : '—'} />
       </div>
       {empty && <Card><p>Play a few games and solve some puzzles. This page fills in as you train.</p></Card>}
       {rows.length > 0 && (
