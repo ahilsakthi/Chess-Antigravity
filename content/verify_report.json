@@ -39,7 +39,7 @@
     "template_coverage": {
       "status": "PASS",
       "messages": [
-        "16 motifs/laws × 4 layers covered (5 template files)"
+        "16 motifs/laws \u00d7 4 layers covered (5 template files)"
       ]
     }
   },
@@ -62,7 +62,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kd5 ok (rank 2, ΔW 0%)"
+            "p1: best_move Kd5 ok (rank 2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -130,7 +130,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ke5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ke5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -198,7 +198,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kd6 ok (rank 2, ΔW 0.26%)"
+            "p1: best_move Kd6 ok (rank 2, \u0394W 0.26%)"
           ]
         },
         "eval_wording": {
@@ -266,7 +266,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kd2 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kd2 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -334,7 +334,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ke5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ke5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -402,7 +402,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kb7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kb7 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -470,7 +470,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g4 ok (rank 5, ΔW 0%)"
+            "p1: best_move g4 ok (rank 5, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -538,7 +538,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g4 ok (rank 1, ΔW 0%)"
+            "p1: best_move g4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -606,7 +606,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ke3 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ke3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -674,7 +674,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move b6 ok (rank 1, ΔW 0%)"
+            "p1: best_move b6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -739,7 +739,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rd7+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Rd7+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -807,7 +807,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rc6 ok (rank 2, ΔW 0%)"
+            "p1: best_move Rc6 ok (rank 2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -875,7 +875,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rf1+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Rf1+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -943,7 +943,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rd1+ ok (rank 2, ΔW 0%)"
+            "p1: best_move Rd1+ ok (rank 2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1011,7 +1011,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kf5 ok (rank 2, ΔW 0%)"
+            "p1: best_move Kf5 ok (rank 2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1079,7 +1079,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kg8 ok (rank 2, ΔW 1%)"
+            "p1: best_move Kg8 ok (rank 2, \u0394W 1%)"
           ]
         },
         "eval_wording": {
@@ -1147,7 +1147,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kg6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kg6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1215,7 +1215,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bb8+ ok (rank >2, ΔW 1.29%)"
+            "p1: best_move Bb8+ ok (rank >2, \u0394W 1.29%)"
           ]
         },
         "eval_wording": {
@@ -1283,7 +1283,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qh7+ ok (rank 2, ΔW 0.05%)"
+            "p1: best_move Qh7+ ok (rank 2, \u0394W 0.05%)"
           ]
         },
         "eval_wording": {
@@ -1351,7 +1351,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ka1 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ka1 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1419,7 +1419,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kd5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kd5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1487,7 +1487,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qc6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qc6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1555,7 +1555,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kg7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kg7 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1623,7 +1623,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ke2 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ke2 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1691,7 +1691,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bd5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bd5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1759,7 +1759,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kb1 ok (rank 4, ΔW 0.36%)"
+            "p1: best_move Kb1 ok (rank 4, \u0394W 0.36%)"
           ]
         },
         "eval_wording": {
@@ -1827,7 +1827,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Be2 ok (rank >2, ΔW 0.16%)"
+            "p1: best_move Be2 ok (rank >2, \u0394W 0.16%)"
           ]
         },
         "eval_wording": {
@@ -1895,7 +1895,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rxd5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Rxd5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -1960,7 +1960,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rxf5+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Rxf5+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2025,7 +2025,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nf6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nf6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2088,7 +2088,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nd4+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Nd4+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2151,7 +2151,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nxc2 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nxc2 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2216,7 +2216,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bxg5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bxg5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2279,7 +2279,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f5 ok (rank 1, ΔW 0%)"
+            "p1: best_move f5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2344,7 +2344,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bd4+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Bd4+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2408,7 +2408,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qg5+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Qg5+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2472,7 +2472,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qa1+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Qa1+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2536,7 +2536,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ne4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ne4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2602,7 +2602,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qxe5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qxe5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2666,7 +2666,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bxf7+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Bxf7+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2730,7 +2730,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move bxc5 ok (rank 1, ΔW 0%)"
+            "p1: best_move bxc5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2794,7 +2794,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h4 ok (rank 3, ΔW 0%)"
+            "p1: best_move h4 ok (rank 3, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2857,7 +2857,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qc4+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Qc4+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2920,7 +2920,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ke7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ke7 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -2983,7 +2983,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nc4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nc4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3023,20 +3023,20 @@
             },
             "eval_cp_white": -53,
             "escalated": [
-              "accepted Nf1: ΔW 2.99% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 0.45%"
+              "accepted Nf1: \u0394W 2.99% at depth 18 is within \u00b10.5 of 3% \u2192 re-verified at depth 24: \u0394W 0.45%"
             ]
           }
         }
       ],
       "warnings": [
-        "p1: accepted Nf1: ΔW 2.99% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 0.45%"
+        "p1: accepted Nf1: \u0394W 2.99% at depth 18 is within \u00b10.5 of 3% \u2192 re-verified at depth 24: \u0394W 0.45%"
       ]
     },
     {
       "id": "ch-queen-rook-v-three-minors",
       "file": "middlegame/chaos_imbalance.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "7b045ac9dc7f6dc61f7cc30a819df7005b18006c91afac74732da30a744ff999",
+      "hash": "ec270e1a6b7feb1a3bd675e3f4a6f5b44b66b4ce1b038dfdb4de43598e97b80a",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -3050,7 +3050,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qf3 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qf3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3079,16 +3079,16 @@
           "id": "p1",
           "fen": "1r4k1/ppn1ppbp/3p1np1/2pP4/4PP2/8/PPP3PP/R2Q3K w - - 3 10",
           "engine": {
-            "depth_reached": 18,
+            "depth_reached": 24,
             "pv1": {
               "san": "Qf3",
-              "cp": -66
+              "cp": -43
             },
             "pv2": {
-              "san": "Qd3",
-              "cp": -88
+              "san": "c3",
+              "cp": -80
             },
-            "eval_cp_white": -66,
+            "eval_cp_white": -43,
             "escalated": []
           }
         }
@@ -3113,7 +3113,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e5 ok (rank 1, ΔW 0%)"
+            "p1: best_move e5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3162,7 +3162,7 @@
       "id": "ch-exchange-for-a-pawn",
       "file": "middlegame/chaos_imbalance.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "e28607e7b9bc999a1e2e0fe43ffb1a9442c7d736618844aae10ae3c070a564ec",
+      "hash": "edbd26a6103cd52d8b0061465a9176a09c50eecbf16cf323b899e63201206223",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -3176,7 +3176,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g3 ok (rank 1, ΔW 0%)"
+            "p1: best_move g3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3205,16 +3205,16 @@
           "id": "p1",
           "fen": "5rk1/1p2b1pp/p1npp3/4p3/7P/1N6/PPP2PP1/R4RK1 w - - 0 16",
           "engine": {
-            "depth_reached": 18,
+            "depth_reached": 24,
             "pv1": {
               "san": "g3",
-              "cp": 60
+              "cp": 53
             },
             "pv2": {
               "san": "Rad1",
-              "cp": 51
+              "cp": 45
             },
-            "eval_cp_white": 60,
+            "eval_cp_white": 53,
             "escalated": []
           }
         }
@@ -3239,7 +3239,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Re1+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Re1+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3304,7 +3304,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rxc3 ok (rank 1, ΔW 0%)"
+            "p1: best_move Rxc3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3367,7 +3367,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move b5 ok (rank 1, ΔW 0%)"
+            "p1: best_move b5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3430,7 +3430,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g4 ok (rank 1, ΔW 0%)"
+            "p1: best_move g4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3493,7 +3493,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f5 ok (rank 1, ΔW 0%)"
+            "p1: best_move f5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3556,7 +3556,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f5 ok (rank 1, ΔW 0%)"
+            "p1: best_move f5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3619,7 +3619,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g5 ok (rank 1, ΔW 0%)"
+            "p1: best_move g5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3684,7 +3684,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move cxd3 ok (rank 1, ΔW 0%)"
+            "p1: best_move cxd3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3749,7 +3749,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e5 ok (rank 1, ΔW 0%)"
+            "p1: best_move e5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3812,7 +3812,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nf8 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nf8 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3875,7 +3875,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ng5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ng5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -3938,7 +3938,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nb4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nb4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4001,7 +4001,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bxa6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bxa6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4064,7 +4064,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e4 ok (rank 1, ΔW 0%)"
+            "p1: best_move e4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4127,7 +4127,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h3 ok (rank 1, ΔW 0%)"
+            "p1: best_move h3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4190,7 +4190,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qg3+ ok (rank 1, ΔW 0%)"
+            "p1: best_move Qg3+ ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4253,7 +4253,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bxc2 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bxc2 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4316,7 +4316,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ng4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ng4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4379,7 +4379,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Re8 ok (rank 1, ΔW 0%)"
+            "p1: best_move Re8 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4442,7 +4442,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qd5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qd5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4505,7 +4505,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nc5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nc5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -4549,7 +4549,7 @@
         }
       ],
       "warnings": [
-        "line move 3 (Rd2): ΔW 2.85% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 1.35%"
+        "line move 3 (Rd2): \u0394W 2.85% at depth 18 is within \u00b10.5 of 3% \u2192 re-verified at depth 24: \u0394W 1.35%"
       ]
     },
     {
@@ -4570,7 +4570,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bb3 ok (rank 1, ΔW 0%)",
+            "p1: best_move Bb3 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 1116 cp"
           ]
         },
@@ -4634,7 +4634,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nxg6+ ok (rank 1, ΔW 0%)",
+            "p1: best_move Nxg6+ ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 513 cp"
           ]
         },
@@ -4698,7 +4698,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qxe7 ok (rank 1, ΔW 0%)",
+            "p1: best_move Qxe7 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 710 cp"
           ]
         },
@@ -4762,7 +4762,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qa7 ok (rank 1, ΔW 0%)",
+            "p1: best_move Qa7 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 407 cp"
           ]
         },
@@ -4826,7 +4826,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bc4+ ok (rank 1, ΔW 0%)",
+            "p1: best_move Bc4+ ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 850 cp"
           ]
         },
@@ -4890,7 +4890,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ng6 ok (rank 1, ΔW 0%)",
+            "p1: best_move Ng6 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 282 cp"
           ]
         },
@@ -4954,7 +4954,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move gxf6 ok (rank 1, ΔW 0%)",
+            "p1: best_move gxf6 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 402 cp"
           ]
         },
@@ -5018,7 +5018,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nxf4 ok (rank 1, ΔW 0%)",
+            "p1: best_move Nxf4 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 263 cp"
           ]
         },
@@ -5082,7 +5082,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h5 ok (rank 1, ΔW 0%)",
+            "p1: best_move h5 ok (rank 1, \u0394W 0%)",
             "p1: only-move gap 398 cp"
           ]
         },
@@ -5146,7 +5146,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move b5 ok (rank 1, ΔW 0%)"
+            "p1: best_move b5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5209,7 +5209,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f5 ok (rank 4, ΔW 1.27%)"
+            "p1: best_move f5 ok (rank 4, \u0394W 1.27%)"
           ]
         },
         "eval_wording": {
@@ -5272,7 +5272,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move b4 ok (rank 1, ΔW 0%)"
+            "p1: best_move b4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5335,7 +5335,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e4 ok (rank 1, ΔW 0%)"
+            "p1: best_move e4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5398,7 +5398,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e5 ok (rank 1, ΔW 0%)"
+            "p1: best_move e5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5461,7 +5461,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move c5 ok (rank 1, ΔW 0%)"
+            "p1: best_move c5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5524,7 +5524,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move d5 ok (rank 1, ΔW 0%)"
+            "p1: best_move d5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5587,7 +5587,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move f3 ok (rank 2, ΔW 0.18%)"
+            "p1: best_move f3 ok (rank 2, \u0394W 0.18%)"
           ]
         },
         "eval_wording": {
@@ -5650,7 +5650,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ne5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ne5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5713,7 +5713,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nbd7 ok (rank 2, ΔW 0.62%)"
+            "p1: best_move Nbd7 ok (rank 2, \u0394W 0.62%)"
           ]
         },
         "eval_wording": {
@@ -5776,7 +5776,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bc2 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bc2 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5839,7 +5839,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bb7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bb7 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5902,7 +5902,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nd7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nd7 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -5965,7 +5965,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bg5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bg5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6028,7 +6028,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bf4 ok (rank 2, ΔW 1.55%)"
+            "p1: best_move Bf4 ok (rank 2, \u0394W 1.55%)"
           ]
         },
         "eval_wording": {
@@ -6091,7 +6091,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nf1 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nf1 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6154,7 +6154,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a4 ok (rank 1, ΔW 0%)"
+            "p1: best_move a4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6217,7 +6217,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a4 ok (rank 1, ΔW 0%)"
+            "p1: best_move a4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6280,7 +6280,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move d6 ok (rank 1, ΔW 0%)"
+            "p1: best_move d6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6343,7 +6343,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h3 ok (rank 1, ΔW 0%)"
+            "p1: best_move h3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6406,7 +6406,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h5 ok (rank 2, ΔW 0.37%)"
+            "p1: best_move h5 ok (rank 2, \u0394W 0.37%)"
           ]
         },
         "eval_wording": {
@@ -6469,7 +6469,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a4 ok (rank 1, ΔW 0%)"
+            "p1: best_move a4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6532,7 +6532,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kh1 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kh1 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6595,7 +6595,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a3 ok (rank 1, ΔW 0%)"
+            "p1: best_move a3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6658,7 +6658,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move h3 ok (rank 1, ΔW 0%)"
+            "p1: best_move h3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6721,7 +6721,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nbd2 ok (rank 2, ΔW 0%)"
+            "p1: best_move Nbd2 ok (rank 2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6784,7 +6784,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Be6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Be6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6847,7 +6847,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nxd4 ok (rank 2, ΔW 0.27%)"
+            "p1: best_move Nxd4 ok (rank 2, \u0394W 0.27%)"
           ]
         },
         "eval_wording": {
@@ -6910,7 +6910,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qb6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qb6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -6973,7 +6973,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move e6 ok (rank 1, ΔW 0%)"
+            "p1: best_move e6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7036,7 +7036,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bg5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bg5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7099,7 +7099,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move O-O ok (rank >2, ΔW 0%)"
+            "p1: best_move O-O ok (rank >2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7162,7 +7162,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ne8 ok (rank 6, ΔW 0.72%)"
+            "p1: best_move Ne8 ok (rank 6, \u0394W 0.72%)"
           ]
         },
         "eval_wording": {
@@ -7225,7 +7225,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move dxc4 ok (rank 2, ΔW 0.09%)"
+            "p1: best_move dxc4 ok (rank 2, \u0394W 0.09%)"
           ]
         },
         "eval_wording": {
@@ -7288,7 +7288,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bg4 ok (rank 2, ΔW 0.18%)"
+            "p1: best_move Bg4 ok (rank 2, \u0394W 0.18%)"
           ]
         },
         "eval_wording": {
@@ -7351,7 +7351,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move O-O ok (rank >2, ΔW 0.09%)"
+            "p1: best_move O-O ok (rank >2, \u0394W 0.09%)"
           ]
         },
         "eval_wording": {
@@ -7414,7 +7414,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bd3 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bd3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7477,7 +7477,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a4 ok (rank 1, ΔW 0%)"
+            "p1: best_move a4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7540,7 +7540,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bf5 ok (rank 2, ΔW 0.55%)"
+            "p1: best_move Bf5 ok (rank 2, \u0394W 0.55%)"
           ]
         },
         "eval_wording": {
@@ -7603,7 +7603,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qa5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qa5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7666,7 +7666,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a3 ok (rank 1, ΔW 0%)"
+            "p1: best_move a3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7729,7 +7729,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bf6 ok (rank 2, ΔW 0%)"
+            "p1: best_move Bf6 ok (rank 2, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7792,7 +7792,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Rab1 ok (rank 2, ΔW 2.47%)"
+            "p1: best_move Rab1 ok (rank 2, \u0394W 2.47%)"
           ]
         },
         "eval_wording": {
@@ -7855,7 +7855,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nc2 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nc2 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -7920,7 +7920,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ba3 ok (rank 2, ΔW 0.92%)"
+            "p1: best_move Ba3 ok (rank 2, \u0394W 0.92%)"
           ]
         },
         "eval_wording": {
@@ -7983,7 +7983,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move a3 ok (rank 2, ΔW 0.09%)"
+            "p1: best_move a3 ok (rank 2, \u0394W 0.09%)"
           ]
         },
         "eval_wording": {
@@ -8027,7 +8027,7 @@
         }
       ],
       "warnings": [
-        "line move 3 (Rb1): ΔW 2.63% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 2.63%"
+        "line move 3 (Rb1): \u0394W 2.63% at depth 18 is within \u00b10.5 of 3% \u2192 re-verified at depth 24: \u0394W 2.63%"
       ]
     },
     {
@@ -8048,7 +8048,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nbd7 ok (rank 4, ΔW 1.43%)"
+            "p1: best_move Nbd7 ok (rank 4, \u0394W 1.43%)"
           ]
         },
         "eval_wording": {
@@ -8111,7 +8111,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Nh6 ok (rank 1, ΔW 0%)"
+            "p1: best_move Nh6 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -8174,7 +8174,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ne4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ne4 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -8237,7 +8237,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Ne5 ok (rank 1, ΔW 0%)"
+            "p1: best_move Ne5 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -8300,7 +8300,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qa3 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qa3 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -8365,7 +8365,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qe1 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qe1 ok (rank 1, \u0394W 0%)"
           ]
         },
         "eval_wording": {
@@ -8428,7 +8428,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move cxd4 ok (rank 2, ΔW 1.1%)"
+            "p1: best_move cxd4 ok (rank 2, \u0394W 1.1%)"
           ]
         },
         "eval_wording": {

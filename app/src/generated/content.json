@@ -1,6 +1,6 @@
 {
  "schema": "gmf-generated-content/1",
- "generated_at": "2026-12-09T07:01:56.848Z",
+ "generated_at": "2026-12-09T08:18:58.470Z",
  "verification": {
   "depth_requested": 18,
   "depth_min_reached": 18,
@@ -2839,18 +2839,14 @@
       "fen": "1r4k1/ppn1ppbp/3p1np1/2pP4/4PP2/8/PPP3PP/R2Q3K w - - 3 10",
       "side_to_move": "WHITE",
       "best_move": "Qf3",
-      "accepted_moves": [
-       "Qe2"
-      ],
+      "accepted_moves": [],
       "solve_fen": "1r4k1/ppn1ppbp/3p1np1/2pP4/4PP2/8/PPP3PP/R2Q3K w - - 3 10",
       "best_move_san": "Qf3",
       "best_move_uci": "d1f3",
-      "accepted_moves_uci": [
-       "d1e2"
-      ],
+      "accepted_moves_uci": [],
       "engine_check": {
-       "depth": 18,
-       "eval_cp_white": -66
+       "depth": 24,
+       "eval_cp_white": -43
       }
      }
     ],
@@ -2948,8 +2944,7 @@
       "side_to_move": "WHITE",
       "best_move": "g3",
       "accepted_moves": [
-       "Rad1",
-       "h5"
+       "Rad1"
       ],
       "alternatives": [
        [
@@ -2961,12 +2956,11 @@
       "best_move_san": "g3",
       "best_move_uci": "g2g3",
       "accepted_moves_uci": [
-       "a1d1",
-       "h4h5"
+       "a1d1"
       ],
       "engine_check": {
-       "depth": 18,
-       "eval_cp_white": 60
+       "depth": 24,
+       "eval_cp_white": 53
       }
      }
     ],
@@ -11160,8 +11154,7 @@
     "best_move_san": "Qf3",
     "best_move_uci": "d1f3",
     "accepted_uci": [
-     "d1f3",
-     "d1e2"
+     "d1f3"
     ],
     "mainline_san": [
      "Qf3"
@@ -11248,8 +11241,7 @@
     "best_move_uci": "g2g3",
     "accepted_uci": [
      "g2g3",
-     "a1d1",
-     "h4h5"
+     "a1d1"
     ],
     "mainline_san": [
      "g3"

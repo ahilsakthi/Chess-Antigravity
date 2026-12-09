@@ -117,7 +117,7 @@
           "fen": "1r4k1/ppn1ppbp/3p1np1/2pP4/4PP2/8/PPP3PP/R2Q3K w - - 3 10",
           "side_to_move": "WHITE",
           "best_move": "Qf3",
-          "accepted_moves": ["Qe2"]
+          "accepted_moves": []
         }
       ]
     },
@@ -164,7 +164,7 @@
           "fen": "5rk1/1p2b1pp/p1npp3/4p3/7P/1N6/PPP2PP1/R4RK1 w - - 0 16",
           "side_to_move": "WHITE",
           "best_move": "g3",
-          "accepted_moves": ["Rad1", "h5"],
+          "accepted_moves": ["Rad1"],
           "alternatives": [
             ["c4", "Bxh4"]
           ]
