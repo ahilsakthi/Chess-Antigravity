@@ -78,7 +78,6 @@ function StudySync({ arsenals }: { arsenals: ArsenalSummary[] }) {
   return (
     <Card title="Sync with Lichess study">
       <OfflineBanner online={online} feature="Study sync" />
-      <p className="small">Keep an arsenal and one of your Lichess studies in step. If both changed, you choose which to keep.</p>
       {arsenals.length === 0 ? <p className="muted small">Import an arsenal first.</p> : (
         <>
           <label className="field">Arsenal
@@ -109,7 +108,6 @@ function TrapAlertsCard() {
   if (!alerts.data || alerts.data.length === 0) return <ErrorNote error={alerts.error} />;
   return (
     <Card title="Trap & anti-theory alerts">
-      <p className="small">Warnings attached to the lines in your arsenals. They also appear before you drill the line.</p>
       <ul className="list">
         {alerts.data.map((a) => (
           <li key={a.nodeId} className="list-static">
@@ -192,7 +190,7 @@ function SrsSessionView() {
           </div>
         )}
         <ModelGameLinks nodeId={card.nodeId} />
-        <p className="small muted">{q.length} left · surprise lines {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play. No take-backs.</p>
+        <p className="small muted">{q.length} left · surprise lines {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play</p>
       </>}
       onAnswer={async (uci) => {
         const r = await s.training.srs.review(card.nodeId, uci);
@@ -223,7 +221,6 @@ function Debrief() {
         </ul>
       </Card>
       <Card title="Blitz line test">
-        <p className="small">Play a repertoire line at speed: the engine follows the line while you do, and the app reports the first deviation.</p>
         {lt.data?.length === 0 && <p className="muted small">Import an arsenal to get lines to test.</p>}
         <ErrorNote error={lt.error} />
         {lt.data?.map((l) => (
@@ -256,9 +253,9 @@ function NoveltyLab() {
   };
   const res = job.state === 'IDLE' ? null : job.lines;
   return (
-    <Card title="Human-Killer Novelty Lab">
+    <Card title="New ideas">
       <OfflineBanner online={online} feature="The Novelty Lab" />
-      <p className="small">Finds sound lines (within ±0.20) that score over 60% in human games around your level, inside one opening family. Runs in the background; you can leave this screen.</p>
+      <p className="small">Sound lines that score over 60% at your level.</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); void start(); }}>
         <label className="field">ECO code<input value={eco} onChange={(e) => setEco(e.target.value.toUpperCase())} /></label>
         <button type="submit" className="btn" disabled={!online || running}>{running ? 'Scanning…' : 'Scan'}</button>
@@ -284,8 +281,8 @@ function Scouting() {
   const [dossier, setDossier] = useState<Dossier | null>(null);
   const [error, setError] = useState<string | null>(null);
   return (
-    <Card title="Opponent scouting">
-      <p className="small">Lichess username needs internet; a pasted PGN works offline. You get a 30-minute pre-round drill set.</p>
+    <Card title="Opponent prep">
+      <p className="small">Lichess username (online) or a pasted PGN.</p>
       <form onSubmit={async (e) => {
         e.preventDefault(); setError(null);
         try { setDossier(await s.training.scouting.buildDossier({ opponentName: name || user || 'Opponent', lichessUsername: user || undefined, pgnText: pgn || undefined })); } catch (err) { setError(errorText(err)); }
@@ -294,7 +291,7 @@ function Scouting() {
         <label className="field">Lichess username (online)<input value={user} onChange={(e) => setUser(e.target.value)} disabled={!online} /></label>
         {!online && <OfflineBanner online={online} feature="Username lookup" />}
         <label className="field">…or paste their games (PGN)<textarea rows={3} value={pgn} onChange={(e) => setPgn(e.target.value)} /></label>
-        <button type="submit" className="btn btn-primary" disabled={!user && !pgn}>Build dossier</button>
+        <button type="submit" className="btn btn-primary" disabled={!user && !pgn}>Build prep</button>
       </form>
       <ErrorNote error={error} />
       {dossier && (

@@ -61,7 +61,7 @@ export function IronChessboard(props: IronChessboardProps) {
       return (
         <div className="iron-board mode-review-locked" data-mode="REVIEW">
           <BoardSurface fen={props.fen} orientation={orientation} movableColor={null} dests={EMPTY} draggable={false} showDests={false} label="Locked board" />
-          <p className="banner" role="status">Review unlocks when the game is over. During a game there are no hints, evaluations or take-backs.</p>
+          <p className="banner" role="status">Review opens when the game ends.</p>
         </div>
       );
     }
@@ -132,7 +132,7 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
           Touch-move is on{touched ? `: you must move the piece on ${touched}.` : '.'}
         </p>
       )}
-      {blind && hidden && <p className="small muted" role="status">The pieces have faded. Picture the board in your head.</p>}
+      {blind && hidden && <p className="small muted" role="status">Pieces hidden.</p>}
       {blind && <BlindKeypad fen={logicFen} disabled={!canMove} onSubmit={(uci) => props.onMove?.(uci)} />}
       {claimable.length > 0 && (
         <div className="draw-claim row">

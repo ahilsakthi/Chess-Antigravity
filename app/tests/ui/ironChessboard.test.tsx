@@ -48,7 +48,7 @@ describe('IronChessboard REVIEW', () => {
   test('review controls are absent while the game is active', async () => {
     const { review } = await completedReview();
     renderUi(<IronChessboard mode="REVIEW" fen={START_FEN} gameStatus="ACTIVE" review={review} onAnalyse={async () => []} />);
-    expect(screen.getByText(/review unlocks when the game is over/i)).toBeTruthy();
+    expect(screen.getByText(/review opens when the game ends/i)).toBeTruthy();
     for (const name of [/previous move/i, /next move/i, /show engine lines/i, /set up a position/i]) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 

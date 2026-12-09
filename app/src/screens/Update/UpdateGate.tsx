@@ -7,10 +7,14 @@ import type { AppUpdatePhase, AppUpdateStatus } from '../../ui/services';
 
 const NOTES_MAX = 240;
 
-function plainNotes(raw: string | undefined): string {
-  if (!raw) return '';
-  const text = raw.replace(/[#*_`>\[\]]/g, '').replace(/\s+/g, ' ').trim();
-  return text.length > NOTES_MAX ? `${text.slice(0, NOTES_MAX).trimEnd()}…` : text;
+/** Release notes as a few plain lines (markdown marks removed), capped so the screen stays short. */
+function plainNotes(raw: string | undefined): string[] {
+  if (!raw) return [];
+  const lines = raw.split(/\r?\n/).map((l) => l.replace(/^\s*[-*+]\s+/, '').replace(/[#*_`>\[\]]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const out: string[] = [];
+  let used = 0;
+  for (const l of lines) { if (used + l.length > NOTES_MAX || out.length >= 5) break; out.push(l); used += l.length; }
+  return out;
 }
 
 export function UpdateGate() {
@@ -59,7 +63,7 @@ export function UpdateGate() {
     if (locked) return null;
     return (
       <div className="update-banner" role="status">
-        <span>A new version is ready{status.versionName ? ` (${status.versionName})` : ''}. Connect to the internet to install it.</span>
+        <span>Update ready{status.versionName ? ` (${status.versionName})` : ''}. Needs internet.</span>
         <button type="button" className="btn btn-small" onClick={() => void recheck()}>Check now</button>
       </div>
     );
@@ -75,7 +79,7 @@ export function UpdateGate() {
       <div className="update-gate-body">
         <h1 id="update-title">Update available</h1>
         <p className="muted">{status.versionName ? `Version ${status.versionName}` : 'A new version'}{status.sizeMb ? ` · ${status.sizeMb} MB` : ''}</p>
-        {notes && <p>{notes}</p>}
+        {notes.length > 0 && <ul className="update-notes">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
         {downloading && (
           <div className="update-progress" role="progressbar" aria-label="Downloading update" {...(pct !== null ? { 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 } : {})}>
             <div className="update-progress-bar" style={{ width: `${pct ?? 8}%` }} />

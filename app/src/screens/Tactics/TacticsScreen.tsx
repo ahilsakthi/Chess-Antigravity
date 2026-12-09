@@ -20,7 +20,7 @@ export function TacticsScreen() {
   return (
     <Screen title="Puzzles">
       <Tabs<Tab> label="Tactics sections" value={tab} onChange={setTab} tabs={[
-        { id: 'ladder', label: 'Puzzles' }, { id: 'warmup', label: 'Warm-up' }, { id: 'woodpecker', label: 'Repeat rounds' },
+        { id: 'ladder', label: 'Solve' }, { id: 'warmup', label: 'Warm-up' }, { id: 'woodpecker', label: 'Repeat rounds' },
         { id: 'journal', label: 'My mistakes' }, { id: 'failed', label: 'Missed puzzles' },
       ]} />
       {needsPuzzles && <PuzzlePackBanner />}
@@ -44,7 +44,7 @@ function PuzzleRunner({ mode, noPack = false }: { mode: 'LADDER' | 'WARMUP' | 'F
   const rating = useAsync(() => s.training.tactics.rating(), []);
   const [t0, setT0] = useState(() => Date.now());
   if (pz.loading) return <Loading />;
-  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No failed puzzles — nice.' : noPack ? 'No puzzle pack in this build (see the note above).' : 'No puzzles available.'}</p>;
+  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No missed puzzles.' : noPack ? 'No puzzles yet.' : 'No puzzles available.'}</p>;
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
@@ -65,7 +65,7 @@ function WarmUp({ noPack = false }: { noPack?: boolean }) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const now = useNow(startedAt !== null, 1000);
   if (startedAt === null) {
-    return <Card title="15-minute warm-up"><p>Quick puzzles to wake up your pattern recognition before training.</p><button type="button" className="btn btn-primary" onClick={() => setStartedAt(Date.now())}>Start warm-up</button></Card>;
+    return <Card title="15-minute warm-up"><button type="button" className="btn btn-primary" onClick={() => setStartedAt(Date.now())}>Start warm-up</button></Card>;
   }
   const left = Math.max(0, 15 * 60_000 - (now - startedAt));
   if (left === 0) return <Card title="Warm-up done" tone="ok"><p>15 minutes completed.</p></Card>;
@@ -84,7 +84,7 @@ function Woodpecker() {
   const act = async (fn: () => Promise<typeof w>) => { setError(null); try { st.setData(await fn()); } catch (e) { setError(errorText(e)); } };
   return (
     <Card title="Repeat rounds">
-      <p className="small">The same set every round: 28 → 14 → 7 → 4 → 2 → 1 days. The set is locked once round 1 starts.</p>
+      <p className="small">Rounds: 28 → 14 → 7 → 4 → 2 → 1 days.</p>
       {w.setId ? (
         <>
           <div className="stats"><Stat label="Set size" value={w.size} /><Stat label="Round" value={w.cycle || '—'} /><Stat label="Days this round" value={w.cycle ? w.cycleDays : '—'} /><Stat label="Solved" value={`${w.solved}/${w.size}`} /></div>
@@ -116,7 +116,7 @@ function Journal() {
   if (due.loading) return <Loading />;
   const items = due.data ?? [];
   const item = items[i];
-  if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing due. Each past mistake comes back until you solve it 3 times in a row.</p></Card>;
+  if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing due.</p></Card>;
   return (
     <DrillBoard key={item.id + i} fen={item.fen} playerColor={item.playerColor}
       header={<p className="small muted">From your game · {item.phase.toLowerCase()} · {item.theme} · clean solves in a row: {item.streak}/3</p>}

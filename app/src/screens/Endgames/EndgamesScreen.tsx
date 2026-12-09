@@ -9,7 +9,7 @@ import { Card, ErrorNote, Loading, OfflineBanner, Screen, Stat, Tabs } from '../
 import { useNav } from '../../ui/stores';
 
 type Tab = 'curriculum' | 'torture' | 'decomposition' | 'sparring';
-const VERIFIED: Record<EndgamePosition['verification'], string> = { TABLEBASE: 'Tablebase-verified', ENGINE: 'Engine/literature-verified', LITERATURE: 'Engine/literature-verified' };
+const VERIFIED: Record<EndgamePosition['verification'], string> = { TABLEBASE: 'Verified', ENGINE: 'Checked', LITERATURE: 'Checked' };
 
 export function EndgamesScreen() {
   const initial = useNav((n) => n.params.tab) as Tab | undefined;
@@ -27,7 +27,7 @@ export function EndgamesScreen() {
   );
 }
 
-function PracticeButton({ p, label = 'Practise vs engine' }: { p: EndgamePosition; label?: string }) {
+function PracticeButton({ p, label = 'Practise' }: { p: EndgamePosition; label?: string }) {
   const { start, error, busy } = useStartGame();
   return (
     <>
@@ -48,7 +48,7 @@ function Curriculum() {
       {c.data?.map((p) => (
         <Card key={p.id} title={p.title}>
           <p className="small">{p.goal === 'WIN' ? 'Goal: win' : 'Goal: hold the draw'} · {p.pieces} pieces · <span className="chip-static">{VERIFIED[p.verification]}</span>
-            {p.verification === 'TABLEBASE' && <> (works offline)</>}</p>
+</p>
           {p.explanation && <p className="small">{p.explanation}</p>}
           <PracticeButton p={p} />
         </Card>
@@ -65,16 +65,12 @@ function Torture() {
   return (
     <>
       <OfflineBanner online={online} feature="Exact tablebase feedback for new positions" />
-      <Card>
-        <p className="small">Play perfect-defence endings with exact feedback after each move (win, draw or loss).
-          Offline, only positions with a stored tablebase result can be played.</p>
-      </Card>
       <ErrorNote error={t.error} />
-      {t.data && t.data.positions.filter((p) => p.available).length === 0 && <p className="muted">No pre-verified positions are stored yet — connect to the internet to use Syzygy Torture.</p>}
+      {t.data && t.data.positions.filter((p) => p.available).length === 0 && <p className="muted">Needs internet for new positions.</p>}
       {t.data?.positions.map((p) => (
         <Card key={p.id} title={p.title}>
           <p className="small">{p.pieces} pieces · {p.available ? (t.data!.online ? 'live tablebase' : 'pre-verified (offline)') : 'needs internet'}</p>
-          {p.available ? <PracticeButton p={p} label="Start" /> : <p className="banner banner-offline" role="status">{p.reason ?? 'Needs internet'}</p>}
+          {p.available ? <PracticeButton p={p} label="Practise" /> : <p className="banner banner-offline" role="status">{p.reason ?? 'Needs internet'}</p>}
         </Card>
       ))}
     </>
@@ -85,7 +81,7 @@ function Decomposition() {
   const s = useServices();
   const d = useAsync(() => s.training.endgames.decompositionNext(), []);
   if (d.loading) return <Loading />;
-  if (!d.data) return <p className="muted">No endgames from your games yet. Play or import games: endings you reach become step-by-step drills.</p>;
+  if (!d.data) return <p className="muted">No endgames from your games yet.</p>;
   const st = d.data.step;
   return (
     <Card title={d.data.title}>

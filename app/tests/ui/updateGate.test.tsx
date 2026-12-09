@@ -63,7 +63,7 @@ test('first update asks for the one-time install permission before Update now', 
 test('offline or mid-game: a quiet banner only, the app keeps working', async () => {
   const f = fake({ gate: 'ASK_LATER', versionName: 'v1.2.0' });
   render(<App services={withUpdate(f.svc)} />);
-  expect(await screen.findByText(/Connect to the internet to install it/)).toBeTruthy();
+  expect(await screen.findByText(/Update ready.*Needs internet/)).toBeTruthy();
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
 });

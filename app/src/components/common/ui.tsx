@@ -1,5 +1,5 @@
 // Small shared UI building blocks.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from './icons';
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
@@ -36,13 +36,18 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
   );
 }
 
-export function Loading({ what = 'Loading' }: { what?: string }) { return <p className="muted" role="status">{what}…</p>; }
+/** Quiet loading state: nothing flashes for fast loads; after a short delay a muted line appears. */
+export function Loading({ what = 'Loading' }: { what?: string }) {
+  const [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 400); return () => clearTimeout(t); }, []);
+  return <p className="muted loading-slot" role="status">{late ? `${what}…` : ''}</p>;
+}
 export function ErrorNote({ error }: { error: string | null }) { return error ? <p className="error" role="alert">{error}</p> : null; }
 
 /** "Lichess features need internet" (§5.2 queue rules, Invariant 6). */
 export function OfflineBanner({ online, feature = 'This feature' }: { online: boolean; feature?: string }) {
   if (online) return null;
-  return <div className="banner banner-offline" role="status">{feature} needs internet (Lichess). Everything else keeps working offline.</div>;
+  return <div className="banner banner-offline" role="status">{feature} needs internet.</div>;
 }
 
 /** Two-step confirmation for destructive actions. */
@@ -51,7 +56,7 @@ export function ConfirmButton({ label, confirmLabel, prompt, onConfirm, danger, 
 }) {
   const [asking, setAsking] = useState(false);
   const [typed, setTyped] = useState('');
-  if (!asking) return <button type="button" className={danger ? 'btn btn-danger' : 'btn'} onClick={() => setAsking(true)}>{label}</button>;
+  if (!asking) return <button type="button" className={danger ? 'btn btn-danger-outline' : 'btn'} onClick={() => setAsking(true)}>{label}</button>;
   const ok = !requireText || typed.trim().toUpperCase() === requireText.toUpperCase();
   return (
     <div className="confirm" role="alertdialog" aria-label={prompt}>

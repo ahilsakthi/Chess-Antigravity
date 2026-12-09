@@ -183,7 +183,7 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
   it('shows progress while importing, hides the runner, then opens when it finishes', async () => {
     const { services, set } = withPack({ status: 'IMPORTING', imported: 400, total: 1000 });
     renderUi(<TacticsScreen />, { services });
-    expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/preparing your puzzles… 40%/i);
+    expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/preparing puzzles… 40%/i);
     expect(screen.queryByText(/rating \d+ · your rating/i)).toBeNull();
     set({ status: 'IMPORTING', imported: 900, total: 1000 });
     await waitFor(() => expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/90%/));
@@ -196,8 +196,8 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
     const { services } = withPack({ status: 'NO_PACK', imported: 0, total: 0 });
     services.training.tactics.nextPuzzle = async () => null;
     renderUi(<TacticsScreen />, { services });
-    expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/does not include the puzzle pack/i);
-    expect(await screen.findByText(/no puzzle pack in this build/i)).toBeTruthy();
+    expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/no puzzles in this build/i);
+    expect(await screen.findByText(/no puzzles yet/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /my mistakes/i }));
     expect(screen.queryByRole('status', { name: /puzzle pack/i })).toBeNull();
   });

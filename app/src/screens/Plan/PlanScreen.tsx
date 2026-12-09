@@ -25,15 +25,17 @@ export function PlanScreen() {
             <p><strong>{tour.data.name}</strong> — {tour.data.daysLeft} days to go ({tour.data.date})</p>
             <p className="small">{PHASE_TEXT[tour.data.phase]}</p>
           </>
-        ) : <p className="small muted">Add your next event and the plan adjusts in the weeks before it.</p>}
-        <form className="row" onSubmit={async (e) => {
+        ) : <p className="small muted">No event set.</p>}
+        <form className="tour-form" onSubmit={async (e) => {
           e.preventDefault();
           if (!name || !date) { setError('Enter the event name and date.'); return; }
           try { tour.setData(await s.plans.setTournament(name, date)); setError(null); } catch (err) { setError(errorText(err)); }
         }}>
           <label className="field">Event<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. State Open" /></label>
-          <label className="field">Date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-          <button type="submit" className="btn">{tour.data ? 'Change' : 'Set'}</button>
+          <div className="tour-date">
+            <label className="field">Date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+            <button type="submit" className="btn">{tour.data ? 'Change' : 'Set'}</button>
+          </div>
         </form>
         <ErrorNote error={error} />
       </Card>
@@ -45,9 +47,9 @@ export function PlanScreen() {
           {today.data?.steps.map((st) => (
             <li key={st.kind} className={st.done ? 'done' : ''}>
               <button type="button" className="list-item" onClick={() => go(st.target)}>
-                <span>{st.done ? '✓ ' : ''}<strong>{st.title}</strong></span><span className="small muted">{st.minutes} min</span>
+                <span>{st.done ? '✓ ' : ''}<strong>{st.title.replace(/ \(SRS\)/, '')}</strong></span><span className="small muted">{st.minutes} min</span>
               </button>
-              {!st.done && <button type="button" className="btn btn-small" onClick={() => void s.plans.completeStep(st.kind).then(today.setData)}>Mark done</button>}
+              {!st.done && <button type="button" className="btn btn-small" onClick={() => void s.plans.completeStep(st.kind).then(today.setData)}>Done</button>}
             </li>
           ))}
         </ol>

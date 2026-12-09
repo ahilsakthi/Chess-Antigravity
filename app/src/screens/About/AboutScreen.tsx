@@ -13,7 +13,7 @@ export function AboutScreen() {
       <ErrorNote error={lic.error} />
       {lic.data && (
         <Card title={lic.data.app.name}>
-          <p>Licence: <strong>{lic.data.app.licence}</strong>. The app contains GPL-licensed chess engines, so its complete source code is available to everyone who has the app.</p>
+          <p>Licence: <strong>{lic.data.app.licence}</strong></p>
           <p>Source code: <a href={lic.data.sourceUrl} target="_blank" rel="noreferrer">{lic.data.sourceUrl}</a></p>
         </Card>
       )}

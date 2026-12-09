@@ -41,7 +41,7 @@ export function BotSparringCard({ onStarted }: { onStarted(v: BotGameView): void
             </button>
           ))}
         </div>
-        <button type="submit" className="btn btn-primary" disabled={!ok || busy || !bot.trim()}>{busy ? 'Challenging…' : 'Challenge bot'}</button>
+        <button type="submit" className="btn" disabled={!ok || busy || !bot.trim()}>{busy ? 'Challenging…' : 'Challenge bot'}</button>
       </form>
       <ErrorNote error={error ?? av.error} />
     </Card>
