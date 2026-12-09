@@ -101,3 +101,14 @@ describe('capacitorDb', () => {
     await expect(db.run('SELECT 1')).rejects.toThrow(/closed/);
   });
 });
+
+describe('capacitorDb.exec statement splitting', () => {
+  it('sends one cleaned, non-empty statement per execute() call', async () => {
+    const m = mockPlugin();
+    const db = await openCapacitorDb({ sqlite: m.sqlite, database: 'forge' });
+    m.conn.execute.mockClear();
+    await db.exec('-- c\nCREATE TABLE a (x);\n;\nCREATE TRIGGER t BEFORE DELETE ON a BEGIN SELECT 1; END;\n');
+    const sent = m.conn.execute.mock.calls.map((c) => c[0]);
+    expect(sent).toEqual(['CREATE TABLE a (x)', 'CREATE TRIGGER t BEFORE DELETE ON a BEGIN SELECT 1; END']);
+  });
+});

@@ -3,6 +3,7 @@
 // (ISQLiteConnection / ISQLiteDBConnection in node_modules/@capacitor-community/sqlite/dist/esm/definitions.d.ts).
 import type { ISQLiteConnection, ISQLiteDBConnection } from '@capacitor-community/sqlite';
 import type { Db } from '../shared/platform';
+import { splitSqlStatements } from './sqlSplit';
 
 /** The subset of SQLiteConnection this adapter needs (lets tests pass a small fake). */
 export type SqliteConnectionLike = Pick<
@@ -67,7 +68,9 @@ export async function openCapacitorDb(opts: CapacitorDbOptions): Promise<Db> {
   const ensureOpen = () => { if (closed) throw new Error('capacitorDb: connection is closed'); };
 
   const api: Db = {
-    async exec(sql) { ensureOpen(); await conn.execute(sql, false); },
+    // One cleaned statement per execute(): the plugin's own script splitter produces empty statements for our migrations
+    // ("Execute: not an error (code 0)" on a real phone). See sqlSplit.ts.
+    async exec(sql) { ensureOpen(); for (const stmt of splitSqlStatements(sql)) await conn.execute(stmt, false); },
     async run(sql, params = []) {
       ensureOpen();
       const r = await conn.run(sql, params as unknown[], false);
