@@ -17,17 +17,19 @@ import { SettingsScreen } from './screens/Settings/SettingsScreen';
 import { ReviewScreen } from './screens/Review/ReviewScreen';
 import { PlanScreen } from './screens/Plan/PlanScreen';
 import { CalibrationScreen } from './screens/Calibration/CalibrationScreen';
+import { ProfileScreen } from './screens/Profile/ProfileScreen';
 import { AboutScreen } from './screens/About/AboutScreen';
 import { UpdateGate } from './screens/Update/UpdateGate';
 import { Icon, type IconName } from './components/common/icons';
 import { onDeepLink, parseSharedPgnUrl } from './platform/deepLinks';
 
-/** The four tabs. Every other screen belongs to exactly one tab and shows a back link to its parent. */
+/** The five tabs. Every other screen belongs to exactly one tab and shows a back link to its parent. */
 export const TABS: { route: RouteName; label: string; icon: IconName }[] = [
   { route: 'play', label: 'Play', icon: 'play' },
   { route: 'today', label: 'Today', icon: 'today' },
   { route: 'train', label: 'Train', icon: 'train' },
   { route: 'progress', label: 'Progress', icon: 'progress' },
+  { route: 'profile', label: 'Profile', icon: 'profile' },
 ];
 
 /** Screen -> [tab it lives under, screen the back link returns to (default: the tab itself), back-link label]. */
@@ -40,7 +42,7 @@ export const PARENT: Partial<Record<RouteName, { tab: RouteName; back?: RouteNam
 };
 
 const SCREENS: Record<RouteName, () => ReactElement> = {
-  today: TodayScreen, play: PlayScreen, train: TrainScreen, progress: ProgressScreen,
+  today: TodayScreen, play: PlayScreen, train: TrainScreen, progress: ProgressScreen, profile: ProfileScreen,
   openings: OpeningsScreen, middlegame: MiddlegameScreen, tactics: TacticsScreen, endgames: EndgamesScreen, modes: SpecialGamesScreen,
   warroom: WarRoomScreen, settings: SettingsScreen, review: ReviewScreen, plan: PlanScreen, calibration: CalibrationScreen, about: AboutScreen,
 };

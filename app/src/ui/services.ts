@@ -536,7 +536,7 @@ export interface AppServices {
 }
 
 export type RouteName =
-  | 'today' | 'play' | 'train' | 'progress'
+  | 'today' | 'play' | 'train' | 'progress' | 'profile'
   | 'calibration' | 'plan' | 'openings' | 'middlegame' | 'tactics' | 'endgames' | 'modes'
   | 'review' | 'warroom' | 'settings' | 'about';
 
