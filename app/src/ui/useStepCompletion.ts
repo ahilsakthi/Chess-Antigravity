@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { RouteName, SessionStepKind } from './services';
 import { useServices } from './ServicesContext';
+import { MIN_PLAYER_MOVES } from '../domain/calibration';
 
 /** What counts as finished, per step kind (kept here so docs, UI and tests share one table). */
 export const FINISH_RULES = {
@@ -27,7 +28,7 @@ export const FINISH_RULES = {
   /** FOCUS Openings: at least this many opening lines drilled, and then the Practice session reaching its "Session complete" summary. */
   openingsLines: 1,
   /** A game counts when it is COMPLETED; resigning within the first ten moves of the player does not. */
-  gameMinMovesOnResign: 10,
+  gameMinMovesOnResign: MIN_PLAYER_MOVES,
 } as const;
 
 /** True when a finished live game is real work (not an early resignation). */

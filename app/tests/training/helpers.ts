@@ -52,3 +52,23 @@ export async function insertGame(db: Db, g: {
     [g.id, g.source ?? 'IN_APP_SPARRING', g.playerColor ?? 'WHITE', g.opponentRating ?? null, g.cap ?? null, g.initialSec ?? 900, g.result ?? '1/2-1/2',
       g.openingAcpl ?? null, g.middlegameAcpl ?? null, g.middlegameBlunders ?? null, g.eval15 ?? null, g.clock15 ?? null, g.completedAt, g.completedAt]);
 }
+
+/** A finished standard Sparring game against the ladder engine with `playerMoves` moves by the player (for the D-29 assessment rule). */
+export async function insertSparringGame(db: Db, g: {
+  id: string; at: string; result: string; cap?: number | null; playerColor?: 'WHITE' | 'BLACK'; playerMoves?: number; termination?: string;
+  source?: string; profile?: string; startingFen?: string;
+}): Promise<void> {
+  const color = g.playerColor ?? 'WHITE';
+  await db.run(
+    `INSERT INTO games (id, source, engine_profile, player_color, opponent_name, engine_strength_cap, time_control_initial_sec, time_control_increment_sec,
+       starting_fen, current_fen, white_clock_ms, black_clock_ms, status, result, termination_reason, started_at, completed_at, analysis_status)
+     VALUES (?, ?, ?, ?, 'Opp', ?, 900, 10, ?, 'x', 0, 0, 'COMPLETED', ?, ?, ?, ?, 'DONE')`,
+    [g.id, g.source ?? 'IN_APP_SPARRING', g.profile ?? 'LADDER_CLUB_PLUS', color, g.cap === undefined ? 2100 : g.cap,
+      g.startingFen ?? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', g.result, g.termination ?? 'RESIGNATION', g.at, g.at]);
+  const n = g.playerMoves ?? 12;
+  const plies = color === 'WHITE' ? Math.max(0, 2 * n - 1) : 2 * n; // exactly n of them are the player's
+  for (let i = 0; i < plies; i++) {
+    await db.run('INSERT INTO game_moves (id, game_id, ply, side, fen_before, fen_after, uci, san) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [`${g.id}-m${i}`, g.id, i + 1, i % 2 === 0 ? 'WHITE' : 'BLACK', 'f', 'f', 'a1a2', 'Ra2']);
+  }
+}

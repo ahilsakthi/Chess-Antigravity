@@ -23,7 +23,7 @@ export function ProgressScreen() {
       {d.data && (
         <>
           <div className="stats stats-3">
-            <Stat label="Rating" value={d.data.cal.calibratedRating ?? '—'} />
+            <Stat label="Rating" value={d.data.cal.provisional ? `${d.data.cal.rating} ±` : d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'provisional' } : {})} />
             <Stat label="Puzzles" value={d.data.puzzle ?? '—'} />
             <Stat label="Readiness" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} />
           </div>
@@ -34,7 +34,7 @@ export function ProgressScreen() {
         <RowLink title="Game history" note="Review games and import your own" onClick={() => go('review')} />
         <RowLink title="Detailed stats" onClick={() => go('warroom')} />
         <RowLink title="Schedule" note="Today’s steps, week and tournament" onClick={() => go('plan')} />
-        <RowLink title="Level check" onClick={() => go('calibration')} />
+        <RowLink title="Level check" note="Optional, about 15 minutes" onClick={() => go('calibration')} />
       </div>
     </Screen>
   );

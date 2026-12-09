@@ -40,7 +40,7 @@ describe('PM-08: plan steps tick only on finished work (real services)', () => {
     const p0 = await planDay(time, H);
     expect(p0.steps.every((x) => !x.done)).toBe(true);
     const first = p0.steps[0]!;
-    const pick0 = pickTodaySession({ calibrated: true, restDay: false, steps: p0.steps, journalDue: 0, openingsDue: 0 });
+    const pick0 = pickTodaySession({ restDay: false, steps: p0.steps, journalDue: 0, openingsDue: 0 });
     expect(pick0.stepKind).toBe(first.kind);
 
     const p1 = await s.plans.completeStep(first.kind);
@@ -48,7 +48,7 @@ describe('PM-08: plan steps tick only on finished work (real services)', () => {
     const p2 = await s.plans.completeStep(first.kind); // same finish again
     expect(p2.steps.filter((x) => x.done)).toHaveLength(1);
 
-    const pick1 = pickTodaySession({ calibrated: true, restDay: false, steps: p2.steps, journalDue: 0, openingsDue: 0 });
+    const pick1 = pickTodaySession({ restDay: false, steps: p2.steps, journalDue: 0, openingsDue: 0 });
     expect(pick1.stepKind).toBe(p0.steps[1]!.kind); // the next-step pick moved on
   });
 

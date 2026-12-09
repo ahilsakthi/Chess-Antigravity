@@ -156,24 +156,24 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
   });
   const puzzleMode = new Map<string, 'LADDER' | 'WARMUP' | 'FAILED_SET' | 'ROUND'>();
 
-  const openRun = () => db.get<cal.CalibrationRunRow>('SELECT * FROM calibration_runs WHERE completed_at IS NULL ORDER BY rowid DESC LIMIT 1');
-  const latestRun = () => db.get<cal.CalibrationRunRow>('SELECT * FROM calibration_runs ORDER BY rowid DESC LIMIT 1');
+  const openRun = () => cal.dedupeOpenRuns(db);
   const puzzleRow = (id: string) => db.get<wp.PuzzleRow>('SELECT * FROM puzzles WHERE puzzle_id = ?', [id]);
   const blindThreshold = async () => (await cal.readSettings(db)).blind_submission_threshold;
 
   const status = async (): Promise<CalibrationStatus> => {
     const p = await cal.ensureProfile(db, time);
-    const run = (await openRun()) ?? (await latestRun());
-    let played = 0;
-    for (const gid of json<string[]>(run?.assessment_game_ids, [])) {
-      if (await db.get("SELECT 1 FROM games WHERE id = ? AND status = 'COMPLETED'", [gid])) played++;
-    }
+    const a = await cal.sparringAssessment(db);
+    const initial = await db.get<cal.CalibrationRunRow>("SELECT * FROM calibration_runs WHERE run_type = 'INITIAL' ORDER BY rowid DESC LIMIT 1");
     const b = d.budgets();
+    const seed = p.reported_lichess_rapid ?? cal.SEED_LICHESS_RAPID;
     return {
-      benchmarkDone: !!b, ...(b ? { budgets: b } : {}), assessmentGamesPlayed: played,
-      assessmentGamesRequired: cal.DEFAULT_PROTOCOL.assessmentGames, puzzleTestDone: run?.puzzle_test_score != null,
+      benchmarkDone: !!b, ...(b ? { budgets: b } : {}),
+      assessmentGamesPlayed: a.counted, assessmentGamesRequired: cal.MIN_ASSESSMENT_GAMES, provisional: a.counted < cal.MIN_ASSESSMENT_GAMES,
+      puzzleTestDone: initial?.puzzle_test_score != null, levelCheckDone: !!initial?.completed_at,
+      levelCheckSkipped: !!(await db.get("SELECT 1 FROM audit_log WHERE event = 'LEVEL_CHECK_SKIPPED' LIMIT 1")),
+      rating: p.calibrated_rating ?? seed,
       calibratedRating: p.calibrated_rating, puzzleRating: p.calibrated_puzzle_rating, baselineStartedAt: p.baseline_started_at,
-      seedRating: p.reported_lichess_rapid ?? cal.SEED_LICHESS_RAPID,
+      seedRating: seed,
     };
   };
 
@@ -210,8 +210,11 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
       status,
       async runBenchmark() { return d.runBenchmark(); },
       async start(type) {
-        const open = await openRun();
-        if (!open || open.run_type !== type) await training.calibration.start(type);
+        await training.calibration.start(type); // reuses the open run (one at a time)
+        return status();
+      },
+      async skip() {
+        if (!(await db.get("SELECT 1 FROM audit_log WHERE event = 'LEVEL_CHECK_SKIPPED' LIMIT 1"))) await cal.audit(db, ids, time, 'LEVEL_CHECK_SKIPPED', {});
         return status();
       },
       async puzzleTest() {
@@ -222,7 +225,8 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
         return rows.sort((a, b) => a.rating - b.rating).map((p) => toPuzzle(p, th));
       },
       async submitPuzzleTest(answers) {
-        const run = (await openRun())?.id ?? (await training.calibration.start('INITIAL'));
+        const open = await openRun();
+        const run = open?.run_type === 'INITIAL' ? open.id : await training.calibration.start('INITIAL');
         const graded: cal.PuzzleTestAnswer[] = [];
         for (const a of answers) {
           const p = await puzzleRow(a.puzzleId);
@@ -483,6 +487,7 @@ export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; tr
   const { db, time, training } = d;
   const today = async (): Promise<TodayPlan> => {
     const { sessionId, day } = await training.plans.today();
+    await cal.startBaselineIfNeeded(db, time); // D-29: the 30-day baseline starts on the first plan day
     const row = await db.get<{ item_results: string }>('SELECT item_results FROM training_sessions WHERE id = ?', [sessionId]);
     const done = new Set(json<unknown[]>(row?.item_results, []).map(String));
     const steps = day.items.map((it) => {

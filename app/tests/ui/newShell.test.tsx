@@ -54,15 +54,29 @@ describe('Today', () => {
   it('has one big primary button and at most three quiet lines', async () => {
     boot();
     const main = await screen.findByRole('main');
-    await within(main).findByRole('button', { name: /check your level/i });
+    await within(main).findByRole('button', { name: /start today's training/i });
     expect(main.querySelectorAll('.btn-primary')).toHaveLength(1);
     expect(main.querySelectorAll('.quiet-lines li').length).toBeLessThanOrEqual(3);
   });
 
-  it('before the level check the button leads to it', async () => {
+  it('a brand-new player is never forced to "check your level": the big button goes to the plan on a provisional rating (D-29)', async () => {
     const ui = boot();
-    await ui.tap(/check your level/i);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
+    expect(await screen.findByText(/Rating 1608 \(provisional\)/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /check your level/i })).toBeNull();
+    await ui.tap(/start today's training/i);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Puzzles' })).toBeTruthy(); // first plan step, not Level check
+  });
+
+  it('the level check is one quiet optional line: Start opens it; Hide removes the offer for good (Progress still lists it)', async () => {
+    const s = createDemoServices();
+    const ui = boot(s);
+    const offer = (await screen.findByText(/Optional first step: a 15-minute level check/)).closest('p')!;
+    expect(within(offer).getAllByRole('button').map((b) => b.textContent)).toEqual(['Start', 'Hide']);
+    fireEvent.click(within(offer).getByRole('button', { name: 'Hide' }));
+    await waitFor(() => expect(screen.queryByText(/Optional first step/)).toBeNull());
+    expect((await s.training.calibration.status()).levelCheckSkipped).toBe(true);
+    await ui.tab('Progress');
+    expect(await screen.findByRole('button', { name: /level check/i })).toBeTruthy();
   });
 
   it('the button opens the picked step but does not tick it off (a step counts only when finished, PM-08)', async () => {

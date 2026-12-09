@@ -111,6 +111,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .btn-hero { width: 100%; min-height: 96px; font-size: 1.35rem; font-weight: 600; border-radius: 20px; }
 .hero-note { margin: 0; min-height: 1.4em; text-align: center; }
 .quiet-lines { list-style: none; margin: var(--s2) 0 0; padding: 0; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: var(--s2); }
+.quiet-offer { margin: var(--s3) 0 0; text-align: center; }
+.link-btn { background: none; border: 0; padding: var(--s2) var(--s1); min-height: 44px; color: var(--accent, inherit); text-decoration: underline; font: inherit; cursor: pointer; }
 .card-grid { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
 .big-card, .row-link { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); text-align: left; cursor: pointer;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }

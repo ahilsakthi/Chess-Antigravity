@@ -6,14 +6,16 @@ const steps = (done: boolean[]): TodaySessionInput['steps'] => [
   { kind: 'SPARRING', title: 'Play a game', done: done[2]!, target: 'play' },
   { kind: 'REVIEW', title: 'Review', done: done[3]!, target: 'review' },
 ];
-const base: TodaySessionInput = { calibrated: true, restDay: false, steps: steps([false, false, false, false]), journalDue: 0, openingsDue: 0 };
+const base: TodaySessionInput = { restDay: false, steps: steps([false, false, false, false]), journalDue: 0, openingsDue: 0 };
 
 describe("Today's session picker", () => {
-  it('asks for the level check first when not calibrated', () => {
-    expect(pickTodaySession({ ...base, calibrated: false })).toMatchObject({ route: 'calibration', phase: 'CALIBRATE', stepKind: null });
+  it('never asks for the level check first: a brand-new player (nothing done) goes straight to the plan (D-29)', () => {
+    const r = pickTodaySession(base);
+    expect(r).toMatchObject({ route: 'tactics', phase: 'PLAN', stepKind: 'WARMUP' });
+    expect(r.route).not.toBe('calibration');
   });
 
-  it('otherwise follows the next unfinished step of the plan, in plan order', () => {
+  it('follows the next unfinished step of the plan, in plan order', () => {
     expect(pickTodaySession(base)).toMatchObject({ route: 'tactics', tab: 'warmup', stepKind: 'WARMUP', phase: 'PLAN' });
     expect(pickTodaySession({ ...base, steps: steps([true, false, false, false]) })).toMatchObject({ route: 'openings', stepKind: 'FOCUS' });
     expect(pickTodaySession({ ...base, steps: steps([true, true, false, false]) })).toMatchObject({ route: 'play', stepKind: 'SPARRING' });

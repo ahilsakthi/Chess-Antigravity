@@ -7,11 +7,17 @@ import { Tabs } from '../../src/components/common/ui';
 import { CalibrationScreen } from '../../src/screens/Calibration/CalibrationScreen';
 import { doneDestination, resultText } from '../../src/screens/Play/LiveGame';
 import { TacticsScreen } from '../../src/screens/Tactics/TacticsScreen';
+import { ProgressScreen } from '../../src/screens/Progress/ProgressScreen';
 import { WarRoomScreen } from '../../src/screens/WarRoom/WarRoomScreen';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createDemoServices } from '../../src/ui/demoServices';
 import { resetUiStores, useNav } from '../../src/ui/stores';
 import type { AppServices, WarRoomData } from '../../src/ui/services';
 import { recorder, renderUi } from './helpers';
+
+// Resolved from this file, not from the working directory.
+const stylesCss = readFileSync(resolve(__dirname, '../../src/styles.css'), 'utf8');
 
 beforeEach(() => resetUiStores());
 afterEach(() => cleanup());
@@ -36,17 +42,31 @@ describe('PM-02: the verdict of a drill is brought into view', () => {
 });
 
 describe('PM-05: tabs stay in one scrolling row', () => {
-  test('the Tabs row is a single flex row that scrolls instead of wrapping (CSS contract)', async () => {
-    const css = (await import('node:fs')).readFileSync((await import('node:path')).resolve(process.cwd(), 'app/src/styles.css'), 'utf8');
-    const rule = /\.tabs \{([^}]*)\}/.exec(css)![1]!;
-    expect(rule).toContain('flex-wrap: nowrap');
-    expect(rule).toContain('overflow-x: auto');
-    expect(/\.tab \{([^}]*)\}/.exec(css)![1]).toContain('flex: 0 0 auto');
+  test('the Tabs row is a single flex row that scrolls instead of wrapping (CSS contract)', () => {
+    const rules = (sel: RegExp) => [...stylesCss.matchAll(sel)].map((m) => m[1]!).join(' ');
+    const row = rules(/\.tabs \{([^}]*)\}/g);
+    expect(row).toContain('flex-wrap: nowrap');
+    expect(row).toContain('overflow-x: auto');
+    expect(rules(/\.tab \{([^}]*)\}/g)).toContain('flex: 0 0 auto');
   });
 
-  test('the selected tab is scrolled to when the row opens on a later tab', () => {
-    render(<Tabs<string> label="x" value="c" onChange={() => undefined} tabs={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }]} />);
-    expect(screen.getByRole('tab', { name: 'C' }).getAttribute('aria-selected')).toBe('true');
+  test('the row scrolls so the selected tab is visible when the screen opens on a later tab, and follows a change', () => {
+    // happy-dom has no layout: give each tab a fixed position so the scroll offset the component computes can be checked.
+    const left: Record<string, number> = { A: 0, B: 140, C: 280 };
+    const orig = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetLeft');
+    Object.defineProperty(HTMLElement.prototype, 'offsetLeft', { configurable: true, get() { return left[(this as HTMLElement).textContent ?? ''] ?? 0; } });
+    try {
+      const tabs = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }];
+      const { rerender } = render(<Tabs<string> label="x" value="c" onChange={() => undefined} tabs={tabs} />);
+      const row = screen.getByRole('tablist');
+      expect(row.scrollLeft).toBe(280 - 16); // opened on the 3rd tab: scrolled so it is in view
+      rerender(<Tabs<string> label="x" value="b" onChange={() => undefined} tabs={tabs} />);
+      expect(row.scrollLeft).toBe(140 - 16);
+      rerender(<Tabs<string> label="x" value="a" onChange={() => undefined} tabs={tabs} />);
+      expect(row.scrollLeft).toBe(0); // never negative
+    } finally {
+      if (orig) Object.defineProperty(HTMLElement.prototype, 'offsetLeft', orig); else delete (HTMLElement.prototype as unknown as Record<string, unknown>)['offsetLeft'];
+    }
   });
 });
 
@@ -66,19 +86,39 @@ describe('PM-07: the result card never shows a raw code or the wrong side', () =
 });
 
 describe('PM-09 / PM-21: back link and Done go where the player came from', () => {
-  test('Today > Check your level says "Today" and returns there', async () => {
+  const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
+  const offerStart = async () => fireEvent.click(within((await screen.findByText(/Optional first step/)).closest('p')!).getByRole('button', { name: 'Start' }));
+
+  test('Today > optional level check says "Today" and returns there', async () => {
     render(<App services={createDemoServices()} />);
-    fireEvent.click(await screen.findByRole('button', { name: /check your level/i }));
+    await offerStart();
     await waitFor(() => expect(document.querySelector('.back-link')?.textContent).toBe('Today'));
     fireEvent.click(document.querySelector('.back-link') as HTMLElement);
     expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeTruthy();
   });
 
-  test('Level check opened from Progress still says "Progress"', async () => {
+  test('Level check opened from Progress still says "Progress", also after an earlier visit from Today (the origin does not leak)', async () => {
     render(<App services={createDemoServices()} />);
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Progress' }));
+    await offerStart();
+    await waitFor(() => expect(document.querySelector('.back-link')?.textContent).toBe('Today'));
+    fireEvent.click(nav().getByRole('button', { name: 'Progress' }));
     fireEvent.click(await screen.findByRole('button', { name: /level check/i }));
     await waitFor(() => expect(document.querySelector('.back-link')?.textContent).toBe('Progress'));
+    expect(useNav.getState().params.from).toBeUndefined();
+  });
+
+  test('Review: opening a game from a list and going back keeps where the player came from', async () => {
+    const s = createDemoServices();
+    const g = await s.gameService.createGame({ mode: 'SPARRING', engineProfile: 'LADDER_CLUB_PLUS', playerColor: 'WHITE', timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' } });
+    await s.gameService.resign(g.id);
+    render(<App services={s} />);
+    act(() => useNav.getState().go('review', { from: 'play' }));
+    await waitFor(() => expect(document.querySelector('.back-link')?.textContent).toBe('Play'));
+    fireEvent.click(await screen.findByRole('button', { name: /Club\+|White/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'All games' }));
+    await screen.findByRole('heading', { level: 1, name: 'Game history' });
+    expect(useNav.getState().params.from).toBe('play');
+    expect(document.querySelector('.back-link')?.textContent).toBe('Play'); // the back link did not revert to Progress
   });
 
   test('Done after a game from a Train screen returns to that screen', () => {
@@ -92,14 +132,14 @@ describe('PM-09 / PM-21: back link and Done go where the player came from', () =
   });
 });
 
-describe('PM-11: a disabled step says why', () => {
-  test('new level check: hints under the locked steps; at 4/4 the games button says so', async () => {
+describe('PM-11: a disabled step says why (lighter Level check, D-29)', () => {
+  test('the puzzles are locked behind the speed test and say so; no games are asked for any more', async () => {
     renderUi(<CalibrationScreen />);
     expect(await screen.findByText('Run the speed test first.')).toBeTruthy();
-    expect(screen.getByText('Unlocks after the assessment games.')).toBeTruthy();
-    expect(screen.getByText('Unlocks after the three steps above.')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Start puzzles' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.body.textContent ?? '').not.toMatch(/assessment game|Finish level check/i);
     fireEvent.click(screen.getByRole('button', { name: 'Run speed test' }));
-    await screen.findByRole('button', { name: /Play assessment game 1/ });
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Start puzzles' }) as HTMLButtonElement).disabled).toBe(false));
     expect(screen.queryByText('Run the speed test first.')).toBeNull();
   });
 });
@@ -107,10 +147,18 @@ describe('PM-11: a disabled step says why', () => {
 describe('PM-04: no readiness number until something is measured', () => {
   const data = (readiness: number | null): Promise<WarRoomData> => createDemoServices().analytics.warRoom(90).then((w) => ({ ...w, readiness }));
   const withReadiness = (r: number | null): AppServices => { const s = createDemoServices(); s.analytics.warRoom = () => data(r); return s; };
-  test('null readiness shows a quiet line instead of a gauge, and "—" on Progress', async () => {
+  test('Detailed stats: null readiness shows a quiet line instead of a gauge', async () => {
     renderUi(<WarRoomScreen />, { services: withReadiness(null) });
     expect(await screen.findByText(/Readiness appears after your first games and drills/)).toBeTruthy();
     expect(screen.queryByLabelText(/Readiness \d+ out of 100/)).toBeNull();
+  });
+  test('Progress: null readiness shows a dash, a number shows the number', async () => {
+    const { unmount } = renderUi(<ProgressScreen />, { services: withReadiness(null) });
+    const stat = async () => (await screen.findByText('Readiness')).parentElement!.querySelector('.stat-value')!.textContent;
+    await waitFor(async () => expect(await stat()).toBe('—'));
+    unmount();
+    renderUi(<ProgressScreen />, { services: withReadiness(61) });
+    await waitFor(async () => expect(await stat()).toBe('61'));
   });
   test('a real number still draws the gauge', async () => {
     renderUi(<WarRoomScreen />, { services: withReadiness(61) });
@@ -124,24 +172,29 @@ describe('PM-04: no readiness number until something is measured', () => {
 });
 
 describe('PM-03: Repeat rounds can be played', () => {
-  test('create a set, start round 1, solve a puzzle from the round and see the count move', async () => {
+  test('start round 1 in the screen, answer the puzzle on the board: the answer is sent for THAT round puzzle and the count moves', async () => {
     const s = createDemoServices();
-    const spy = vi.spyOn(s.training.tactics, 'submit');
-    renderUi(<TacticsScreen />, { services: s });
+    const submit = vi.spyOn(s.training.tactics, 'submit');
+    const rec = recorder();
+    renderUi(<TacticsScreen />, { services: s, adapter: rec.factory });
     fireEvent.click(await screen.findByRole('tab', { name: 'Repeat rounds' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Create set' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Start round 1' }));
     // The round shows its puzzle straight away; there is no "Start round 2" dead end while the round is open.
     expect(await screen.findByText(/Round 1: 0 of 400 puzzles tried/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Start round 2/ })).toBeNull();
-    await waitFor(() => expect(document.querySelector('[data-testid="board"]')).toBeTruthy());
-    const p = (await s.training.tactics.nextPuzzle('ROUND'))!;
-    expect(p).toBeTruthy();
-    const r = await s.training.tactics.submit(p.id, ['h8h8'], 1000); // wrong on purpose
-    expect(r.correct).toBe(false);
-    expect(spy).toHaveBeenCalled();
-    expect((await s.training.woodpecker.state()).attempted).toBe(1);
-    expect(r.newRating).toBeUndefined(); // a round puzzle never moves the puzzle rating
+    await waitFor(() => { expect(rec.last().fen).toBe('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'); expect(rec.last().movable?.events?.after).toBeTypeOf('function'); }, { timeout: 10000 }); // the round puzzle is on the board and playable
+    // First round puzzle (demo set): White plays Rd8#. Move it on the board.
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); }); // let the board's mount effects settle before the first move
+    await act(async () => { rec.last().movable!.events!.after!('d1' as never, 'd8' as never, {} as never); });
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1), { timeout: 10000 }); // the async reply -> submit chain
+    await screen.findByText(/Solution: Rd8/, undefined, { timeout: 10000 });
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit.mock.calls[0]![0]).toBe('p1');
+    expect(submit.mock.calls[0]![1]).toEqual(['d1d8']);
+    fireEvent.click(screen.getByRole('button', { name: 'Next puzzle' }));
+    expect(await screen.findByText(/Round 1: 1 of 400 puzzles tried/, undefined, { timeout: 10000 })).toBeTruthy();
+    expect(screen.getByText('1/400')).toBeTruthy(); // Solved counter moved too
   });
 });
 
@@ -167,9 +220,4 @@ describe('PM-06: no instruction that cannot be followed', () => {
     await screen.findByText('Sync with Lichess study');
     expect(document.body.textContent ?? '').not.toMatch(/import a pgn|import an arsenal|arsenal/i);
   });
-});
-
-test('the nav "from" parameter never leaks into a tab screen', () => {
-  useNav.getState().go('play', { from: 'today' });
-  expect(useNav.getState().params.from).toBe('today');
 });

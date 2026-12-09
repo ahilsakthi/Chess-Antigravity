@@ -250,7 +250,11 @@ export async function submitWoodpeckerAttempt(db: Db, ids: IdSource, time: TimeS
   const g = gradePuzzleLine(p.fen, moves, input.submittedMoves);
   const now = time.nowIso();
   let cycleCompleted = false, setCompleted = false, cooldownUntil: string | null = null;
-  await db.transaction(async () => {
+  const already = new TrainingError('ALREADY_ATTEMPTED', 'You already answered this puzzle in this round. Go on to the next one.');
+  try {
+    await db.transaction(async () => {
+    // A double tap submits the same puzzle twice: the second one must say so in words, not fail on the UNIQUE index.
+    if (await db.get('SELECT 1 FROM woodpecker_attempts WHERE cycle_id = ? AND puzzle_id = ?', [c.id, p.puzzle_id])) throw already;
     await db.run(
       `INSERT INTO woodpecker_attempts (id, cycle_id, puzzle_id, blind_submission, submitted_moves, is_correct, time_spent_ms, attempted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [ids.newId(), c.id, p.puzzle_id, blind ? 1 : 0, JSON.stringify(input.submittedMoves), g.correct ? 1 : 0, input.timeSpentMs, now]);
@@ -264,7 +268,11 @@ export async function submitWoodpeckerAttempt(db: Db, ids: IdSource, time: TimeS
       await db.run('UPDATE woodpecker_cycles SET completed_at = ? WHERE id = ?', [now, c.id]);
       await db.run('UPDATE woodpecker_sets SET status = ?, cooldown_until = ? WHERE id = ?', [setCompleted ? 'COMPLETED' : 'COOLDOWN', cooldownUntil, s.id]);
     }
-  });
+    });
+  } catch (e) {
+    if (e instanceof Error && /UNIQUE constraint failed: woodpecker_attempts/i.test(e.message)) throw already; // lost a race with another submit
+    throw e;
+  }
   return { ...g, blind, cycleCompleted, setCompleted, cooldownUntil };
 }
 

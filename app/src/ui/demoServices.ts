@@ -85,8 +85,8 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
   let settings: AppSettings = { theme: 'system', touchMoveDefault: false, fadingBoardDefault: false, shockPct: 28, backupReminderWeekly: true, keepAwake: true, botSparring: false };
   let lichess: LichessStatus = { signedIn: false, username: null, online: online(), lastSyncAt: null };
   let calibration: CalibrationStatus = {
-    benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, puzzleTestDone: false,
-    calibratedRating: null, puzzleRating: null, baselineStartedAt: null, seedRating: 1608,
+    benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, provisional: true, puzzleTestDone: false, levelCheckDone: false, levelCheckSkipped: false,
+    rating: 1608, calibratedRating: null, puzzleRating: null, baselineStartedAt: null, seedRating: 1608,
   };
   let tournament: Tournament | null = null;
   let puzzleRating = 1500;
@@ -191,7 +191,12 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
     g.view.clock.runningSince = null;
     g.view.claimable = [];
     g.completedAt = iso(now());
-    if (g.view.mode === 'CALIBRATION') calibration = { ...calibration, assessmentGamesPlayed: Math.min(calibration.assessmentGamesRequired, calibration.assessmentGamesPlayed + 1) };
+    // D-29: the first real Sparring games (10+ player moves, or checkmate / clock) are the assessment games.
+    const mine = g.moves.filter((m) => m.side === g.view.playerColor).length;
+    if (g.view.mode === 'SPARRING' && g.view.engineProfile.startsWith('LADDER_') && (mine >= 10 || reason === 'CHECKMATE' || reason === 'TIME_FORFEIT') && calibration.assessmentGamesPlayed < 6) {
+      const n = calibration.assessmentGamesPlayed + 1;
+      calibration = { ...calibration, assessmentGamesPlayed: n, provisional: n < calibration.assessmentGamesRequired };
+    }
   }
 
   function playMove(g: StoredGame, uci: string, spentMs: number): StoredMove {
@@ -444,6 +449,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         async status() { return { ...calibration }; },
         async runBenchmark() { calibration = { ...calibration, benchmarkDone: true, budgets }; return budgets; },
         async start() { return { ...calibration }; },
+        async skip() { calibration = { ...calibration, levelCheckSkipped: true }; return { ...calibration }; },
         async puzzleTest() { return puzzles.map(({ solution: _s, mate: _m, ...p }) => p); },
         async submitPuzzleTest(answers) {
           const correct = answers.filter((a) => {
@@ -455,7 +461,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           return { ...calibration };
         },
         async complete() {
-          calibration = { ...calibration, calibratedRating: 1590, puzzleRating: calibration.puzzleRating ?? 1500, baselineStartedAt: iso(now()) };
+          calibration = { ...calibration, levelCheckDone: true, calibratedRating: 1590, rating: 1590, puzzleRating: calibration.puzzleRating ?? 1500, baselineStartedAt: calibration.baselineStartedAt ?? iso(now()) };
           puzzleRating = calibration.puzzleRating ?? puzzleRating;
           return { ...calibration };
         },
@@ -653,6 +659,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
 
     plans: {
       async today(): Promise<TodayPlan> {
+        if (!calibration.baselineStartedAt) calibration = { ...calibration, baselineStartedAt: iso(now()) }; // D-29: baseline starts on the first plan day
         const steps: TodayPlan['steps'] = [
           { kind: 'WARMUP', title: 'Tactics warm-up', minutes: 15, done: doneSteps.has('WARMUP'), target: 'tactics' },
           { kind: 'FOCUS', title: 'Opening drills', minutes: 30, done: doneSteps.has('FOCUS'), target: 'openings' },
@@ -753,7 +760,10 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         failed.clear();
         doneSteps.clear();
         lichess = { signedIn: false, username: null, online: online(), lastSyncAt: null };
-        calibration = { benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, puzzleTestDone: false, calibratedRating: null, puzzleRating: null, baselineStartedAt: null, seedRating: 1608 };
+        calibration = {
+          benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, provisional: true, puzzleTestDone: false, levelCheckDone: false, levelCheckSkipped: false,
+          rating: 1608, calibratedRating: null, puzzleRating: null, baselineStartedAt: null, seedRating: 1608,
+        };
         tournament = null;
         woodpecker = { setId: null, size: 0, cycle: 0, cycleDays: 28, solved: 0, cooldownUntil: null, locked: false, overrideAllowed: true };
       },

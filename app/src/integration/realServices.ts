@@ -259,8 +259,13 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     const g = await gamesRepo.getById(gameId);
     if (g?.source === 'IN_APP_ENDGAME') { try { await recordSparringMetrics(db, gameId); } catch { /* metrics are best-effort */ } }
     if (g?.source === 'IN_APP_CALIBRATION') {
-      const run = await db.get<{ id: string }>('SELECT id FROM calibration_runs WHERE completed_at IS NULL ORDER BY rowid DESC LIMIT 1');
-      if (run) await cal.recordAssessmentGame(db, run.id, gameId);
+      // Legacy mode: the game counts in the open run (opened if createGame could not, never duplicated).
+      const initialDone = !!(await db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1"));
+      await cal.recordAssessmentGame(db, await cal.openRunIfNone(db, ids, initialDone ? 'MONTHLY' : 'INITIAL'), gameId);
+    }
+    if (g?.source === 'IN_APP_SPARRING') {
+      // D-29: the first real Sparring games refine the provisional rating (best-effort, never blocks the game end).
+      try { if ((await cal.refineRatingFromSparring(db, ids, time)) !== null) await refreshOrchestrator(); } catch { /* the rating simply stays as it was */ }
     }
     // Not awaited: resign()/commitMove() must return immediately; the analysis runs in the background.
     void runPipeline(() => pipeline.onGameCompleted(gameId));
@@ -835,11 +840,6 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         { const lock = await botLockReason(); if (lock) throw new Error('Finish your Lichess bot game first (or confirm in Settings that it is over).'); }
         let cap = o.engineStrengthCap;
         if (o.mode === 'CALIBRATION' && cap === undefined) cap = await cal.currentRating(db);
-        // The Level check screen only plays the games; a run must be open for onGameCompleted() to count them (PM-01).
-        if (o.mode === 'CALIBRATION' && !(await db.get('SELECT 1 FROM calibration_runs WHERE completed_at IS NULL LIMIT 1'))) {
-          const initialDone = !!(await db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1"));
-          await cal.startCalibration(db, ids, time, initialDone ? 'MONTHLY' : 'INITIAL');
-        }
         pendingLineTestId = o.mode === 'LINE_TEST' && o.lineTestId ? o.lineTestId : null;
         const r = await games.createGame({
           mode: o.mode, engineProfile: o.engineProfile, ...(cap !== undefined ? { engineStrengthCap: cap } : {}), playerColor: o.playerColor,
@@ -847,6 +847,12 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
           opponentName: PROFILE_NAME[o.engineProfile] + (engine.impl === 'STOCKFISH_WASM' && nativeConfigured ? ' (backup engine)' : ''),
           playerRatingAtStart: await cal.currentRating(db),
         });
+        // Only now that the game exists: a run opened earlier would be orphaned when createGame fails, and two quick taps
+        // would open two runs (audit P2). openRunIfNone is one atomic INSERT ... WHERE NOT EXISTS.
+        if (o.mode === 'CALIBRATION') {
+          const initialDone = !!(await db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1"));
+          await cal.startCalibration(db, ids, time, initialDone ? 'MONTHLY' : 'INITIAL');
+        }
         if (o.touchMoveStrict !== undefined) touchMove.set(r.game.gameId, o.touchMoveStrict);
         if (o.mode === 'LINE_TEST' && o.lineTestId) await recordLineTest(db, ids.newId(), r.game.gameId, o.lineTestId, time.nowIso());
         pendingLineTestId = null;

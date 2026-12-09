@@ -42,7 +42,7 @@ P2 = clear friction, wrong or misleading information. P3 = polish.
 | PM-15 | P3 | Settings | Scroll | Plain words | "Explanation reports", "Backup engine: standby (Stockfish WASM)", "Human-like engine: not included in this build" are developer language | OPEN |
 | PM-16 | P3 | Today / Schedule step titles (real) | Open Schedule | One clear name | "Endgames (endgame curriculum)", "Opening drills (SRS)" repeat the name or show a code word | FIXED |
 | PM-17 | P3 | Puzzles > Solve | Open it | Header is short | "Rating 1000 · your rating 1508 · White to move · themes: mate in 1" is crowded; the first demo puzzle is far below a 1600-2000 player (demo data; real selection not verified by hand) | OPEN |
-| PM-18 | P3 | Level check | New user | A short first run | Four 15+10 games (about 2 hours) must be finished before the plan, rating or baseline exist; Today offers only this button until then | OPEN (product decision) |
+| PM-18 | P3 | Level check | New user | A short first run | Four 15+10 games (about 2 hours) must be finished before the plan, rating or baseline exist; Today offers only this button until then | FIXED by sponsor decision D-29 (lighter start): the plan and a provisional rating (the player's own Lichess Rapid figure, marked provisional) are there from day one; the Level check is optional and short (speed test + about 18 puzzles, skippable, still listed on Progress); the first 4-6 real Sparring games (at least 10 player moves unless checkmate or the clock) refine the rating, provisional until 4 exist; the 30-day baseline starts at the first plan day. Tests: `tests/training/lighterStart.test.ts`, `tests/integration/pmReview.test.ts`, `tests/ui/newShell.test.tsx` |
 | PM-19 | P3 | Today (real) | Open Today | Cheap | Counting due reviews builds a full opening session each time (it can look up shock lines); the count is capped by the session size, so "N reviews waiting" can be lower than the real number | OPEN |
 | PM-20 | P3 | Openings > My openings | Look at the list | Tap a set to see or practise its lines | Rows are not tappable, there is no list of lines and no add-line screen; titles repeat ("Main (Classical)" then "1.e4 Main"); the sync card says "Arsenal" while the tab says "My openings" | OPEN (feature gap, not a defect in what exists) |
 | PM-21 | P3 | Play result and Special games | Finish a Special game or endgame drill | "Done" goes back to where the game started | Done returns to the Play tab | FIXED |
@@ -58,6 +58,22 @@ Lost position and Winning position start from banded positions; Long tournament 
 
 All FIXED items are commits on the `pm-review` branch. Regression tests: `app/tests/integration/pmReview.test.ts` (real services: level check, Repeat rounds, new-user readiness) and `app/tests/ui/pmReview.test.tsx` (feedback scrolling, tabs, result text, back link, Done destination, hints, readiness, warm-up, wording).
 
-Still OPEN: PM-14, PM-15, PM-17 to PM-20, PM-22.
+Still OPEN: PM-14, PM-15, PM-17, PM-19, PM-20, PM-22.
+
+PM-01 and PM-11 described the old four-game Level check; D-29 removed that screen flow (the Level check is now speed test + puzzles, no games), so they no longer apply as written. Their fixes (a run is opened for a finished calibration game, and a disabled step says why) still hold for the legacy `CALIBRATION` game mode and for the puzzles step.
+
+### Audit round (independent audit of the PM fixes)
+
+| Item | Sev | Finding | Fix |
+| --- | --- | --- | --- |
+| a | P2 | `createGame` opened a calibration run BEFORE the game existed and not atomically: a failed create left an orphan run; two quick taps left two open runs; an immortal open run blocks the monthly re-calibration (`RUN_IN_PROGRESS`) | The run is opened only after the game exists, through one atomic `INSERT ... WHERE NOT EXISTS` (`openRunIfNone`); duplicates are merged into the oldest run, empty orphans are pruned before the monthly check; a failed monthly run is removed instead of left open; `ensureProfile` no longer races (`INSERT OR IGNORE`). Tests: orphan, `Promise.all`, MONTHLY branch, stale duplicates, orphan pruning |
+| b | P3 | A monthly run with fewer than 4 games made the status show "Play assessment game N" for a calibrated player; MONTHLY completion used the 2-draw prior | The assessment count is derived from real Sparring games, never from run rows; completing a MONTHLY run uses `MONTHLY_PRIOR_GAMES` (4). Tests in `lighterStart.test.ts` and `pmReview.test.ts` |
+| c | P3 | The Level check screen always passed `engineStrengthCap: seedRating` | Moot under D-29: the screen no longer starts games, every game's opponent comes from the adaptive opponent. `nextAssessmentCap` stays in the domain, unused by the UI (documented in D-29 and the screen header) |
+| d | P3 | Review > open game > All games lost the `from` parameter, so Back reverted to Progress | `from` is kept; test opens Review from Play, opens a game, goes back, and checks the link still says Play |
+| e | P3 | Weak tests in `tests/ui/pmReview.test.tsx` | Rewritten: the `from` test now walks Today > Level check > Progress > Level check; the tab test checks the computed scroll offset; the CSS test reads the file relative to the test, not the working directory; the PM-04 test now renders Progress and checks its dash (and number); the PM-03 test answers the round puzzle on the board and checks the submit call and the moving count |
+| f | P3 | A double submit on Repeat rounds threw a raw sqlite UNIQUE error | A second submit of the same puzzle in one round is refused in words ("You already answered this puzzle in this round. Go on to the next one."); a simultaneous pair counts once. Test on the real services |
+| g | doc | ROUND mode and the meaning of a null readiness were undocumented | BRD section 5.1 now describes both |
+
+Not verified (D-29): the real feel of a 15-minute puzzle check on a phone, the engine strength of a first game on a real device (the tests use the Node engine at depth 6), and how a Master / Apex first-game result should weigh in (those games count toward the four but add no strength evidence, because D-27 stores no cap for them).
 
 Not verified: a real Android device (touch feel, Stockfish speed, the installer hand-off of the update screen).

@@ -1,10 +1,10 @@
 // Today's training picker: one pure function decides what the single "Start today's training" button opens.
-// Order: measure the level first; then the next unfinished step of today's plan; when the plan is done (or it is a rest
-// day) fall back to whatever is due (mistakes, opening reviews) and finally to plain puzzles.
+// Order: the next unfinished step of today's plan; when the plan is done (or it is a rest day) fall back to whatever is
+// due (mistakes, opening reviews) and finally to plain puzzles. There is no "measure your level first" gate (D-29): the
+// plan is available from day one on a provisional rating, and the Level check is an optional, quiet offer on the screen.
 import type { RouteName, SessionStepKind } from '../ui/services';
 
 export interface TodaySessionInput {
-  calibrated: boolean;
   restDay: boolean;
   steps: { kind: SessionStepKind; title: string; done: boolean; target: RouteName }[];
   journalDue: number;
@@ -20,13 +20,12 @@ export interface TodayPick {
   title: string;
   /** Plan step this opens (null for extras). Passed on as a param; the step is ticked only when its work is finished (ui/useStepCompletion.ts). */
   stepKind: SessionStepKind | null;
-  phase: 'CALIBRATE' | 'PLAN' | 'EXTRA' | 'REST';
+  phase: 'PLAN' | 'EXTRA' | 'REST';
 }
 
 const STEP_TAB: Partial<Record<SessionStepKind, string>> = { WARMUP: 'warmup' };
 
 export function pickTodaySession(i: TodaySessionInput): TodayPick {
-  if (!i.calibrated) return { route: 'calibration', title: 'Check your level', stepKind: null, phase: 'CALIBRATE' };
   if (!i.restDay) {
     const next = i.steps.find((s) => !s.done);
     if (next) {

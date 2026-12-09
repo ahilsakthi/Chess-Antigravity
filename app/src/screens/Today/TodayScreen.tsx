@@ -14,38 +14,46 @@ export function TodayScreen() {
       s.training.calibration.status(), s.plans.today(), s.training.journal.due(),
       s.training.srs.buildSession().catch(() => ({ cards: [] as unknown[] })), s.plans.tournament().catch(() => null),
     ]);
-    return { calibrated: !!cal.calibratedRating, plan, journalDue: journal.length, openingsDue: srs.cards.length, tour };
+    return { cal, plan, journalDue: journal.length, openingsDue: srs.cards.length, tour };
   }, []);
 
   if (d.loading && !d.data) return <Screen title="Today"><Loading /></Screen>;
   if (!d.data) return <Screen title="Today"><ErrorNote error={d.error} /></Screen>;
-  const { calibrated, plan, journalDue, openingsDue, tour } = d.data;
-  const pick = pickTodaySession({ calibrated, restDay: plan.restDay, steps: plan.steps, journalDue, openingsDue });
+  const { cal, plan, journalDue, openingsDue, tour } = d.data;
+  const pick = pickTodaySession({ restDay: plan.restDay, steps: plan.steps, journalDue, openingsDue });
   const done = plan.steps.filter((x) => x.done).length;
   const started = done > 0 && pick.phase === 'PLAN';
 
-  const label = pick.phase === 'CALIBRATE' ? 'Check your level'
-    : pick.phase === 'PLAN' ? (started ? "Continue today's training" : "Start today's training")
+  const label = pick.phase === 'PLAN' ? (started ? "Continue today's training" : "Start today's training")
     : pick.phase === 'REST' ? 'Light practice' : 'Practise more';
   // The button only opens the work. A step is ticked by the screen that does it, once the work is finished (PM-08,
   // ui/useStepCompletion.ts); tapping and walking away leaves the plan untouched.
   const go_ = () => go(pick.route, { ...(pick.tab ? { tab: pick.tab } : {}), from: 'today', ...(pick.stepKind ? { step: pick.stepKind } : {}) });
 
   const lines: string[] = [];
-  if (calibrated && !plan.restDay && plan.steps.length > 0) lines.push(done >= plan.steps.length ? 'Today’s training is done' : `${done} of ${plan.steps.length} steps done today`);
-  if (calibrated && plan.restDay) lines.push('Rest day');
+  if (!plan.restDay && plan.steps.length > 0) lines.push(done >= plan.steps.length ? 'Today’s training is done' : `${done} of ${plan.steps.length} steps done today`);
+  if (plan.restDay) lines.push('Rest day');
   const due = journalDue + openingsDue;
   if (due > 0) lines.push(`${due} ${due === 1 ? 'review' : 'reviews'} waiting`);
   if (tour) lines.push(`${tour.name} in ${tour.daysLeft} ${tour.daysLeft === 1 ? 'day' : 'days'}`);
+  // At most three quiet lines, but the provisional marker is never the one that gets cut.
+  const shown = cal.provisional ? [...lines.slice(0, 2), `Rating ${cal.rating} (provisional)`] : lines.slice(0, 3);
 
   return (
     <Screen title="Today">
       <div className="hero">
         <button type="button" className="btn btn-primary btn-hero" onClick={go_}>{label}</button>
-        <p className="hero-note muted">{pick.phase === 'CALIBRATE' ? 'Measures your starting level' : `Next: ${pick.title}`}</p>
+        <p className="hero-note muted">{`Next: ${pick.title}`}</p>
       </div>
       <PuzzlePackBanner />
-      {lines.length > 0 && <ul className="quiet-lines" aria-label="Status">{lines.slice(0, 3).map((l) => <li key={l}>{l}</li>)}</ul>}
+      {shown.length > 0 && <ul className="quiet-lines" aria-label="Status">{shown.map((l) => <li key={l}>{l}</li>)}</ul>}
+      {!cal.levelCheckDone && !cal.levelCheckSkipped && (
+        <p className="quiet-offer muted small">
+          Optional first step: a 15-minute level check.{' '}
+          <button type="button" className="link-btn" onClick={() => go('calibration', { from: 'today' })}>Start</button>{' · '}
+          <button type="button" className="link-btn" onClick={() => void s.training.calibration.skip().then(d.reload)}>Hide</button>
+        </p>
+      )}
     </Screen>
   );
 }
