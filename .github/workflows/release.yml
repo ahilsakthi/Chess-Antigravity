@@ -129,6 +129,16 @@ jobs:
           npm run typecheck
           npm test
 
+      # Same cache the content-verify workflow fills on main: an exact hit means the content did not change since it passed,
+      # so the 50-minute depth-24 check is skipped item by item. Nothing is weakened: the tool re-checks anything not cached.
+      - name: Restore verification cache
+        uses: actions/cache/restore@v4.2.3
+        with:
+          path: tools/.cache
+          key: content-verify-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('content/**', 'tools/verify_content.ts', 'tools/lib/**') }}
+          restore-keys: |
+            content-verify-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
       - name: Verify curated content (depth 24, tablebase required)
         env: { GF_ENGINE_TIMEOUT_MS: '900000' }
         run: node --experimental-strip-types tools/verify_content.ts --depth 24 --jobs 2 --require-tablebase
@@ -159,6 +169,10 @@ jobs:
             --bundle-dir app/public/packs --no-sqlite
 
       - name: Build larger optional pack for GitHub Releases (not bundled)
+        # Optional extra: it ran out of memory on the 2 GB default heap (release v1.0.6 failed here). Give it more, and never let
+        # this optional file block the signed APK.
+        continue-on-error: true
+        env: { NODE_OPTIONS: '--max-old-space-size=5120' }
         run: |
           node --experimental-strip-types tools/build_puzzle_pack.ts --input "$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv.zst" \
             --min-rating 1000 --max-rating 2400 --max-count 400000 --no-bundle \
