@@ -220,7 +220,9 @@ jobs:
           for apk in android/app/build/outputs/apk/release/*-release.apk; do
             out="$("$APKSIGNER" verify --verbose --print-certs "$apk")"
             echo "$out"
-            fp="$(echo "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1 | tr 'A-F' 'a-f')"
+            # apksigner labels the line "Signer #1 ..." (v1 only) or "V2 Signer: ..." / "V3 Signer: ..." (v2/v3 only).
+            [ "$(echo "$out" | sed -n 's/^Number of signers: //p')" = "1" ] || { echo "::error::$apk must have exactly one signer"; exit 1; }
+            fp="$(echo "$out" | sed -En 's/^(Signer #1|V[0-9.]+ Signer): certificate SHA-256 digest: //p' | head -n1 | tr 'A-F' 'a-f')"
             [ -n "$fp" ] || { echo "::error::could not read signing certificate fingerprint from $apk"; exit 1; }
             echo "Signing certificate SHA-256: $fp" >> "$GITHUB_STEP_SUMMARY"
             if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
