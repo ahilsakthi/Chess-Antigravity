@@ -33,7 +33,8 @@ describe('NoveltyJobs', () => {
     const { job } = await make({ yieldFn: async () => { pages++; if (pages === 1) await gate.promise; } });
     const st = await job.start('C50');
     expect(st.state).toBe('RUNNING');
-    await new Promise((r) => setTimeout(r, 20));
+    // wait until page 1 has finished (condition, not a fixed delay: a loaded CI machine can be slow)
+    for (let i = 0; i < 500 && pages < 1; i++) await new Promise((r) => setTimeout(r, 10));
     const mid = job.status();
     expect(mid.state).toBe('RUNNING'); // blocked in the yield after page 1: the caller was not blocked
     expect(mid.lookups).toBe(3);
