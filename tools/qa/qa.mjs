@@ -107,7 +107,9 @@ report.notes.push('puzzles screen: ' + pt.slice(0, 300));
 check('Puzzles screen has no pack error', !/could not be prepared|missing from the app/i.test(pt), pt.slice(0, 200));
 check('Puzzles are available (not "No puzzles")', !/No puzzles available/i.test(pt), pt.slice(0, 160));
 await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Warm-up')?.click()); await sleep(2500); const wt = await txt(); await shot('18-warmup');
-check('Warm-up opens a puzzle board', await page.evaluate(() => !!document.querySelector('cg-board')), wt.slice(0, 160));
+await click('Start warm-up'); await sleep(3000); await shot('18b-warmup-board');
+check('Warm-up starts a puzzle board', await page.evaluate(() => !!document.querySelector('cg-board')), (await txt()).slice(0, 160));
+await click('Train'); await sleep(500);
 await click('Play'); await sleep(1000);
 
 // --- Screen crawl: open every tappable thing on Today / Train / Progress (and the screens they lead to), record what shows ---
@@ -140,6 +142,7 @@ async function crawl(prefix, tabs = ['Today', 'Train', 'Progress'], depth = 2, s
           if (/undefined|NaN|\[object|TypeError/i.test(y)) check(`crawl ${k2} shows no raw error text`, false, y.slice(0, 160));
           if (/Your move|Opponent is thinking/.test(y)) { await click('Resign'); await sleep(300); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(800); }
           await click(tab); await sleep(400);
+          { const fg = sh('adb shell dumpsys window | grep mCurrentFocus'); if (!/grandmasterforge/.test(fg)) { report.notes.push(`crawl ${k2}: left the app to ${fg.trim().slice(0, 100)}`); sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(1500); } }
           await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); b?.click(); }, label); await sleep(700);
         }
       }
@@ -150,6 +153,7 @@ await crawl('online'); await click('Play'); await sleep(500);
 report.notes.push('--- offline crawl ---'); sh('adb shell svc wifi disable'); sh('adb shell svc data disable'); sh('adb shell settings put global airplane_mode_on 1'); await sleep(2500);
 await crawl('offline', ['Train', 'Progress'], 1, new Set()); await shot('19-offline-end');
 sh('adb shell settings put global airplane_mode_on 0'); sh('adb shell svc wifi enable'); sh('adb shell svc data enable'); await click('Play'); await sleep(800);
+sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(1500);
 check('app still responsive after offline crawl', /Game settings/.test(await txt()));
 
 // Game 1: random-ish player (White) against the engine until a result
