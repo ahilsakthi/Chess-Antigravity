@@ -64,3 +64,5 @@ in the repository variable `ANDROID_CERT_SHA256`. If a future update refuses to 
 - *"App not installed"* (also during an in-app update): you probably have a test build installed. Back up (**Export backup**), uninstall it, install the release, then **Restore from file**.
 - *Install button greyed out*: close any screen-dimming or bubble apps (they block the install button), then retry.
 - Anything else: note what you tapped and what you saw, and send it to the sponsor.
+
+<!-- build trigger -->
