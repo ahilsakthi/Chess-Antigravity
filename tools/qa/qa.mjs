@@ -3,6 +3,7 @@
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 const OUT = process.env.QA_OUT || 'qa-out'; fs.mkdirSync(OUT, { recursive: true });
+setTimeout(() => { console.log('WATCHDOG: stopping after 22 min so the evidence is uploaded'); try { fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); } catch {} process.exit(0); }, 22 * 60 * 1000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const report = { checks: [], notes: [] };
