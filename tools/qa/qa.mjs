@@ -29,7 +29,9 @@ class Cdp {
 }
 async function attach() {
   for (let i = 0; i < 40; i++) {
-    const sock = (sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/) || [])[0];
+    const pid = (sh('adb shell pidof org.grandmasterforge.app') || '').trim().split(/\s+/)[0];
+    const all = sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g) || [];
+    const sock = all.find((x) => pid && x.endsWith('_' + pid)) || all[all.length - 1];
     if (sock) {
       sh(`adb forward tcp:9222 localabstract:${sock}`);
       try {
