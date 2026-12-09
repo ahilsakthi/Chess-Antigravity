@@ -11,10 +11,10 @@ filled in. A filled-in value that does not match always fails CI.
 | Key | Value | Notes |
 | :--- | :--- | :--- |
 | `SF_TAG` | sf_19 | Official Stockfish release tag (Stockfish 19, Sept 2026). |
-| `SF_COMMIT` | TO FILL IN CI ON FIRST RUN | Git commit of `SF_TAG`; checked after cloning the source for the x86_64 (and any arm64 fallback) NDK build. |
+| `SF_COMMIT` | edb0d9db6731067ec50ce619ff372b463bc4dd5d | Git commit of `SF_TAG`; checked after cloning the source for the x86_64 (and any arm64 fallback) NDK build. |
 | `SF_ARM64_ASSET_NAME` | stockfish-android-arm64-universal.tar.gz | Exact name of the official arm64 release asset (selected by exact match, never by pattern). Source: build guide H-6; confirm against the `Release assets for sf_19` list in the CI log. |
-| `SF_ARM64_ASSET_SHA256` | TO FILL IN CI ON FIRST RUN | SHA-256 of the official Android armv8 release asset (archive). Also checked against GitHub's own published asset digest. |
-| `SF_ARM64_SO_SHA256` | TO FILL IN CI ON FIRST RUN | SHA-256 of the extracted arm64 executable shipped as `libstockfish.so` (AGP is told not to strip it). |
+| `SF_ARM64_ASSET_SHA256` | ebb24051aa4a222b4daaf049b882ecf1163d370c128fe02316602643f4d5e426 | SHA-256 of the official Android armv8 release asset (archive). Also checked against GitHub's own published asset digest. |
+| `SF_ARM64_SO_SHA256` | ffd8fc2004d3d19f9fdab95d84c92709aea92e8d3af405eda0b281b23cf1daf8 | SHA-256 of the extracted arm64 executable shipped as `libstockfish.so` (AGP is told not to strip it). |
 | x86_64 Stockfish | built from `SF_COMMIT` with NDK below, `ARCH=x86-64-sse41-popcnt COMP=ndk` | Emulator testing only (NFR-PLATFORM). Binary hash recorded in the CI job summary, not enforced (input is pinned by commit). |
 | stockfish.wasm fallback | npm `stockfish` 19.0.1 | Pinned in `package.json` / `package-lock.json` (ENGINE workstream). |
 | Lc0 / Maia | not bundled | Decided by the M1 feasibility spike; `Lc0Plugin` reports `unavailable` until a binary + weights (with licence + SHA-256 rows here) are added. |
