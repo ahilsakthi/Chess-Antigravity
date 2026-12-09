@@ -124,6 +124,11 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
         claimable={active ? game.claimable : []} onClaimDraw={(r) => void onClaim(r)}
         coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => void run(async () => { setGame(await s.gameService.resume(game.id)); setCoaching(null); })}
         onReport={(r) => s.coach.reportExplanation(r)} />
+      {active && !coaching && !paused && (
+        <p className="turn-status" aria-live="polite" data-testid="turn-status">
+          {busy || turn !== game.playerColor ? 'Opponent is thinking…' : 'Your move'}
+        </p>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {game.mode === 'ENDGAME' && tb && (
         <p className={`small ${tb.available ? (tb.resultKept === false ? 'error' : '') : 'muted'}`} role="status" aria-label="Tablebase feedback">

@@ -252,3 +252,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .card > .btn { margin-top: var(--s2); }
 .hist-import { margin-top: var(--s4); }
 .chip-row + .btn { margin-top: var(--s3); }
+
+/* Play polish: clear whose turn it is; quieter board coordinates that never cover the pieces. */
+.turn-status { text-align: center; font-weight: 600; margin: 8px 0 0; min-height: 1.5em; }
+.cg-wrap coords, .cg-wrap coords coord { font-size: 9px; opacity: 0.55; }
+.cg-wrap coords.ranks { right: 2px; }
+.cg-wrap coords.files { bottom: 1px; }
