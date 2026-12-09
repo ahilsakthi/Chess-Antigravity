@@ -3,6 +3,13 @@
 The app is not in the Play Store. You install it straight from a file (an "APK"). This is free and takes
 about five minutes. You need an Android 10 (or newer) phone.
 
+## Quick test build (before the first signed release exists)
+
+Open `https://github.com/ahilsakthi/grandmaster-forge/releases/tag/preview` on your phone and tap
+**grandmaster-forge-preview-arm64-v8a.apk**, then follow steps 4-7 below. This is a debug-signed test build, refreshed
+after every green build. It will not take in-app updates from signed releases: when the first signed release exists,
+export a backup, uninstall the test build, install the signed one, then restore the backup.
+
 ## First install
 
 1. **Back up first (only if you already have the app).** Open the app → Settings → *Backup & restore* → **Export backup**, and save the file somewhere safe (for example Google Drive).

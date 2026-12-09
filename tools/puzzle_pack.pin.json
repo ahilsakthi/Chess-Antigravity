@@ -1,7 +1,7 @@
 {
-  "_comment": "Pinned Lichess puzzle dump for the BUNDLED app pack (C-3). dump_date and expected_rows come from BRD FR-TAC-01 (6,193,530 puzzles as of 11 Nov 2026). input_sha256 is the SHA-256 of the lichess_db_puzzle.csv.zst file exactly as downloaded: it is null until the first CI run prints it (look for 'input sha256' in the 'Build bundled puzzle pack' step) — copy it here. While null, normal builds work but release builds (--strict-pin) fail on purpose. When Lichess publishes a newer dump the strict build fails with a sha mismatch; update dump_date, expected_rows and input_sha256 together, deliberately.",
-  "dump_date": "2026-11-11",
+  "_comment": "Pinned Lichess puzzle dump for the BUNDLED app pack (C-3). input_sha256 is the SHA-256 of lichess_db_puzzle.csv.zst exactly as downloaded by the puzzle-pin workflow; dump_date is the date this pin was taken (the file at source_url is replaced by Lichess over time, so a strict release build fails with a sha mismatch once a newer dump is published: re-run puzzle-pin and update dump_date, expected_rows and input_sha256 together, deliberately). Pinned 2026-12-09 (puzzle-pin run 48239007019).",
+  "dump_date": "2026-12-09",
   "source_url": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
-  "input_sha256": null,
-  "expected_rows": 6193530
+  "input_sha256": "5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a",
+  "expected_rows": 6217718
 }

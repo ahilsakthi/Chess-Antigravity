@@ -1,0 +1,55 @@
+# Test-build download: after every green `build` on main, publish the arm64 debug APK as the "preview" PRE-release so it
+# can be downloaded from the Releases page on a phone (no Actions zip, no login). NOT an official release: it is
+# debug-signed, the in-app updater ignores pre-releases, and signed releases cannot update it in place (docs/SIDELOAD.md).
+# Least privilege: no checkout, no repository code runs here.
+name: preview
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the debug APKs from the build run
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: grandmaster-forge-debug-apks
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: apks
+
+      - name: Pick the arm64 APK and write its checksum
+        run: |
+          set -euo pipefail
+          f="$(find apks -name '*arm64-v8a*.apk' | head -n1)"
+          [ -n "$f" ] || { echo "no arm64-v8a debug APK in the artifact"; ls -R apks; exit 1; }
+          cp "$f" grandmaster-forge-preview-arm64-v8a.apk
+          sha256sum grandmaster-forge-preview-arm64-v8a.apk > preview-SHA256SUMS.txt
+          cat preview-SHA256SUMS.txt
+
+      - name: Replace the "preview" pre-release (only this one release, never a v* release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          gh release delete preview --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create preview --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease --latest=false \
+            --title "Test build (debug-signed, not official)" \
+            --notes "Debug-signed test build of commit ${SHA}. Install the file ending in arm64-v8a.apk. Not an official release: no in-app updates from signed releases." \
+            grandmaster-forge-preview-arm64-v8a.apk preview-SHA256SUMS.txt
