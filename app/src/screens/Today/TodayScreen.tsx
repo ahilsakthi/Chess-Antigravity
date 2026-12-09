@@ -36,7 +36,8 @@ export function TodayScreen() {
   const due = journalDue + openingsDue;
   if (due > 0) lines.push(`${due} ${due === 1 ? 'review' : 'reviews'} waiting`);
   if (tour) lines.push(`${tour.name} in ${tour.daysLeft} ${tour.daysLeft === 1 ? 'day' : 'days'}`);
-  if (cal.provisional) lines.push(`Rating ${cal.rating} (provisional)`);
+  // At most three quiet lines, but the provisional marker is never the one that gets cut.
+  const shown = cal.provisional ? [...lines.slice(0, 2), `Rating ${cal.rating} (provisional)`] : lines.slice(0, 3);
 
   return (
     <Screen title="Today">
@@ -45,7 +46,7 @@ export function TodayScreen() {
         <p className="hero-note muted">{`Next: ${pick.title}`}</p>
       </div>
       <PuzzlePackBanner />
-      {lines.length > 0 && <ul className="quiet-lines" aria-label="Status">{lines.slice(0, 3).map((l) => <li key={l}>{l}</li>)}</ul>}
+      {shown.length > 0 && <ul className="quiet-lines" aria-label="Status">{shown.map((l) => <li key={l}>{l}</li>)}</ul>}
       {!cal.levelCheckDone && !cal.levelCheckSkipped && (
         <p className="quiet-offer muted small">
           Optional first step: a 15-minute level check.{' '}

@@ -761,9 +761,9 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         doneSteps.clear();
         lichess = { signedIn: false, username: null, online: online(), lastSyncAt: null };
         calibration = {
-    benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, provisional: true, puzzleTestDone: false, levelCheckDone: false, levelCheckSkipped: false,
-    rating: 1608, calibratedRating: null, puzzleRating: null, baselineStartedAt: null, seedRating: 1608,
-  };
+          benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, provisional: true, puzzleTestDone: false, levelCheckDone: false, levelCheckSkipped: false,
+          rating: 1608, calibratedRating: null, puzzleRating: null, baselineStartedAt: null, seedRating: 1608,
+        };
         tournament = null;
         woodpecker = { setId: null, size: 0, cycle: 0, cycleDays: 28, solved: 0, cooldownUntil: null, locked: false, overrideAllowed: true };
       },

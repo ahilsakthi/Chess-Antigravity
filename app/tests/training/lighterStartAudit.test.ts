@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { freshDb } from '../shared/testDb';
 import { FakeTime, insertSparringGame, seqIds } from './helpers';
 import {
-  completeCalibration, estimateRatingFromGames, getProfile, monthlyRecalibration, openRunIfNone, pruneEmptyOpenRuns,
+  completeCalibration, estimateRatingFromGames, getProfile, isMonthlyRecalibrationDue, monthlyRecalibration, provisionalRating, sparringAssessment, openRunIfNone, pruneEmptyOpenRuns,
   refineRatingFromSparring, startBaselineIfNeeded, startCalibration, submitPuzzleTest,
 } from '../../src/domain/calibration';
 import { TrainingServices } from '../../src/services/trainingServices';
@@ -84,8 +84,55 @@ describe('a repeated Level check does not reset the rating (P2-3)', () => {
 describe('pruning never removes a run that monthlyRecalibration is filling (P3)', () => {
   it('a monthly run is born with the in-flight marker, so it is not "empty" even with no games and no puzzle rating', async () => {
     const db = await freshDb(); const ids = seqIds();
-    await openRunIfNone(db, ids, 'MONTHLY', { gameIds: [], puzzleRating: null });
+    await openRunIfNone(db, ids, 'MONTHLY', { gameIds: [], puzzleRating: null, nowMs: Date.now() });
     await pruneEmptyOpenRuns(db);
     expect(await count(db, OPEN)).toBe(1);
+  });
+
+  it('an in-flight run left by a crash is pruned once it is older than a few minutes, a fresh one is not', async () => {
+    const db = await freshDb(); const ids = seqIds(); const now = Date.now();
+    await openRunIfNone(db, ids, 'MONTHLY', { gameIds: [], puzzleRating: null, nowMs: now });
+    await pruneEmptyOpenRuns(db, now + 60_000);
+    expect(await count(db, OPEN)).toBe(1);
+    await pruneEmptyOpenRuns(db, now + 10 * 60_000);
+    expect(await count(db, OPEN)).toBe(0);
+  });
+
+  it('monthlyRecalibration refuses to take over an open run of another type', async () => {
+    const db = await freshDb(); const time = new FakeTime(); const ids = seqIds();
+    await startCalibration(db, ids, time, 'INITIAL');
+    await expect(monthlyRecalibration(db, ids, time)).rejects.toThrow(/already open/);
+    expect(await count(db, "SELECT COUNT(*) AS c FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NULL")).toBe(1);
+  });
+});
+
+describe('audit round 3', () => {
+  it('a skipped player with games but no plan day yet is NOT due for the monthly run (no date to count from)', async () => {
+    const db = await freshDb(); const time = new FakeTime();
+    const t = new TrainingServices({ db, time, ids: seqIds() });
+    await t.profile.ensure({ displayName: 'P' });
+    await t.readiness.seedDefaults();
+    for (let i = 1; i <= 4; i++) await insertSparringGame(db, { id: `n${i}`, at: iso(time, 0), result: '1-0', cap: 2100 });
+    time.advanceDays(2);
+    expect(await isMonthlyRecalibrationDue(db, time)).toBe(false);
+    expect((await t.maintenance.runDue()).monthly).toMatchObject({ ran: false });
+    expect(await count(db, 'SELECT COUNT(*) AS c FROM calibration_runs')).toBe(0);
+  });
+
+  it('skip the check, 6 games, monthly on day 31, first Level check on day 41: the monthly result is blended, not replaced by seed + games', async () => {
+    const db = await freshDb(); const time = new FakeTime(); const ids = seqIds();
+    await startBaselineIfNeeded(db, time);
+    for (let i = 1; i <= 6; i++) { await insertSparringGame(db, { id: `k${i}`, at: iso(time, i), result: '1-0', cap: 2400 }); await refineRatingFromSparring(db, ids, time); }
+    time.advanceDays(31);
+    const m = await monthlyRecalibration(db, ids, time);
+    const seedBased = provisionalRating(1608, 1608, (await sparringAssessment(db)).results);
+    expect(Math.abs(m.rating - seedBased)).toBeGreaterThan(20); // the two differ, so the check below means something
+    time.advanceDays(10);
+    const run = await startCalibration(db, ids, time, 'INITIAL');
+    await submitPuzzleTest(db, ids, time, run, Array.from({ length: 18 }, () => ({ puzzleRating: 1600, correct: true })));
+    const pr = (await db.get<{ result_puzzle_rating: number }>('SELECT result_puzzle_rating FROM calibration_runs WHERE id = ?', [run]))!.result_puzzle_rating;
+    const res = await completeCalibration(db, ids, time, run);
+    expect(res.rating).toBe(estimateRatingFromGames([{ opponentElo: pr, score: 0.5 }], m.rating));
+    expect(Math.abs(res.rating - m.rating)).toBeLessThan(Math.abs(res.rating - seedBased));
   });
 });
