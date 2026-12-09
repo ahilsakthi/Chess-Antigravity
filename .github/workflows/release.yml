@@ -274,7 +274,7 @@ jobs:
               c=$(( 10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]} ))
               if [ "$c" -gt "$PREV" ]; then PREV="$c"; fi
             fi
-          done < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          done < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name')
           echo "Highest previous release versionCode: $PREV"
           if [ "$APK_CODE" -le "$PREV" ]; then
             echo "::error::versionCode $APK_CODE is not greater than the previous release ($PREV). Phones would refuse or skip this update; bump the tag."; exit 1
@@ -315,5 +315,7 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --title "Chess Instinct $GITHUB_REF_NAME" --notes-file notes.md
+            # Pre-release BY DEFAULT: the in-app updater and /releases/latest ignore pre-releases, so a build reaches phones only
+            # after QA passes and someone promotes it (gh release edit TAG --prerelease=false --latest).
+            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --prerelease --title "Chess Instinct $GITHUB_REF_NAME" --notes-file notes.md
           fi
