@@ -1,0 +1,68 @@
+# Automatic releases (sponsor decision D-28): every green `build` of a push to main becomes the next signed release
+# (v1.0.0, then patch +1 each time), which release.yml builds and signs; installed apps then offer it as the in-app "Update now".
+# It does nothing until the four ANDROID_* signing secrets exist. Least privilege: no checkout, no repository code runs here.
+name: auto-release
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Only when signing is configured
+        id: gate
+        run: |
+          for v in KS KSP KA KP; do
+            if [ -z "${!v}" ]; then echo "::notice::Signing secrets are not set yet: no automatic release."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - name: Only the newest commit on main, and only once per commit
+        id: fresh
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [ "$tip" != "$SHA" ]; then echo "::notice::A newer commit exists on main; its own build will release."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[]|select(.commit.sha=="'"$SHA"'")|.name' | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::This commit already has a release tag."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create the next tag and start the signed release build
+        if: steps.gate.outputs.go == 'true' && steps.fresh.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)"
+          if [ -z "$latest" ]; then next="v1.0.0"; else
+            IFS=. read -r ma mi pa <<< "${latest#v}"
+            pa=$((10#$pa + 1)); mi=$((10#$mi)); ma=$((10#$ma))
+            if [ "$pa" -ge 1000 ]; then pa=0; mi=$((mi + 1)); fi
+            if [ "$mi" -ge 1000 ]; then echo "::error::MINOR would reach 1000"; exit 1; fi
+            next="v$ma.$mi.$pa"
+          fi
+          echo "Next version: $next (after ${latest:-none})"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$next" -f sha="$SHA" > /dev/null
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$next"

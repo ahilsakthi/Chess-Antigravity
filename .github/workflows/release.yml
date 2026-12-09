@@ -11,6 +11,10 @@ name: release
 on:
   push:
     tags: ['v*']
+  # Started by auto-release.yml for the tag it just created (a tag pushed with the workflow token does not start `push`
+  # workflows, but workflow_dispatch is allowed). Run it on the TAG ref: the version steps below read GITHUB_REF_NAME and
+  # reject anything that is not vMAJOR.MINOR.PATCH, so a dispatch on a branch fails at once.
+  workflow_dispatch:
 
 permissions: {}
 
