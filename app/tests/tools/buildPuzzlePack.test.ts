@@ -120,12 +120,12 @@ function bigCsv(dir: string, perBucket: number, shuffle = false): string {
 }
 
 describe('build_puzzle_pack bundled app pack (C-3)', () => {
-  it('writes puzzles.ndjson.gz + manifest with SHA-256, count, rating range and source dump date', async () => {
+  it('writes puzzles.ndjson.bin + manifest with SHA-256, count, rating range and source dump date', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'gmf-bundle-'));
     const rep = await buildPuzzlePack({ input: FIXTURE, bundleDir: dir, sourceDate: '2026-11-11', sourceUrl: 'https://database.lichess.org/lichess_db_puzzle.csv.zst' });
     expect(rep.out).toBeNull();
     const m = JSON.parse(readFileSync(join(dir, 'puzzles.manifest.json'), 'utf8'));
-    const gz = readFileSync(join(dir, 'puzzles.ndjson.gz'));
+    const gz = readFileSync(join(dir, 'puzzles.ndjson.bin'));
     expect(m.schema).toBe('gmf-puzzle-pack-manifest/1');
     expect(m.format).toBe('gmf-puzzle-ndjson/1');
     expect(m.columns).toEqual([...PACK_COLUMNS]);
@@ -135,7 +135,7 @@ describe('build_puzzle_pack bundled app pack (C-3)', () => {
     expect(m.source.input_sha256).toBe(createHash('sha256').update(readFileSync(FIXTURE)).digest('hex'));
     expect(m.source.input_rows).toBe(10);
     expect(m.pack_id).toBe('lichess-puzzles-1000-2400-n5-20261111');
-    expect(m.files).toEqual([{ path: 'puzzles.ndjson.gz', role: 'ndjson-gz', sha256: createHash('sha256').update(gz).digest('hex'), bytes: gz.length }]);
+    expect(m.files).toEqual([{ path: 'puzzles.ndjson.bin', role: 'ndjson-gz', sha256: createHash('sha256').update(gz).digest('hex'), bytes: gz.length }]);
     const puzzles = gunzipText(gz).trim().split('\n').map(decodePuzzle);
     expect(puzzles.map((p) => p.puzzle_id)).toEqual(['00a08', '00a01', '00a02', '00a03', '00a09']); // sorted by rating
     expect(puzzles[2]).toMatchObject({ puzzle_id: '00a02', moves: ['d2d4', 'd7d5', 'c2c4'], themes: ['opening', 'advantage'], opening_tags: ['Queens_Gambit', 'Queens_Gambit_Accepted'] });
@@ -156,7 +156,7 @@ describe('build_puzzle_pack bundled app pack (C-3)', () => {
     const opts = { minRating: 1000, maxRating: 1999, maxCount: 100, bucket: 100 } as const; // quota = 10 per bucket
     await buildPuzzlePack({ input: a, bundleDir: join(dir, 'A'), ...opts });
     await buildPuzzlePack({ input: b, bundleDir: join(dir, 'B'), ...opts });
-    const ta = gunzipText(readFileSync(join(dir, 'A/puzzles.ndjson.gz'))), tb = gunzipText(readFileSync(join(dir, 'B/puzzles.ndjson.gz')));
+    const ta = gunzipText(readFileSync(join(dir, 'A/puzzles.ndjson.bin'))), tb = gunzipText(readFileSync(join(dir, 'B/puzzles.ndjson.bin')));
     expect(ta).toBe(tb);
     const ps = ta.trim().split('\n').map(decodePuzzle);
     expect(ps).toHaveLength(100);
@@ -166,7 +166,7 @@ describe('build_puzzle_pack bundled app pack (C-3)', () => {
     expect(Object.values(manifest.per_bucket).every((n) => n === 10)).toBe(true);
     expect(manifest.slice.selection).toMatch(/best-per-bucket/);
     // identical bytes for the compressed file too (same Node build)
-    expect(readFileSync(join(dir, 'A/puzzles.ndjson.gz')).equals(readFileSync(join(dir, 'B/puzzles.ndjson.gz')))).toBe(true);
+    expect(readFileSync(join(dir, 'A/puzzles.ndjson.bin')).equals(readFileSync(join(dir, 'B/puzzles.ndjson.bin')))).toBe(true);
   });
 
   it('pin: records the input SHA-256 and --strict-pin refuses a missing or different pin / row count', async () => {
@@ -211,6 +211,6 @@ describe('build_puzzle_pack bundled app pack (C-3)', () => {
     expect(m.counts.puzzles).toBe(gunzipText(gz).trim().split('\n').length);
     const dir = mkdtempSync(join(tmpdir(), 'gmf-repro-'));
     await buildPuzzlePack({ input: FIXTURE, bundleDir: dir });
-    expect(gunzipText(readFileSync(join(dir, 'puzzles.ndjson.gz')))).toBe(gunzipText(gz));
+    expect(gunzipText(readFileSync(join(dir, 'puzzles.ndjson.bin')))).toBe(gunzipText(gz));
   });
 });

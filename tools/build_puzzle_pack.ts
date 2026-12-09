@@ -7,7 +7,7 @@
 // Outputs (each optional, see flags):
 //   * SQLite pack (--out): tables puzzles, puzzle_themes, puzzle_openings (+ idx_puzzles_rating), DDL copied verbatim
 //     from app/src/data/migrations/001_initial.sql, plus <out>.report.json. This is the GitHub-Releases "larger pack".
-//   * BUNDLED APP PACK (--bundle-dir, default app/public/packs): `puzzles.ndjson.gz` (format gmf-puzzle-ndjson/1, see
+//   * BUNDLED APP PACK (--bundle-dir, default app/public/packs): `puzzles.ndjson.bin` (gzip bytes; NOT .gz: Android's asset packer unzips and renames .gz files) (format gmf-puzzle-ndjson/1, see
 //     lib/puzzlePackFormat.ts) + `puzzles.manifest.json` (SHA-256 of every file, counts, rating range, source dump
 //     date, input SHA-256). The app imports it on first run (spec in the C-3 hand-off report).
 //
@@ -40,7 +40,7 @@ import { encodePuzzle, MANIFEST_SCHEMA, PACK_COLUMNS, PACK_FORMAT, type PackPuzz
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const EXPECTED_HEADER = ['PuzzleId', 'FEN', 'Moves', 'Rating', 'RatingDeviation', 'Popularity', 'NbPlays', 'Themes', 'GameUrl', 'OpeningTags'];
-export const BUNDLE_NDJSON = 'puzzles.ndjson.gz';
+export const BUNDLE_NDJSON = 'puzzles.ndjson.bin';
 export const BUNDLE_MANIFEST = 'puzzles.manifest.json';
 export const SCHEMA_VERSION_REQUIRED = 1;
 
