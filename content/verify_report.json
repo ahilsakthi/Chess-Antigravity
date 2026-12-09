@@ -1,7 +1,7 @@
 {
   "tool": "verify_content",
   "version": 1,
-  "generated_at": "2026-11-29T15:12:57.448Z",
+  "generated_at": "2026-12-09T07:01:52.964Z",
   "depth_requested": 18,
   "depth_min_reached": 18,
   "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
@@ -13,19 +13,19 @@
     "tolerance_band_pct": 0.5
   },
   "cache": {
-    "item_hits": 104,
-    "item_misses": 33
+    "item_hits": 105,
+    "item_misses": 26
   },
-  "escalations": 1,
+  "escalations": 0,
   "flags": {
     "require_tablebase": false,
     "require_templates": false,
     "require_source_check": false
   },
   "summary": {
-    "items": 137,
-    "passed": 106,
-    "pending_tablebase": 31,
+    "items": 131,
+    "passed": 105,
+    "pending_tablebase": 26,
     "failed": 0,
     "load_errors": 0
   },
@@ -33,7 +33,7 @@
     "load": {
       "status": "PASS",
       "messages": [
-        "137 items loaded"
+        "131 items loaded"
       ]
     },
     "template_coverage": {
@@ -45,622 +45,10 @@
   },
   "items": [
     {
-      "id": "eg-q-mate-in-one",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "d72a584f6f6ef15f0bfd2b03d32774256a410ebe0b2369bd76ec4b8c0ba6920d",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Qc8# ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for k7/8/1K6/8/8/8/8/2Q5 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "k7/8/1K6/8/8/8/8/2Q5 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qc8#",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Qh1+",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-r-mate-in-one",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "54e99e4013e726c14931a1f40f42f87d60bb132b67ca6ce6e2e6270dde823eea",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rh8# ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for k7/8/1K6/8/8/8/8/7R w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "k7/8/1K6/8/8/8/8/7R w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rh8#",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Rh7",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-q-stalemate-trap",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "20a7254f89227ec1b261bd5a5e9c49c25c085a828bffeb64da94979ec4f8adc5",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Qg7 ok (rank 3, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for k7/2Q5/8/1K6/8/8/8/8 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "k7/2Q5/8/1K6/8/8/8/8 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qd7",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Qf7",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-kq-v-k",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "d8f4c63299a0da755a21bc9ab18adf90caa729b2cf8ebab70da8ec011a38f622",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Qc6 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/4K2Q w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/4k3/8/8/8/4K2Q w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qc6",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Kd2",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-kr-v-k",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "1dfe1ccf4d92f51951e099a82c910035ba975342ee2234759c3ac7734301c816",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rd1 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/R3K3 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rd1",
-              "cp": 639
-            },
-            "pv2": {
-              "san": "Kd2",
-              "cp": 629
-            },
-            "eval_cp_white": 639,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-two-rooks-ladder",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "b2c4334826c9155855779cd0802e28a2f444e62ee84d79aa5ce1d00f6a153865",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Ra6 ok (rank >2, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/RR2K3 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/4k3/8/8/8/RR2K3 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Ra5+",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Ke2",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-two-bishops",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "aca40d3e851ac6337cab9ee553447602dc87a804e8d15b2ce283b8e1103dc664",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Ke2 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/2B1KB2 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Ke2",
-              "cp": 262
-            },
-            "pv2": {
-              "san": "Bb2+",
-              "cp": 262
-            },
-            "eval_cp_white": 262,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-bishop-knight",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "603d560345c492a2d667e2f05b8a95a3cc79414246bbf1bb716cab8725d8e5fd",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Be2 ok (rank >2, ΔW 0.16%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/1N2KB2 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/4k3/8/8/8/1N2KB2 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Ke2",
-              "cp": 196
-            },
-            "pv2": {
-              "san": "Bd3",
-              "cp": 194
-            },
-            "eval_cp_white": 196,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-king-in-front-6th",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "ac3673c1654ea462a3dbb7764b2e898e580f5814080442923fecfbc073ddd904",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Kd6 ok (rank 2, ΔW 0.26%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/8/4K3/4P3/8/8/8/8 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Kf6",
-              "cp": 603
-            },
-            "pv2": {
-              "san": "Kd6",
-              "cp": 595
-            },
-            "eval_cp_white": 603,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "eg-key-squares",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "d64a63eaacb05c42dce37e5bcbe0244da33be7a1788726c19562be5063efa9b2",
+      "hash": "f4bc6dfb42599e381eb1d0c7a4b927c94ecdcb1b873638ba3864bc9fce731ba1",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -725,78 +113,10 @@
       "warnings": []
     },
     {
-      "id": "eg-distant-approach",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "21a66151925aab28f1c60ed63b64de011da5e83e4d4267953c74986853e8e7ce",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Kd2 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/8/8/8/8/8/4P3/4K3 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Kd2",
-              "cp": 607
-            },
-            "pv2": {
-              "san": "Kf2",
-              "cp": 607
-            },
-            "eval_cp_white": 607,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "eg-opposition-defence",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "2d83101d18e610c0451b63d7d00ff7095d0e8c56f7437d6d1919d429502a9d09",
+      "hash": "1f4692f0398e8c616da42694a2ff6ae0404f460dcdc2a9bc7f71a164a6edb7b5",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -861,10 +181,10 @@
       "warnings": []
     },
     {
-      "id": "eg-rook-pawn-corner",
+      "id": "eg-king-in-front-6th",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "1c2902522238639ae9cce44886069e1705f14f72be16a55124a4a9f464ad20fc",
+      "hash": "137b57891b603c763f6b2f867a036b3c9f6c6d6539425b4c9b16f53a4d50e9ef",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -878,7 +198,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kb7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kd6 ok (rank 2, ΔW 0.26%)"
           ]
         },
         "eval_wording": {
@@ -888,7 +208,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/2k5/8/P7/1K6/8/8/8 b - -"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/8/4K3/4P3/8/8/8/8 w - -"
           ]
         },
         "licence": {
@@ -907,18 +227,86 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "8/2k5/8/P7/1K6/8/8/8 b - - 0 1",
+          "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kb7",
-              "cp": 0
+              "san": "Kf6",
+              "cp": 603
             },
             "pv2": {
-              "san": "Kd7",
-              "cp": 0
+              "san": "Kd6",
+              "cp": 595
             },
-            "eval_cp_white": 0,
+            "eval_cp_white": 603,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-distant-approach",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "645bfe749f8c8602341003c657a3554d2998b724c19bdf3d1fe9b09f282f8d58",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Kd2 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 4k3/8/8/8/8/8/4P3/4K3 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Kd2",
+              "cp": 607
+            },
+            "pv2": {
+              "san": "Kf2",
+              "cp": 607
+            },
+            "eval_cp_white": 607,
             "escalated": []
           },
           "tablebase": {
@@ -932,7 +320,7 @@
       "id": "eg-square-of-pawn",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "1eef9db84d6867ae0c0a35e87c99bf62d9850de34d784cedd1ef822df6431d87",
+      "hash": "f64f7dfc54507b0b8ce24d8e21b6662e148a7df8ecdf62ee0621717720140ab5",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -997,10 +385,10 @@
       "warnings": []
     },
     {
-      "id": "eg-reti-manoeuvre",
+      "id": "eg-rook-pawn-corner",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "69d98d0788c210d0d35068cc7d6bb6015ac91aa05162a13f088a8010aba5d53e",
+      "hash": "8e1ee3b90295023ac104870df5eed082fa8e757b1728f61c8cdde9228c1bd0af",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -1014,7 +402,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Kg7 ok (rank 1, ΔW 0%)"
+            "p1: best_move Kb7 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -1024,7 +412,7 @@
         "tablebase": {
           "status": "SKIPPED_OFFLINE",
           "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7K/8/k1P5/7p/8/8/8/8 w - -"
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/2k5/8/P7/1K6/8/8/8 b - -"
           ]
         },
         "licence": {
@@ -1043,18 +431,86 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "fen": "8/2k5/8/P7/1K6/8/8/8 b - - 0 1",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kg7",
+              "san": "Kb7",
               "cp": 0
             },
             "pv2": {
-              "san": "Kg8",
-              "cp": -951
+              "san": "Kd7",
+              "cp": 0
             },
             "eval_cp_white": 0,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-connected-pawns",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "618871fb11c6ecfdb6c845f3482b72fbce1b7bcc7e5a489fc3d783bad0be254a",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move g4 ok (rank 5, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/3k4/8/5PP1/6K1 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/8/3k4/8/5PP1/6K1 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Kh2",
+              "cp": 946
+            },
+            "pv2": {
+              "san": "Kh1",
+              "cp": 942
+            },
+            "eval_cp_white": 946,
             "escalated": []
           },
           "tablebase": {
@@ -1068,7 +524,7 @@
       "id": "eg-outside-passed-pawn",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "65100d73ee23897807bdb94ece86a5b81c14ad4e2e4aa9df5dea998982775211",
+      "hash": "4b608955e44618a305d6264148a38cdd52436fcab6925919fdf0d9db4d32de45",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -1136,7 +592,7 @@
       "id": "eg-protected-passed-pawn",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "f8c38e9e061d14864ef4de5dea6070a687f2658e4b8a9d5ffa77d3f451b72f22",
+      "hash": "364a32f878c9b3676e490e46a5d7d25eaa93ee1b5a6e56b93a03a0d0cb660dd4",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -1201,11 +657,11 @@
       "warnings": []
     },
     {
-      "id": "eg-connected-pawns",
+      "id": "eg-pawn-breakthrough",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "a2d31ab3b7af5e251b5f4a48bf65582c8ea9dbcd9cd4e4ea3ede32db72a52da0",
-      "status": "PASS_PENDING_TABLEBASE",
+      "hash": "f34bb24b514f0c0810ab4c25bccccb36b80aabeae611aaf0a54a45fccd703580",
+      "status": "PASS",
       "checks": {
         "schema": {
           "status": "PASS",
@@ -1218,23 +674,23 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move g4 ok (rank 5, ΔW 0%)"
+            "p1: best_move b6 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
+          "status": "PASS",
+          "messages": [
+            "p1: eval_claim \"white_winning\" ok at 671 cp"
+          ]
         },
         "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/3k4/8/5PP1/6K1 w - -"
-          ]
+          "status": "NOT_APPLICABLE",
+          "messages": []
         },
         "licence": {
           "status": "PASS",
           "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; more than 7 pieces, so no tablebase result exists)"
           ]
         },
         "source_check": {
@@ -1247,498 +703,19 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "8/8/8/8/3k4/8/5PP1/6K1 w - - 0 1",
+          "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Kh2",
-              "cp": 946
+              "san": "b6",
+              "cp": 641
             },
             "pv2": {
-              "san": "Kh1",
-              "cp": 942
-            },
-            "eval_cp_white": 946,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-right-bishop",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "8fde553552be21a7c312f43e62b96e2faf9103e9e2f7f6bccfdd7a2965cd8899",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Kg6 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/5K1P/8/8/8/8/4B3 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "7k/8/5K1P/8/8/8/8/4B3 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Kg6",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Bb4",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-wrong-bishop",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "751477c2db43a39f32e21bbd971c3dd01d968b9ce83d39b65d2bc2e13fcc70dc",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Kg8 ok (rank 2, ΔW 1%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/5K1P/8/8/8/8/3B4 b - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "7k/8/5K1P/8/8/8/8/3B4 b - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Kh7",
-              "cp": -51
-            },
-            "pv2": {
-              "san": "Kg8",
-              "cp": -62
-            },
-            "eval_cp_white": 51,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-opposite-bishops",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "f71e59c97f4dda38a30b0ddddffdc87dfc6633d469b4cace9c4ddbe566574b01",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Bb8+ ok (rank >2, ΔW 1.29%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/b3k3/8/8/2B1PK2/8/8/8 b - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/b3k3/8/8/2B1PK2/8/8/8 b - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Bf2",
+              "san": "Kf2",
               "cp": 0
             },
-            "pv2": {
-              "san": "Bd4",
-              "cp": 0
-            },
-            "eval_cp_white": 0,
+            "eval_cp_white": 641,
             "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-two-knights",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "c76bc7e826a6cdd0b9ad59e3586f2240a2f79f870c72867033c8773601e84a57",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Kd5 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/1N2K1N1 b - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/4k3/8/8/8/1N2K1N1 b - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Kd6",
-              "cp": -1
-            },
-            "pv2": {
-              "san": "Kf4",
-              "cp": -6
-            },
-            "eval_cp_white": 1,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-q-v-knight-pawn",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "32cc817c59c21a0a062737a06089f42f3686b9264df23c9edba8037df10a9411",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Qh7+ ok (rank 2, ΔW 0.05%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7Q/6K1/8/8/8/8/1pk5/8 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "7Q/6K1/8/8/8/8/1pk5/8 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qc8+",
-              "cp": 663
-            },
-            "pv2": {
-              "san": "Qh7+",
-              "cp": 661
-            },
-            "eval_cp_white": 663,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-q-v-rook-pawn",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "6898008725afd805e48110fa1df0e87b514e84304ec26dc9cd1c92fefdf2733c",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Ka1 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/8/1Q6/p7/1k5K b - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "8/8/8/8/8/1Q6/p7/1k5K b - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Ka1",
-              "cp": 0
-            },
-            "pv2": {
-              "san": "Kc1",
-              "cp": -1000
-            },
-            "eval_cp_white": 0,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "eg-q-v-rook",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "fced90e41af96937560daa95c8fd71b4adca050233fad980dfe705072d9626fe",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Kb1 ok (rank 4, ΔW 0.36%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7Q/8/8/3k4/8/8/2r5/K7 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "7Q/8/8/3k4/8/8/2r5/K7 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qh7",
-              "cp": 270
-            },
-            "pv2": {
-              "san": "Qf6",
-              "cp": 267
-            },
-            "eval_cp_white": 270,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
           }
         }
       ],
@@ -1748,7 +725,7 @@
       "id": "eg-lucena",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "ab0844509054c1ec20519dabfda8b025bfd9bf15abcea354b78e8d4cb68b1c6a",
+      "hash": "211625fd1eec3bdb16bc7a2ebc0e88160e788c427c5afef0c1649890bfc2c635",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -1813,78 +790,10 @@
       "warnings": []
     },
     {
-      "id": "eg-lucena-b-pawn",
-      "file": "endgames/curriculum.json",
-      "kind": "ENDGAME_LESSON",
-      "hash": "6765a0e170e7c925ed4b7ec7b12163f9048485d9b9bd50ff8fd5899252161caf",
-      "status": "PASS_PENDING_TABLEBASE",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rd1+ ok (rank 2, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "SKIPPED_OFFLINE",
-          "messages": [
-            "p1: network unavailable (offline mode: network disabled); no tablebase result for 1K6/1P1k4/8/8/8/8/r7/2R5 w - -"
-          ]
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rc4",
-              "cp": 465
-            },
-            "pv2": {
-              "san": "Rd1+",
-              "cp": 465
-            },
-            "eval_cp_white": 465,
-            "escalated": []
-          },
-          "tablebase": {
-            "status": "SKIPPED_OFFLINE"
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "eg-philidor-third-rank",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "e97d89477d8d4c379f27011063066f3801d9c7ef797cd179fff372b97a135a28",
+      "hash": "6a3e776a4dea978da443f3c97ad94db05b49268f27be368dd42b5eb895315167",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -1952,7 +861,7 @@
       "id": "eg-philidor-checks-from-behind",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "bbf9e3ed6bde37eee99a777797cfa4411127d56417c10a9ad9539241c6ef82f7",
+      "hash": "c83947cb868224c22e71aea2cb7abfaf8873462806ce226f747adb4a14976686",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -2017,10 +926,78 @@
       "warnings": []
     },
     {
+      "id": "eg-lucena-b-pawn",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "e70cccd58813bc84fa4573358fae7612f9d5d750a919a67f45ef92d266ad2053",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Rd1+ ok (rank 2, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 1K6/1P1k4/8/8/8/8/r7/2R5 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Rc4",
+              "cp": 465
+            },
+            "pv2": {
+              "san": "Rd1+",
+              "cp": 465
+            },
+            "eval_cp_white": 465,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
       "id": "eg-rook-in-front-of-pawn",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "3efb2ff6189c8a26b3eb69647eeda07dfbd7197cd00ec206faaccfca1ed46f69",
+      "hash": "0595f46491c8f094a19e417a5350f2beb2c73daf195a9cc03fa24e483a74d8c5",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -2085,10 +1062,622 @@
       "warnings": []
     },
     {
+      "id": "eg-wrong-bishop",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "7712b397fe54e2964b02d7a8764309c7741eb7f6fa6803769edb1c2878a12c43",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Kg8 ok (rank 2, ΔW 1%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/5K1P/8/8/8/8/3B4 b - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7k/8/5K1P/8/8/8/8/3B4 b - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Kh7",
+              "cp": -51
+            },
+            "pv2": {
+              "san": "Kg8",
+              "cp": -62
+            },
+            "eval_cp_white": 51,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-right-bishop",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "9a3f65a5b2eba2349057d52c4d5f8d2dd3f40390015ec42696458169f70b1007",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Kg6 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7k/8/5K1P/8/8/8/8/4B3 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7k/8/5K1P/8/8/8/8/4B3 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Kg6",
+              "cp": 1000
+            },
+            "pv2": {
+              "san": "Bb4",
+              "cp": 1000
+            },
+            "eval_cp_white": 1000,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-opposite-bishops",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "fadad01849bdd9b395a53238ccdb406b7f916ef612e5927be9a8edb4f1eefaf3",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Bb8+ ok (rank >2, ΔW 1.29%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/b3k3/8/8/2B1PK2/8/8/8 b - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/b3k3/8/8/2B1PK2/8/8/8 b - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Bf2",
+              "cp": 0
+            },
+            "pv2": {
+              "san": "Bd4",
+              "cp": 0
+            },
+            "eval_cp_white": 0,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-q-v-knight-pawn",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "d33fc8005430abccafc440c2e8471bd6348b70bc0a297783f82fb5c6c2d545d5",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qh7+ ok (rank 2, ΔW 0.05%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7Q/6K1/8/8/8/8/1pk5/8 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7Q/6K1/8/8/8/8/1pk5/8 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qc8+",
+              "cp": 663
+            },
+            "pv2": {
+              "san": "Qh7+",
+              "cp": 661
+            },
+            "eval_cp_white": 663,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-q-v-rook-pawn",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "1c5db56535908e8478ef45c4e3acf440b9181aa16024941a2cc1816a769da49d",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ka1 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/8/8/1Q6/p7/1k5K b - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/8/8/1Q6/p7/1k5K b - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ka1",
+              "cp": 0
+            },
+            "pv2": {
+              "san": "Kc1",
+              "cp": -1000
+            },
+            "eval_cp_white": 0,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-two-knights",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "cef88deb361c67b23bfe3493fedec7642cec42ebf6f241d81a8012186910056f",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Kd5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/1N2K1N1 b - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/1N2K1N1 b - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Kd6",
+              "cp": -1
+            },
+            "pv2": {
+              "san": "Kf4",
+              "cp": -6
+            },
+            "eval_cp_white": 1,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-kq-v-k",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "e555f74fce9a73126fe8663ac673d51eae146a3441ad7a262a61e7d17d7ad797",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qc6 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/4K2Q w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/4K2Q w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qc6",
+              "cp": 1000
+            },
+            "pv2": {
+              "san": "Kd2",
+              "cp": 1000
+            },
+            "eval_cp_white": 1000,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-reti-manoeuvre",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "84c56596833af8e64a978d7f8c4b642eba7ddad27b5cc3aa24e75de6cd7ea970",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Kg7 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7K/8/k1P5/7p/8/8/8/8 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Kg7",
+              "cp": 0
+            },
+            "pv2": {
+              "san": "Kg8",
+              "cp": -951
+            },
+            "eval_cp_white": 0,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-two-bishops",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "4c234de7d1b5aa03c155056f9a4e83814dcd5e9bb9f57fbb97248e0ffdfe85fa",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ke2 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/2B1KB2 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ke2",
+              "cp": 262
+            },
+            "pv2": {
+              "san": "Bb2+",
+              "cp": 262
+            },
+            "eval_cp_white": 262,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
       "id": "eg-rook-v-bishop-safe-corner",
       "file": "endgames/curriculum.json",
       "kind": "ENDGAME_LESSON",
-      "hash": "c9ee5148247af1886d0da5e20ef4ede366a26ce6abe87cac06929b5074efd1f3",
+      "hash": "5518aa9d4d92c11aab3083cae0406571b54f9f73c6735b9ceb55fb706ae3c51e",
       "status": "PASS_PENDING_TABLEBASE",
       "checks": {
         "schema": {
@@ -2153,10 +1742,146 @@
       "warnings": []
     },
     {
+      "id": "eg-q-v-rook",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "2cf1451abef4d8d72b82891e353806535d5927582df53305873fb44e17aea90f",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Kb1 ok (rank 4, ΔW 0.36%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 7Q/8/8/3k4/8/8/2r5/K7 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7Q/8/8/3k4/8/8/2r5/K7 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qh7",
+              "cp": 270
+            },
+            "pv2": {
+              "san": "Qf6",
+              "cp": 267
+            },
+            "eval_cp_white": 270,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "eg-bishop-knight",
+      "file": "endgames/curriculum.json",
+      "kind": "ENDGAME_LESSON",
+      "hash": "78cbb6889c5dd780fad9fc2e35594ce72ca39da4b39fbdc281f703f59952b0a9",
+      "status": "PASS_PENDING_TABLEBASE",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Be2 ok (rank >2, ΔW 0.16%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "SKIPPED_OFFLINE",
+          "messages": [
+            "p1: network unavailable (offline mode: network disabled); no tablebase result for 8/8/8/4k3/8/8/8/1N2KB2 w - -"
+          ]
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified; result to be confirmed by Syzygy tablebase in CI)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "8/8/8/4k3/8/8/8/1N2KB2 w - - 0 1",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ke2",
+              "cp": 196
+            },
+            "pv2": {
+              "san": "Bd3",
+              "cp": 194
+            },
+            "eval_cp_white": 196,
+            "escalated": []
+          },
+          "tablebase": {
+            "status": "SKIPPED_OFFLINE"
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
       "id": "ac-win-a-pawn-and-trade",
       "file": "middlegame/advantage_conversion.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "9e1a1988054bd2d1a83e3f61f443ce308d9032c1cabea806e2476c1085fcc07f",
+      "hash": "eb2d72b115c2b2df11c328dfc77e34fb225f70c2ccf772f6fea959945d329a8d",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -2409,71 +2134,6 @@
       "warnings": []
     },
     {
-      "id": "ac-knight-takes-with-attack",
-      "file": "middlegame/advantage_conversion.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "66c53402623f77153cd1fc67ef07f3be01d1625f8340e555261c620941686ca9",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Nxc6 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "PASS",
-          "messages": [
-            "p1: eval_claim \"white_winning\" ok at 760 cp"
-          ]
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r1b5/2p1bk2/2p3pp/p7/2pNNPp1/P7/1P1R1B2/4R1K1 w - - 2 30",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Nxc6",
-              "cp": 761
-            },
-            "pv2": {
-              "san": "Rde2",
-              "cp": 687
-            },
-            "eval_cp_white": 761,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "ac-grab-with-tempo",
       "file": "middlegame/advantage_conversion.json",
       "kind": "MIDDLEGAME_EXERCISE",
@@ -2602,10 +2262,10 @@
       "warnings": []
     },
     {
-      "id": "ac-recapture-safely",
+      "id": "ac-open-lines-when-better",
       "file": "middlegame/advantage_conversion.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "da8aaf67491c56c93b6a147a2a9b7600ac686884268bfc5d51a0c0b153e1cefe",
+      "hash": "c40106e2b1b0b162ef977162a3465273a19ef33934af26146fb4a5bf4880e311",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -2619,12 +2279,14 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move hxg4 ok (rank 1, ΔW 0%)"
+            "p1: best_move f5 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
+          "status": "PASS",
+          "messages": [
+            "p1: eval_claim \"white_winning\" ok at 428 cp"
+          ]
         },
         "tablebase": {
           "status": "NOT_APPLICABLE",
@@ -2646,18 +2308,18 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "4rrk1/p5pn/2p5/4pP2/1b2N1p1/5K1P/PPP5/R1B2R2 w - - 0 26",
+          "fen": "4r1k1/5qpp/1p2p3/p1rnP3/3NpPR1/P6Q/1PP4P/1K1R4 w - - 3 27",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "hxg4",
-              "cp": 328
+              "san": "f5",
+              "cp": 477
             },
             "pv2": {
-              "san": "Kxg4",
-              "cp": 138
+              "san": "Rdg1",
+              "cp": 309
             },
-            "eval_cp_white": 328,
+            "eval_cp_white": 477,
             "escalated": []
           }
         }
@@ -2857,70 +2519,6 @@
       "warnings": []
     },
     {
-      "id": "bv-rook-on-the-file",
-      "file": "middlegame/blind_visualisation.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "0ab12b5a0a874f6ac0c34ccabfee5c4f11275585ca20c2ed54e388f7363fdd3e",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rxd1 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r6k/pp3pb1/q3b1pP/4p1Q1/3rB2P/5P2/1PP5/3RK2R b - - 3 24",
-          "analysed_fen": "3r3k/pp3pb1/6pP/q3p1QP/2brB3/5P2/1PP2K2/3R3R b - - 2 27",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rxd1",
-              "cp": 687
-            },
-            "pv2": {
-              "san": "Rd2+",
-              "cp": 417
-            },
-            "eval_cp_white": -687,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "bv-knight-joins-attack",
       "file": "middlegame/blind_visualisation.json",
       "kind": "MIDDLEGAME_EXERCISE",
@@ -2987,10 +2585,10 @@
       "warnings": []
     },
     {
-      "id": "bv-open-diagonal",
+      "id": "bv-queen-sacrifice-deflection",
       "file": "middlegame/blind_visualisation.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "c12ccdd40dc01533173fa231f1464287b4d18ef2c86ce5017bc9929780dead96",
+      "hash": "b9b511f1c1a3caa86488348588dad6d16bcd6d9ebc76f0f930f0129f88a9b110",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -3004,7 +2602,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bxa1 ok (rank 1, ΔW 0%)"
+            "p1: best_move Qxe5 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -3031,19 +2629,19 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "r1bq1r1k/1p4bp/3p1np1/1QpPpn2/P1P1p3/4BP2/4BNPP/R2N1RK1 b - - 3 19",
-          "analysed_fen": "r1bq1r1k/1p4bp/3p2p1/1QpP1n2/P3p3/4B3/4BNPP/R2N1RK1 b - - 0 22",
+          "fen": "5r2/1pq3kp/4np2/P2p1Q2/6P1/2pP3P/N1b1r1B1/1R3R1K w - - 0 29",
+          "analysed_fen": "5r2/1p3qkp/4np2/P2NrQ2/6P1/3P3P/2b3B1/1R3R1K w - - 1 31",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Bxa1",
-              "cp": 621
+              "san": "Qxe5",
+              "cp": 252
             },
             "pv2": {
-              "san": "Nxe3",
-              "cp": 228
+              "san": "Qf2",
+              "cp": 0
             },
-            "eval_cp_white": -621,
+            "eval_cp_white": 252,
             "escalated": []
           }
         }
@@ -3051,10 +2649,10 @@
       "warnings": []
     },
     {
-      "id": "bv-loose-rook",
+      "id": "bv-bishop-sacrifice-f7",
       "file": "middlegame/blind_visualisation.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "fca7aad3689a18454bc99e222937acb2d3e20eb9391a14e5078667af60cead1c",
+      "hash": "237386c2e9f79edb51adbbb60d1d5b058fede0de880c09bdb430aba17de3cfdc",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -3068,7 +2666,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Qxe4 ok (rank 1, ΔW 0%)"
+            "p1: best_move Bxf7+ ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -3095,19 +2693,19 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "1r4k1/1P3p2/p2p1bN1/3P1P2/3r2Q1/2p1R1B1/7p/7K w - - 4 38",
-          "analysed_fen": "1r6/1P2kp2/p2pNb2/3P1P2/4r1Q1/2p3B1/7p/7K w - - 4 41",
+          "fen": "r5k1/1bq2pp1/p4n1p/8/2B3P1/1Q3N1P/P4P2/4R1K1 w - - 2 26",
+          "analysed_fen": "2r3k1/1bq2pp1/p4n2/6N1/2B5/1Q5P/P4P2/4R1K1 w - - 1 28",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Qxe4",
-              "cp": 898
+              "san": "Bxf7+",
+              "cp": 318
             },
             "pv2": {
-              "san": "Bxd6+",
-              "cp": 451
+              "san": "Rb1",
+              "cp": 6
             },
-            "eval_cp_white": 898,
+            "eval_cp_white": 318,
             "escalated": []
           }
         }
@@ -3115,10 +2713,10 @@
       "warnings": []
     },
     {
-      "id": "bv-queen-still-hanging",
+      "id": "bv-queen-sacrifice-fork",
       "file": "middlegame/blind_visualisation.json",
       "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "bd6fa11cb76cbf4176800ac5ed9bbbee34d01f2b06914deea512de7847010a0e",
+      "hash": "d47cab636e3d2768ab1227b881d6ff5c84d47b76a8c6e672a4d035f2d44823ad",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -3132,7 +2730,7 @@
         "engine": {
           "status": "PASS",
           "messages": [
-            "p1: best_move Bxe6 ok (rank 1, ΔW 0%)"
+            "p1: best_move bxc5 ok (rank 1, ΔW 0%)"
           ]
         },
         "eval_wording": {
@@ -3159,397 +2757,19 @@
       "positions": [
         {
           "id": "p1",
-          "fen": "4b1k1/4qp1p/3Rp1p1/p3P1r1/1p6/4Q1PP/P4P1K/3B4 w - - 3 32",
-          "analysed_fen": "6k1/5b1p/4qpp1/p3P1r1/1p4P1/1B2Q2P/P4P1K/8 w - - 2 35",
+          "fen": "2r3k1/pp2Qp2/n1p3p1/2P1p2p/1P2P2P/P1N4q/2KR4/8 b - - 3 26",
+          "analysed_fen": "2r3k1/Q1n2p2/1ppR2p1/2P1p2p/1P2P2P/P1N4q/2K5/8 b - - 2 28",
           "engine": {
             "depth_reached": 18,
             "pv1": {
-              "san": "Bxe6",
-              "cp": 587
+              "san": "bxc5",
+              "cp": 384
             },
             "pv2": {
-              "san": "Kg2",
-              "cp": -627
+              "san": "Nb5",
+              "cp": 28
             },
-            "eval_cp_white": 587,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "ch-queen-fork-vs-rooks",
-      "file": "middlegame/chaos_imbalance.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "13e3f5f00683e5cce775eff594f3825bf0312412562d27d14040daf9c2035697",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Qd5+ ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r5k1/p5pp/8/8/8/8/2r2PPP/3Q2K1 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qd5+",
-              "cp": 972
-            },
-            "pv2": {
-              "san": "Qxc2",
-              "cp": 564
-            },
-            "eval_cp_white": 972,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "ch-doubled-rooks-mate",
-      "file": "middlegame/chaos_imbalance.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "625409e5210fb7a5f10bd80c1790975357d8615e52a1637f4e20ed83af77defd",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Re8# ok (rank 2, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "6k1/3RRppp/8/8/8/8/1q3PPP/6K1 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rd8#",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Re8#",
-              "cp": 1000
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "ch-knight-fork-vs-queen",
-      "file": "middlegame/chaos_imbalance.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "8d24a39bca99b8422ff0921dc8f5f9d28f576bf9efbf84d037480cbf9d3bd418",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Ne7+ ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "2q3k1/p4ppp/8/3N4/8/8/P4PPP/3R2K1 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Ne7+",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "h3",
-              "cp": -174
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "ch-rook-bishop-back-rank",
-      "file": "middlegame/chaos_imbalance.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "f621d964cf4c45f304c4b2983d1e4249e0280dd3f18603f399e551d09fc7bb1e",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rd8# ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "6k1/5ppp/8/7q/8/8/1B3PPP/3R2K1 w - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rd8#",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Rf1",
-              "cp": -6
-            },
-            "eval_cp_white": 1000,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "ch-knight-fork-vs-queen-black",
-      "file": "middlegame/chaos_imbalance.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "360a830b480cf97881a0007be7518d0b51ee6c3ee81abce85e44fdc884b6f08a",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Nf3+ ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "4r1k1/5ppp/8/4n3/8/6P1/P2Q1P1P/6K1 b - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Nf3+",
-              "cp": 818
-            },
-            "pv2": {
-              "san": "h6",
-              "cp": -418
-            },
-            "eval_cp_white": -818,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "ch-two-rooks-back-rank",
-      "file": "middlegame/chaos_imbalance.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "371d4fd323d802e01d2ddcebc6d1704578b0436646f44d20995f7499e041c7d9",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Ra1+ ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r4rk1/5ppp/8/8/4Q3/8/5PPP/6K1 b - - 0 1",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Ra1+",
-              "cp": 1000
-            },
-            "pv2": {
-              "san": "Rfe8",
-              "cp": 46
-            },
-            "eval_cp_white": -1000,
+            "eval_cp_white": -384,
             "escalated": []
           }
         }
@@ -3676,6 +2896,325 @@
               "cp": 795
             },
             "eval_cp_white": 797,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ch-queen-v-two-rooks-d6",
+      "file": "middlegame/chaos_imbalance.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "bf70221638593829feeb4238611205ea7abc6c67ba09a11cc0ccc79e9964af97",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ke7 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r3k2r/1p3ppp/p2p4/4p3/4P3/5P2/PPPQ2PP/4K3 b - - 0 9",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ke7",
+              "cp": -20
+            },
+            "pv2": {
+              "san": "Rd8",
+              "cp": -25
+            },
+            "eval_cp_white": 20,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ch-two-rooks-v-queen-closed",
+      "file": "middlegame/chaos_imbalance.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "4b9e0a8d9b3f09d3ac61840b8b6af69e4a6034aca650cdd709ef37a280f59d7a",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Nc4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "3q2k1/bpp2pp1/p1np1n1p/4p3/4P3/2PP1N2/PP1N1PPP/R1B1R1K1 w - - 0 10",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nc4",
+              "cp": -53
+            },
+            "pv2": {
+              "san": "Nf1",
+              "cp": -86
+            },
+            "eval_cp_white": -53,
+            "escalated": [
+              "accepted Nf1: ΔW 2.99% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 0.45%"
+            ]
+          }
+        }
+      ],
+      "warnings": [
+        "p1: accepted Nf1: ΔW 2.99% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 0.45%"
+      ]
+    },
+    {
+      "id": "ch-queen-rook-v-three-minors",
+      "file": "middlegame/chaos_imbalance.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "7b045ac9dc7f6dc61f7cc30a819df7005b18006c91afac74732da30a744ff999",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qf3 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "1r4k1/ppn1ppbp/3p1np1/2pP4/4PP2/8/PPP3PP/R2Q3K w - - 3 10",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qf3",
+              "cp": -66
+            },
+            "pv2": {
+              "san": "Qd3",
+              "cp": -88
+            },
+            "eval_cp_white": -66,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ch-two-rooks-two-knights-v-queen",
+      "file": "middlegame/chaos_imbalance.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "5ff1d78de78ffdecbdd99569d90e523d5c9c0e75bedd42fbb3251ae49cc3cd33",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move e5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "3qr1k1/2p2ppp/p4n2/1p1p4/3PP3/1PN2N1P/1P3PP1/R3R1K1 w - - 0 15",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "e5",
+              "cp": -22
+            },
+            "pv2": {
+              "san": "exd5",
+              "cp": -314
+            },
+            "eval_cp_white": -22,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "ch-exchange-for-a-pawn",
+      "file": "middlegame/chaos_imbalance.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "e28607e7b9bc999a1e2e0fe43ffb1a9442c7d736618844aae10ae3c070a564ec",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move g3 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "5rk1/1p2b1pp/p1npp3/4p3/7P/1N6/PPP2PP1/R4RK1 w - - 0 16",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "g3",
+              "cp": 60
+            },
+            "pv2": {
+              "san": "Rad1",
+              "cp": 51
+            },
+            "eval_cp_white": 60,
             "escalated": []
           }
         }
@@ -4256,69 +3795,6 @@
       "warnings": []
     },
     {
-      "id": "gms-ruy-lopez-closed-m16-recapture-e6",
-      "file": "middlegame/gm_solitaire.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "8dd9b3df2c275f19b37a4e13717a60d3bf5df72ed7744f62775e97ca2069cadd",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move fxe6 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r2qr1k1/2pnbppp/p3P3/1p1p4/1n1P1B2/1PN2N1P/1P3PP1/R2QR1K1 b - - 0 16",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "fxe6",
-              "cp": -29
-            },
-            "pv2": {
-              "san": "Nf8",
-              "cp": -61
-            },
-            "eval_cp_white": 29,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "gms-ruy-lopez-closed-m18-kick-the-rook",
       "file": "middlegame/gm_solitaire.json",
       "kind": "MIDDLEGAME_EXERCISE",
@@ -4438,69 +3914,6 @@
               "cp": -181
             },
             "eval_cp_white": 26,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "gms-najdorf-bc4-m16-free-pawn-with-check",
-      "file": "middlegame/gm_solitaire.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "d23d9af722dc187efa5fda9a623c6eccb096c7444576e9e4771b378f2d3d39b0",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Qxe6+ ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r2q1rk1/1p2b1pp/p1npp3/4p3/6QP/1N2B3/PPP2PP1/R4RK1 w - - 0 16",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Qxe6+",
-              "cp": 23
-            },
-            "pv2": {
-              "san": "Rad1",
-              "cp": -79
-            },
-            "eval_cp_white": 23,
             "escalated": []
           }
         }
@@ -4634,69 +4047,6 @@
       "warnings": []
     },
     {
-      "id": "gms-qgd-exchange-m18-take-on-b4",
-      "file": "middlegame/gm_solitaire.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "3c774999ae9f42eb3b52552834a3c8e4c2963872b1ada84ace222905fdf33c3f",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move axb4 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "3qr1k1/4bpp1/rnp2n1p/3p4/pp1P4/P1N1PP2/1PQ1NBPP/2R2R1K w - - 0 18",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "axb4",
-              "cp": 40
-            },
-            "pv2": {
-              "san": "Qd3",
-              "cp": -76
-            },
-            "eval_cp_white": 40,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "gms-qgd-exchange-m19-central-break-e4",
       "file": "middlegame/gm_solitaire.json",
       "kind": "MIDDLEGAME_EXERCISE",
@@ -4816,69 +4166,6 @@
               "cp": -6
             },
             "eval_cp_white": 21,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "gms-kid-classical-m25-recapture-on-g4",
-      "file": "middlegame/gm_solitaire.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "73c308e601d354eaea4d0972005618df2147d55c397b4e15aa3828fa285ad437",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move fxg4 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r1b2bk1/2p3qr/2Pp1nn1/pN1Pp1p1/4Ppp1/P1B2P1P/2Q1BN2/RR4K1 w - - 0 25",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "fxg4",
-              "cp": -76
-            },
-            "pv2": {
-              "san": "Nxc7",
-              "cp": -327
-            },
-            "eval_cp_white": -76,
             "escalated": []
           }
         }
@@ -5266,133 +4553,6 @@
       ]
     },
     {
-      "id": "gms-caro-kann-classical-m34-take-on-c4",
-      "file": "middlegame/gm_solitaire.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "3512392252c933d4e3d3369b4e383e9e54143e91caea09c27bb8274bbe3241f3",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move bxc4 ok (rank 1, ΔW 0%)"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r3r3/6pk/2p1pn1p/2N4P/PppP1P2/1P6/6R1/1K5R w - - 0 34",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "bxc4",
-              "cp": 77
-            },
-            "pv2": {
-              "san": "Re2",
-              "cp": -9
-            },
-            "eval_cp_white": 77,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "om-block-the-battery",
-      "file": "middlegame/only_move_gauntlet.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "c1346171a1c6df43a04d15c4ec6fbf10c113def13c223602189f2c2b8705ed04",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move g6 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 967 cp"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "2rq1rk1/pp1b1ppp/2n1pb2/3n4/3PQ3/2NB1N2/PP1B1PPP/R3R1K1 b - - 11 13",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "g6",
-              "cp": -33
-            },
-            "pv2": {
-              "san": "Re8",
-              "cp": -1000
-            },
-            "eval_cp_white": 33,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "om-pin-the-queen",
       "file": "middlegame/only_move_gauntlet.json",
       "kind": "MIDDLEGAME_EXERCISE",
@@ -5450,70 +4610,6 @@
               "cp": -544
             },
             "eval_cp_white": 572,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
-      "id": "om-guard-g2",
-      "file": "middlegame/only_move_gauntlet.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "c57abb66078650642591541fa3b0b19394f5a5f3d56ae51029790f22be2a0f29",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rg1 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 535 cp"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "5nk1/1p3p2/p6Q/5P2/P1pP4/2P3qP/4r1P1/5R1K w - - 3 32",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rg1",
-              "cp": -465
-            },
-            "pv2": {
-              "san": "Qg5+",
-              "cp": -1000
-            },
-            "eval_cp_white": -465,
             "escalated": []
           }
         }
@@ -5649,70 +4745,6 @@
       "warnings": []
     },
     {
-      "id": "om-guard-f2",
-      "file": "middlegame/only_move_gauntlet.json",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "hash": "e20a82af2f0e829c224cf5727d54db4e593c453635969ab72ea8e8a811079c6e",
-      "status": "PASS",
-      "checks": {
-        "schema": {
-          "status": "PASS",
-          "messages": []
-        },
-        "legality": {
-          "status": "PASS",
-          "messages": []
-        },
-        "engine": {
-          "status": "PASS",
-          "messages": [
-            "p1: best_move Rf1 ok (rank 1, ΔW 0%)",
-            "p1: only-move gap 781 cp"
-          ]
-        },
-        "eval_wording": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "tablebase": {
-          "status": "NOT_APPLICABLE",
-          "messages": []
-        },
-        "licence": {
-          "status": "PASS",
-          "messages": [
-            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
-          ]
-        },
-        "source_check": {
-          "status": "PASS",
-          "messages": [
-            "no historical attribution"
-          ]
-        }
-      },
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r1b1k2r/p4pp1/2p2n1p/n1b1N3/3qpP2/8/PPPPB1PP/RNBQK2R w KQkq - 1 12",
-          "engine": {
-            "depth_reached": 18,
-            "pv1": {
-              "san": "Rf1",
-              "cp": 20
-            },
-            "pv2": {
-              "san": "Ng4",
-              "cp": -761
-            },
-            "eval_cp_white": 20,
-            "escalated": []
-          }
-        }
-      ],
-      "warnings": []
-    },
-    {
       "id": "om-queen-escape",
       "file": "middlegame/only_move_gauntlet.json",
       "kind": "MIDDLEGAME_EXERCISE",
@@ -5834,6 +4866,262 @@
               "cp": 150
             },
             "eval_cp_white": -1000,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "om-counterattack-first",
+      "file": "middlegame/only_move_gauntlet.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "734c1ea7a457604657f223da9f78ad678c849d0831c520e2e59d0333529d3fde",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Ng6 ok (rank 1, ΔW 0%)",
+            "p1: only-move gap 282 cp"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1b1r1k1/5pb1/1qpp4/4n2p/3NPRn1/1PN4P/P3B1P1/2RQB1K1 b - - 0 23",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Ng6",
+              "cp": 326
+            },
+            "pv2": {
+              "san": "Ne3",
+              "cp": 44
+            },
+            "eval_cp_white": -326,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "om-en-passant-lifeline",
+      "file": "middlegame/only_move_gauntlet.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "30240458bac300969298db94409364c527fdc2d4ceeb63b7f238b8e0d60c5d1f",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move gxf6 ok (rank 1, ΔW 0%)",
+            "p1: only-move gap 402 cp"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "7k/6p1/pq6/4ppPp/5n1P/2N2PK1/1r1Q4/3R3R w - f6 0 33",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "gxf6",
+              "cp": -45
+            },
+            "pv2": {
+              "san": "Rh2",
+              "cp": -447
+            },
+            "eval_cp_white": -45,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "om-count-the-attackers",
+      "file": "middlegame/only_move_gauntlet.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "efc03f65cc0831bf832a01176ce11e563f549434238008292eea1a3251f031c0",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Nxf4 ok (rank 1, ΔW 0%)",
+            "p1: only-move gap 263 cp"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "5rk1/pp3pp1/2p1pq1p/3n3P/r4PP1/8/PPPB3Q/1K1R3R b - - 2 24",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Nxf4",
+              "cp": 219
+            },
+            "pv2": {
+              "san": "Rd8",
+              "cp": -44
+            },
+            "eval_cp_white": -219,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "om-hit-the-shelter",
+      "file": "middlegame/only_move_gauntlet.json",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "hash": "5de367d68616f28d731d706b414ab912a0b48f4c912f5c38cb135dd1db688325",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move h5 ok (rank 1, ΔW 0%)",
+            "p1: only-move gap 398 cp"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rn3r2/p1p2p1k/1p4pp/5b2/3P1Q1P/3BP3/q2N1PP1/1R2K2R w K - 1 19",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "h5",
+              "cp": 681
+            },
+            "pv2": {
+              "san": "Bxf5",
+              "cp": 283
+            },
+            "eval_cp_white": 681,
             "escalated": []
           }
         }
@@ -7482,7 +6770,7 @@
       "id": "briefing-sicilian-najdorf",
       "file": "openings/briefings.json",
       "kind": "OPENING_BRIEFING",
-      "hash": "7804fbb1d8466c5c7f19c9633a50bd21473d2de5d4b95dcc3c37da97190b6d4a",
+      "hash": "70943dfb14c906f578bad0acfbcba65b6781ee80863eef3c02aa04ecd71168de",
       "status": "PASS",
       "checks": {
         "schema": {
@@ -8102,6 +7390,321 @@
               "cp": -39
             },
             "eval_cp_white": 31,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-london-system",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "d093048593171c209c90aab5b1ea365625dc651a546aa5ad0d7910917ad6b3e4",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Bd3 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQ - 1 8",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Bd3",
+              "cp": 25
+            },
+            "pv2": {
+              "san": "Bb5",
+              "cp": 12
+            },
+            "eval_cp_white": 25,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-catalan-open",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "d7d6570a2759669d63b520fca061f60ae6cac5f6f07197d1d057c7d532ac5130",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move a4 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rnbq1rk1/1pp1bppp/p3pn2/8/2pP4/5NP1/PPQ1PPBP/RNB2RK1 w - - 0 8",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "a4",
+              "cp": 25
+            },
+            "pv2": {
+              "san": "Qxc4",
+              "cp": 4
+            },
+            "eval_cp_white": 25,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-petroff-main",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "d45f8955d1535c899fcd8ee75a3b7b34524cc13b191e23378e7f9c8891d6cddc",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Bf5 ok (rank 2, ΔW 0.55%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bq1rk1/ppp1bppp/8/3p4/1nPPn3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 4 10",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Be6",
+              "cp": -34
+            },
+            "pv2": {
+              "san": "Bf5",
+              "cp": -40
+            },
+            "eval_cp_white": 34,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-gruenfeld-exchange",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "fd624901dc31495e376744c38bf6abd6788313b1cdf120bb063c8151fa9c95e8",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move Qa5 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/2P1BN2/P4PPP/R2QKB1R b KQkq - 1 8",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "Qa5",
+              "cp": -21
+            },
+            "pv2": {
+              "san": "Bg4",
+              "cp": -41
+            },
+            "eval_cp_white": 21,
+            "escalated": []
+          }
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "briefing-english-four-knights",
+      "file": "openings/briefings.json",
+      "kind": "OPENING_BRIEFING",
+      "hash": "81b85e9d8e6d741bca1e846bd3df4eb2f3fdb5d74abe796c7a80d6b649a4ddc1",
+      "status": "PASS",
+      "checks": {
+        "schema": {
+          "status": "PASS",
+          "messages": []
+        },
+        "legality": {
+          "status": "PASS",
+          "messages": []
+        },
+        "engine": {
+          "status": "PASS",
+          "messages": [
+            "p1: best_move a3 ok (rank 1, ΔW 0%)"
+          ]
+        },
+        "eval_wording": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "tablebase": {
+          "status": "NOT_APPLICABLE",
+          "messages": []
+        },
+        "licence": {
+          "status": "PASS",
+          "messages": [
+            "OWN-WORK; source: Grandmaster Forge original content (Claude-authored, engine-verified)"
+          ]
+        },
+        "source_check": {
+          "status": "PASS",
+          "messages": [
+            "no historical attribution"
+          ]
+        }
+      },
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r1bqk2r/ppp1bppp/1nn5/4p3/8/2N2NP1/PP1PPPBP/R1BQ1RK1 w kq - 4 8",
+          "engine": {
+            "depth_reached": 18,
+            "pv1": {
+              "san": "a3",
+              "cp": 16
+            },
+            "pv2": {
+              "san": "d3",
+              "cp": 16
+            },
+            "eval_cp_white": 16,
             "escalated": []
           }
         }

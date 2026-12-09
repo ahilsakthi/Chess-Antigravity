@@ -4,13 +4,13 @@
     {
       "id": "ac-win-a-pawn-and-trade",
       "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Up the exchange: win a pawn and trade",
+      "title": "A rook up: win a pawn and trade",
       "pillar": "ADVANTAGE_CONVERSION",
       "difficulty_rating": 1500,
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
       "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
-      "prompt": "White to move. You are an exchange up. What is the simplest way forward?",
+      "prompt": "White to move. You are a full rook up. What is the simplest way forward?",
       "explanation": "Rxd5 wins the d5-pawn, and after Rxd5 Qxd5 the rooks are traded. When you are ahead, trading pieces makes your extra material count for more and gives the opponent fewer chances.",
       "positions": [
         {
@@ -18,11 +18,7 @@
           "fen": "3r2k1/1pq2pp1/7p/p2p4/P7/5Q1P/1P3PP1/3RR1K1 w - - 2 37",
           "side_to_move": "WHITE",
           "best_move": "Rxd5",
-          "line": [
-            "Rxd5",
-            "Rxd5",
-            "Qxd5"
-          ],
+          "line": ["Rxd5", "Rxd5", "Qxd5"],
           "eval_claim": "white_winning"
         }
       ]
@@ -44,9 +40,7 @@
           "fen": "4rrk1/p3b1p1/2p4p/4pP2/2n5/P7/1PP2KPP/RN5R b - - 0 24",
           "side_to_move": "BLACK",
           "best_move": "Rxf5+",
-          "accepted_moves": [
-            "Bc5+"
-          ],
+          "accepted_moves": ["Bc5+"],
           "eval_claim": "black_winning"
         }
       ]
@@ -68,12 +62,7 @@
           "fen": "8/1Q3pkn/p7/P4P2/2pP4/2P1q2P/4r1P1/6RK b - - 0 35",
           "side_to_move": "BLACK",
           "best_move": "Nf6",
-          "line": [
-            "Nf6",
-            "Qf3",
-            "Qxf3",
-            "gxf3+"
-          ]
+          "line": ["Nf6", "Qf3", "Qxf3", "gxf3+"]
         }
       ]
     },
@@ -94,35 +83,7 @@
           "fen": "7r/p3b3/2P1kp2/4pn1P/P1P5/8/4K2P/3R3R b - - 0 38",
           "side_to_move": "BLACK",
           "best_move": "Nd4+",
-          "line": [
-            "Nd4+",
-            "Rxd4",
-            "exd4"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ac-knight-takes-with-attack",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Win a pawn with an attack",
-      "pillar": "ADVANTAGE_CONVERSION",
-      "difficulty_rating": 1500,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
-      "prompt": "White to move. You have a big material advantage. Find a clean way to add to it.",
-      "explanation": "Nxc6 takes a pawn and attacks the e7-bishop and the a5-pawn. Black has to spend a move saving the bishop, and White's knights keep dominating.",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r1b5/2p1bk2/2p3pp/p7/2pNNPp1/P7/1P1R1B2/4R1K1 w - - 2 30",
-          "side_to_move": "WHITE",
-          "best_move": "Nxc6",
-          "line": [
-            "Nxc6"
-          ],
-          "eval_claim": "white_winning"
+          "line": ["Nd4+", "Rxd4", "exd4"]
         }
       ]
     },
@@ -143,11 +104,7 @@
           "fen": "3r2k1/p3b1p1/2p4p/4pr2/8/P3n1P1/1PPNK2P/R6R b - - 0 28",
           "side_to_move": "BLACK",
           "best_move": "Nxc2",
-          "line": [
-            "Nxc2",
-            "Raf1",
-            "Nd4+"
-          ],
+          "line": ["Nxc2", "Raf1", "Nd4+"],
           "eval_claim": "black_winning"
         }
       ]
@@ -169,41 +126,29 @@
           "fen": "4r3/2p5/2b4p/p5bk/2N5/P3B1p1/1P6/2R1R1K1 w - - 5 40",
           "side_to_move": "WHITE",
           "best_move": "Bxg5",
-          "line": [
-            "Bxg5",
-            "Rxe1+",
-            "Rxe1",
-            "Kxg5"
-          ]
+          "line": ["Bxg5", "Rxe1+", "Rxe1", "Kxg5"]
         }
       ]
     },
     {
-      "id": "ac-recapture-safely",
+      "id": "ac-open-lines-when-better",
       "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Recapture without allowing tricks",
+      "title": "Break open the position when you are better",
       "pillar": "ADVANTAGE_CONVERSION",
-      "difficulty_rating": 1600,
+      "difficulty_rating": 1800,
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
-      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
-      "prompt": "White to move. Your king is in check from the g4-pawn. How should you take it?",
-      "explanation": "hxg4 removes the checking pawn and keeps the king safe. Kxg4 looks active but walks into Nf6+, a knight check that also hits e4. When you are ahead, choose the move that gives the opponent no tactics.",
+      "provenance_notes": "Position from engine self-play in which one side made a plausible error (no game attribution); original prose.",
+      "prompt": "White to move. You are clearly better. How do you increase the pressure fastest?",
+      "explanation": "f5 opens lines against Black's king while Black's knight and rook are far from it. If Black takes with the e-pawn, e6 attacks the queen and White's rooks come to the f- and g-files with tempo. A quiet rook move also keeps a big edge, but the engine prefers f5 by more than a pawn. When you are better, do not wait for the opponent to untangle: open the position where your pieces are active.",
       "positions": [
         {
           "id": "p1",
-          "fen": "4rrk1/p5pn/2p5/4pP2/1b2N1p1/5K1P/PPP5/R1B2R2 w - - 0 26",
+          "fen": "4r1k1/5qpp/1p2p3/p1rnP3/3NpPR1/P6Q/1PP4P/1K1R4 w - - 3 27",
           "side_to_move": "WHITE",
-          "best_move": "hxg4",
-          "wrong_moves": [
-            "Kxg4"
-          ],
-          "alternatives": [
-            [
-              "Kxg4",
-              "Nf6+"
-            ]
-          ]
+          "best_move": "f5",
+          "line": ["f5", "Ne3", "Qxe3", "exf5", "e6", "Qe7", "Rf4"],
+          "eval_claim": "white_winning"
         }
       ]
     }

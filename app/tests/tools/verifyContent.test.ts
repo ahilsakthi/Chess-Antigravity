@@ -1,6 +1,6 @@
 import { createNodeEngine } from '../../src/engine/nodeEngine';
 import type { UciEngine } from '../../src/shared/types';
-import { verifyContent, type VerifyOptions } from '../../../tools/verify_content.ts';
+import { checkSchema, verifyContent, type VerifyOptions } from '../../../tools/verify_content.ts';
 import { offlineHttpClient } from '../../../tools/lib/http.ts';
 import { HANGING_QUEEN_FEN, MATE_IN_ONE_FEN, MATE_IN_ONE_TB, endgame, exercise, makeContentDir, mockTablebase } from './helpers';
 
@@ -126,4 +126,16 @@ describe('verify_content', () => {
     expect(r.global_checks.load.status).toBe('FAIL');
     expect(r.ok).toBe(false);
   }, 60000);
+});
+
+describe('verify_content schema: endgames too large for the tablebase', () => {
+  const big = '6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1';
+  const doc = (pos: Record<string, unknown>) => endgame('big', { fen: big, best_move: 'b6', tablebase: undefined, ...pos }) as never;
+  it('needs an eval_claim instead of a tablebase claim', () => {
+    expect(checkSchema(doc({})).join()).toMatch(/eval_claim/);
+    expect(checkSchema(doc({ eval_claim: 'white_winning' }))).toEqual([]);
+  });
+  it('still demands a tablebase claim for a probe-able position', () => {
+    expect(checkSchema(doc({ fen: '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', best_move: 'c7' })).join()).toMatch(/tablebase claim/);
+  });
 });

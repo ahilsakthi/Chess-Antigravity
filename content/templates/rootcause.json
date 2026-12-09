@@ -13,7 +13,7 @@
       "code": "GENERIC",
       "tier": "*",
       "phase": "*",
-      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): that move made your position harder to defend, and the later collapse grew from it."
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): that move was the first step in a chain of weaker moves that led to the later trouble."
     },
     {
       "id": "rc.isolated",
@@ -24,7 +24,7 @@
       "code": "ISOLATED_PAWN_CREATED",
       "tier": "*",
       "phase": "*",
-      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it left you with an isolated pawn (a pawn with no friendly pawns beside it), and that weakness was where the trouble began."
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it left you with an isolated pawn (a pawn with no friendly pawns beside it), and that weakness gave your opponent something to aim at."
     },
     {
       "id": "rc.backward",
@@ -35,7 +35,7 @@
       "code": "BACKWARD_PAWN_CREATED",
       "tier": "*",
       "phase": "*",
-      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it left you with a backward pawn (a pawn its neighbours have moved past), and that weakness became a target."
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it left you with a backward pawn (a pawn its neighbours have moved past), and that weakness could become a target."
     },
     {
       "id": "rc.openfile",
@@ -46,7 +46,7 @@
       "code": "OPEN_FILE_SURRENDERED",
       "tier": "*",
       "phase": "*",
-      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it handed your opponent an open file (a column with no pawns), and their rooks used it to get into your position."
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it handed your opponent an open file (a column with no pawns), which their rooks could use to get into your position."
     },
     {
       "id": "rc.castling",
@@ -57,7 +57,7 @@
       "code": "CASTLING_RIGHTS_LOST",
       "tier": "*",
       "phase": "*",
-      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it gave up your right to castle, so your king stayed in the centre where it was easier to attack."
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it gave up your right to castle, so your king was more likely to stay in the centre, where it is easier to attack."
     },
     {
       "id": "rc.shelter",
@@ -68,7 +68,7 @@
       "code": "KING_SHELTER_WEAKENED",
       "tier": "*",
       "phase": "*",
-      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it weakened the pawn shield in front of your king, and that opened the door for the attack."
+      "text": "Move {{terminal_move_number}} ({{terminal_move_san}}) was where things went wrong, but the real problem started on move {{root_move_number}} ({{root_move_san}}): it weakened the pawn shield in front of your king, which gave your opponent more ways to attack."
     }
   ]
 }

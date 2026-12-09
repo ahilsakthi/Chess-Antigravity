@@ -183,8 +183,14 @@ export function checkSchema(doc: ContentItemDoc): string[] {
       if (!isStr(doc.theme)) e.push('theme required');
       if (!isStr(doc.explanation)) e.push('explanation required');
       for (const p of ps) {
-        if (!p.tablebase) e.push(`${p.id}: endgame positions need a tablebase claim`);
-        else if (doc.goal === 'WIN' && p.tablebase.expected !== 'WIN') e.push(`${p.id}: goal WIN needs tablebase.expected WIN`);
+        if (!p.tablebase) {
+          // Positions with more than 7 pieces (or castling rights) cannot be probed; they rely on the engine alone and
+          // the app labels them "engine-verified", never "tablebase". Eligible positions must still carry a claim.
+          let eligible = true;
+          try { eligible = tablebaseEligible(p.fen); } catch { eligible = true; }
+          if (eligible) e.push(`${p.id}: endgame positions need a tablebase claim`);
+          else if (!p.eval_claim) e.push(`${p.id}: a position too large for the tablebase needs an eval_claim (engine-checked)`);
+        } else if (doc.goal === 'WIN' && p.tablebase.expected !== 'WIN') e.push(`${p.id}: goal WIN needs tablebase.expected WIN`);
         else if (doc.goal === 'DRAW' && p.tablebase.expected !== 'DRAW') e.push(`${p.id}: goal DRAW needs tablebase.expected DRAW`);
         if (!p.best_move) e.push(`${p.id}: best_move required`);
         if (p.prelude) e.push(`${p.id}: endgame positions may not use a prelude`);

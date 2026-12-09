@@ -2,155 +2,6 @@
   "schema": "gmf-content/1",
   "items": [
     {
-      "id": "ch-queen-fork-vs-rooks",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Queen against two rooks: the fork",
-      "pillar": "CHAOS_IMBALANCE",
-      "difficulty_rating": 1300,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
-      "prompt": "White to move. A queen against two rooks — but one rook is loose. Find the double attack.",
-      "explanation": "Qd5+ checks the king along one diagonal and attacks the a8-rook along the other. After the king moves, Qxa8+ wins a rook. Loose pieces are the queen's favourite targets.",
-      "imbalance": "Q v 2R",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r5k1/p5pp/8/8/8/8/2r2PPP/3Q2K1 w - - 0 1",
-          "side_to_move": "WHITE",
-          "best_move": "Qd5+",
-          "line": [
-            "Qd5+",
-            "Kf8",
-            "Qxa8+"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ch-doubled-rooks-mate",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Two rooks against a queen: back-rank mate",
-      "pillar": "CHAOS_IMBALANCE",
-      "difficulty_rating": 1200,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
-      "prompt": "White to move. Black's queen threatens your back rank — but it is your move.",
-      "explanation": "Re8# is mate: the black king is trapped by its own pawns, and the d7-rook covers the seventh rank. Rd8# works just as well. Always check whether you can strike first before defending.",
-      "imbalance": "2R v Q",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "6k1/3RRppp/8/8/8/8/1q3PPP/6K1 w - - 0 1",
-          "side_to_move": "WHITE",
-          "best_move": "Re8#",
-          "accepted_moves": [
-            "Rd8#"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ch-knight-fork-vs-queen",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Rook and knight against a queen: the fork",
-      "pillar": "CHAOS_IMBALANCE",
-      "difficulty_rating": 1200,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
-      "prompt": "White to move. Your rook and knight face a queen. Find the knight jump.",
-      "explanation": "Ne7+ forks the king on g8 and the queen on c8. After the king moves, Nxc8 wins the queen and White is a whole rook up.",
-      "imbalance": "R+N v Q",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "2q3k1/p4ppp/8/3N4/8/8/P4PPP/3R2K1 w - - 0 1",
-          "side_to_move": "WHITE",
-          "best_move": "Ne7+",
-          "line": [
-            "Ne7+",
-            "Kf8",
-            "Nxc8"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ch-rook-bishop-back-rank",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Rook and bishop against a queen: strike first",
-      "pillar": "CHAOS_IMBALANCE",
-      "difficulty_rating": 1200,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
-      "prompt": "White to move. Black's queen is attacking your rook on d1. Do you have to save it?",
-      "explanation": "No — Rd8# is mate. The black king is shut in by its own pawns and the queen cannot block in time. Before reacting to an attack on your piece, look for your own checks.",
-      "imbalance": "R+B v Q",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "6k1/5ppp/8/7q/8/8/1B3PPP/3R2K1 w - - 0 1",
-          "side_to_move": "WHITE",
-          "best_move": "Rd8#"
-        }
-      ]
-    },
-    {
-      "id": "ch-knight-fork-vs-queen-black",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Rook and knight against a queen: the counter-fork",
-      "pillar": "CHAOS_IMBALANCE",
-      "difficulty_rating": 1300,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
-      "prompt": "Black to move. You have a rook and knight against the queen. Find the winning jump.",
-      "explanation": "Nf3+ forks the king on g1 and the queen on d2. Without a pawn on g2, nothing guards f3. After the king moves, Nxd2 wins the queen.",
-      "imbalance": "R+N v Q",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "4r1k1/5ppp/8/4n3/8/6P1/P2Q1P1P/6K1 b - - 0 1",
-          "side_to_move": "BLACK",
-          "best_move": "Nf3+",
-          "line": [
-            "Nf3+",
-            "Kg2",
-            "Nxd2"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ch-two-rooks-back-rank",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Two rooks against a queen: force the back rank",
-      "pillar": "CHAOS_IMBALANCE",
-      "difficulty_rating": 1300,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Constructed teaching position (no game attribution); original prose.",
-      "prompt": "Black to move. Your two rooks face White's queen. White has no escape square for the king.",
-      "explanation": "Ra1+ forces the queen to block on e1, and Rxe1# is mate: the white king is boxed in by its own pawns. Two rooks are very strong against a queen when the enemy king is weak.",
-      "imbalance": "2R v Q",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r4rk1/5ppp/8/8/4Q3/8/5PPP/6K1 b - - 0 1",
-          "side_to_move": "BLACK",
-          "best_move": "Ra1+",
-          "line": [
-            "Ra1+",
-            "Qe1",
-            "Rxe1#"
-          ]
-        }
-      ]
-    },
-    {
       "id": "ch-queen-vs-rooks-safety-first",
       "kind": "MIDDLEGAME_EXERCISE",
       "title": "Queen against two rooks: king safety first",
@@ -168,18 +19,10 @@
           "fen": "rr4k1/7p/8/4Q3/8/8/6PP/7K w - - 0 1",
           "side_to_move": "WHITE",
           "best_move": "h4",
-          "accepted_moves": [
-            "Qg5+",
-            "Qd5+"
-          ],
-          "wrong_moves": [
-            "Qe7"
-          ],
+          "accepted_moves": ["Qg5+", "Qd5+"],
+          "wrong_moves": ["Qe7"],
           "alternatives": [
-            [
-              "Qe7",
-              "Rb1+"
-            ]
+            ["Qe7", "Rb1+"]
           ]
         }
       ]
@@ -202,16 +45,128 @@
           "fen": "6r1/8/4k3/8/P7/3Q4/1r3PPP/6K1 w - - 0 1",
           "side_to_move": "WHITE",
           "best_move": "Qc4+",
-          "line": [
-            "Qc4+",
-            "Ke5",
-            "Qc3+",
-            "Kd5",
-            "Qxb2"
-          ],
-          "accepted_moves": [
-            "Qh3+",
-            "Qe4+"
+          "line": ["Qc4+", "Ke5", "Qc3+", "Kd5", "Qxb2"],
+          "accepted_moves": ["Qh3+", "Qe4+"]
+        }
+      ]
+    },
+    {
+      "id": "ch-queen-v-two-rooks-d6",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Queen against two rooks: guard d6 without losing time",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed position: a middlegame from engine self-play with pieces removed so that the material is level but the pieces differ in kind (no game attribution); original prose.",
+      "prompt": "Black to move. White has only a queen, Black has two rooks. The queen is eyeing the d6-pawn. How do you defend it?",
+      "explanation": "Both Ke7 and Rd8 defend the d6-pawn and keep the two rooks together, which is what rooks need against a lone queen. Rc8 leaves d6 hanging, and Qxd6 wins the pawn with a strong queen in the middle of Black's position. Kd7 steps into Qd5, which attacks both b7 and the king's neighbourhood. Two rooks are worth slightly more than a queen on paper, but they must stay protected and connected.",
+      "imbalance": "Q v 2R",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r3k2r/1p3ppp/p2p4/4p3/4P3/5P2/PPPQ2PP/4K3 b - - 0 9",
+          "side_to_move": "BLACK",
+          "best_move": "Ke7",
+          "accepted_moves": ["Rd8"],
+          "wrong_moves": ["Rc8", "Kd7"],
+          "alternatives": [
+            ["Rc8", "Qxd6"],
+            ["Kd7", "Qd5"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-two-rooks-v-queen-closed",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Two rooks against a queen in a closed centre",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1800,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed position: a middlegame from engine self-play with pieces removed so that the material is level but the pieces differ in kind (no game attribution); original prose.",
+      "prompt": "White to move. You have two rooks, two knights and a bishop against a queen, two knights and a bishop. The centre is closed. What is a good plan?",
+      "explanation": "Two rooks beat a queen when they have open files, and here the files are closed, so White has to create something. Nc4 puts the knight on a strong square where it attacks d6 and e5 and prepares b4 to start opening the queenside. The engine still thinks Black is a little better (about half a pawn), so this is a position to play carefully, not to force.",
+      "imbalance": "2R v Q",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "3q2k1/bpp2pp1/p1np1n1p/4p3/4P3/2PP1N2/PP1N1PPP/R1B1R1K1 w - - 0 10",
+          "side_to_move": "WHITE",
+          "best_move": "Nc4",
+          "accepted_moves": ["h3", "Nf1"]
+        }
+      ]
+    },
+    {
+      "id": "ch-queen-rook-v-three-minors",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Queen and rook against rook and three minor pieces",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1900,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed position: a middlegame from engine self-play with pieces removed so that the material is level but the pieces differ in kind (no game attribution); original prose.",
+      "prompt": "White to move. You have queen and rook against rook, bishop and two knights. Black stands a little better. How do you play for activity?",
+      "explanation": "A queen needs open lines and targets, and three minor pieces want to coordinate. Qf3 brings the queen out behind the pawn centre, prepares a rook move to the e-file and supports later pawn pushes. Black has an extra pawn and the engine prefers Black by about half a pawn, so White is playing for activity, not for an advantage.",
+      "imbalance": "Q+R v R+B+2N",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "1r4k1/ppn1ppbp/3p1np1/2pP4/4PP2/8/PPP3PP/R2Q3K w - - 3 10",
+          "side_to_move": "WHITE",
+          "best_move": "Qf3",
+          "accepted_moves": ["Qe2"]
+        }
+      ]
+    },
+    {
+      "id": "ch-two-rooks-two-knights-v-queen",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Rooks and knights against queen and rook: kick first",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1900,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed position: a middlegame from engine self-play with pieces removed so that the material is level but the pieces differ in kind (no game attribution); original prose.",
+      "prompt": "White to move. Black's d5-pawn and the rook on e8 both attack your e4-pawn. Which move deals with it?",
+      "explanation": "e5 pushes the pawn past its attackers, hits the f6-knight and closes the centre, so Black's queen has no targets. The tempting captures all lose material by force (the engine counts more than three pawns): exd5 and Nxd5 let Black trade on e1 or d5 and then pick up the c3-knight or a pawn, and Rxa6 is met by a pawn capture on e4, which hits the f3-knight and opens lines for the queen. In imbalanced positions, moves that look active often drop material; check what each capture leaves undefended.",
+      "imbalance": "2R+2N v Q+R+N",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "3qr1k1/2p2ppp/p4n2/1p1p4/3PP3/1PN2N1P/1P3PP1/R3R1K1 w - - 0 15",
+          "side_to_move": "WHITE",
+          "best_move": "e5",
+          "wrong_moves": ["exd5", "Nxd5", "Rxa6"],
+          "alternatives": [
+            ["exd5", "Rxe1+", "Nxe1", "b4"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-exchange-for-a-pawn",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "The exchange for a pawn: defend the pawn first",
+      "pillar": "CHAOS_IMBALANCE",
+      "difficulty_rating": 1700,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Constructed position: a middlegame from engine self-play with pieces removed so that the material is level but the pieces differ in kind (no game attribution); original prose.",
+      "prompt": "White to move. You are up the exchange (a rook for a bishop) but a pawn down. Black's bishop is hitting your h4-pawn.",
+      "explanation": "White's extra rook is worth more than Black's bishop plus the pawn, but only if White keeps the position under control. g3 defends the h4-pawn and keeps the king safe. After c4 Black takes on h4 with the bishop and the rook gets nothing special for it. Do not hurry to use the extra rook: first remove the targets, then open files for it.",
+      "imbalance": "R v B+P",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "5rk1/1p2b1pp/p1npp3/4p3/7P/1N6/PPP2PP1/R4RK1 w - - 0 16",
+          "side_to_move": "WHITE",
+          "best_move": "g3",
+          "accepted_moves": ["Rad1", "h5"],
+          "alternatives": [
+            ["c4", "Bxh4"]
           ]
         }
       ]
