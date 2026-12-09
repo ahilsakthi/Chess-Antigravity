@@ -145,7 +145,7 @@ jobs:
           ram-size: ${{ matrix.ram-size }}
           disk-size: 4096M
           force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
+          emulator-options: -no-window -gpu swiftshader_indirect -cores 2 -noaudio -no-boot-anim -no-snapshot-save
           disable-animations: true
           script: bash tools/qa/run.sh
 
