@@ -7,6 +7,7 @@ import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
+import { FINISH_RULES, useItemCounter } from '../../ui/useStepCompletion';
 
 type Tab = 'ladder' | 'warmup' | 'woodpecker' | 'journal' | 'failed';
 
@@ -43,6 +44,9 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
   const pz = useAsync(() => s.training.tactics.nextPuzzle(mode), [mode, n]);
   const rating = useAsync(() => s.training.tactics.rating(), []);
   const [t0, setT0] = useState(() => Date.now());
+  // Plan steps (PM-08): five answered warm-up puzzles finish the warm-up; ten answered puzzles finish a Tactics focus step.
+  const warm = mode === 'WARMUP';
+  const answered = useItemCounter(warm ? FINISH_RULES.warmupPuzzles : FINISH_RULES.tacticsItems, warm ? 'WARMUP' : 'FOCUS', warm ? {} : { target: 'tactics' });
   // A finished Repeat-rounds cycle has no next puzzle: tell the parent so it can show the cooldown / next round.
   useEffect(() => { if (!pz.loading && !pz.data && !pz.error && mode === 'ROUND') onEmpty?.(); }, [pz.loading, pz.data, pz.error, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pz.loading) return <Loading />;
@@ -57,6 +61,7 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
       onComplete={async (line) => {
         const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
         if (r.newRating) rating.setData(r.newRating);
+        answered();
         return { correct: r.correct, text: r.correct ? `Solution: ${r.solutionSan.join(' ')}` : `Solution: ${r.solutionSan.join(' ')}. Added to your failed set.` };
       }}
       onNext={() => { setN(n + 1); setT0(Date.now()); onSubmitted?.(); }} nextLabel="Next puzzle" />

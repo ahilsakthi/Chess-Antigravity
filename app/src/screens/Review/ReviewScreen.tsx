@@ -9,6 +9,7 @@ import { AutopsyCard } from '../../components/coaching/AutopsyCard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 import { OtbImportCard } from './OtbImport';
 import { displayOpponent } from '../../components/common/names';
+import { useStepCompletion } from '../../ui/useStepCompletion';
 import { fullMoveNumberAtPly, moveLabelAtPly } from '../../domain/startPosition';
 
 const RESULT_FOR = (g: GameSummary) => g.result === '*' ? (g.status === 'COMPLETED' ? 'no result' : 'in progress') : g.result === '1/2-1/2' ? 'draw' : (g.result === '1-0') === (g.playerColor === 'WHITE') ? 'win' : 'loss';
@@ -48,6 +49,11 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
   const s = useServices();
   const r = useAsync(() => s.gameService.getReview(gameId), [gameId]);
   const back = <button type="button" className="btn" onClick={onBack}>All games</button>;
+  // Plan step "Review your game and mistakes" (PM-08): there is no way to see that someone has read a review, so the
+  // player says so. The button shows only while that step is still open today.
+  const finish = useStepCompletion();
+  const plan = useAsync(() => s.plans.today(), []);
+  const reviewOpen = !!plan.data && !plan.data.restDay && plan.data.steps.some((x) => x.kind === 'REVIEW' && !x.done);
   if (r.loading) return <Screen title="Review" actions={back}><Loading /></Screen>;
   if (!r.data) return <Screen title="Review" actions={back}><ErrorNote error={r.error ?? 'Review not available.'} /></Screen>;
   const rv = r.data;
@@ -83,6 +89,12 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
       {rv.autopsies.map((a) => (
         <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
       ))}
+      {reviewOpen && rv.game.status === 'COMPLETED' && (
+        <Card title="Finished reviewing?">
+          <p className="small">Tick off today's review step once you have been through the moves and explanations.</p>
+          <button type="button" className="btn btn-primary" onClick={() => void finish('REVIEW').then(() => plan.reload())}>I have reviewed this game</button>
+        </Card>
+      )}
     </Screen>
   );
 }

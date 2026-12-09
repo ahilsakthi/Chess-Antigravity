@@ -523,6 +523,7 @@ export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; tr
       const { sessionId, day } = await training.plans.today();
       const row = await db.get<{ item_results: string }>('SELECT item_results FROM training_sessions WHERE id = ?', [sessionId]);
       const done = new Set(json<unknown[]>(row?.item_results, []).map(String));
+      if (done.has(kind)) return today(); // idempotent: finishing the same step twice changes nothing
       done.add(kind);
       const all = day.items.every((it) => done.has(ITEM_KIND[it.type]));
       if (all) await training.plans.complete(sessionId, [...done]);

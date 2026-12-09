@@ -1,7 +1,6 @@
 // Today: one big button that picks what to practise (domain/todaySession.ts) and at most three quiet status lines.
-import { useState } from 'react';
 import { pickTodaySession } from '../../domain/todaySession';
-import { errorText, useAsync } from '../../ui/hooks';
+import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
 import { ErrorNote, Loading, Screen } from '../../components/common/ui';
@@ -10,7 +9,6 @@ import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 export function TodayScreen() {
   const s = useServices();
   const go = useNav((n) => n.go);
-  const [error, setError] = useState<string | null>(null);
   const d = useAsync(async () => {
     const [cal, plan, journal, srs, tour] = await Promise.all([
       s.training.calibration.status(), s.plans.today(), s.training.journal.due(),
@@ -29,11 +27,9 @@ export function TodayScreen() {
   const label = pick.phase === 'CALIBRATE' ? 'Check your level'
     : pick.phase === 'PLAN' ? (started ? "Continue today's training" : "Start today's training")
     : pick.phase === 'REST' ? 'Light practice' : 'Practise more';
-  const go_ = async () => {
-    setError(null);
-    try { if (pick.stepKind) await s.plans.completeStep(pick.stepKind); } catch (e) { setError(errorText(e)); return; }
-    go(pick.route, { ...(pick.tab ? { tab: pick.tab } : {}), from: 'today' });
-  };
+  // The button only opens the work. A step is ticked by the screen that does it, once the work is finished (PM-08,
+  // ui/useStepCompletion.ts); tapping and walking away leaves the plan untouched.
+  const go_ = () => go(pick.route, { ...(pick.tab ? { tab: pick.tab } : {}), from: 'today', ...(pick.stepKind ? { step: pick.stepKind } : {}) });
 
   const lines: string[] = [];
   if (calibrated && !plan.restDay && plan.steps.length > 0) lines.push(done >= plan.steps.length ? 'Today’s training is done' : `${done} of ${plan.steps.length} steps done today`);
@@ -45,11 +41,10 @@ export function TodayScreen() {
   return (
     <Screen title="Today">
       <div className="hero">
-        <button type="button" className="btn btn-primary btn-hero" onClick={() => void go_()}>{label}</button>
+        <button type="button" className="btn btn-primary btn-hero" onClick={go_}>{label}</button>
         <p className="hero-note muted">{pick.phase === 'CALIBRATE' ? 'Measures your starting level' : `Next: ${pick.title}`}</p>
       </div>
       <PuzzlePackBanner />
-      <ErrorNote error={error} />
       {lines.length > 0 && <ul className="quiet-lines" aria-label="Status">{lines.slice(0, 3).map((l) => <li key={l}>{l}</li>)}</ul>}
     </Screen>
   );

@@ -18,7 +18,7 @@ export interface TodayPick {
   tab?: string;
   /** Plain name of what is next, shown under the button. */
   title: string;
-  /** Plan step to tick off when started (null for extras). */
+  /** Plan step this opens (null for extras). Passed on as a param; the step is ticked only when its work is finished (ui/useStepCompletion.ts). */
   stepKind: SessionStepKind | null;
   phase: 'CALIBRATE' | 'PLAN' | 'EXTRA' | 'REST';
 }

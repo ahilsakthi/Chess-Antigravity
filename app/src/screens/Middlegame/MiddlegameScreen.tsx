@@ -8,6 +8,7 @@ import type { MiddlegameKind } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, Screen, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
+import { FINISH_RULES, useItemCounter } from '../../ui/useStepCompletion';
 
 type Tab = 'pillars' | 'blind' | 'solitaire' | 'onlymove' | 'structures' | 'chaos' | 'weekly';
 
@@ -78,6 +79,8 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
   const [over, setOver] = useState(false);
   const [lost, setLost] = useState(false);
   const [t0, setT0] = useState(() => Date.now());
+  // Plan step (PM-08): five answered exercises finish a Middlegame focus step.
+  const answered = useItemCounter(FINISH_RULES.middlegameItems, 'FOCUS', { target: 'middlegame' });
   if (list.loading) return <Loading />;
   if (!list.data) return <ErrorNote error={list.error} />;
   if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly test done" tone="ok"><p>All exercises finished.</p></Card>;
@@ -89,6 +92,7 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
   const solveFen = ex.solveFen ?? ex.fen;
   const grade = async (line: string[]) => {
     const r = await s.training.middlegame.submit(ex.id, { uciLine: line, plan: withPlan && plan.trim() ? plan : undefined, blind: !!blind, fading: !!fading, timeMs: Date.now() - t0, assessment: !!assessment });
+    answered();
     if (kind === 'ONLY_MOVE') { if (r.correct) setStreak((n) => n + 1); else setLost(true); }
     const sol = r.solutionSan?.length ? r.solutionSan.join(' ') : r.expectedSan;
     return { correct: r.correct, text: `${r.correct ? '' : `Answer: ${sol}. `}${r.explanation}` };

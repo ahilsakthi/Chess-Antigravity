@@ -14,6 +14,7 @@ import { PauseOverlay } from '../../components/board/PauseOverlay';
 import { EngineFallbackBanner } from '../../components/board/EngineFallbackBanner';
 import { ConfirmButton } from '../../components/common/ui';
 import { OnlyMoveSprint } from './OnlyMoveSprint';
+import { gameCountsAsFinished, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
 
 /** FR-OPEN-10: the Opening-to-Middlegame Bridge lasts 15 moves each (matches BRIDGE_CAP_PLIES in gameService). */
 const BRIDGE_CAP_MOVES = 15;
@@ -23,6 +24,9 @@ const RESULT_TEXT: Record<string, string> = {
   THREEFOLD_CLAIM: 'Draw claimed (threefold repetition)', FIFTY_MOVE_CLAIM: 'Draw claimed (50-move rule)', FIVEFOLD: 'Draw — fivefold repetition',
   SEVENTY_FIVE_MOVE: 'Draw — 75-move rule', TIMEOUT_VS_INSUFFICIENT_MATERIAL: 'Draw — time ran out, but the other side cannot mate', BRIDGE_CAP: 'The exercise ends after 15 moves each. Review it to see where the position stood.',
 };
+
+/** Which plan step a finished game fulfils (PM-08). A sparring game is the SPARRING step, or the Stamina focus when that is already done. */
+const FOCUS_ROUTE_FOR_MODE: Partial<Record<LiveGameView['mode'], RouteName>> = { ENDGAME: 'endgames', BRIDGE: 'openings', LINE_TEST: 'openings', CHAOS: 'middlegame' };
 
 /** Where "Done" returns: a game started from a Train screen or the level check goes back there, not to the Play tab (PM-21). */
 export function doneDestination(g: Pick<LiveGameView, 'mode' | 'engineProfile'>): { route: RouteName; params: Record<string, string> } | null {
@@ -57,6 +61,13 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
   const [sprint, setSprint] = useState(false);
   const prefs = useAsync(() => s.settings.get(), []);
   const active = game.status === 'ACTIVE';
+  // Plan step (PM-08): ticked only when the game is really finished (COMPLETED, not an early resignation).
+  const finish = useStepCompletion();
+  useOnceWhen(gameCountsAsFinished(game), () => {
+    const route = FOCUS_ROUTE_FOR_MODE[game.mode];
+    if (route) void finish('FOCUS', { target: route });
+    else if (game.mode === 'SPARRING') void finish('SPARRING').then((k) => (k ? null : finish('FOCUS', { target: 'play' })));
+  });
   // Frozen clock on an active game (after backgrounding or an app restart) ⇒ show the pause overlay.
   // The COACHING autopsy hold also freezes the clock, but then the autopsy overlay (not the pause overlay) is shown.
   const paused = active && !game.clock.runningSince && !coaching;

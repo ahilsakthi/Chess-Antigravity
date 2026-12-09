@@ -1,11 +1,12 @@
 // Opening Warfare Lab: arsenals ×4 per colour (FR-OPEN-01), SRS session (FR-OPEN-04), debrief & line-test (FR-OPEN-06),
 // Novelty Lab (FR-OPEN-08, online), Scouting (FR-OPEN-09).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Color } from '../../shared/types';
 import { errorText, useAsync, useOnline } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
 import { useNav } from '../../ui/stores';
+import { FINISH_RULES, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
 import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
@@ -153,6 +154,10 @@ function SrsSessionView() {
   const [requeue, setRequeue] = useState(false);
   const [seq, setSeq] = useState(0);
   const { start } = useStartGame();
+  // Plan step (PM-08): the Practice session counts when it reaches "Session complete" after at least one line was drilled.
+  const finish = useStepCompletion();
+  const drilled = useRef(0);
+  useOnceWhen(!!sess.data && (queue ?? sess.data.cards).length === 0 && drilled.current >= FINISH_RULES.openingsLines, () => void finish('FOCUS', { target: 'openings' }));
   if (sess.loading) return <Loading />;
   if (!sess.data) return <ErrorNote error={sess.error} />;
   const q = queue ?? sess.data.cards;
@@ -194,6 +199,7 @@ function SrsSessionView() {
       </>}
       onAnswer={async (uci) => {
         const r = await s.training.srs.review(card.nodeId, uci);
+        drilled.current += 1;
         if (r.offerBridgeFen) setBridge({ fen: r.offerBridgeFen, color: card.playerColor });
         setRequeue(r.requeued);
         return { correct: r.correct, text: r.explanation ?? `Repertoire move: ${r.expectedSan}` };
