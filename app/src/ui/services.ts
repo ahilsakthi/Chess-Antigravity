@@ -124,6 +124,8 @@ export interface GameService {
    * The cap is a normal end of the exercise, not a takeback: no move is reversed. Rejects before the cap is reached.
    */
   endBridgeAtCap(gameId: string): Promise<LiveGameView>;
+  /** Ends the game on time when the running clock has reached zero (the screen asks when the clock hits 0); otherwise changes nothing. */
+  checkClock?(gameId: string): Promise<LiveGameView>;
 }
 
 /** Makes a review position "derived from the reviewed game" (M-2). `fromPly` 0 = the start position. */

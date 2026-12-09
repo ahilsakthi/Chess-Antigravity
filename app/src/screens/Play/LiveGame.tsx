@@ -9,7 +9,7 @@ import { useNav } from '../../ui/stores';
 import type { CoachingPause, LiveGameView, RouteName, TortureFeedbackView } from '../../ui/services';
 import { pieceCount } from '../../ui/chess';
 import { IronChessboard } from '../../components/board/IronChessboard';
-import { Clocks } from '../../components/board/Clocks';
+import { Clocks, displayedMs } from '../../components/board/Clocks';
 import { PauseOverlay } from '../../components/board/PauseOverlay';
 import { EngineFallbackBanner } from '../../components/board/EngineFallbackBanner';
 import { ConfirmButton } from '../../components/common/ui';
@@ -109,6 +109,17 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
 
   const last = game.moves[game.moves.length - 1];
   const turn = turnOf(game.fen);
+  // When the running clock reaches zero the game must end by itself: ask the game service to settle it (it ends the game on
+  // time, or changes nothing if the clock still has time left, and then the timer is set again).
+  const [clockTick, setClockTick] = useState(0);
+  useEffect(() => {
+    if (!active || !game.clock.runningSince || !s.gameService.checkClock) return;
+    const left = displayedMs(game.clock, turn, turn, Date.now(), game.status);
+    const h = setTimeout(() => {
+      void s.gameService.checkClock?.(game.id).then((g) => { setGame(g); setClockTick((n) => n + 1); }, () => setClockTick((n) => n + 1));
+    }, Math.max(500, left + 400));
+    return () => clearTimeout(h);
+  }, [active, game.clock.runningSince, game.clock.whiteMs, game.clock.blackMs, game.status, game.id, turn, clockTick, s]);
   const isCoaching = game.mode === 'COACHING';
 
   if (sprint) return <div className="live-game"><OnlyMoveSprint onDone={onExit} /></div>;

@@ -875,6 +875,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       async claimDraw(gameId: string, rule: ClaimableDraw) { await games.claimDraw({ gameId, rule }); return trackLive(await liveView(gameId)); },
       async resign(gameId) { await games.resign(gameId); return trackLive(await liveView(gameId)); },
       async endBridgeAtCap(gameId) { await games.endBridgeAtCap(gameId); return trackLive(await liveView(gameId)); },
+      async checkClock(gameId) { await games.heartbeat(); return trackLive(await liveView(gameId)); },
       async pause(gameId, reason: InterruptionReason) { await games.onAppPause(reason); return liveView(gameId); },
       async resume(gameId) {
         let v = await games.onAppResume();
