@@ -1,6 +1,5 @@
 // On-device QA: drives the real Chessboom app (debug build) on an Android emulator through its WebView DevTools socket.
 // Plays full games against the native engine, restarts the app mid-game, and records screenshots + a JSON report.
-import puppeteer from 'puppeteer-core';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 const OUT = process.env.QA_OUT || 'qa-out'; fs.mkdirSync(OUT, { recursive: true });
@@ -8,22 +7,39 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const report = { checks: [], notes: [] };
 const check = (name, ok, detail = '') => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
-let browser, page; const errs = [];
+let page; const errs = [];
+// Minimal Chrome DevTools Protocol client over the WebView socket (puppeteer cannot list WebView pages, so talk CDP directly).
+class Cdp {
+  constructor(ws) { this.ws = ws; this.id = 0; this.pending = new Map(); this.touch = { tap: async (x, y) => { await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(40); await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } };
+    ws.onmessage = (m) => { const d = JSON.parse(m.data);
+      if (d.id && this.pending.has(d.id)) { const { res, rej } = this.pending.get(d.id); this.pending.delete(d.id); d.error ? rej(new Error(d.error.message)) : res(d.result); }
+      else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
+      else if (d.method === 'Runtime.exceptionThrown') errs.push('PAGEERR ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300)); }; }
+  get touchscreen() { return this.touch; }
+  send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, 60000); }); }
+  async evaluate(fn, ...args) {
+    const r = await this.send('Runtime.evaluate', { expression: `(${fn.toString()})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  }
+  $eval(sel, fn, ...args) { return this.evaluate(`(sel, fnSrc, args) => { const el = document.querySelector(sel); if (!el) throw new Error('no element ' + sel); return (0, eval)('(' + fnSrc + ')')(el, ...args); }`, sel, fn.toString(), args).then((v) => v); }
+  close() { try { this.ws.close(); } catch { /* ignore */ } }
+}
 async function attach() {
   for (let i = 0; i < 40; i++) {
     const sock = (sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/) || [])[0];
     if (sock) {
       sh(`adb forward tcp:9222 localabstract:${sock}`);
       try {
-        browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null });
-        let pages = await browser.pages();
-        for (let k = 0; k < 10 && pages.length === 0; k++) { await sleep(500); const ts = browser.targets(); for (const t of ts) { try { const pg = await t.page(); if (pg) pages.push(pg); } catch { /* ignore */ } } }
-        if (pages.length === 0 && i % 8 === 0) console.log('no pages; targets=', browser.targets().map((t) => t.type() + ':' + t.url()).join(','), 'json=', sh('curl -s http://127.0.0.1:9222/json').slice(0, 500));
-        page = pages.find((p) => /localhost|capacitor/.test(p.url())) || pages[0];
-        if (page) { page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERR ' + String(e.message).slice(0, 300))); return true; }
-      } catch (e) { if (i % 8 === 0) console.log('connect error', sock, String(e.message).slice(0, 200), sh('curl -s http://127.0.0.1:9222/json/version').slice(0, 200)); }
+        const list = JSON.parse(sh('curl -s http://127.0.0.1:9222/json'));
+        const t = list.find((x) => x.type === 'page' && /localhost|capacitor/.test(x.url)) || list.find((x) => x.type === 'page');
+        if (t) {
+          const ws = new WebSocket(t.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]+/, 'ws://127.0.0.1:9222'));
+          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('ws error')); });
+          page = new Cdp(ws); await page.send('Runtime.enable'); await page.evaluate(() => document.title); return true;
+        }
+      } catch (e) { if (i % 8 === 0) console.log('attach error', String(e.message).slice(0, 200)); }
     }
-    if (i % 8 === 0) console.log('attach try', i, 'sock=', sock, 'pid=', sh('adb shell pidof org.grandmasterforge.app').trim(), 'unix=', sh('adb shell cat /proc/net/unix').split('\n').filter((l) => /devtools|chrome/i.test(l)).join(';').slice(0, 300));
     await sleep(1500);
   }
   return false;
@@ -150,7 +166,7 @@ else { await click('Resign'); await sleep(400); await click('Yes, resign'); awai
 check('game 2 starts (Black)', await startGame('Black')); await sleep(5000); await shot('07-g2-start'); // engine moves first
 for (let i = 0; i < 3; i++) { for (let k = 0; k < 40 && (await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent)) !== 'Your move'; k++) await sleep(500); await randomMove('black'); await sleep(1500); }
 sh('adb shell input keyevent KEYCODE_HOME'); await sleep(2000); sh('adb shell am force-stop org.grandmasterforge.app'); await sleep(1500);
-sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await browser.disconnect().catch(() => {}); check('re-attach after force-stop', await attach()); await sleep(5000);
+sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); page.close(); check('re-attach after force-stop', await attach()); await sleep(5000);
 const rt = await txt(); await shot('08-after-restart'); console.log('RESTART', rt.slice(0, 300));
 check('game survives app kill (resume offered)', /Resume/i.test(rt) || /Your move|Opponent is thinking/.test(rt), rt.slice(0, 120));
 if (/Resume/i.test(rt)) { await click('Resume'); await sleep(2000); }
@@ -162,7 +178,7 @@ const rr = await txt(); check('resign shows a clear result', /You lost/.test(rr)
 
 // Game 3: flag fall on a 1-minute clock
 await click('Custom'); await sleep(400);
-const inputs = await page.$$('input[type=number]'); if (inputs.length >= 2) { await inputs[0].click({ clickCount: 3 }); await inputs[0].type('1'); await inputs[1].click({ clickCount: 3 }); await inputs[1].type('0'); }
+await page.evaluate(() => { const set = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }; const ins = [...document.querySelectorAll('input[type=number]')]; if (ins.length >= 2) { set(ins[0], '1'); set(ins[1], '0'); } });
 check('game 3 (1+0) starts', await startGame('White')); await sleep(1000); await sendMove('e2', 'e4'); await shot('13-g3-start');
 const ok3 = await waitText(/ran out of time|opponent ran out/i, 130000); await shot('14-g3-flag'); const r3 = await txt(); console.log('G3', r3.slice(0, 200));
 check('flag fall ends game with plain wording', ok3, r3.match(/(You lost|You won)[^|]*\|[^|]*/)?.[0] || '');
@@ -173,4 +189,4 @@ report.consoleErrors = errs.slice(0, 20); check('no JS errors', errs.length === 
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
 fs.writeFileSync(`${OUT}/logcat-tail.txt`, sh('adb logcat -d -t 400'));
 const failed = report.checks.filter((c) => !c.ok); console.log(`\n${report.checks.length - failed.length}/${report.checks.length} checks passed`);
-await browser.disconnect().catch(() => {}); process.exit(0);
+page?.close(); process.exit(0);
