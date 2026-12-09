@@ -1,4 +1,4 @@
-# Grandmaster Forge
+# Chessboom
 
 A private chess-training app that runs **entirely on one player's Android phone**: no server, no running
 costs. He plays the computer under tournament rules (clock always on, no take-backs, no hints); every bad move is
@@ -11,7 +11,7 @@ free Lichess features (game import, opening statistics, cloud eval, tablebase, s
 ## Install on a phone (sideload)
 
 The app is not in the Play Store. Download the `-arm64-v8a.apk` from the
-[Releases page](https://github.com/ahilsakthi/grandmaster-forge/releases) and follow
+[Releases page](https://github.com/ahilsakthi/Chess-Instinct/releases) and follow
 [`docs/SIDELOAD.md`](docs/SIDELOAD.md). Android 10 or newer, 64-bit (arm64), about 4 GB RAM.
 
 ## Before you trust a release: the 15-minute phone test

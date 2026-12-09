@@ -16,8 +16,8 @@ describe('exportFile', () => {
 
   it('saveAs: ok only when Android confirms the save, with the uri', async () => {
     plugin.saveAs.mockResolvedValue({ saved: true, uri: 'content://x/backup.gfbak' });
-    expect(await exportFile(bytes, 'grandmaster-forge-2026-11-29.gfbak')).toEqual({ ok: true, via: 'saveAs', uri: 'content://x/backup.gfbak' });
-    expect(plugin.saveAs).toHaveBeenCalledWith({ fileName: 'grandmaster-forge-2026-11-29.gfbak', mimeType: 'application/octet-stream', data: 'AQID' });
+    expect(await exportFile(bytes, 'chessboom-2026-11-29.gfbak')).toEqual({ ok: true, via: 'saveAs', uri: 'content://x/backup.gfbak' });
+    expect(plugin.saveAs).toHaveBeenCalledWith({ fileName: 'chessboom-2026-11-29.gfbak', mimeType: 'application/octet-stream', data: 'AQID' });
   });
 
   it('a dismissed picker / share sheet is ok=false + cancelled (not an error, not a success)', async () => {

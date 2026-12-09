@@ -17,9 +17,9 @@ export interface PickedFile { name: string | null; bytes: Uint8Array }
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 export const BACKUP_MIME = 'application/octet-stream';
 
-/** e.g. grandmaster-forge-backup-2026-11-21.gmfbackup */
+/** e.g. chessboom-backup-2026-11-21.gmfbackup */
 export function backupFileName(now: Date = new Date(), ext = 'gmfbackup'): string {
-  return `grandmaster-forge-backup-${now.toISOString().slice(0, 10)}.${ext}`;
+  return `chessboom-backup-${now.toISOString().slice(0, 10)}.${ext}`;
 }
 
 export const nativeFileExportAvailable = (): boolean => hasNativePlugin('BackupFile');

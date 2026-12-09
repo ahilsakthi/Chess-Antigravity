@@ -6,21 +6,21 @@ import {
 } from '../../src/platform/appUpdate';
 import type { AppUpdatePlugin } from '../../src/platform/plugins';
 
-const BASE = 'https://github.com/ahilsakthi/Grandmaster-forge/releases/download';
+const BASE = 'https://github.com/ahilsakthi/Chess-Instinct/releases/download';
 const HASH = 'a'.repeat(64);
 
 function release(tag = 'v1.2.3', over: Record<string, unknown> = {}) {
   return {
     tag_name: tag, draft: false, prerelease: false, body: 'Notes',
     assets: [
-      { name: `grandmaster-forge-${tag}-arm64-v8a.apk`, size: 123456, browser_download_url: `${BASE}/${tag}/grandmaster-forge-${tag}-arm64-v8a.apk` },
-      { name: `grandmaster-forge-${tag}-x86_64-EMULATOR-ONLY.apk`, size: 99, browser_download_url: `${BASE}/${tag}/x.apk` },
+      { name: `chessboom-${tag}-arm64-v8a.apk`, size: 123456, browser_download_url: `${BASE}/${tag}/chessboom-${tag}-arm64-v8a.apk` },
+      { name: `chessboom-${tag}-x86_64-EMULATOR-ONLY.apk`, size: 99, browser_download_url: `${BASE}/${tag}/x.apk` },
       { name: 'SHA256SUMS.txt', size: 300, browser_download_url: `${BASE}/${tag}/SHA256SUMS.txt` },
     ],
     ...over,
   };
 }
-const sums = (tag = 'v1.2.3', h = HASH) => `${'b'.repeat(64)}  other.sqlite\n${h}  grandmaster-forge-${tag}-arm64-v8a.apk\n`;
+const sums = (tag = 'v1.2.3', h = HASH) => `${'b'.repeat(64)}  other.sqlite\n${h}  chessboom-${tag}-arm64-v8a.apk\n`;
 
 function fakeHttp(routes: (req: HttpRequest) => HttpResponse | Error): HttpClient & { calls: HttpRequest[] } {
   const calls: HttpRequest[] = [];
@@ -106,9 +106,9 @@ describe('checkForUpdate', () => {
     const r = await checkForUpdate(http, installed);
     expect(r).toEqual({
       status: 'available', available: true, versionName: 'v1.2.3', versionCode: 1_002_003, sha256: HASH, size: 123456, notes: 'Notes',
-      apkUrl: `${BASE}/v1.2.3/grandmaster-forge-v1.2.3-arm64-v8a.apk`,
+      apkUrl: `${BASE}/v1.2.3/chessboom-v1.2.3-arm64-v8a.apk`,
     });
-    expect(http.calls[0]!.url).toBe('https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases/latest');
+    expect(http.calls[0]!.url).toBe('https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases/latest');
     for (const c of http.calls) expect(Object.keys(c.headers ?? {}).map((k) => k.toLowerCase())).not.toContain('authorization');
   });
   it('up to date: does not fetch the sums', async () => {

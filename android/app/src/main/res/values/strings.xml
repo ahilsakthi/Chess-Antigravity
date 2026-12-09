@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Grandmaster Forge</string>
-    <string name="title_activity_main">Grandmaster Forge</string>
+    <string name="app_name">Chessboom</string>
+    <string name="title_activity_main">Chessboom</string>
     <string name="package_name">org.grandmasterforge.app</string>
     <string name="custom_url_scheme">org.grandmasterforge.app</string>
     <string name="analysis_channel_name">Game analysis</string>

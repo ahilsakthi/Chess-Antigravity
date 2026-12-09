@@ -74,12 +74,13 @@ const LIVE_GAME_PATH = /(^|\/)(services\/gameService\.ts|engine\/|components\/bo
 const NAMESPACE_URLS = ['http://schemas.android.com', 'http://www.w3.org', 'https://www.w3.org'];
 const RUNTIME_URLS = [
   'https://lichess.org', 'https://explorer.lichess.org', 'https://tablebase.lichess.ovh',
-  'https://github.com/ahilsakthi/grandmaster-forge',      // the project's own source / Releases (optional puzzle packs)
+  'https://github.com/ahilsakthi/Chess-Instinct',
+  'https://github.com/ahilsakthi/chess-instinct',      // the project's own source / Releases (optional puzzle packs)
   'https://objects.githubusercontent.com',                // GitHub Releases asset download redirect
   'https://release-assets.githubusercontent.com',         // newer GitHub Releases asset CDN (in-app update, D-26)
   // In-app update (D-26): read-only listing of the project's own releases; no other api.github.com path is allowed at runtime.
-  'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases',
-  'https://api.github.com/repos/ahilsakthi/grandmaster-forge/releases',
+  'https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases',
+  'https://api.github.com/repos/ahilsakthi/chess-instinct/releases',
   'https://www.gnu.org/licenses/',                        // licence text shown in About
   ...NAMESPACE_URLS,
 ];
@@ -89,7 +90,7 @@ const BUILD_URLS = [
   'https://github.com/official-stockfish/Stockfish',       // engine source / releases (fetch_stockfish)
   'https://github.com/official-stockfish/Stockfish.git',
   'https://github.com/${GITHUB_REPOSITORY}',               // workflow text
-  'https://api.github.com/repos/ahilsakthi/grandmaster-forge',
+  'https://api.github.com/repos/ahilsakthi/Chess-Instinct',
   'https://services.gradle.org/distributions/',
   'https://registry.npmjs.org/',
 ];

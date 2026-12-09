@@ -1,6 +1,6 @@
 # Pinned versions (BRD §2.2 "Version pinning")
 
-Every tool and engine used to build Grandmaster Forge is pinned here. CI reads the rows whose first
+Every tool and engine used to build Chessboom is pinned here. CI reads the rows whose first
 column is a `KEY` in backticks (`android/scripts/fetch_stockfish.sh`). **Hashes are never guessed**: a value
 of `TO FILL IN CI ON FIRST RUN` means "not pinned yet". The build/emulator workflows then print the
 computed value as a warning (copy it here in a commit); the release workflow refuses to run until it is
@@ -127,6 +127,6 @@ is uninstalling, which deletes the player's data (unless backed up). Never rotat
 | versionCode | `MAJOR*1000000 + MINOR*1000 + PATCH` (e.g. v1.2.3 = 1002003). Must be strictly greater than the previous published release, or the release job fails. | `release.yml` "Verify update contract", `versionCodeFromTag` |
 | versionName | the tag (e.g. `v1.2.3`) | `release.yml` |
 | Assets | `grandmaster-forge-<tag>-arm64-v8a.apk` and `SHA256SUMS.txt` (lists that file name). The emulator APK and puzzle pack are also uploaded. | `release.yml`, `checkForUpdate` |
-| Endpoints the app calls | `https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases/latest`, then the asset URLs on `github.com` (redirecting to `objects.githubusercontent.com` / `release-assets.githubusercontent.com`). No token, no account. | `tools/check_forbidden.mjs`, `UpdateUrlPolicy.kt` |
+| Endpoints the app calls | `https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases/latest`, then the asset URLs on `github.com` (redirecting to `objects.githubusercontent.com` / `release-assets.githubusercontent.com`). No token, no account. | `tools/check_forbidden.mjs`, `UpdateUrlPolicy.kt` |
 | Pre-releases and drafts | ignored by the app (GitHub's "latest" never returns them) | `evaluateRelease` |
 

@@ -104,7 +104,7 @@ jobs:
       - name: Upload APKs
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: grandmaster-forge-debug-apks
+          name: chessboom-debug-apks
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14

@@ -18,7 +18,7 @@ Tick each box. Times are a guide.
 ## 3. One game with a force-stop and resume (4 min)
 - [ ] Play tab → **Play** (optionally open *Options* to pick a time control). The opponent is chosen automatically. The screen stays on while you think.
 - [ ] Play 5 moves. The computer replies each time within a few seconds.
-- [ ] Note the position and both clocks. Press Home, then open the phone's Settings → Apps → Grandmaster
+- [ ] Note the position and both clocks. Press Home, then open the phone's Settings → Apps → Chessboom
       Forge → **Force stop**. Wait 30 seconds.
 - [ ] Open the app again: you are back in the **same game**, same position, and the clocks show the same
       times as when you left (frozen while away). No move is missing or doubled.

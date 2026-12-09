@@ -24,8 +24,8 @@ import { onDeepLink, parseSharedPgnUrl } from './platform/deepLinks';
 
 /** The four tabs. Every other screen belongs to exactly one tab and shows a back link to its parent. */
 export const TABS: { route: RouteName; label: string; icon: IconName }[] = [
-  { route: 'today', label: 'Today', icon: 'today' },
   { route: 'play', label: 'Play', icon: 'play' },
+  { route: 'today', label: 'Today', icon: 'today' },
   { route: 'train', label: 'Train', icon: 'train' },
   { route: 'progress', label: 'Progress', icon: 'progress' },
 ];

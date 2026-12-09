@@ -28,7 +28,7 @@ jobs:
       - name: Download the debug APKs from the build run
         uses: actions/download-artifact@v4.3.0
         with:
-          name: grandmaster-forge-debug-apks
+          name: chessboom-debug-apks
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
           path: apks
@@ -38,8 +38,8 @@ jobs:
           set -euo pipefail
           f="$(find apks -name '*arm64-v8a*.apk' | head -n1)"
           [ -n "$f" ] || { echo "no arm64-v8a debug APK in the artifact"; ls -R apks; exit 1; }
-          cp "$f" grandmaster-forge-preview-arm64-v8a.apk
-          sha256sum grandmaster-forge-preview-arm64-v8a.apk > preview-SHA256SUMS.txt
+          cp "$f" chessboom-preview-arm64-v8a.apk
+          sha256sum chessboom-preview-arm64-v8a.apk > preview-SHA256SUMS.txt
           cat preview-SHA256SUMS.txt
 
       - name: Replace the "preview" pre-release (only this one release, never a v* release)
@@ -52,4 +52,4 @@ jobs:
           gh release create preview --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease --latest=false \
             --title "Test build (debug-signed, not official)" \
             --notes "Debug-signed test build of commit ${SHA}. Install the file ending in arm64-v8a.apk. Not an official release: no in-app updates from signed releases." \
-            grandmaster-forge-preview-arm64-v8a.apk preview-SHA256SUMS.txt
+            chessboom-preview-arm64-v8a.apk preview-SHA256SUMS.txt

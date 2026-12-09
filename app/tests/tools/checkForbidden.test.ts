@@ -220,7 +220,7 @@ describe('URL allowlist (exact prefixes; literals, concatenation, templates, pro
     ['const s = document.createElement("script"); s.src = `//cdn.evil.example/lib.js`;', 'protocol-relative template'],
     ["new WebSocket('wss://evil.example/socket');", 'websocket'],
     ["fetch('https://github.com/other/repo/releases');", 'other github repo'],
-    ["fetch('https://github.com/ahilsakthi/grandmaster-forge-evil/x');", 'look-alike repo'],
+    ["fetch('https://github.com/ahilsakthi/Chess-Instinct-evil/x');", 'look-alike repo'],
     ["const u = ['https:', '', 'evil.example'].join('/');", 'array join'],
     ["fetch(['https://evil', 'example'].join('.'));", 'array join 2'],
     ["const link = <a href='https://evil.example/x'>x</a>;", 'JSX attribute (tsx)'],
@@ -237,7 +237,7 @@ describe('URL allowlist (exact prefixes; literals, concatenation, templates, pro
     "fetch(`https://tablebase.lichess.ovh/standard?fen=${fen}`);",
     "const base = 'https://lichess.org'; fetch(`${base}/api/games/user/${u}`);",
     "const NS = 'http://www.w3.org/2000/svg';",
-    "fetch('https://github.com/ahilsakthi/grandmaster-forge/releases/download/v1/p.zip');",
+    "fetch('https://github.com/ahilsakthi/Chess-Instinct/releases/download/v1/p.zip');",
     "fetch('http://localhost:5173/x'); fetch('http://127.0.0.1:8080/');",
     "const re = /https?:\\/\\//; const s = url.replace('https://', ''); if (u.startsWith('https://')) {}",
     "const text = 'Paste a study link such as https://lichess.org/study/abc or its id.';",
@@ -383,22 +383,22 @@ describe('re-audit L3: protocol-relative hosts, REPLACE everywhere, takeback nam
 });
 
 describe('in-app update allowlist (D-26)', () => {
-  const REL = 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases';
+  const REL = 'https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases';
   it('allows the project releases API and release asset hosts in app code', () => {
-    for (const u of [`${REL}/latest`, REL, 'https://api.github.com/repos/ahilsakthi/grandmaster-forge/releases/latest',
+    for (const u of [`${REL}/latest`, REL, 'https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases/latest',
       'https://release-assets.githubusercontent.com/github-production-release-asset/abc?x=1',
       'https://objects.githubusercontent.com/github-production-release-asset-2e65be/abc',
-      'https://github.com/ahilsakthi/grandmaster-forge/releases/download/v1.0.0/a.apk']) {
+      'https://github.com/ahilsakthi/Chess-Instinct/releases/download/v1.0.0/a.apk']) {
       expect(app(`const u = '${u}';`), u).toEqual([]);
     }
   });
   it('rejects every other api.github.com path, other repos and look-alike hosts', () => {
-    for (const u of ['https://api.github.com/', 'https://api.github.com/user', 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge',
-      'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/issues', 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releasesX',
-      'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases-evil', 'https://api.github.com/repos/someoneelse/Grandmaster-forge/releases/latest',
+    for (const u of ['https://api.github.com/', 'https://api.github.com/user', 'https://api.github.com/repos/ahilsakthi/Chess-Instinct',
+      'https://api.github.com/repos/ahilsakthi/Chess-Instinct/issues', 'https://api.github.com/repos/ahilsakthi/Chess-Instinct/releasesX',
+      'https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases-evil', 'https://api.github.com/repos/someoneelse/Chess-Instinct/releases/latest',
       'https://api.github.com/repos/ahilsakthi/other-repo/releases/latest', 'https://api.github.com/graphql',
       'https://raw.githubusercontent.com/x', 'https://githubusercontent.com/x', 'https://github.com.evil.example/x',
-      'https://api.github.com.evil.example/repos/ahilsakthi/Grandmaster-forge/releases']) {
+      'https://api.github.com.evil.example/repos/ahilsakthi/Chess-Instinct/releases']) {
       expect(flagged(`const u = '${u}';`), u).toBe(true);
     }
   });

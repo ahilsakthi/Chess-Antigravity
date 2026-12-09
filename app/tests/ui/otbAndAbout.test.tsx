@@ -94,7 +94,7 @@ describe('About (M-4)', () => {
     expect(notices.textContent).toMatch(/no warranty/i);
     expect(notices.querySelectorAll('table tbody tr').length).toBeGreaterThanOrEqual(8);
     const links = [...notices.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(links).toContain('https://github.com/ahilsakthi/grandmaster-forge');
+    expect(links).toContain('https://github.com/ahilsakthi/Chess-Instinct');
     expect(links).toContain('https://github.com/official-stockfish/Stockfish');
     for (const a of notices.querySelectorAll('a')) expect(a.getAttribute('rel')).toMatch(/noreferrer/);
   });
@@ -102,7 +102,7 @@ describe('About (M-4)', () => {
   it('shows the app licence and source link from the licences service', async () => {
     renderUi(<AboutScreen />);
     expect((await screen.findAllByText('GPL-3.0-or-later')).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: /github\.com\/ahilsakthi\/grandmaster-forge/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /github\.com\/ahilsakthi\/Chess-Instinct/ }).length).toBeGreaterThan(0);
   });
 });
 

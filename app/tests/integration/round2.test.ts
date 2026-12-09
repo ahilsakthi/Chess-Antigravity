@@ -156,7 +156,7 @@ describe('integration round 2 (real services)', () => {
       const ok = exporter({ ok: true, uri: 'content://backup' });
       const a = await boot(await newDb(), { exportFile: ok.fn });
       const r = await a.H.files.exportBackup();
-      expect(r).toMatchObject({ ok: true, via: 'saveAs', fileName: expect.stringMatching(/^grandmaster-forge-\d{4}-\d{2}-\d{2}\.gfbak$/) });
+      expect(r).toMatchObject({ ok: true, via: 'saveAs', fileName: expect.stringMatching(/^chessboom-\d{4}-\d{2}-\d{2}\.gfbak$/) });
       expect(ok.calls[0]).toMatchObject({ via: 'saveAs', mime: 'application/octet-stream' });
       expect(ok.calls[0]!.size).toBeGreaterThan(1000);
       const cancel = await (await boot(await newDb(), { exportFile: exporter({ ok: false, cancelled: true }).fn })).H.files.exportBackup();
@@ -206,7 +206,7 @@ describe('integration round 2 (real services)', () => {
       const db = await newDb();
       const b = await boot(db);
       expect(await b.s.backup.restore(damaged)).toEqual({ ok: false, message: expect.stringMatching(/damaged.*checksum/i) });
-      expect(await b.s.backup.restore(new TextEncoder().encode('hello'))).toEqual({ ok: false, message: expect.stringMatching(/not a Grandmaster Forge backup/i) });
+      expect(await b.s.backup.restore(new TextEncoder().encode('hello'))).toEqual({ ok: false, message: expect.stringMatching(/not a Chessboom backup/i) });
       expect(await b.s.backup.restore(file.bytes)).toMatchObject({ ok: true });
     });
 

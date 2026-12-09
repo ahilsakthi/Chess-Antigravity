@@ -7,7 +7,7 @@ import type { HttpClient, HttpRequest } from '../../src/shared/platform';
 
 const WORDING = fileURLToPath(new URL('../../../content/eval_wording.json', import.meta.url));
 
-export const OWN = { source: 'Grandmaster Forge original (test fixture)', license: 'OWN-WORK' };
+export const OWN = { source: 'Chessboom original (test fixture)', license: 'OWN-WORK' };
 
 /** Black queen on h4 can be taken by the f3 knight. */
 export const HANGING_QUEEN_FEN = 'rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';

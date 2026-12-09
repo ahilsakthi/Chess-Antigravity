@@ -100,7 +100,7 @@ describe('Play', () => {
     const main = screen.getByRole('main');
     await waitFor(() => expect((within(main).getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false));
     expect(main.querySelectorAll('.btn-primary')).toHaveLength(1);
-    expect(main.querySelector('details.options')?.hasAttribute('open')).toBe(false);
+    expect(main.querySelector('details.options')?.hasAttribute('open')).toBe(true);
     expect(screen.queryByRole('radio', { name: /master|club\+|sparring|hard/i })).toBeNull();
     expect(main.textContent).toMatch(/opponent strength: about \d+/i);
   });

@@ -1,4 +1,4 @@
-/* Grandmaster Forge — portrait-first phone UI. Light/dark via CSS variables (data-theme overrides system). */
+/* Chessboom — portrait-first phone UI. Light/dark via CSS variables (data-theme overrides system). */
 :root {
   --bg: #f4f2ee; --surface: #ffffff; --surface-2: #ece8e1; --text: #1b1f22; --muted: #5d6670; --border: #d6d0c6;
   --primary: #1f6f5c; --primary-text: #ffffff; --danger: #b3261e; --warn: #8a5a00; --warn-bg: #fff3d6; --ok: #1e7b3a; --ok-bg: #e3f4e8;

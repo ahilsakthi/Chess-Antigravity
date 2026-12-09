@@ -10,8 +10,9 @@ import {
 export type { AppUpdateInstallResult, AppUpdateInstalledVersion, AppUpdateProgress };
 
 /** Fixed endpoints: the only two places the updater talks to besides the release CDN that GitHub redirects to. */
-export const LATEST_RELEASE_URL = 'https://api.github.com/repos/ahilsakthi/Grandmaster-forge/releases/latest';
-const RELEASE_DOWNLOAD_PREFIX = 'https://github.com/ahilsakthi/grandmaster-forge/releases/download/';
+export const LATEST_RELEASE_URL = 'https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases/latest';
+const RELEASE_DOWNLOAD_PREFIX = 'https://github.com/ahilsakthi/Chess-Instinct/releases/download/';
+const RELEASE_DOWNLOAD_PREFIX_LC = RELEASE_DOWNLOAD_PREFIX.toLowerCase();
 export const SUMS_ASSET_NAME = 'SHA256SUMS.txt';
 export const ARM64_ABI = 'arm64-v8a';
 
@@ -35,7 +36,7 @@ export function versionCodeFromTag(tag: unknown): number | null {
   return p ? p.major * 1_000_000 + p.minor * 1_000 + p.patch : null;
 }
 
-export const apkAssetName = (tag: string): string => `grandmaster-forge-${tag}-${ARM64_ABI}.apk`;
+export const apkAssetName = (tag: string): string => `chessboom-${tag}-${ARM64_ABI}.apk`;
 
 /** Parses `sha256sum` output ("<64 hex>  <name>" or "<64 hex> *<name>") and returns the hash for `fileName`. */
 export function parseSha256Sums(text: string, fileName: string): string | null {
@@ -67,7 +68,7 @@ export type ReleaseVerdict =
 interface ReleaseAsset { name?: unknown; size?: unknown; browser_download_url?: unknown }
 
 function isOwnDownloadUrl(u: unknown): u is string {
-  return typeof u === 'string' && u.toLowerCase().startsWith(RELEASE_DOWNLOAD_PREFIX);
+  return typeof u === 'string' && u.toLowerCase().startsWith(RELEASE_DOWNLOAD_PREFIX_LC);
 }
 
 /** Decides what to do with the GitHub "latest release" JSON. Drafts, pre-releases and unparsable tags are ignored. */

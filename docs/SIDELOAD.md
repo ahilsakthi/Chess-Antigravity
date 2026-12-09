@@ -1,4 +1,4 @@
-# Installing Grandmaster Forge on your phone
+# Installing Chessboom on your phone
 
 The app is not in the Play Store. You install it straight from a file (an "APK"). This is free and takes
 about five minutes. You need an Android 10 (or newer) phone.
@@ -7,8 +7,8 @@ about five minutes. You need an Android 10 (or newer) phone.
 
 ## Quick test build (before the first signed release exists)
 
-Open `https://github.com/ahilsakthi/grandmaster-forge/releases/tag/preview` on your phone and tap
-**grandmaster-forge-preview-arm64-v8a.apk**, then follow steps 4-7 below. This is a debug-signed test build, refreshed
+Open `https://github.com/ahilsakthi/Chess-Instinct/releases/tag/preview` on your phone and tap
+**chessboom-preview-arm64-v8a.apk**, then follow steps 4-7 below. This is a debug-signed test build, refreshed
 after every green build. It will not take in-app updates from signed releases: when the first signed release exists,
 export a backup, uninstall the test build, install the signed one, then restore the backup.
 
@@ -16,7 +16,7 @@ export a backup, uninstall the test build, install the signed one, then restore 
 
 1. **Back up first (only if you already have the app).** Open the app → Settings → *Backup & restore* → **Export backup**, and save the file somewhere safe (for example Google Drive).
 2. On your phone, open the project's **Releases** page:
-   `https://github.com/ahilsakthi/grandmaster-forge/releases`
+   `https://github.com/ahilsakthi/Chess-Instinct/releases`
 3. Under the newest release, tap the file whose name ends in **`-arm64-v8a.apk`**.
    (Ignore files marked `EMULATOR-ONLY` and the puzzle pack file — the app fetches the pack itself.)
 4. Your browser may warn that "this type of file can harm your device". Tap **Download anyway**. The file

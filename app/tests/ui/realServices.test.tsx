@@ -46,7 +46,7 @@ describe('Settings on the real services', () => {
     const { H, sent } = await boot(() => result);
     renderUi(<SettingsScreen />, { services: H.services });
     fireEvent.click(await screen.findByRole('button', { name: /export backup/i }));
-    expect(await screen.findByText(/backup saved: grandmaster-forge-/i)).toBeTruthy();
+    expect(await screen.findByText(/backup saved: chessboom-/i)).toBeTruthy();
     expect(sent).toHaveLength(1);
     expect(sent[0]!.via).toBe('saveAs');
     const parsed = unpackBackup(sent[0]!.bytes);

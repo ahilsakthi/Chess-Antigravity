@@ -815,7 +815,7 @@ export class GameService {
     const date = g.startedAt.slice(0, 10).replace(/-/g, '.');
     const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     const headers: Array<[string, string]> = [
-      ['Event', `Grandmaster Forge ${modeOf(g.source) ?? g.source}`], ['Site', 'Grandmaster Forge (on-device)'], ['Date', date],
+      ['Event', `Chessboom ${modeOf(g.source) ?? g.source}`], ['Site', 'Chessboom (on-device)'], ['Date', date],
       ['White', white], ['Black', black], ['Result', result],
       ['TimeControl', `${g.timeControl.initialSec}+${g.timeControl.incrementSec}`], ['Termination', termination],
     ];

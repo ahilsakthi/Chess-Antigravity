@@ -1,8 +1,8 @@
 # Licences and source code
 
-Grandmaster Forge is free software under the **GNU General Public License v3.0 or later**.
+Chessboom is free software under the **GNU General Public License v3.0 or later**.
 
-**Source code:** https://github.com/ahilsakthi/grandmaster-forge (the exact version of each release is the
+**Source code:** https://github.com/ahilsakthi/Chess-Instinct (the exact version of each release is the
 matching git tag). You may copy, modify and share it under the GPL. The full licence text is in the file
 `LICENSE` in that repository.
 

@@ -103,8 +103,8 @@ afterAll(async () => { await eng.quit(); });
 const releaseJson = (tag: string) => JSON.stringify({
   tag_name: tag, draft: false, prerelease: false, body: 'Notes',
   assets: [
-    { name: `grandmaster-forge-${tag}-arm64-v8a.apk`, size: 73_400_320, browser_download_url: `https://github.com/ahilsakthi/grandmaster-forge/releases/download/${tag}/grandmaster-forge-${tag}-arm64-v8a.apk` },
-    { name: 'SHA256SUMS.txt', size: 200, browser_download_url: `https://github.com/ahilsakthi/grandmaster-forge/releases/download/${tag}/SHA256SUMS.txt` },
+    { name: `chessboom-${tag}-arm64-v8a.apk`, size: 73_400_320, browser_download_url: `https://github.com/ahilsakthi/Chess-Instinct/releases/download/${tag}/chessboom-${tag}-arm64-v8a.apk` },
+    { name: 'SHA256SUMS.txt', size: 200, browser_download_url: `https://github.com/ahilsakthi/Chess-Instinct/releases/download/${tag}/SHA256SUMS.txt` },
   ],
 });
 
@@ -126,7 +126,7 @@ async function realWith(opts: { online: boolean; installed: number; tag: string 
     db, engine: new EngineBridge({ wasm: async () => eng }), secrets: new MemorySecretStore(), time: new FakeTime(), ids: seqIds(`v${Math.random().toString(36).slice(2, 6)}`),
     http: { async request(r) {
       if (r.url.endsWith('/releases/latest')) return { status: 200, headers: {}, body: releaseJson(opts.tag) };
-      return { status: 200, headers: {}, body: `${sha}  grandmaster-forge-${opts.tag}-arm64-v8a.apk\n` };
+      return { status: 200, headers: {}, body: `${sha}  chessboom-${opts.tag}-arm64-v8a.apk\n` };
     } },
     connectivity: { isOnline: async () => opts.online },
     openBytes: (b) => openSqlJsDb(b), timers: { setInterval: () => 1, clearInterval: () => undefined },

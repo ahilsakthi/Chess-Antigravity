@@ -6,7 +6,7 @@ export function createFetchHttpClient(defaultTimeoutMs = 10000): HttpClient {
     async request(req: HttpRequest): Promise<HttpResponse> {
       const res = await fetch(req.url, {
         method: req.method,
-        headers: { 'User-Agent': 'grandmaster-forge-build-tools', ...(req.headers ?? {}) },
+        headers: { 'User-Agent': 'chessboom-build-tools', ...(req.headers ?? {}) },
         body: req.body,
         signal: AbortSignal.timeout(req.timeoutMs ?? defaultTimeoutMs),
       });

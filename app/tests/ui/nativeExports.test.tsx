@@ -33,7 +33,7 @@ describe('Settings export buttons go through services.files', () => {
     const spy = vi.spyOn(s.files, 'exportBackup');
     renderUi(<SettingsScreen />, { services: s });
     fireEvent.click(await screen.findByRole('button', { name: /export backup/i }));
-    expect(await screen.findByText(/backup saved: grandmaster-forge-backup/i)).toBeTruthy();
+    expect(await screen.findByText(/backup saved: chessboom-backup/i)).toBeTruthy();
     expect(spy).toHaveBeenCalledTimes(1);
     expect(exportFile).toHaveBeenCalledWith(expect.any(Uint8Array), expect.stringMatching(/\.gfbak$/), expect.objectContaining({ via: 'saveAs' }));
   });

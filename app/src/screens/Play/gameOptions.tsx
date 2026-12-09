@@ -46,11 +46,11 @@ export function timeControlOf(o: GameOptionsState): TimeControl {
 /** Index of the first classical preset (the Fatigue Gauntlet is a full classical game, FR-TOUR-02). */
 export const FIRST_CLASSICAL = TIME_PRESETS.findIndex((p) => p.classical);
 
-export function GameOptions({ o, classicalOnly = false }: { o: GameOptionsState; classicalOnly?: boolean }) {
+export function GameOptions({ o, classicalOnly = false, startOpen = false }: { o: GameOptionsState; classicalOnly?: boolean; startOpen?: boolean }) {
   const idx = classicalOnly && !TIME_PRESETS[o.presetIdx]?.classical ? FIRST_CLASSICAL : o.presetIdx;
   return (
-    <details className="options">
-      <summary>Options</summary>
+    <details className="options" open={startOpen || undefined}>
+      <summary>Game settings</summary>
       <div className="options-body">
         <p className="options-label">Time</p>
         <div className="chip-row" role="radiogroup" aria-label="Time control">

@@ -92,7 +92,7 @@ export function UpdateGate() {
         {phase?.phase === 'CANCELLED' && <p role="alert">The update was cancelled. It is needed to keep using the app.</p>}
         {!downloading && !confirming && needsPermission && (
           <>
-            <p>One quick step: allow Grandmaster Forge to install its own updates. You only do this once.</p>
+            <p>One quick step: allow Chessboom to install its own updates. You only do this once.</p>
             <button type="button" className="btn btn-primary btn-big btn-block" onClick={allow}>Allow updates</button>
             <button type="button" className="btn btn-block" onClick={() => void recheck()}>I have allowed it</button>
           </>

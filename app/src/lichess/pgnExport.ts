@@ -105,7 +105,7 @@ export async function exportGamePgn(db: Db, gameId: string, opts: ExportOptions 
   const bElo = g.player_color === 'WHITE' ? g.opponent_rating : g.player_rating_at_start;
 
   const headers: Array<[string, string]> = [
-    ['Event', g.source === 'OTB_PGN_UPLOAD' ? 'OTB game' : g.source.startsWith('LICHESS') ? 'Lichess game' : 'Grandmaster Forge training game'],
+    ['Event', g.source === 'OTB_PGN_UPLOAD' ? 'OTB game' : g.source.startsWith('LICHESS') ? 'Lichess game' : 'Chessboom training game'],
     ['Site', g.source === 'LICHESS_IMPORT' && g.external_id ? `https://lichess.org/${g.external_id}` : '?'],
     ['Date', g.started_at.slice(0, 10).replace(/-/g, '.')],
     ['Round', '-'],
@@ -118,7 +118,7 @@ export async function exportGamePgn(db: Db, gameId: string, opts: ExportOptions 
   if (g.opening_name) headers.push(['Opening', g.opening_name]);
   if (g.termination_reason) headers.push(['Termination', g.termination_reason]);
   if (!isStandardStart(g.starting_fen)) headers.push(['SetUp', '1'], ['FEN', g.starting_fen]);
-  headers.push(['Annotator', 'Grandmaster Forge']);
+  headers.push(['Annotator', 'Chessboom']);
 
   const byId = new Map(moves.map((m) => [m.id, m]));
   const perspective = opts.evalPerspective ?? 'MOVER';
