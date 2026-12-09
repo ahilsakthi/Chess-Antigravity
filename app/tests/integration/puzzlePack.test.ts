@@ -29,7 +29,7 @@ describe('puzzle pack import (app)', () => {
     const progress: Array<[number, number]> = [];
     const r = await importPuzzlePack(db, manifest, gz, { batchRows: 2, nowIso: () => '2026-11-29T00:00:00.000Z', onProgress: (a, b) => progress.push([a, b]) });
     expect(r).toEqual({ status: 'IMPORTED', puzzles: 5, packId: manifest.pack_id });
-    expect(progress).toEqual([[2, 5], [4, 5], [5, 5]]);
+    expect(progress).toEqual([[2, 5], [5, 5]]); // progress is throttled: first batch, then every 8th, then done
     expect(await count(db, 'puzzles')).toBe(5);
     expect(await count(db, 'puzzle_themes')).toBe(manifest.counts.theme_rows);
     expect(await count(db, 'puzzle_openings')).toBe(manifest.counts.opening_rows);
