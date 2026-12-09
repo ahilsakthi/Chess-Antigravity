@@ -39,6 +39,13 @@ jobs:
             ram-size: 6144M
     name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
     steps:
+      - name: Free disk space (the emulator needs about 7 GB for its data partition)
+        run: |
+          df -h / /home/runner | cat
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/.cache "$AGENT_TOOLSDIRECTORY" /opt/hostedtoolcache/CodeQL || true
+          sudo apt-get clean || true
+          df -h / /home/runner | cat
+
       - name: Checkout
         uses: actions/checkout@v5.0.0
         with:
