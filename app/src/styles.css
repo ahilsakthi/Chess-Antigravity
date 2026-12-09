@@ -272,3 +272,25 @@ button { -webkit-user-select: none; user-select: none; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--primary); animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+
+/* ---- 1.0.10 polish: compact header, clear Settings, game-like cards, focus rings ---- */
+.screen-head { min-height: 52px; margin-bottom: var(--s2); }
+.screen-head h1 { font-size: 1.5rem; }
+.icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--primary); }
+.app-main { padding-top: var(--s2); }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.nav-btn { color: var(--muted); }
+.nav-btn.active { color: var(--primary); font-weight: 700; box-shadow: inset 0 3px 0 var(--primary); background: var(--surface-2); }
+.nav-label { font-size: 0.82rem; }
+.card-grid > li:nth-child(1) .big-card { border-left: 6px solid #0b3fa8; }
+.card-grid > li:nth-child(2) .big-card { border-left: 6px solid #00897b; }
+.card-grid > li:nth-child(3) .big-card { border-left: 6px solid #f57c00; }
+.card-grid > li:nth-child(4) .big-card { border-left: 6px solid #6a1b9a; }
+.card-grid > li:nth-child(5) .big-card { border-left: 6px solid #c62828; }
+.big-card strong { font-size: 1.15rem; }
+.big-card .muted { font-size: 0.95rem; }
+.btn-primary.btn-big, .hero .btn-primary { min-height: 64px; font-size: 1.25rem; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+.btn-primary:active { box-shadow: 0 1px 0 rgba(0,0,0,0.25); transform: translateY(3px); }
+.back-link { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; margin: 0 0 var(--s2) 0; padding: 0 16px 0 8px; font-size: 1rem; }
+.hero { padding: var(--s4) 0 var(--s3); }

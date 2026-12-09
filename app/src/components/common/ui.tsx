@@ -1,13 +1,21 @@
 // Small shared UI building blocks.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons';
+import { useNav } from '../../ui/stores';
+
+/** Settings is one tap away from every main screen. */
+const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train']);
+function SettingsButton() {
+  const go = useNav((n) => n.go);
+  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /></button>;
+}
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
   return (
     <section className="screen" aria-label={title}>
       <header className="screen-head">
         <div><h1>{title}</h1>{subtitle && <p className="muted">{subtitle}</p>}</div>
-        {actions}
+        {actions ?? (ROOT_TITLES.has(title) ? <SettingsButton /> : null)}
       </header>
       {children}
     </section>
