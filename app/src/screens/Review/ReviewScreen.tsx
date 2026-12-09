@@ -53,7 +53,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
   const rv = r.data;
   const lastFen = rv.moves[rv.moves.length - 1]?.fenAfter ?? rv.startingFen;
   return (
-    <Screen title="Review" subtitle={`${displayOpponent(rv.game.opponentName)} · ${rv.game.result}`} actions={back}>
+    <Screen title="Review" subtitle={`${displayOpponent(rv.game.opponentName)} · ${RESULT_FOR(rv.game)} (${rv.game.result})`} actions={back}>
       <IronChessboard mode="REVIEW" fen={lastFen} orientation={rv.game.playerColor} gameStatus={rv.game.status} review={rv}
         onAnalyse={(fen, ctx) => s.gameService.analysePosition(fen, ctx)} />
       <ShareGame gameId={gameId} />

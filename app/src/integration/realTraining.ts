@@ -154,7 +154,7 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
     db, time, explorer: d.explorer, analysis: d.analysis, isOnline: d.isOnline, hasLichessToken: d.hasLichessToken,
     assertAnalysisAllowed: (what) => allowed(what), budgets: d.budgets, jobs: d.jobs ?? null,
   });
-  const puzzleMode = new Map<string, 'LADDER' | 'WARMUP' | 'FAILED_SET'>();
+  const puzzleMode = new Map<string, 'LADDER' | 'WARMUP' | 'FAILED_SET' | 'ROUND'>();
 
   const openRun = () => db.get<cal.CalibrationRunRow>('SELECT * FROM calibration_runs WHERE completed_at IS NULL ORDER BY rowid DESC LIMIT 1');
   const latestRun = () => db.get<cal.CalibrationRunRow>('SELECT * FROM calibration_runs ORDER BY rowid DESC LIMIT 1');
@@ -197,9 +197,11 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
     if (!set) return { setId: null, size: 0, cycle: 0, cycleDays: wp.INITIAL_CYCLE_DAYS, solved: 0, cooldownUntil: null, locked: false, overrideAllowed: true };
     const size = Number((await db.get<{ c: number }>('SELECT COUNT(*) AS c FROM woodpecker_set_puzzles WHERE set_id = ?', [set.id]))?.c ?? 0);
     const cyc = set.locked_at ? await wp.currentCycle(db, set.id) : undefined;
+    const attempted = cyc ? Number((await db.get<{ c: number }>('SELECT COUNT(*) AS c FROM woodpecker_attempts WHERE cycle_id = ?', [cyc.id]))?.c ?? 0) : 0;
     return {
       setId: set.id, size, cycle: cyc?.cycle_number ?? 0, cycleDays: cyc?.target_duration_days ?? set.initial_cycle_days,
       solved: cyc?.solved_correct ?? 0, cooldownUntil: set.cooldown_until, locked: !!set.locked_at, overrideAllowed: true,
+      status: set.status === 'DRAFT' || set.status === 'COOLDOWN' ? set.status : 'ACTIVE', attempted,
     };
   };
 
@@ -369,7 +371,10 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
     tactics: {
       async nextPuzzle(mode) {
         let row: wp.PuzzleRow | undefined;
-        if (mode === 'LADDER') row = await training.tactics.nextLadder();
+        if (mode === 'ROUND') {
+          const w = await woodpeckerState();
+          row = w.setId && w.status === 'ACTIVE' ? await training.woodpecker.nextPuzzle(w.setId) : undefined;
+        } else if (mode === 'LADDER') row = await training.tactics.nextLadder();
         else if (mode === 'WARMUP') row = (await training.tactics.nextMotif())?.puzzle;
         else {
           const f = (await training.tactics.failedPuzzles())[0];
@@ -388,9 +393,16 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
       async submit(puzzleId, uciLine, timeMs) {
         const p = await puzzleRow(puzzleId);
         if (!p) throw new Error('Unknown puzzle');
-        const r = await training.tactics.submit({ puzzleId, mode: puzzleMode.get(puzzleId) ?? 'LADDER', submittedMoves: uciLine, timeSpentMs: timeMs });
         const moves = json<string[]>(p.moves_uci, []);
         const start = moves[0] ? playUci(p.fen, moves[0]) : p.fen;
+        if (puzzleMode.get(puzzleId) === 'ROUND') {
+          // A Repeat-rounds puzzle counts toward the round, never toward the puzzle rating.
+          const w = await woodpeckerState();
+          if (!w.setId) throw new Error('There is no round in progress.');
+          const r = await training.woodpecker.submit({ setId: w.setId, puzzleId, submittedMoves: uciLine, timeSpentMs: timeMs });
+          return { correct: r.correct, solutionSan: uciLineToSan(start, r.solution) };
+        }
+        const r = await training.tactics.submit({ puzzleId, mode: (puzzleMode.get(puzzleId) ?? 'LADDER') as 'LADDER' | 'WARMUP' | 'FAILED_SET', submittedMoves: uciLine, timeSpentMs: timeMs });
         return { correct: r.correct, solutionSan: uciLineToSan(start, r.solution), newRating: r.ratingAfter };
       },
       rating: () => cal.currentPuzzleRating(db),
@@ -465,7 +477,7 @@ export function createRealTraining(d: RealTrainingDeps): RealTrainingFacade {
 const FOCUS_ROUTE: Record<plan.PlanModule, RouteName> = { OPENING: 'openings', MIDDLEGAME: 'middlegame', TACTICS: 'tactics', ENDGAME: 'endgames', STAMINA: 'play' };
 const FOCUS_LABEL: Record<plan.PlanModule, string> = { OPENING: 'Openings', MIDDLEGAME: 'Middlegame', TACTICS: 'Tactics', ENDGAME: 'Endgames', STAMINA: 'Stamina' };
 const ITEM_KIND: Record<plan.SessionItemType, SessionStepKind> = { WARMUP: 'WARMUP', FOCUSED_MODULE: 'FOCUS', SPARRING: 'SPARRING', REVIEW: 'REVIEW' };
-const ITEM_TITLE: Record<SessionStepKind, string> = { WARMUP: 'Tactics warm-up', FOCUS: 'Focus module', SPARRING: 'Sparring game', REVIEW: 'Review & Mistake Journal' };
+const ITEM_TITLE: Record<SessionStepKind, string> = { WARMUP: 'Tactics warm-up', FOCUS: 'Focus module', SPARRING: 'Sparring game', REVIEW: 'Review your game and mistakes' };
 
 export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; training: CoreTraining; onTournamentChanged?: () => void | Promise<void> }): PlansService {
   const { db, time, training } = d;
@@ -476,7 +488,7 @@ export function createRealPlans(d: { db: Db; time: TimeSource; ids: IdSource; tr
     const steps = day.items.map((it) => {
       const kind = ITEM_KIND[it.type];
       const target: RouteName = kind === 'WARMUP' ? 'tactics' : kind === 'SPARRING' ? 'play' : kind === 'REVIEW' ? 'review' : day.focus ? FOCUS_ROUTE[day.focus] : 'openings';
-      const title = kind === 'FOCUS' && day.focus ? `${FOCUS_LABEL[day.focus]} (${it.module.replace(/_/g, ' ').toLowerCase()})` : ITEM_TITLE[kind];
+      const title = kind === 'FOCUS' && day.focus ? (/LIGHT/.test(it.module) ? 'Light opening review' : `${FOCUS_LABEL[day.focus]} practice`) : ITEM_TITLE[kind];
       return { kind, title, minutes: it.minutes, done: done.has(kind), target };
     });
     return { date: day.date, steps, focus: day.focus ? FOCUS_LABEL[day.focus] : 'Rest', restDay: day.rest };
@@ -581,7 +593,8 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
         lichessRating: await series('LICHESS_RAPID'),
       },
       kpis: rep.kpis.map((k) => ({ id: k.kpiId, label: KPI_SPECS[k.kpiId].label, current: k.value, target: k.target, unit: KPI_SPECS[k.kpiId].unit, better: KPI_SPECS[k.kpiId].direction })),
-      readiness: rep.readinessIndex === null ? 0 : Math.round(rep.readinessIndex),
+      // The takeback rate is 0 by definition, so on its own it would read as a perfect 100 for a brand-new player (PM-04).
+      readiness: rep.readinessIndex === null || !rep.kpis.some((k) => k.kpiId !== 'BO-08' && k.value !== null) ? null : Math.round(rep.readinessIndex),
     };
   };
   return {
@@ -599,7 +612,7 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
         const blocks: PdfBlock[] = [
           { kind: 'h1', text: 'Grandmaster Forge — self-report' },
           { kind: 'small', text: `Generated ${date} on the phone from your own training data (last 30 days). Numbers are reported honestly; no app can promise results.` },
-          { kind: 'p', text: `Readiness: ${w.readiness}/100${w.baselineDay !== null ? ` · baseline day ${w.baselineDay} of 30 (measuring, not judging)` : ''}` },
+          { kind: 'p', text: `Readiness: ${w.readiness === null ? 'not measured yet' : `${w.readiness}/100`}${w.baselineDay !== null ? ` · baseline day ${w.baselineDay} of 30 (measuring, not judging)` : ''}` },
           { kind: 'h2', text: 'Targets (KPIs)' },
           { kind: 'table', header: ['KPI', 'Measure', 'Now', 'Target'], rows: kpiRows, widths: [1, 4, 1.5, 1.5] },
           { kind: 'h2', text: 'Biggest leaks (Root-Cause Pareto)' },
@@ -614,7 +627,7 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
         return { fileName: `self-report-${date}.pdf`, mime: 'application/pdf', data: buildPdf(blocks, { title: 'Grandmaster Forge self-report', footer: `Grandmaster Forge self-report ${date}`, creationDate: new Date(time.nowMs()) }) };
       }
       const md = [
-        '# Grandmaster Forge — self-report', '', `Generated: ${date}`, `Readiness: ${w.readiness}/100`, '',
+        '# Grandmaster Forge — self-report', '', `Generated: ${date}`, `Readiness: ${w.readiness === null ? 'not measured yet' : `${w.readiness}/100`}`, '',
         '## KPIs', ...w.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? '—'})`), '',
         '## Biggest leaks', ...(w.pareto.length ? w.pareto.map((p) => `- ${p.theme}: ${p.count} times`) : ['- No analysed mistakes yet.']), '',
         '## Middlegame (this week)', `- ${mgA.attempts} exercises, pass rate ${pct(mgA.passRate)}${mgA.needsWork ? ' (needs work)' : ''}`, '',

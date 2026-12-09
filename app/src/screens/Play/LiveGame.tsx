@@ -6,7 +6,7 @@ import { turnOf } from '../../ui/chess';
 import { errorText, newClientId, useAppLifecycle, useAsync, useKeepAwake } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
-import type { CoachingPause, LiveGameView, TortureFeedbackView } from '../../ui/services';
+import type { CoachingPause, LiveGameView, RouteName, TortureFeedbackView } from '../../ui/services';
 import { pieceCount } from '../../ui/chess';
 import { IronChessboard } from '../../components/board/IronChessboard';
 import { Clocks } from '../../components/board/Clocks';
@@ -21,8 +21,28 @@ const BRIDGE_CAP_MOVES = 15;
 const RESULT_TEXT: Record<string, string> = {
   CHECKMATE: 'Checkmate', STALEMATE: 'Stalemate', INSUFFICIENT_MATERIAL: 'Draw — not enough pieces to mate', RESIGNATION: 'Resigned',
   THREEFOLD_CLAIM: 'Draw claimed (threefold repetition)', FIFTY_MOVE_CLAIM: 'Draw claimed (50-move rule)', FIVEFOLD: 'Draw — fivefold repetition',
-  SEVENTY_FIVE_MOVE: 'Draw — 75-move rule', TIME_FORFEIT: 'Lost on time', BRIDGE_CAP: 'The exercise ends after 15 moves each. Review it to see where the position stood.',
+  SEVENTY_FIVE_MOVE: 'Draw — 75-move rule', TIMEOUT_VS_INSUFFICIENT_MATERIAL: 'Draw — time ran out, but the other side cannot mate', BRIDGE_CAP: 'The exercise ends after 15 moves each. Review it to see where the position stood.',
 };
+
+/** Where "Done" returns: a game started from a Train screen or the level check goes back there, not to the Play tab (PM-21). */
+export function doneDestination(g: Pick<LiveGameView, 'mode' | 'engineProfile'>): { route: RouteName; params: Record<string, string> } | null {
+  switch (g.mode) {
+    case 'CALIBRATION': return { route: 'calibration', params: { from: 'today' } };
+    case 'ENDGAME': return { route: 'endgames', params: {} };
+    case 'LINE_TEST': return { route: 'openings', params: { tab: 'debrief' } };
+    case 'BRIDGE': return { route: 'openings', params: {} };
+    case 'CHAOS': return { route: 'middlegame', params: { tab: 'chaos' } };
+    case 'COACHING': case 'TORTURE': case 'SWINDLE': case 'CONVERSION': case 'FATIGUE': return { route: 'modes', params: {} };
+    default: return g.engineProfile === 'BOA' || g.engineProfile === 'PRACTICAL_NIGHTMARE' ? { route: 'modes', params: {} } : null;
+  }
+}
+
+/** Plain-English reason under the result. A flag fall reads from the player's side (PM-07); never a raw code. */
+export function resultText(reason: string | undefined, result: LiveGameView['result'], playerColor: LiveGameView['playerColor']): string {
+  if (reason === 'TIME_FORFEIT') return (result === '1-0') === (playerColor === 'WHITE') ? 'The opponent ran out of time' : 'You ran out of time';
+  if (!reason) return '';
+  return RESULT_TEXT[reason] ?? reason.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+}
 
 export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit(): void }) {
   const s = useServices();
@@ -107,7 +127,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
       {!active && (
         <div className="card result" role="status" aria-label="Game result">
           <h2>{game.result === '*' ? 'Exercise complete' : game.result === '1/2-1/2' ? 'Draw' : (game.result === '1-0') === (game.playerColor === 'WHITE') ? 'You won' : 'You lost'} · {game.result === '*' ? 'no result' : game.result}</h2>
-          <p>{RESULT_TEXT[game.terminationReason ?? ''] ?? game.terminationReason}</p>
+          <p>{resultText(game.terminationReason, game.result, game.playerColor)}</p>
           {game.mode === 'FATIGUE' && (
             <div className="banner" role="status">
               <strong>Part 2:</strong> 20-minute only-move sprint.
@@ -115,8 +135,8 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
             </div>
           )}
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => go('review', { gameId: game.id })}>Review this game</button>
-            <button type="button" className="btn" onClick={onExit}>Done</button>
+            <button type="button" className="btn btn-primary" onClick={() => go('review', { gameId: game.id, from: 'play' })}>Review this game</button>
+            <button type="button" className="btn" onClick={() => { onExit(); const d = doneDestination(game); if (d) go(d.route, d.params); }}>Done</button>
           </div>
         </div>
       )}

@@ -45,7 +45,7 @@ P2 = clear friction, wrong or misleading information. P3 = polish.
 | PM-18 | P3 | Level check | New user | A short first run | Four 15+10 games (about 2 hours) must be finished before the plan, rating or baseline exist; Today offers only this button until then | OPEN (product decision) |
 | PM-19 | P3 | Today (real) | Open Today | Cheap | Counting due reviews builds a full opening session each time (it can look up shock lines); the count is capped by the session size, so "N reviews waiting" can be lower than the real number | OPEN |
 | PM-20 | P3 | Openings > My openings | Look at the list | Tap a set to see or practise its lines | Rows are not tappable, there is no list of lines and no add-line screen; titles repeat ("Main (Classical)" then "1.e4 Main"); the sync card says "Arsenal" while the tab says "My openings" | OPEN (feature gap, not a defect in what exists) |
-| PM-21 | P3 | Play result and Special games | Finish a Special game or endgame drill | "Done" goes back to where the game started | Done returns to the Play tab | OPEN |
+| PM-21 | P3 | Play result and Special games | Finish a Special game or endgame drill | "Done" goes back to where the game started | Done returns to the Play tab | FIXED |
 | PM-22 | P3 | Play | Look at the strength line | A round figure | "Opponent strength: about 2083" | OPEN |
 
 Wording checked and found fine: Today / Play / Train / Progress labels, resign confirmation ("Resign this game? It counts as a loss."),
@@ -53,3 +53,11 @@ delete-all (typed DELETE, resigns a live game only after the warning), backup me
 update screen states (Update now, permission step, downloading with percentage, install prompt, failed with retry, ask-later banner),
 dark theme (all four tabs, level check, drill), special games start with the right position, colour and clocks (Down material,
 Lost position and Winning position start from banded positions; Long tournament day is classical 90+30).
+
+## Fix log
+
+All FIXED items are commits on the `pm-review` branch. Regression tests: `app/tests/integration/pmReview.test.ts` (real services: level check, Repeat rounds, new-user readiness) and `app/tests/ui/pmReview.test.tsx` (feedback scrolling, tabs, result text, back link, Done destination, hints, readiness, warm-up, wording).
+
+Still OPEN: PM-08 (Today ticks steps on tap), PM-14, PM-15, PM-17 to PM-20, PM-22.
+
+Not verified: a real Android device (touch feel, Stockfish speed, the installer hand-off of the update screen).

@@ -32,7 +32,7 @@ export function TodayScreen() {
   const go_ = async () => {
     setError(null);
     try { if (pick.stepKind) await s.plans.completeStep(pick.stepKind); } catch (e) { setError(errorText(e)); return; }
-    go(pick.route, pick.tab ? { tab: pick.tab } : {});
+    go(pick.route, { ...(pick.tab ? { tab: pick.tab } : {}), from: 'today' });
   };
 
   const lines: string[] = [];

@@ -1,5 +1,5 @@
 // Small shared UI building blocks.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons';
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
@@ -25,8 +25,14 @@ export function Card({ title, children, footer, tone }: { title?: ReactNode; chi
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { id: NoInfer<T>; label: string }[]; value: T; onChange(v: T): void; label: string }) {
+  const row = useRef<HTMLDivElement>(null);
+  // One scrolling row: bring the selected tab into view (a screen can open on its 5th tab).
+  useEffect(() => {
+    const el = row.current; const on = el?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (el && on) el.scrollLeft = Math.max(0, on.offsetLeft - 16);
+  }, [value]);
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div className="tabs" role="tablist" aria-label={label} ref={row}>
       {tabs.map((t) => (
         <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={value === t.id ? 'tab active' : 'tab'} onClick={() => onChange(t.id)}>
           {t.label}

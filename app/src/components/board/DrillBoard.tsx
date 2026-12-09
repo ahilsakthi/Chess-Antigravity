@@ -3,7 +3,7 @@
 //  * single-move drills: `onAnswer(uci)`;
 //  * multi-move drills (puzzles, blind trees): `onStep(line)` after each of your moves returns the opponent reply to
 //    auto-play (or done), then `onComplete(line)` grades the whole line (FR-TAC-04 blind submission, §3.7).
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Color } from '../../shared/types';
 import { applyUci, isGameOver, uciLineToSan } from '../../ui/chess';
 import { errorText } from '../../ui/hooks';
@@ -49,6 +49,9 @@ export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswe
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { setShownFen(fen); setLine([]); setFeedback(null); setError(null); }, [fen, answerFen]);
+  // On a phone the board fills the screen: bring the verdict and the Next button into view as soon as they exist (PM-02).
+  const verdict = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (feedback) verdict.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [feedback]);
 
   const logicFen = playAll(start, line);
   const multi = !!onStep;
@@ -87,7 +90,7 @@ export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswe
       {multi && sans.length > 0 && <p className="small" aria-label="Your line">Your line: {numbered(start, sans)}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {feedback && (
-        <div className={`feedback ${feedback.correct === null ? '' : feedback.correct ? 'ok' : 'bad'}`} role="status">
+        <div ref={verdict} className={`feedback ${feedback.correct === null ? '' : feedback.correct ? 'ok' : 'bad'}`} role="status">
           <strong>{feedback.correct === null ? 'Saved.' : feedback.correct ? '✓ Correct' : '✗ Not this time'}</strong> <span>{feedback.text}</span>
           {onNext && <div><button type="button" className="btn btn-primary" onClick={onNext}>{nextLabel}</button></div>}
         </div>

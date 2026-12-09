@@ -91,6 +91,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
   let tournament: Tournament | null = null;
   let puzzleRating = 1500;
   let woodpecker: WoodpeckerState = { setId: null, size: 0, cycle: 0, cycleDays: 28, solved: 0, cooldownUntil: null, locked: false, overrideAllowed: true };
+  let roundPuzzle: (typeof puzzles)[number] | null = null;
   const doneSteps = new Set<string>();
   const failed = new Set<string>();
   let day30: Day30Pending | null = opts.day30Pending ?? null;
@@ -524,6 +525,11 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       tactics: {
         async nextPuzzle(mode) {
           if (mode === 'FAILED') { const id = [...failed][0]; const p = puzzles.find((x) => x.id === id); return p ? strip(p) : null; }
+          if (mode === 'ROUND') {
+            if (woodpecker.status !== 'ACTIVE' || (woodpecker.attempted ?? 0) >= woodpecker.size) return null;
+            roundPuzzle = puzzles[(woodpecker.attempted ?? 0) % puzzles.length]!;
+            return strip(roundPuzzle);
+          }
           const p = puzzles[puzzleIdx++ % puzzles.length]!;
           return strip(p);
         },
@@ -537,6 +543,13 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           const p = puzzles.find((x) => x.id === id)!;
           const correct = uciLine.length >= p.solution.length && p.solution.every((u, i) => uciLine[i] === u);
           if (!correct) failed.add(id); else failed.delete(id);
+          if (roundPuzzle && roundPuzzle.id === id && woodpecker.status === 'ACTIVE') {
+            // A Repeat-rounds puzzle counts toward the round, not the puzzle rating.
+            roundPuzzle = null;
+            const attempted = (woodpecker.attempted ?? 0) + 1;
+            woodpecker = { ...woodpecker, attempted, solved: woodpecker.solved + (correct ? 1 : 0), ...(attempted >= woodpecker.size ? { status: 'COOLDOWN' as const, cooldownUntil: iso(now() + DAY) } : {}) };
+            return { correct, solutionSan: uciLineToSan(p.fen, p.solution) };
+          }
           puzzleRating += correct ? 8 : -8;
           return { correct, solutionSan: uciLineToSan(p.fen, p.solution), newRating: puzzleRating };
         },
@@ -548,14 +561,14 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         async createSet(size) {
           if (woodpecker.locked) throw new Error('The current set is locked once Cycle 1 starts.');
           if (size < 300 || size > 800) throw new Error('Set size must be 300–800 puzzles.');
-          woodpecker = { ...woodpecker, setId: newId('wp'), size, cycle: 0, solved: 0 };
+          woodpecker = { ...woodpecker, setId: newId('wp'), size, cycle: 0, solved: 0, status: 'DRAFT', attempted: 0 };
           return { ...woodpecker };
         },
         async startCycle(override) {
           if (!woodpecker.setId) throw new Error('Create a set first.');
           if (woodpecker.cooldownUntil && Date.parse(woodpecker.cooldownUntil) > now() && !override) throw new Error('Cooldown active.');
           const cycle = woodpecker.cycle + 1;
-          woodpecker = { ...woodpecker, cycle, locked: true, solved: 0, cooldownUntil: null, cycleDays: cycle === 1 ? 28 : Math.max(1, Math.ceil(woodpecker.cycleDays / 2)) };
+          woodpecker = { ...woodpecker, cycle, locked: true, solved: 0, attempted: 0, status: 'ACTIVE', cooldownUntil: null, cycleDays: cycle === 1 ? 28 : Math.max(1, Math.ceil(woodpecker.cycleDays / 2)) };
           return { ...woodpecker };
         },
       },
@@ -642,7 +655,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       async today(): Promise<TodayPlan> {
         const steps: TodayPlan['steps'] = [
           { kind: 'WARMUP', title: 'Tactics warm-up', minutes: 15, done: doneSteps.has('WARMUP'), target: 'tactics' },
-          { kind: 'FOCUS', title: 'Opening drills (SRS)', minutes: 30, done: doneSteps.has('FOCUS'), target: 'openings' },
+          { kind: 'FOCUS', title: 'Opening drills', minutes: 30, done: doneSteps.has('FOCUS'), target: 'openings' },
           { kind: 'SPARRING', title: 'Sparring game 15+10', minutes: 45, done: doneSteps.has('SPARRING'), target: 'play' },
           { kind: 'REVIEW', title: 'Review the game', minutes: 20, done: doneSteps.has('REVIEW'), target: 'review' },
         ];

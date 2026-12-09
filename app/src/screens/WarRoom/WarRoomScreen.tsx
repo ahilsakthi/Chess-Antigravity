@@ -29,7 +29,7 @@ export function WarRoomScreen() {
           )}
           <Day30Card kpis={d.data.kpis} onDecided={d.reload} />
           <Card>
-            <Gauge value={d.data.readiness} label="Readiness" />
+            {d.data.readiness === null ? <p className="muted">Readiness appears after your first games and drills.</p> : <Gauge value={d.data.readiness} label="Readiness" />}
           </Card>
           <Card title="Targets">
             <table className="kpis">
@@ -37,7 +37,7 @@ export function WarRoomScreen() {
               <tbody>
                 {d.data.kpis.map((k) => {
                   const met = k.current !== null && k.target !== null && (k.better === 'HIGHER' ? k.current >= k.target : k.current <= k.target);
-                  return <tr key={k.id} className={k.target === null ? '' : met ? 'kpi-met' : 'kpi-miss'}><td>{k.label}</td><td>{k.current ?? '—'}{k.unit === '%' ? '%' : ` ${k.unit}`}</td><td>{k.target ?? 'day 30'}</td></tr>;
+                  return <tr key={k.id} className={k.target === null ? '' : met ? 'kpi-met' : 'kpi-miss'}><td>{k.label}</td><td>{k.current ?? '—'}{k.unit === '%' ? '%' : ` ${k.unit}`}</td><td>{k.target === null ? 'day 30' : `${k.target}${k.unit === '%' ? '%' : ` ${k.unit}`}`}</td></tr>;
                 })}
               </tbody>
             </table>
