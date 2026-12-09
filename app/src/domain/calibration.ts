@@ -246,7 +246,8 @@ export function moduleLevelsFor(rating: number, puzzleRating: number, openingRec
   };
 }
 
-const EMPTY_RUN_SQL = "assessment_game_ids = '[]' AND puzzle_test_score IS NULL AND opening_recall_pct IS NULL";
+// A run that is being filled by monthlyRecalibration carries module_levels '{"inflight":true}' from its first statement, so it is never "empty".
+const EMPTY_RUN_SQL = "assessment_game_ids = '[]' AND puzzle_test_score IS NULL AND opening_recall_pct IS NULL AND result_puzzle_rating IS NULL AND module_levels = '{}'";
 
 /**
  * Keeps at most ONE open (not completed) calibration run: duplicates (from older builds or two quick taps) are merged
@@ -281,9 +282,12 @@ export async function pruneEmptyOpenRuns(db: Db): Promise<void> {
  * insert). Returns the id of the open run: the new one, or the one that was already open (of whichever type).
  * Stale duplicates are merged first.
  */
-export async function openRunIfNone(db: Db, ids: IdSource, type: 'INITIAL' | 'MONTHLY'): Promise<string> {
+export async function openRunIfNone(db: Db, ids: IdSource, type: 'INITIAL' | 'MONTHLY', init?: { gameIds: string[]; puzzleRating: number | null }): Promise<string> {
   await dedupeOpenRuns(db);
-  await db.run('INSERT INTO calibration_runs (id, run_type) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM calibration_runs WHERE completed_at IS NULL)', [ids.newId(), type]);
+  // With `init` the run is born holding its data and the in-flight marker (one statement: a concurrent prune cannot see it empty).
+  await db.run(
+    'INSERT INTO calibration_runs (id, run_type, assessment_game_ids, result_puzzle_rating, module_levels) SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM calibration_runs WHERE completed_at IS NULL)',
+    [ids.newId(), type, JSON.stringify(init?.gameIds ?? []), init?.puzzleRating ?? null, init ? '{"inflight":true}' : '{}']);
   return (await dedupeOpenRuns(db))!.id;
 }
 
@@ -399,6 +403,10 @@ export async function refineRatingFromSparring(db: Db, ids: IdSource, time: Time
   const profile = await ensureProfile(db, time);
   const a = await sparringAssessment(db);
   if (a.counted === 0 || a.beyondWindow) return null;
+  // Once a monthly re-calibration exists (or the first 30 days are over) the rating belongs to it: the first-games
+  // estimate is recomputed from the seed and would silently discard it.
+  if (await db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'MONTHLY' AND completed_at IS NOT NULL LIMIT 1")) return null;
+  if (profile.baseline_started_at && time.nowMs() - Date.parse(profile.baseline_started_at) >= 30 * DAY_MS) return null;
   const seed = profile.reported_lichess_rapid ?? SEED_LICHESS_RAPID;
   const rating = provisionalRating(seed, await levelCheckPuzzleRating(db), a.results);
   if (rating === profile.calibrated_rating) return null;
@@ -442,8 +450,13 @@ export async function completeCalibration(db: Db, ids: IdSource, time: TimeSourc
     }
     games = toAssessment(rows);
   }
+  const redo = run.run_type === 'INITIAL' && !!(await db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL AND id <> ? LIMIT 1", [runId]));
   let rating: number;
-  if (!opts.games && run.run_type === 'INITIAL') {
+  if (!opts.games && redo) {
+    // A repeated Level check never resets the rating to the self-reported seed: the new puzzle result is blended into the
+    // CURRENT rating (one virtual draw against the prior's two), and the games are not counted a second time.
+    rating = run.result_puzzle_rating != null ? estimateRatingFromGames([{ opponentElo: run.result_puzzle_rating, score: 0.5 }], seed) : seed;
+  } else if (!opts.games && run.run_type === 'INITIAL') {
     rating = provisionalRating(reported, run.result_puzzle_rating, [...games, ...(await sparringAssessment(db)).results]);
   } else {
     rating = estimateRatingFromGames(games, seed, opts.priorGames ?? (run.run_type === 'MONTHLY' ? MONTHLY_PRIOR_GAMES : PRIOR_GAMES));
@@ -461,7 +474,7 @@ export async function completeCalibration(db: Db, ids: IdSource, time: TimeSourc
          baseline_started_at = COALESCE(baseline_started_at, ?), updated_at = ? WHERE id = 1`,
       [rating, puzzleRating, baselineStarted ? now : null, now],
     );
-    await db.run("INSERT INTO rating_history (id, source, rating, recorded_at) VALUES (?, 'APP_CALIBRATED', ?, ?)", [ids.newId(), rating, now]);
+    if (!redo || rating !== profile.calibrated_rating) await db.run("INSERT INTO rating_history (id, source, rating, recorded_at) VALUES (?, 'APP_CALIBRATED', ?, ?)", [ids.newId(), rating, now]);
     await db.run("INSERT INTO rating_history (id, source, rating, recorded_at) VALUES (?, 'APP_PUZZLE', ?, ?)", [ids.newId(), puzzleRating, now]);
     await audit(db, ids, time, 'CALIBRATION_COMPLETED', { runId, runType: run.run_type, rating, puzzleRating, games: games!.length, baselineStarted });
   });
@@ -471,11 +484,15 @@ export async function completeCalibration(db: Db, ids: IdSource, time: TimeSourc
 export const MONTHLY_PRIOR_GAMES = 4;
 export const MIN_MONTHLY_GAMES = 3;
 
-/** True when no calibration completed in the last 30 days. */
+/**
+ * True when no calibration completed in the last 30 days. A player who never did the Level check has no completed run:
+ * the first plan day (baseline start) is then the reference, so the first monthly run comes 30 days after it.
+ */
 export async function isMonthlyRecalibrationDue(db: Db, time: TimeSource): Promise<boolean> {
   const last = await db.get<{ c: string | null }>('SELECT MAX(completed_at) AS c FROM calibration_runs WHERE completed_at IS NOT NULL');
-  if (!last?.c) return true;
-  return time.nowMs() - Date.parse(last.c) >= 30 * DAY_MS;
+  const ref = last?.c ?? (await getProfile(db))?.baseline_started_at ?? null;
+  if (!ref) return true;
+  return time.nowMs() - Date.parse(ref) >= 30 * DAY_MS;
 }
 
 /**
@@ -493,7 +510,7 @@ export async function monthlyRecalibration(db: Db, ids: IdSource, time: TimeSour
      WHERE status = 'COMPLETED' AND COALESCE(completed_at, started_at) >= ?`, [since]);
   const games = toAssessment(rows);
   const used = games.length >= MIN_MONTHLY_GAMES ? games : [];
-  const runId = await startCalibration(db, ids, time, 'MONTHLY');
+  const runId = await openRunIfNone(db, ids, 'MONTHLY', { gameIds: rows.map((r) => r.id), puzzleRating: profile.calibrated_puzzle_rating });
   await db.run('UPDATE calibration_runs SET assessment_game_ids = ?, result_puzzle_rating = ? WHERE id = ?',
     [JSON.stringify(rows.map((r) => r.id)), profile.calibrated_puzzle_rating, runId]);
   // With no games the prior alone solves to exactly the current rating (carry-forward).

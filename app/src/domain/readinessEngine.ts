@@ -162,7 +162,7 @@ export interface TargetProposal { kpiId: KpiId; baseline: number | null; propose
 /** Proposals from the baseline window (days 1-30). Throws before Day 30 unless `force`. */
 export async function proposeDay30Targets(db: Db, time: TimeSource, opts: { force?: boolean } = {}): Promise<TargetProposal[]> {
   const st = await baselineStatus(db, time);
-  if (!st.started) throw new Error('Baseline has not started (complete the initial calibration first)');
+  if (!st.started) throw new Error('Baseline has not started (open the plan for today first)');
   if (!st.day30Reached && !opts.force) throw new Error(`Baseline still running (day ${st.day} of ${BASELINE_DAYS})`);
   const fromIso = st.startedAt!;
   const toIso = addDays(fromIso, BASELINE_DAYS);

@@ -140,8 +140,10 @@ export class TrainingServices {
   };
 
   private async runMonthlyIfDue(): Promise<MonthlyOutcome> {
+    // Calibrated = the optional Level check was done, OR (D-29) the player has played enough real Sparring games to have a
+    // game-based rating. A skipped Level check must not freeze the rating after the first six games.
     const initial = await this.db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1");
-    if (!initial) return { ran: false, reason: 'NOT_CALIBRATED' };
+    if (!initial && (await cal.sparringAssessment(this.db)).counted < cal.MIN_ASSESSMENT_GAMES) return { ran: false, reason: 'NOT_CALIBRATED' };
     await cal.pruneEmptyOpenRuns(this.db); // duplicates are merged and empty orphans removed: they must not block the month forever
     if (await this.db.get('SELECT 1 FROM calibration_runs WHERE completed_at IS NULL LIMIT 1')) return { ran: false, reason: 'RUN_IN_PROGRESS' };
     if (!(await cal.isMonthlyRecalibrationDue(this.db, this.time))) return { ran: false, reason: 'NOT_DUE' };
