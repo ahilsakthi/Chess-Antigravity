@@ -3,6 +3,8 @@
 The app is not in the Play Store. You install it straight from a file (an "APK"). This is free and takes
 about five minutes. You need an Android 10 (or newer) phone.
 
+*(Signed releases are created automatically after every green build; see BRD D-28.)*
+
 ## Quick test build (before the first signed release exists)
 
 Open `https://github.com/ahilsakthi/grandmaster-forge/releases/tag/preview` on your phone and tap
