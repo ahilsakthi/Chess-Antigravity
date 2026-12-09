@@ -1,0 +1,103 @@
+// On-device QA: drives the real Chessboom app (debug build) on an Android emulator through its WebView DevTools socket.
+// Plays full games against the native engine, restarts the app mid-game, and records screenshots + a JSON report.
+import puppeteer from 'puppeteer-core';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+const OUT = process.env.QA_OUT || 'qa-out'; fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sh = (c) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
+const report = { checks: [], notes: [] };
+const check = (name, ok, detail = '') => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
+let browser, page; const errs = [];
+async function attach() {
+  for (let i = 0; i < 40; i++) {
+    const sock = (sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/) || [])[0];
+    if (sock) {
+      sh(`adb forward tcp:9222 localabstract:${sock}`);
+      try {
+        browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null });
+        const pages = await browser.pages(); page = pages.find((p) => /localhost|capacitor/.test(p.url())) || pages[0];
+        if (page) { page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERR ' + String(e.message).slice(0, 300))); return true; }
+      } catch (e) { /* retry */ }
+    }
+    await sleep(1500);
+  }
+  return false;
+}
+const shot = async (n) => { sh(`adb exec-out screencap -p > ${OUT}/${n}.png`); };
+const txt = () => page.evaluate(() => document.body.innerText.replace(/\n+/g, ' | '));
+const click = (t, cls) => page.evaluate((t, cls) => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t && (!cls || b.className.includes(cls))); if (x) { x.click(); return true; } return false; }, t, cls);
+const waitText = async (re, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (re.test(await txt())) return true; await sleep(500); } return false; };
+const geom = () => page.$eval('cg-board', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, s: r.width / 8, sc: r.width / e.offsetWidth }; });
+async function sendMove(from, to, white = true) {
+  const g = await geom(); const xy = (k) => { let f = 'abcdefgh'.indexOf(k[0]), r = +k[1] - 1; if (!white) { f = 7 - f; r = 7 - r; } return [g.x + f * g.s + g.s / 2, g.y + (7 - r) * g.s + g.s / 2]; };
+  await page.touchscreen.tap(...xy(from)); await sleep(200); await page.touchscreen.tap(...xy(to));
+}
+async function randomMove(color) {
+  const g = await geom();
+  const own = await page.evaluate((c) => [...document.querySelectorAll(`cg-board piece.${c}`)].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean), color);
+  for (const [px, py] of own.sort(() => Math.random() - 0.5)) {
+    await page.touchscreen.tap(g.x + px * g.sc + g.s / 2, g.y + py * g.sc + g.s / 2); await sleep(120);
+    const d = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean));
+    if (d.length) { const [dx, dy] = d[Math.floor(Math.random() * d.length)]; await page.touchscreen.tap(g.x + dx * g.sc + g.s / 2, g.y + dy * g.sc + g.s / 2); await sleep(300);
+      await page.evaluate(() => { const b = [...document.querySelectorAll('button,piece')].find((e) => /queen/i.test(e.getAttribute('aria-label') || '')); b?.click(); }); return true; }
+  }
+  return false;
+}
+async function startGame(colorLabel = 'White') { await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
+
+sh('adb logcat -c');
+sh('adb shell am start -n org.grandmasterforge.app/.MainActivity');
+check('app attaches over DevTools', await attach());
+await sleep(4000);
+let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
+check('home shows Chessboom + Play first', /Chessboom/.test(t) && /Play/.test(t));
+check('no old name on screen', !/Grandmaster|Forge/i.test(t));
+for (const tab of ['Today', 'Train', 'Progress', 'Play']) { await click(tab); await sleep(1200); const x = await txt(); await shot(`02-tab-${tab}`); check(`tab ${tab} renders`, x.length > 40 && !/Grandmaster|Forge/i.test(x), x.slice(0, 80)); }
+// Settings / About (reached from Progress)
+await click('Progress'); await sleep(800);
+for (const label of ['Settings', 'About']) { const ok = await page.evaluate((l) => { const x = [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith(l)); if (x) { x.click(); return true; } return false; }, label); await sleep(1000); const x = await txt(); await shot(`03-${label}`); report.notes.push(`${label} clicked=${ok}: ${x.slice(0, 200)}`); check(`${label} screen has no old name`, !/Grandmaster Forge/i.test(x)); }
+await click('Play'); await sleep(800);
+
+// Game 1: random-ish player (White) against the engine until a result
+check('game 1 starts', await startGame('White')); await shot('04-game-start');
+const t0 = Date.now(); let moves = 0, ended = false;
+while (Date.now() - t0 < 7 * 60 * 1000) {
+  if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
+  const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
+  if (s !== 'Your move') { await sleep(400); continue; }
+  if (await randomMove('white')) moves++; if (moves === 8) await shot('05-midgame');
+}
+report.notes.push(`game1 moves=${moves} ended=${ended}`); await shot('06-game1-end'); const r1 = await txt(); console.log('G1', r1.slice(0, 300));
+check('game 1 reaches a result', ended, `moves=${moves}`);
+if (ended) { check('result card readable', /You lost|You won|Draw/.test(r1) && /Review this game/.test(r1), r1.match(/(You lost|You won|Draw)[^|]*\|[^|]*\|[^|]*/)?.[0] || ''); await click('Done'); await sleep(1500); check('Done returns to Play setup', /Game settings/.test(await txt())); }
+else { await click('Resign'); await sleep(400); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(1000); }
+
+// Game 2: restart the app mid-game; it must come back to the same game (paused), then resume
+check('game 2 starts (Black)', await startGame('Black')); await sleep(5000); await shot('07-g2-start'); // engine moves first
+for (let i = 0; i < 3; i++) { for (let k = 0; k < 40 && (await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent)) !== 'Your move'; k++) await sleep(500); await randomMove('black'); await sleep(1500); }
+sh('adb shell input keyevent KEYCODE_HOME'); await sleep(2000); sh('adb shell am force-stop org.grandmasterforge.app'); await sleep(1500);
+sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await browser.disconnect().catch(() => {}); check('re-attach after force-stop', await attach()); await sleep(5000);
+const rt = await txt(); await shot('08-after-restart'); console.log('RESTART', rt.slice(0, 300));
+check('game survives app kill (resume offered)', /Resume/i.test(rt) || /Your move|Opponent is thinking/.test(rt), rt.slice(0, 120));
+if (/Resume/i.test(rt)) { await click('Resume'); await sleep(2000); }
+await shot('09-resumed'); check('board back after resume', await page.evaluate(() => !!document.querySelector('cg-board')));
+for (let k = 0; k < 40 && (await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent)) !== 'Your move'; k++) await sleep(500);
+check('can still move after restart', await randomMove('black')); await sleep(2500); await shot('10-moved-after-restart');
+await click('Resign'); await sleep(500); await shot('11-resign-confirm'); await click('Yes, resign'); await sleep(2000); await shot('12-resigned');
+const rr = await txt(); check('resign shows a clear result', /You lost/.test(rr) && /Resigned/.test(rr), rr.slice(0, 160)); await click('Done'); await sleep(1000);
+
+// Game 3: flag fall on a 1-minute clock
+await click('Custom'); await sleep(400);
+const inputs = await page.$$('input[type=number]'); if (inputs.length >= 2) { await inputs[0].click({ clickCount: 3 }); await inputs[0].type('1'); await inputs[1].click({ clickCount: 3 }); await inputs[1].type('0'); }
+check('game 3 (1+0) starts', await startGame('White')); await sleep(1000); await sendMove('e2', 'e4'); await shot('13-g3-start');
+const ok3 = await waitText(/ran out of time|opponent ran out/i, 130000); await shot('14-g3-flag'); const r3 = await txt(); console.log('G3', r3.slice(0, 200));
+check('flag fall ends game with plain wording', ok3, r3.match(/(You lost|You won)[^|]*\|[^|]*/)?.[0] || '');
+
+const log = sh('adb logcat -d -s AndroidRuntime:E ActivityManager:E');
+check('no Android crash in logcat', !/FATAL EXCEPTION/.test(log));
+report.consoleErrors = errs.slice(0, 20); check('no JS errors', errs.length === 0, errs.slice(0, 3).join(' || '));
+fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
+fs.writeFileSync(`${OUT}/logcat-tail.txt`, sh('adb logcat -d -t 400'));
+const failed = report.checks.filter((c) => !c.ok); console.log(`\n${report.checks.length - failed.length}/${report.checks.length} checks passed`);
+await browser.disconnect().catch(() => {}); process.exit(0);
