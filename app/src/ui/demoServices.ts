@@ -732,11 +732,11 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       async maintenance() { return { monthly: { ran: false as const, reason: 'NOT_DUE' as const }, day30: day30 ? { ...day30 } : null }; },
       async selfReport(format) {
         const d = await svc.analytics.warRoom(30);
-        const md = ['# Chessboom — self-report', '', `Readiness: ${d.readiness}/100`, '', '## KPIs', ...d.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? 'set at day 30'})`)].join('\n');
+        const md = ['# Chess Instinct — self-report', '', `Readiness: ${d.readiness}/100`, '', '## KPIs', ...d.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? 'set at day 30'})`)].join('\n');
         if (format === 'md') return { fileName: 'self-report.md', mime: 'text/markdown', data: md };
-        const blocks: PdfBlock[] = [{ kind: 'h1', text: 'Chessboom — self-report' }, { kind: 'p', text: `Readiness: ${d.readiness}/100` },
+        const blocks: PdfBlock[] = [{ kind: 'h1', text: 'Chess Instinct — self-report' }, { kind: 'p', text: `Readiness: ${d.readiness}/100` },
           { kind: 'table', header: ['KPI', 'Measure', 'Now', 'Target'], rows: d.kpis.map((k) => [k.id, k.label, String(k.current ?? '—'), String(k.target ?? 'day 30')]) }];
-        return { fileName: 'self-report.pdf', mime: 'application/pdf', data: buildPdf(blocks, { title: 'Chessboom self-report' }) };
+        return { fileName: 'self-report.pdf', mime: 'application/pdf', data: buildPdf(blocks, { title: 'Chess Instinct self-report' }) };
       },
     },
 
@@ -750,7 +750,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
           const data = JSON.parse(new TextDecoder().decode(file)) as { schema?: number };
           if (data.schema !== 1) return { ok: false, message: 'This backup is from an unsupported version.' };
           return { ok: true, message: 'Backup restored.' };
-        } catch { return { ok: false, message: 'This file is not a Chessboom backup.' }; }
+        } catch { return { ok: false, message: 'This file is not a Chess Instinct backup.' }; }
       },
       async deleteAllData(o) {
         if (activeGame() && !o?.resignActiveGame) throw Object.assign(new Error('Resign your game in progress first: Delete all data would end it, and that is recorded as a loss. Nothing was changed.'), { code: 'ACTIVE_GAME_IN_PROGRESS' });
@@ -775,7 +775,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       async engineStatus() { return { primary: 'STOCKFISH_NATIVE', nativeOk: true, wasmFallbackActive: false, lc0Enabled: false, lc0Mode: 'OFF', benchmarkNps: calibration.benchmarkDone ? budgets.benchmarkNps : undefined, measuredAt: calibration.benchmarkDone ? budgets.measuredAt : undefined }; },
       async licences() {
         return {
-          app: { name: 'Chessboom', licence: 'GPL-3.0-or-later' },
+          app: { name: 'Chess Instinct', licence: 'GPL-3.0-or-later' },
           sourceUrl: 'https://github.com/ahilsakthi/Chess-Instinct',
           thirdParty: [
             { name: 'Stockfish', licence: 'GPL-3.0' }, { name: 'Lc0 / Maia (if enabled)', licence: 'GPL-3.0 (weights: check licence)' },
@@ -806,7 +806,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       const g = games.get(gameId);
       if (!g || g.view.status !== 'COMPLETED') return { ok: false, via: 'share' as const, fileName: '', error: 'Only a finished game can be exported.' };
       const sans = g.moves.map((m, i) => `${i % 2 === 0 ? `${i / 2 + 1}. ` : ''}${m.san}`).join(' ');
-      return handOff(new TextEncoder().encode(`[Event "Chessboom demo"]\n[Result "${g.view.result}"]\n\n${sans} ${g.view.result}\n`), `game-${gameId}.pgn`, 'share', 'application/x-chess-pgn');
+      return handOff(new TextEncoder().encode(`[Event "Chess Instinct demo"]\n[Result "${g.view.result}"]\n\n${sans} ${g.view.result}\n`), `game-${gameId}.pgn`, 'share', 'application/x-chess-pgn');
     },
   };
   const puzzlePack: AppServices['puzzlePack'] = {

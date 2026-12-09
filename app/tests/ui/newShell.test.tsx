@@ -182,8 +182,8 @@ describe('every earlier feature is still reachable', () => {
     await ui.tab('Progress');
     await ui.tap('Settings');
     expect(await screen.findByRole('button', { name: /sign in with lichess/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /export backup/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /restore from file/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /export backup/i })).toBeNull(); // manual backup removed in 1.0.9: updates keep data
+    expect(screen.queryByRole('button', { name: /restore from file/i })).toBeNull();
     expect(screen.getByRole('button', { name: /delete all data/i })).toBeTruthy();
     await ui.tap(/licences and source code/i);
     expect(await screen.findByRole('heading', { level: 1, name: 'About' })).toBeTruthy();

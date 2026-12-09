@@ -106,7 +106,7 @@ export class NoveltyJobs {
         return (this.st = { ...this.st, state: 'FAILED', lines, found: lines.length, message: e instanceof Error ? e.message : String(e) });
       }
     };
-    this.running = d.jobs ? d.jobs.run({ title: 'Chessboom', text: 'Novelty Lab scan' }, run).catch((e: unknown) => {
+    this.running = d.jobs ? d.jobs.run({ title: 'Chess Instinct', text: 'Novelty Lab scan' }, run).catch((e: unknown) => {
       return (this.st = { ...this.st, state: 'FAILED', message: e instanceof Error ? e.message : String(e) });
     }) : run();
     return this.status();

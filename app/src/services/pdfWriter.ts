@@ -178,7 +178,7 @@ export function buildPdf(blocks: PdfBlock[], opts: { title?: string; footer?: st
   const d = opts.creationDate ?? new Date(0);
   const pad = (n: number) => String(n).padStart(2, '0');
   const date = `D:${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
-  const info = add(`<< /Title (${escapePdf(toWinAnsi(opts.title ?? 'Report'))}) /Producer (Chessboom) /CreationDate (${date}) >>`);
+  const info = add(`<< /Title (${escapePdf(toWinAnsi(opts.title ?? 'Report'))}) /Producer (Chess Instinct) /CreationDate (${date}) >>`);
 
   let out = '%PDF-1.4\n%âãÏÓ\n';
   const offsets: number[] = [];

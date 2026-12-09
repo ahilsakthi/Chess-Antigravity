@@ -616,7 +616,7 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
       const phaseRows = w.phaseMatrix.map((r) => [r.phase.toLowerCase(), r.quiet === null ? '—' : `${r.quiet}%`, r.sharp === null ? '—' : `${r.sharp}%`]);
       if (format === 'pdf') {
         const blocks: PdfBlock[] = [
-          { kind: 'h1', text: 'Chessboom — self-report' },
+          { kind: 'h1', text: 'Chess Instinct — self-report' },
           { kind: 'small', text: `Generated ${date} on the phone from your own training data (last 30 days). Numbers are reported honestly; no app can promise results.` },
           { kind: 'p', text: `Readiness: ${w.readiness === null ? 'not measured yet' : `${w.readiness}/100`}${w.baselineDay !== null ? ` · baseline day ${w.baselineDay} of 30 (measuring, not judging)` : ''}` },
           { kind: 'h2', text: 'Targets (KPIs)' },
@@ -630,10 +630,10 @@ export function createRealAnalytics(d: { db: Db; time: TimeSource; training: Cor
           { kind: 'h2', text: 'Endgame sparring' },
           { kind: 'p', text: `${egS.games} games · conversion ${pct(egS.conversionRate)}${egS.avgConversionMoves !== null ? ` (avg ${egS.avgConversionMoves} moves)` : ''} · fortress/hold ${pct(egS.fortressRate)} · 50-move incidents ${egS.fiftyMoveIncidents}` },
         ];
-        return { fileName: `self-report-${date}.pdf`, mime: 'application/pdf', data: buildPdf(blocks, { title: 'Chessboom self-report', footer: `Chessboom self-report ${date}`, creationDate: new Date(time.nowMs()) }) };
+        return { fileName: `self-report-${date}.pdf`, mime: 'application/pdf', data: buildPdf(blocks, { title: 'Chess Instinct self-report', footer: `Chess Instinct self-report ${date}`, creationDate: new Date(time.nowMs()) }) };
       }
       const md = [
-        '# Chessboom — self-report', '', `Generated: ${date}`, `Readiness: ${w.readiness === null ? 'not measured yet' : `${w.readiness}/100`}`, '',
+        '# Chess Instinct — self-report', '', `Generated: ${date}`, `Readiness: ${w.readiness === null ? 'not measured yet' : `${w.readiness}/100`}`, '',
         '## KPIs', ...w.kpis.map((k) => `- ${k.id} ${k.label}: ${k.current ?? '—'}${k.unit} (target ${k.target ?? '—'})`), '',
         '## Biggest leaks', ...(w.pareto.length ? w.pareto.map((p) => `- ${p.theme}: ${p.count} times`) : ['- No analysed mistakes yet.']), '',
         '## Middlegame (this week)', `- ${mgA.attempts} exercises, pass rate ${pct(mgA.passRate)}${mgA.needsWork ? ' (needs work)' : ''}`, '',

@@ -45,7 +45,7 @@ describe('Annotated PGN export (FR-LICH-10)', () => {
       [m3, JSON.stringify([{ orig: 'h5', dest: 'f7', brush: 'red' }, { orig: 'g1', dest: 'f3', brush: 'green' }])]);
 
     const pgn = await exportGamePgn(db, gameId);
-    for (const tag of ['[White "Ahil"]', '[Black "Opp"]', '[Result "0-1"]', '[Date "2026.11.01"]', '[TimeControl "600+0"]', '[Annotator "Chessboom"]']) {
+    for (const tag of ['[White "Ahil"]', '[Black "Opp"]', '[Result "0-1"]', '[Date "2026.11.01"]', '[TimeControl "600+0"]', '[Annotator "Chess Instinct"]']) {
       expect(pgn).toContain(tag);
     }
     expect(pgn).toContain('[%eval 0.30,18]');

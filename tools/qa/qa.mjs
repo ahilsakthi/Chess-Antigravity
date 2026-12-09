@@ -1,4 +1,4 @@
-// On-device QA: drives the real Chessboom app (debug build) on an Android emulator through its WebView DevTools socket.
+// On-device QA: drives the real Chess Instinct app (debug build) on an Android emulator through its WebView DevTools socket.
 // Plays full games against the native engine, restarts the app mid-game, and records screenshots + a JSON report.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -75,7 +75,7 @@ await sleep(4000);
 try { const dg = await page.evaluate(async () => { const o = {}; for (const f of ['packs/puzzles.manifest.json', 'packs/puzzles.ndjson.bin']) { try { const r = await fetch('/' + f, { cache: 'no-store' }); const b = await r.arrayBuffer(); o[f] = r.status + ' ' + r.headers.get('content-type') + ' ' + b.byteLength + ' bytes'; } catch (e) { o[f] = 'ERR ' + e.message; } } o.ua = navigator.userAgent; return o; }); report.notes.push('pack fetch diag ' + JSON.stringify(dg)); console.log('DIAG', JSON.stringify(dg)); } catch (e) { console.log('DIAG failed', e.message); }
 for (let i = 0; i < 20 && !(await txt()).trim(); i++) await sleep(1500);
 let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
-check('home shows Chessboom + Play first', /Chessboom/.test(t) && /Play/.test(t));
+check('home shows Chess Instinct + Play first', /Chess Instinct/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
 for (const tab of ['Today', 'Train', 'Progress', 'Play']) { await click(tab); await sleep(1200); const x = await txt(); await shot(`02-tab-${tab}`); check(`tab ${tab} renders`, x.length > 40 && !/Grandmaster|Forge/i.test(x), x.slice(0, 80)); }
 // Settings / About (reached from Progress)

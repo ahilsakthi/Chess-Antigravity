@@ -265,7 +265,7 @@ export class BackupService {
     const packed = unpackBackup(fileBytes);
     if (!packed && !startsWith(fileBytes, SQLITE_MAGIC)) {
       await this.reject('BACKUP_INVALID', { reason: 'not a backup file' });
-      throw new BackupError('BACKUP_INVALID', 'Not a Chessboom backup file');
+      throw new BackupError('BACKUP_INVALID', 'Not a Chess Instinct backup file');
     }
     const manifest = manifestArg ?? packed?.manifest;
     if (!manifest) {
@@ -281,13 +281,13 @@ export class BackupService {
     let src: Db;
     try { src = await this.openBytes(bytes); } catch (e) {
       await this.reject('BACKUP_INVALID', { error: e instanceof Error ? e.message : String(e) });
-      throw new BackupError('BACKUP_INVALID', 'Not a Chessboom backup file');
+      throw new BackupError('BACKUP_INVALID', 'Not a Chess Instinct backup file');
     }
     try {
       let found: number;
       try { found = await userVersion(src); } catch (e) {
         await this.reject('BACKUP_INVALID', { error: e instanceof Error ? e.message : String(e) });
-        throw new BackupError('BACKUP_INVALID', 'Not a Chessboom backup file');
+        throw new BackupError('BACKUP_INVALID', 'Not a Chess Instinct backup file');
       }
       const live = await userVersion(this.db);
       if (found !== SCHEMA_VERSION || live !== SCHEMA_VERSION) {

@@ -36,7 +36,7 @@ function GameSetup({ onStarted }: { onStarted(): void }) {
     onStarted();
   };
   return (
-    <Screen title="Chessboom">
+    <Screen title="Chess Instinct">
       <div className="hero">
         <button type="button" className="btn btn-primary btn-hero" disabled={busy || !opponent} onClick={() => void onStart()}>Play</button>
         <p className="hero-note muted">{opponent ? `Opponent strength: about ${opponent.approxElo}` : ' '}</p>

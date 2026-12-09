@@ -63,7 +63,7 @@ export function createBackgroundJobs(notifier?: JobNotifier | null): BackgroundJ
           // One permission prompt per app run; a refusal never blocks the job (the service still runs, silently).
           permissionAsked ??= Promise.resolve(n.ensureNotificationPermission?.()).catch(() => undefined);
           await permissionAsked;
-          return n.start({ title: label.title ?? 'Chessboom', ...(label.text ? { text: label.text } : {}) }).catch(() => false);
+          return n.start({ title: label.title ?? 'Chess Instinct', ...(label.text ? { text: label.text } : {}) }).catch(() => false);
         })();
       }
       try {

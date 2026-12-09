@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Chessboom manifest. Only the permissions the BRD needs (Invariant 1, NFR-PRIVACY):
+  Chess Instinct manifest. Only the permissions the BRD needs (Invariant 1, NFR-PRIVACY):
   INTERNET + ACCESS_NETWORK_STATE: optional Lichess calls (BRD 5.2) and WorkManager network constraints.
   FOREGROUND_SERVICE + FOREGROUND_SERVICE_DATA_SYNC: long post-game analysis (FR-COACH-09).
   POST_NOTIFICATIONS: progress notification for that service (asked at runtime on Android 13+).
@@ -58,7 +58,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="grandmasterforge" android:host="oauth" android:path="/callback" />
             </intent-filter>
-            <!-- Share-to-app: "Share" a PGN (text or a .pgn file) to Chessboom (FR-LICH-05).
+            <!-- Share-to-app: "Share" a PGN (text or a .pgn file) to Chess Instinct (FR-LICH-05).
                  MainActivity turns it into grandmasterforge://import?pgn=... for the web layer. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

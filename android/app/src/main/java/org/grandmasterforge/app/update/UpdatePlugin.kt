@@ -228,7 +228,7 @@ class UpdatePlugin : Plugin() {
             conn.setRequestProperty("Accept", "application/octet-stream")
             // Identity encoding keeps Content-Length equal to the real byte count.
             conn.setRequestProperty("Accept-Encoding", "identity")
-            conn.setRequestProperty("User-Agent", "Chessboom-Updater")
+            conn.setRequestProperty("User-Agent", "Chess Instinct-Updater")
             activeConnection = conn
             val code = conn.responseCode
             when (code) {

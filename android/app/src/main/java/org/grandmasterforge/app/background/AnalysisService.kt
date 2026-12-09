@@ -155,7 +155,7 @@ class AnalysisService : Service() {
 
     private fun acquireWakeLock() {
         val wl = wakeLock ?: (getSystemService(Context.POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chessboom:analysis")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Chess Instinct:analysis")
             .also {
                 it.setReferenceCounted(false)
                 wakeLock = it

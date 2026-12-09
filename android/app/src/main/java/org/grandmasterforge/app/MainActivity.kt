@@ -3,7 +3,10 @@ package org.grandmasterforge.app
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
+import androidx.core.view.WindowCompat
 import com.getcapacitor.BridgeActivity
 import org.grandmasterforge.app.background.AnalysisServicePlugin
 import org.grandmasterforge.app.background.LichessSyncPlugin
@@ -34,6 +37,21 @@ class MainActivity : BridgeActivity() {
         // reads the launch intent, so the web layer receives it like any deep link (app/src/platform/deepLinks.ts).
         shareToImportIntent(intent)?.let { intent = it }
         super.onCreate(savedInstanceState)
+        applySystemBarInsets()
+    }
+
+    /**
+     * Android 15+ draws apps edge to edge. Capacitor pads the window by the system bars (the page must not ask for
+     * viewport-fit=cover); this paints the strip behind the bars in the app's own background and picks dark or light bar icons.
+     */
+    private fun applySystemBarInsets() {
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val bg = if (night) Color.parseColor("#121617") else Color.parseColor("#F4F2EE")
+        window.decorView.setBackgroundColor(bg)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

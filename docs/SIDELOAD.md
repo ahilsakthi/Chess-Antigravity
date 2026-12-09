@@ -1,4 +1,4 @@
-# Installing Chessboom on your phone
+# Installing Chess Instinct on your phone
 
 The app is not in the Play Store. You install it straight from a file (an "APK"). This is free and takes
 about five minutes. You need an Android 10 (or newer) phone.

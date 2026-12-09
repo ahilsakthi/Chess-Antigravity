@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'org.grandmasterforge.app',
-  appName: 'Chessboom',
+  appName: 'Chess Instinct',
   webDir: 'dist',
   // H-3: Capacitor's default logging prints plugin call data (incl. the Lichess token on debug builds) to logcat.
   loggingBehavior: 'none',

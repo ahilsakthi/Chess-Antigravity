@@ -1,23 +1,23 @@
-/* Chessboom — portrait-first phone UI. Light/dark via CSS variables (data-theme overrides system). */
+/* Chess Instinct — portrait-first phone UI. Light/dark via CSS variables (data-theme overrides system). */
 :root {
   --bg: #f4f2ee; --surface: #ffffff; --surface-2: #ece8e1; --text: #1b1f22; --muted: #5d6670; --border: #d6d0c6;
-  --primary: #1f6f5c; --primary-text: #ffffff; --danger: #b3261e; --warn: #8a5a00; --warn-bg: #fff3d6; --ok: #1e7b3a; --ok-bg: #e3f4e8;
-  --bad-bg: #fde7e5; --chart: #1f6f5c; --chart-2: #b3261e; --chart-3: #c78a00; --grid: #cfc8bd;
+  --primary: #0b3fa8; --primary-text: #ffffff; --danger: #b3261e; --warn: #8a5a00; --warn-bg: #fff3d6; --ok: #1e7b3a; --ok-bg: #e3f4e8;
+  --bad-bg: #fde7e5; --chart: #0b3fa8; --chart-2: #b3261e; --chart-3: #c78a00; --grid: #cfc8bd;
   --tap: 48px; --radius: 14px; --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 40px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #121617; --surface: #1c2224; --surface-2: #262e31; --text: #eef1f2; --muted: #a3adb3; --border: #34403f;
-    --primary: #4fbf9f; --primary-text: #08201a; --danger: #ff8a80; --warn: #ffd27a; --warn-bg: #3a2f12; --ok: #7fdc9a; --ok-bg: #173323;
-    --bad-bg: #3d1a18; --chart: #4fbf9f; --chart-2: #ff8a80; --chart-3: #ffd27a; --grid: #3b4648;
+    --primary: #7aa7ff; --primary-text: #07163a; --danger: #ff8a80; --warn: #ffd27a; --warn-bg: #3a2f12; --ok: #7fdc9a; --ok-bg: #173323;
+    --bad-bg: #3d1a18; --chart: #7aa7ff; --chart-2: #ff8a80; --chart-3: #ffd27a; --grid: #3b4648;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
   --bg: #121617; --surface: #1c2224; --surface-2: #262e31; --text: #eef1f2; --muted: #a3adb3; --border: #34403f;
-  --primary: #4fbf9f; --primary-text: #08201a; --danger: #ff8a80; --warn: #ffd27a; --warn-bg: #3a2f12; --ok: #7fdc9a; --ok-bg: #173323;
-  --bad-bg: #3d1a18; --chart: #4fbf9f; --chart-2: #ff8a80; --chart-3: #ffd27a; --grid: #3b4648;
+  --primary: #7aa7ff; --primary-text: #07163a; --danger: #ff8a80; --warn: #ffd27a; --warn-bg: #3a2f12; --ok: #7fdc9a; --ok-bg: #173323;
+  --bad-bg: #3d1a18; --chart: #7aa7ff; --chart-2: #ff8a80; --chart-3: #ffd27a; --grid: #3b4648;
   color-scheme: dark;
 }
 

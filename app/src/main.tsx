@@ -27,6 +27,6 @@ getServices().then(
   ),
   (e: unknown) => {
     const msg = e instanceof Error ? e.message : String(e);
-    root.render(<div role="alert" style={{ padding: 16 }}>Chessboom could not start: {msg}</div>);
+    root.render(<div role="alert" style={{ padding: 16 }}>Chess Instinct could not start: {msg}</div>);
   },
 );

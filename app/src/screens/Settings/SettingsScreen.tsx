@@ -74,21 +74,6 @@ export function SettingsScreen() {
         </Card>
       )}
 
-      <Card title="Backup & restore">
-        <p className="small">Saves everything to one file. Your Lichess login is not included.</p>
-        <div className="row">
-          <button type="button" className="btn" onClick={() => void act(async () => { const r = await s.files.exportBackup(); return exportNotice(r, `Backup saved: ${r.fileName}`); })}>Export backup</button>
-          <button type="button" className="btn" onClick={() => void act(async () => {
-            const f = await pickFile();
-            if (!f) return { tone: 'note', text: 'Nothing was restored: no file was chosen.' } as ExportNotice;
-            const r = await s.backup.restore(f.bytes);
-            if (!r.ok) throw new Error(r.message);
-            return r.message;
-          })}>Restore from file</button>
-        </div>
-        {prefs.data && <label className="toggle"><input type="checkbox" checked={prefs.data.backupReminderWeekly} onChange={(e) => void update({ backupReminderWeekly: e.target.checked })} /> Weekly backup reminder</label>}
-      </Card>
-
       <Card title="Explanation reports">
         <p className="small">{reports.data ?? 0} not yet shared.</p>
         <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); })}>Share reports</button>

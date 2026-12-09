@@ -1,6 +1,6 @@
 # Pinned versions (BRD §2.2 "Version pinning")
 
-Every tool and engine used to build Chessboom is pinned here. CI reads the rows whose first
+Every tool and engine used to build Chess Instinct is pinned here. CI reads the rows whose first
 column is a `KEY` in backticks (`android/scripts/fetch_stockfish.sh`). **Hashes are never guessed**: a value
 of `TO FILL IN CI ON FIRST RUN` means "not pinned yet". The build/emulator workflows then print the
 computed value as a warning (copy it here in a commit); the release workflow refuses to run until it is

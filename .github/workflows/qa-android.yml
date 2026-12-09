@@ -33,6 +33,10 @@ jobs:
             api-level: 29
             target: default
             ram-size: 4096M
+          - profile: edge-to-edge
+            api-level: 36
+            target: google_apis
+            ram-size: 6144M
           - profile: high-end
             api-level: 34
             target: google_apis

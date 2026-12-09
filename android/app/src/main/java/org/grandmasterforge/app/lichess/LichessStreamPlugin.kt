@@ -122,7 +122,7 @@ class LichessStreamPlugin : Plugin() {
                 c.instanceFollowRedirects = false
                 c.setRequestProperty("Accept", "application/x-ndjson")
                 c.setRequestProperty("Accept-Encoding", "identity") // NDJSON must stream line by line: no gzip buffering
-                c.setRequestProperty("User-Agent", "Chessboom/" + BuildConfig.VERSION_NAME + " (Android)")
+                c.setRequestProperty("User-Agent", "Chess Instinct/" + BuildConfig.VERSION_NAME + " (Android)")
                 c.setRequestProperty("Authorization", "Bearer $token")
                 if (closed) {
                     reason = "closed"

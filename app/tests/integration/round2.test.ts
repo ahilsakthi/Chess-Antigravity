@@ -206,7 +206,7 @@ describe('integration round 2 (real services)', () => {
       const db = await newDb();
       const b = await boot(db);
       expect(await b.s.backup.restore(damaged)).toEqual({ ok: false, message: expect.stringMatching(/damaged.*checksum/i) });
-      expect(await b.s.backup.restore(new TextEncoder().encode('hello'))).toEqual({ ok: false, message: expect.stringMatching(/not a Chessboom backup/i) });
+      expect(await b.s.backup.restore(new TextEncoder().encode('hello'))).toEqual({ ok: false, message: expect.stringMatching(/not a Chess Instinct backup/i) });
       expect(await b.s.backup.restore(file.bytes)).toMatchObject({ ok: true });
     });
 

@@ -1,4 +1,4 @@
-# Chessboom
+# Chess Instinct
 
 A private chess-training app that runs **entirely on one player's Android phone**: no server, no running
 costs. He plays the computer under tournament rules (clock always on, no take-backs, no hints); every bad move is

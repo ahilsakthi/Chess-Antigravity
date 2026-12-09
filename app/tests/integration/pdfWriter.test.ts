@@ -7,7 +7,7 @@ describe('pdfWriter', () => {
   it('writes a structurally valid PDF: header, objects at the xref offsets, trailer, pages', () => {
     const rows = Array.from({ length: 120 }, (_, i) => [`BO-${i}`, `Measure number ${i} with a fairly long description that wraps`, `${i}%`, 'day 30']);
     const bytes = buildPdf([
-      { kind: 'h1', text: 'Chessboom — self-report' },
+      { kind: 'h1', text: 'Chess Instinct — self-report' },
       { kind: 'p', text: 'Readiness: 54/100 (it’s “honest”) – (brackets) and \\ backslash' },
       { kind: 'table', header: ['KPI', 'Measure', 'Now', 'Target'], rows, widths: [1, 4, 1, 1] },
     ], { title: 'Self-report', creationDate: new Date(Date.UTC(2026, 10, 22)) });
