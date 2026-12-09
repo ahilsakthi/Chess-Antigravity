@@ -18,8 +18,9 @@ async function attach() {
         browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222', defaultViewport: null });
         const pages = await browser.pages(); page = pages.find((p) => /localhost|capacitor/.test(p.url())) || pages[0];
         if (page) { page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERR ' + String(e.message).slice(0, 300))); return true; }
-      } catch (e) { /* retry */ }
+      } catch (e) { if (i % 8 === 0) console.log('connect error', sock, String(e.message).slice(0, 200), sh('curl -s http://127.0.0.1:9222/json/version').slice(0, 200)); }
     }
+    if (i % 8 === 0) console.log('attach try', i, 'sock=', sock, 'pid=', sh('adb shell pidof org.grandmasterforge.app').trim(), 'unix=', sh('adb shell cat /proc/net/unix').split('\n').filter((l) => /devtools|chrome/i.test(l)).join(';').slice(0, 300));
     await sleep(1500);
   }
   return false;
