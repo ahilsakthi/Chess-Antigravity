@@ -77,11 +77,35 @@ for (let i = 0; i < 20 && !(await txt()).trim(); i++) await sleep(1500);
 let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
 check('home shows Chess Instinct + Play first', /Chess Instinct/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
-for (const tab of ['Today', 'Train', 'Progress', 'Play']) { await click(tab); await sleep(1200); const x = await txt(); await shot(`02-tab-${tab}`); check(`tab ${tab} renders`, x.length > 40 && !/Grandmaster|Forge/i.test(x), x.slice(0, 80)); }
+for (const tab of ['Today', 'Train', 'Progress', 'Profile', 'Play']) { await click(tab); await sleep(1200); const x = await txt(); await shot(`02-tab-${tab}`); check(`tab ${tab} renders`, x.length > 40 && !/Grandmaster|Forge/i.test(x), x.slice(0, 80)); }
 // Settings / About (reached from Progress)
 await click('Progress'); await sleep(800);
 for (const label of ['Settings', 'About']) { const ok = await page.evaluate((l) => { const x = [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith(l)); if (x) { x.click(); return true; } return false; }, label); await sleep(1000); const x = await txt(); await shot(`03-${label}`); report.notes.push(`${label} clicked=${ok}: ${x.slice(0, 200)}`); check(`${label} screen has no old name`, !/Grandmaster Forge/i.test(x)); }
 await click('Play'); await sleep(800);
+
+// Train must never be blank: all five areas listed, and each one opens real content (the bug Ahil hit on his phone).
+await click('Train'); await sleep(800);
+{ const tt = await txt(); await shot('10-train-list');
+  for (const a of ['Openings', 'Middlegames', 'Puzzles', 'Endgames', 'Special games']) check(`Train lists ${a}`, tt.includes(a), tt.slice(0, 100)); }
+for (const a of ['Openings', 'Middlegames', 'Puzzles', 'Endgames', 'Special games']) {
+  await click('Train'); await sleep(500);
+  await page.evaluate((a) => { const b = [...document.querySelectorAll('.big-card')].find((x) => x.textContent.includes(a)); if (b) b.click(); }, a); await sleep(2500);
+  const at = await txt(); await shot(`11-train-${a.replace(/\W+/g, '_')}`);
+  check(`Train > ${a} opens real content`, at.length > 80 && !/Loading…\s*\|?\s*(Play|$)/.test(at) && !/could not|undefined|NaN|\[object/i.test(at), at.slice(0, 140));
+}
+await click('Train'); await sleep(500);
+// Settings must be one tap away from every main screen, and the header must not hide under the status bar.
+for (const tab of ['Play', 'Today', 'Train', 'Progress']) {
+  await click(tab); await sleep(600);
+  const opened = await page.evaluate(() => { const g = document.querySelector('button[aria-label="Settings"]'); if (g) { g.click(); return true; } return false; }); await sleep(900);
+  const st = await txt(); await shot(`12-settings-from-${tab}`);
+  check(`Settings reachable from ${tab}`, opened && /Settings/.test(st) && /Lichess|Delete all/i.test(st), st.slice(0, 100));
+  const topPx = await page.evaluate(() => Math.round((document.querySelector('.screen-head') || document.body).getBoundingClientRect().top));
+  report.notes.push(`header top on ${tab} settings: ${topPx}px (page viewport, after native inset)`);
+  await click(tab); await sleep(300);
+}
+await click('Profile'); await sleep(1500); { const pt = await txt(); await shot('13-profile'); check('Profile renders its sections', /Profile/.test(pt) && /Rating|Play a few games/.test(pt), pt.slice(0, 120)); }
+await click('Play'); await sleep(500);
 
 // --- The three problems Ahil hit in the old app: lag on tap, dead-end Openings page, puzzles not loading ---
 const tapMs = async (label) => page.evaluate((label) => new Promise((resolve) => {
@@ -115,7 +139,7 @@ await click('Play'); await sleep(1000);
 // --- Screen crawl: open every tappable thing on Today / Train / Progress (and the screens they lead to), record what shows ---
 const BAD = /undefined|NaN|\[object|\bnull\b|TypeError|stack|exception|failed to|could not|not available|missing from/i;
 const SKIP = /^(Start|Play|Begin|Resume|Resign|Yes|Delete|Erase|Reset|Restore|Sign out|Log out|Disconnect|Clear|Remove|Share|Export|Back up|Backup|Install|Update)/i;
-async function crawl(prefix, tabs = ['Today', 'Train', 'Progress'], depth = 2, seen = new Set()) {
+async function crawl(prefix, tabs = ['Today', 'Train', 'Progress', 'Profile'], depth = 2, seen = new Set()) {
   for (const tab of tabs) {
     await click(tab); await sleep(900);
     const labels = await page.evaluate(() => [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].map((b) => b.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean));
