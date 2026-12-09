@@ -25,6 +25,7 @@
 //        [--min-rating 1000] [--max-rating 2400] [--max-count N] [--bucket 100] [--min-plays 0] [--min-popularity -100]
 //        [--max-rd 500] [--no-validate] [--pin file] [--strict-pin] [--source-date YYYY-MM-DD] [--source-url URL]
 //        [--require-count N]
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -105,20 +106,46 @@ export function puzzleDdl(migrationSql: string): string {
 
 /** Raw input stream plus a running SHA-256 / byte count of the bytes as provided (before any decompression). */
 async function openInput(input: string): Promise<{ stream: Readable; digest: () => { sha256: string; bytes: number } }> {
-  let raw: Readable;
-  if (/^https?:\/\//.test(input)) {
-    const res = await fetch(input);
-    if (!res.ok || !res.body) throw new Error(`download failed: HTTP ${res.status} ${input}`);
-    raw = Readable.fromWeb(res.body as never);
-  } else raw = createReadStream(input);
+  const isZst = /\.zst(\?|$)/.test(input);
+  const isUrl = /^https?:\/\//.test(input);
+  // Local file: hash the WHOLE file in its own pass (exact, independent of how far the decompressor reads) and, for .zst,
+  // decompress with the real `zstd` program when present. Node's experimental zlib zstd stream stopped early on the 296 MB
+  // Lichess dump in CI (0 rows, partial hash), so it is only the last-resort fallback.
+  if (!isUrl) {
+    const hash = createHash('sha256');
+    let bytes = 0;
+    await new Promise<void>((res, rej) => {
+      const r = createReadStream(input);
+      r.on('data', (c) => { hash.update(c as Buffer); bytes += (c as Buffer).length; });
+      r.on('error', rej); r.on('end', () => res());
+    });
+    const sha = hash.digest('hex');
+    let stream: Readable;
+    if (isZst) {
+      const probe = spawnSync('zstd', ['--version'], { stdio: 'ignore' });
+      if (probe.status === 0) {
+        const child = spawn('zstd', ['-dc', input], { stdio: ['ignore', 'pipe', 'inherit'] });
+        stream = child.stdout;
+        child.on('close', (code) => { if (code !== 0) stream.destroy(new Error(`zstd exited with code ${code}`)); });
+      } else {
+        const z = zlib as unknown as { createZstdDecompress?: () => NodeJS.ReadWriteStream };
+        if (typeof z.createZstdDecompress !== 'function') throw new Error('no zstd program and no zlib zstd support: run `zstd -d <file>.csv.zst` and pass the .csv');
+        stream = createReadStream(input).pipe(z.createZstdDecompress()) as unknown as Readable;
+      }
+    } else stream = createReadStream(input);
+    return { stream, digest: () => ({ sha256: sha, bytes }) };
+  }
+  const res = await fetch(input);
+  if (!res.ok || !res.body) throw new Error(`download failed: HTTP ${res.status} ${input}`);
+  const raw = Readable.fromWeb(res.body as never);
   const hash = createHash('sha256');
   let bytes = 0;
   raw.on('data', (c: Buffer) => { hash.update(c); bytes += c.length; });
   let stream: Readable = raw;
-  if (/\.zst(\?|$)/.test(input)) {
+  if (isZst) {
     const z = zlib as unknown as { createZstdDecompress?: () => NodeJS.ReadWriteStream };
     if (typeof z.createZstdDecompress !== 'function')
-      throw new Error('this Node has no zlib zstd support: run `zstd -d <file>.csv.zst` and pass the .csv');
+      throw new Error('this Node has no zlib zstd support: download the file, then pass the local path');
     stream = raw.pipe(z.createZstdDecompress()) as unknown as Readable;
   }
   let sha: string | null = null;

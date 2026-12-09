@@ -1,8 +1,9 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as zlib from 'node:zlib';
+import { createHash } from 'node:crypto';
 import initSqlJs from 'sql.js';
 import { buildPuzzlePack, puzzleDdl } from '../../../tools/build_puzzle_pack.ts';
 import { parseCsvLine } from '../../../tools/lib/csv.ts';
@@ -75,10 +76,28 @@ describe('build_puzzle_pack', () => {
     const rep = await buildPuzzlePack({ input: zst, out: join(dir, 'z.sqlite') });
     expect(rep.rows_written).toBe(5);
   });
+
+  it('uses the zstd program when present and hashes the WHOLE file independently of the decompressor (CI regression: 0 rows, partial hash)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gmf-pack-'));
+    const bin = join(dir, 'bin'); mkdirSync(bin);
+    // A stand-in `zstd` that "decompresses" by printing the file (the input is plain CSV renamed .zst).
+    writeFileSync(join(bin, 'zstd'), '#!/bin/sh\nif [ "$1" = "--version" ]; then echo fake; exit 0; fi\nif [ "$1" = "-dc" ]; then cat "$2"; exit 0; fi\nexit 1\n', { mode: 0o755 });
+    const zst = join(dir, 'p.csv.zst');
+    writeFileSync(zst, readFileSync(FIXTURE));
+    const oldPath = process.env.PATH;
+    process.env.PATH = `${bin}:${oldPath}`;
+    try {
+      const rep = await buildPuzzlePack({ input: zst, out: join(dir, 'z.sqlite') });
+      expect(rep.rows_written).toBe(5);
+      const plain = await buildPuzzlePack({ input: FIXTURE, out: join(dir, 'p.sqlite') });
+      expect(rep.rows_read).toBe(plain.rows_read);
+      expect(rep.rows_read).toBeGreaterThan(0);
+      expect(rep.input_sha256).toBe(createHash('sha256').update(readFileSync(FIXTURE)).digest('hex'));
+    } finally { process.env.PATH = oldPath; }
+  });
 });
 
 // ---------------------------------------------------------------- C-3: bundled app pack + manifest
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { decodePuzzle, encodePuzzle, PACK_COLUMNS } from '../../../tools/lib/puzzlePackFormat.ts';
 
