@@ -438,13 +438,9 @@ describe('integration round 2 (real services)', () => {
       const f = fake();
       const a = await boot(await newDb(), { reminders: f.r });
       await a.H.idle();
-      expect(f.applied[0]).toEqual({ kinds: ['BACKUP_WEEKLY'], ask: false }); // default: weekly backup reminder on
+      expect(f.applied[0]).toEqual({ kinds: [], ask: false }); // backup reminders are gone: data stays through in-app updates
       await a.s.plans.setTournament('City Open', '2027-01-30');
-      expect(f.applied.at(-1)).toEqual({ kinds: ['TOURNAMENT_WEEK', 'TOURNAMENT_EVE', 'TOURNAMENT_DAY', 'BACKUP_WEEKLY'], ask: true });
-      await a.s.settings.update({ backupReminderWeekly: false });
-      expect(f.applied.at(-1)).toEqual({ kinds: ['TOURNAMENT_WEEK', 'TOURNAMENT_EVE', 'TOURNAMENT_DAY'], ask: false });
-      await a.s.settings.update({ backupReminderWeekly: true });
-      expect(f.applied.at(-1)).toMatchObject({ ask: true });
+      expect(f.applied.at(-1)).toEqual({ kinds: ['TOURNAMENT_WEEK', 'TOURNAMENT_EVE', 'TOURNAMENT_DAY'], ask: true });
       const n = f.applied.length;
       await a.s.settings.update({ theme: 'dark' }); // unrelated settings do not touch notifications
       expect(f.applied).toHaveLength(n);
