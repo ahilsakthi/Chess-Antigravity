@@ -9,6 +9,8 @@ const report = { checks: [], notes: [] };
 const check = (name, ok, detail = '') => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
 let page; const errs = [];
 // Minimal Chrome DevTools Protocol client over the WebView socket (puppeteer cannot list WebView pages, so talk CDP directly).
+import { transformSync } from 'esbuild';
+const lower = (src) => transformSync('(' + src + ')', { target: 'es2017' }).code.trim().replace(/;$/, '');
 class Cdp {
   constructor(ws) { this.ws = ws; this.id = 0; this.pending = new Map(); this.touch = { tap: async (x, y) => { await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(40); await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } };
     ws.onmessage = (m) => { const d = JSON.parse(m.data);
@@ -18,11 +20,11 @@ class Cdp {
   get touchscreen() { return this.touch; }
   send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, 60000); }); }
   async evaluate(fn, ...args) {
-    const r = await this.send('Runtime.evaluate', { expression: `(${fn.toString()})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
+    const r = await this.send('Runtime.evaluate', { expression: `(${lower(typeof fn === 'string' ? fn : fn.toString())})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   }
-  $eval(sel, fn, ...args) { return this.evaluate(`(sel, fnSrc, args) => { const el = document.querySelector(sel); if (!el) throw new Error('no element ' + sel); return (0, eval)('(' + fnSrc + ')')(el, ...args); }`, sel, fn.toString(), args).then((v) => v); }
+  $eval(sel, fn, ...args) { return this.evaluate(`(sel, fnSrc, args) => { const el = document.querySelector(sel); if (!el) throw new Error('no element ' + sel); return (0, eval)('(' + fnSrc + ')')(el, ...args); }`, sel, lower(fn.toString()), args).then((v) => v); }
   close() { try { this.ws.close(); } catch { /* ignore */ } }
 }
 async function attach() {
@@ -70,6 +72,8 @@ sh('adb logcat -c');
 sh('adb shell am start -n org.grandmasterforge.app/.MainActivity');
 check('app attaches over DevTools', await attach());
 await sleep(4000);
+try { const dg = await page.evaluate(async () => { const o = {}; for (const f of ['packs/puzzles.manifest.json', 'packs/puzzles.ndjson.gz']) { try { const r = await fetch('/' + f, { cache: 'no-store' }); const b = await r.arrayBuffer(); o[f] = r.status + ' ' + r.headers.get('content-type') + ' ' + b.byteLength + ' bytes'; } catch (e) { o[f] = 'ERR ' + e.message; } } o.ua = navigator.userAgent; return o; }); report.notes.push('pack fetch diag ' + JSON.stringify(dg)); console.log('DIAG', JSON.stringify(dg)); } catch (e) { console.log('DIAG failed', e.message); }
+for (let i = 0; i < 20 && !(await txt()).trim(); i++) await sleep(1500);
 let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
 check('home shows Chessboom + Play first', /Chessboom/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
