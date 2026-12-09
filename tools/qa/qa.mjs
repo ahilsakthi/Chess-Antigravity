@@ -90,6 +90,48 @@ await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b
 check('Warm-up opens a puzzle board', await page.evaluate(() => !!document.querySelector('cg-board')), wt.slice(0, 160));
 await click('Play'); await sleep(1000);
 
+// --- Screen crawl: open every tappable thing on Today / Train / Progress (and the screens they lead to), record what shows ---
+const BAD = /undefined|NaN|\[object|\bnull\b|TypeError|stack|exception|failed to|could not|not available|missing from/i;
+const SKIP = /^(Start|Play|Begin|Resume|Resign|Yes|Delete|Erase|Reset|Restore|Sign out|Log out|Disconnect|Clear|Remove|Share|Export|Back up|Backup|Install|Update)/i;
+async function crawl(prefix, tabs = ['Today', 'Train', 'Progress'], depth = 2, seen = new Set()) {
+  for (const tab of tabs) {
+    await click(tab); await sleep(900);
+    const labels = await page.evaluate(() => [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].map((b) => b.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean));
+    for (const label of [...new Set(labels)].slice(0, 30)) {
+      if (SKIP.test(label) || label.length > 60) continue;
+      const key = `${tab}>${label}`; if (seen.has(key)) continue; seen.add(key);
+      await click(tab); await sleep(500);
+      const clicked = await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); if (b) { b.click(); return true; } return false; }, label);
+      if (!clicked) continue; await sleep(1100);
+      const x = await txt(); const safe = key.replace(/[^a-z0-9]+/gi, '_').slice(0, 50); await shot(`crawl-${prefix}-${safe}`);
+      const bad = x.match(BAD); const hasBoard = /Your move|Opponent is thinking/.test(x);
+      report.notes.push(`crawl ${prefix} ${key}: ${x.slice(0, 140)}${bad ? '  <<< ' + bad[0] : ''}`);
+      if (/undefined|NaN|\[object|TypeError/i.test(x)) check(`crawl ${key} shows no raw error text`, false, x.slice(0, 160));
+      if (bad && !/undefined|NaN|\[object|TypeError/i.test(x)) report.notes.push(`REVIEW: ${key} mentions "${bad[0]}"`);
+      if (hasBoard) { await click('Resign'); await sleep(300); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(800); }
+      if (depth > 1) { // one level deeper: the sub-screen's own buttons
+        const sub = await page.evaluate(() => [...document.querySelectorAll('main button, main [role=tab]')].map((b) => b.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean));
+        for (const sl of [...new Set(sub)].slice(0, 12)) {
+          if (SKIP.test(sl) || sl.length > 40 || /^(Today|Train|Progress|Play)$/.test(sl)) continue;
+          const k2 = `${key}>${sl}`; if (seen.has(k2)) continue; seen.add(k2);
+          const ok = await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main [role=tab]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); if (b) { b.click(); return true; } return false; }, sl);
+          if (!ok) continue; await sleep(900); const y = await txt(); const b2 = y.match(BAD);
+          report.notes.push(`crawl ${prefix} ${k2}: ${y.slice(0, 120)}${b2 ? '  <<< ' + b2[0] : ''}`);
+          if (/undefined|NaN|\[object|TypeError/i.test(y)) check(`crawl ${k2} shows no raw error text`, false, y.slice(0, 160));
+          if (/Your move|Opponent is thinking/.test(y)) { await click('Resign'); await sleep(300); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(800); }
+          await click(tab); await sleep(400);
+          await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); b?.click(); }, label); await sleep(700);
+        }
+      }
+    }
+  }
+}
+await crawl('online'); await click('Play'); await sleep(500);
+report.notes.push('--- offline crawl ---'); sh('adb shell svc wifi disable'); sh('adb shell svc data disable'); sh('adb shell settings put global airplane_mode_on 1'); await sleep(2500);
+await crawl('offline', ['Train', 'Progress'], 1, new Set()); await shot('19-offline-end');
+sh('adb shell settings put global airplane_mode_on 0'); sh('adb shell svc wifi enable'); sh('adb shell svc data enable'); await click('Play'); await sleep(800);
+check('app still responsive after offline crawl', /Game settings/.test(await txt()));
+
 // Game 1: random-ish player (White) against the engine until a result
 check('game 1 starts', await startGame('White')); await shot('04-game-start');
 const t0 = Date.now(); let moves = 0, ended = false;
