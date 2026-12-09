@@ -85,8 +85,13 @@ async function decodeAll(gz: Uint8Array): Promise<PackPuzzle[]> {
   if (typeof DecompressionStream === 'undefined') {
     // Older Android WebViews (Chrome before 80) have no DecompressionStream: unzip with pako instead (loaded only then).
     const { ungzip } = (await import('pako')) as unknown as { ungzip: (b: Uint8Array) => Uint8Array };
-    const text = new TextDecoder().decode(ungzip(gz));
-    return text.split('\n').filter((l) => l.length > 0).map(decodePuzzle);
+    const lines = new TextDecoder().decode(ungzip(gz)).split('\n').filter((l) => l.length > 0);
+    const res: PackPuzzle[] = [];
+    for (let i = 0; i < lines.length; i += 1500) {
+      for (const l of lines.slice(i, i + 1500)) res.push(decodePuzzle(l));
+      await new Promise<void>((r) => setTimeout(r, 0)); // keep the screen alive while a slow phone parses the pack
+    }
+    return res;
   }
   // `new Response(blob).body` works on every WebView; Blob.stream() needs Chrome 76+.
   const stream = new Response(new Blob([gz as unknown as ArrayBuffer])).body!.pipeThrough(new DecompressionStream('gzip'));
@@ -100,6 +105,7 @@ async function decodeAll(gz: Uint8Array): Promise<PackPuzzle[]> {
     let i;
     while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); if (l) out.push(decodePuzzle(l)); }
     if (done) break;
+    if (out.length % 3000 < 600) await new Promise<void>((r) => setTimeout(r, 0));
   }
   buf += dec.decode();
   if (buf.trim()) out.push(decodePuzzle(buf));
