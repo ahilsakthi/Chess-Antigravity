@@ -241,12 +241,27 @@ export interface EndgameSparringView {
   games: number; conversionRate: number | null; avgConversionMoves: number | null; fortressRate: number | null; fiftyMoveIncidents: number; fiftyMoveClaims: number;
 }
 
+/**
+ * Lighter start (D-29): the rating is provisional from day one. `rating` is the working rating (the refined one, else the
+ * player's own Lichess Rapid figure); it stays `provisional` until `assessmentGamesRequired` real Sparring games exist.
+ * The Level check (speed test + puzzles) is optional.
+ */
 export interface CalibrationStatus {
   benchmarkDone: boolean;
   budgets?: DeviceBudgets;
+  /** Finished standard Sparring games that count as assessment games (at least 10 moves, or ended by checkmate / the clock). */
   assessmentGamesPlayed: number;
   assessmentGamesRequired: number;
+  /** True until assessmentGamesRequired real Sparring games exist. */
+  provisional: boolean;
   puzzleTestDone: boolean;
+  /** The optional Level check was completed. */
+  levelCheckDone: boolean;
+  /** The player chose to skip the optional Level check (the Today screen stops offering it). */
+  levelCheckSkipped: boolean;
+  /** Working rating: refined rating, else the seed. */
+  rating: number;
+  /** The stored refined rating (null before the first refinement); prefer `rating` for display. */
   calibratedRating: number | null;
   puzzleRating: number | null;
   baselineStartedAt: string | null;
@@ -258,6 +273,8 @@ export interface TrainingServices {
     status(): Promise<CalibrationStatus>;
     runBenchmark(): Promise<DeviceBudgets>;
     start(type: 'INITIAL' | 'MONTHLY'): Promise<CalibrationStatus>;
+    /** Hides the optional Level check offer on Today (the Progress list still has it). */
+    skip(): Promise<CalibrationStatus>;
     puzzleTest(): Promise<Puzzle[]>;
     /** Each answer is the full submitted line (your moves + the auto-played replies); `uci` = first move only (legacy). */
     submitPuzzleTest(answers: { puzzleId: string; uci?: string; uciLine?: string[]; timeMs: number }[]): Promise<CalibrationStatus>;

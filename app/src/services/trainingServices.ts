@@ -142,6 +142,7 @@ export class TrainingServices {
   private async runMonthlyIfDue(): Promise<MonthlyOutcome> {
     const initial = await this.db.get("SELECT 1 FROM calibration_runs WHERE run_type = 'INITIAL' AND completed_at IS NOT NULL LIMIT 1");
     if (!initial) return { ran: false, reason: 'NOT_CALIBRATED' };
+    await cal.pruneEmptyOpenRuns(this.db); // duplicates are merged and empty orphans removed: they must not block the month forever
     if (await this.db.get('SELECT 1 FROM calibration_runs WHERE completed_at IS NULL LIMIT 1')) return { ran: false, reason: 'RUN_IN_PROGRESS' };
     if (!(await cal.isMonthlyRecalibrationDue(this.db, this.time))) return { ran: false, reason: 'NOT_DUE' };
     const r = await cal.monthlyRecalibration(this.db, this.ids, this.time);

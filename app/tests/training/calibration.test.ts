@@ -4,7 +4,7 @@ import { freshDb } from '../shared/testDb';
 import { FakeTime, insertGame, seqIds } from './helpers';
 import {
   completeCalibration, eloExpected, estimatePuzzleRating, estimateRatingFromGames, getProfile, isMonthlyRecalibrationDue, monthlyRecalibration,
-  nextAssessmentCap, puzzleTestK, readSettings, recordAssessmentGame, startCalibration, submitOpeningRecall, submitPuzzleTest, DEFAULT_PROTOCOL,
+  nextAssessmentCap, provisionalRating, puzzleTestK, readSettings, recordAssessmentGame, startCalibration, submitOpeningRecall, submitPuzzleTest, DEFAULT_PROTOCOL,
 } from '../../src/domain/calibration';
 
 describe('calibration maths', () => {
@@ -32,7 +32,7 @@ describe('calibration maths', () => {
     expect(allRight.score).toBe(1);
     const half = estimatePuzzleRating(Array.from({ length: 30 }, (_, i) => ({ puzzleRating: 1608, correct: i % 2 === 0 })), 1608);
     expect(Math.abs(half.rating - 1608)).toBeLessThan(40);
-    expect(DEFAULT_PROTOCOL).toMatchObject({ assessmentGames: 4, puzzleTestCount: 30, openingRecallPerArsenal: 20 });
+    expect(DEFAULT_PROTOCOL).toMatchObject({ assessmentGames: 4, puzzleTestCount: 18, openingRecallPerArsenal: 20 });
   });
 });
 
@@ -50,8 +50,9 @@ describe('calibration runs', () => {
     expect(await submitOpeningRecall(db, run, { correct: 15, total: 20 })).toBe(75);
     const res = await completeCalibration(db, ids, time, run);
     expect(res.baselineStarted).toBe(true);
-    expect(res.rating).toBe(estimateRatingFromGames([
-      { opponentElo: 1600, score: 1 }, { opponentElo: 1650, score: 1 }, { opponentElo: 1700, score: 0.5 }, { opponentElo: 1750, score: 0 }], 1608));
+    // D-29: seed prior (2 virtual draws) + the puzzle result as ONE virtual draw vs the puzzle rating + the recorded games.
+    expect(res.rating).toBe(provisionalRating(1608, pt.rating, [
+      { opponentElo: 1600, score: 1 }, { opponentElo: 1650, score: 1 }, { opponentElo: 1700, score: 0.5 }, { opponentElo: 1750, score: 0 }]));
     const p = (await getProfile(db))!;
     expect(p).toMatchObject({ calibration_status: 'COMPLETE', calibrated_rating: res.rating, calibrated_puzzle_rating: pt.rating, baseline_started_at: time.nowIso() });
     const row = await db.get<{ module_levels: string; completed_at: string; opening_recall_pct: number }>('SELECT * FROM calibration_runs WHERE id = ?', [run]);

@@ -45,11 +45,11 @@ describe('Today button opens the work and ticks nothing', () => {
     expect((await s.plans.today()).steps.some((x) => x.done)).toBe(false);
   });
 
-  it('level check path is unchanged: opens the level check, no step param, nothing ticked', async () => {
+  it('the optional level check offer opens the level check, no step param, nothing ticked', async () => {
     const s = createDemoServices();
     const complete = vi.spyOn(s.plans, 'completeStep');
-    const ui = boot(s);
-    await ui.tap(/check your level/i);
+    boot(s);
+    fireEvent.click(await within(await screen.findByText(/Optional first step/).then((e) => e.closest('p')!)).findByRole('button', { name: 'Start' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
     expect(useNav.getState().params.step).toBeUndefined();
     expect(complete).not.toHaveBeenCalled();

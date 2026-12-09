@@ -43,9 +43,20 @@ describe('training maintenance on app start (H-11)', () => {
     const run = await t.calibration.start('INITIAL');
     await t.calibration.complete(run, { games: [{ opponentElo: 1600, score: 1 }] });
     time.advanceDays(40);
-    await t.calibration.start('MONTHLY');
+    const open = await t.calibration.start('MONTHLY');
+    await db.run("UPDATE calibration_runs SET assessment_game_ids = '[\"g1\"]' WHERE id = ?", [open]); // it holds data: not an orphan
     expect((await t.maintenance.runDue()).monthly).toEqual({ ran: false, reason: 'RUN_IN_PROGRESS' });
     expect(await count(db, 'SELECT COUNT(*) c FROM calibration_runs WHERE completed_at IS NULL')).toBe(1);
+  });
+
+  it('an empty open run (orphan) does not block the month forever: it is pruned and the month runs', async () => {
+    const { t, time, db } = await calibrated();
+    const run = await t.calibration.start('INITIAL');
+    await t.calibration.complete(run, { games: [{ opponentElo: 1600, score: 1 }] });
+    time.advanceDays(40);
+    await t.calibration.start('MONTHLY'); // nothing recorded in it
+    expect((await t.maintenance.runDue()).monthly).toMatchObject({ ran: true });
+    expect(await count(db, 'SELECT COUNT(*) c FROM calibration_runs WHERE completed_at IS NULL')).toBe(0);
   });
 
   it('Day-30 proposals appear after the baseline, are logged once, and are only written when accepted', async () => {

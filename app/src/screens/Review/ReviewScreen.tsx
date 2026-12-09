@@ -21,7 +21,7 @@ export function ReviewScreen() {
   const [selected, setSelected] = useState<string | null>(params.gameId ?? null);
   const list = useAsync(() => s.gameService.listGames(50), []);
 
-  if (selected) return <GameReview gameId={selected} onBack={() => { setSelected(null); go('review'); }} />;
+  if (selected) return <GameReview gameId={selected} onBack={() => { setSelected(null); go('review', params.from ? { from: params.from } : {}); }} />;
   return (
     <Screen title="Game history">
       {list.loading && <Loading />}

@@ -11,7 +11,7 @@ export function useAdaptiveOpponent(): { opponent: AdaptiveOpponent | null; rati
   const s = useServices();
   const cal = useAsync(() => s.training.calibration.status(), []);
   const games = useAsync(() => s.gameService.listGames(400), []);
-  const rating = cal.data?.calibratedRating ?? cal.data?.seedRating ?? 1608;
+  const rating = cal.data?.rating ?? 1608;
   if (!cal.data || !games.data) return { opponent: null, rating };
   return { opponent: opponentFor(rating, offsetFromOutcomes(outcomesFromGames(games.data))), rating };
 }
