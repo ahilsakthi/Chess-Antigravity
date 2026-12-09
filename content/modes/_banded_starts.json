@@ -65,19 +65,19 @@
     {
       "id": "swi-003",
       "mode": "SWINDLE",
-      "source": "briefing-dutch-stonewall#p1",
+      "source": "briefing-catalan-open#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbq1rk1/p3ppbp/1p3np1/2pp4/5P2/2PBPN2/PP4P1/RNBQK2R w KQ - 0 7",
-          "evalCp": -487,
-          "evalCpMid": -521,
+          "fen": "rnbq1rk1/1pp1bppp/p3pn2/8/2pP4/5NP1/PPQ1P1B1/RNB2RK1 w - - 0 8",
+          "evalCp": -406,
+          "evalCpMid": -392,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbqk2r/pp4p1/2pbpn2/5p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 b kq - 0 7",
-          "evalCp": -491,
-          "evalCpMid": -503,
+          "fen": "rnb2rk1/ppq1p1b1/5np1/2Pp4/8/P3PN2/1PP1BPPP/RNBQ1RK1 b - - 0 8",
+          "evalCp": -421,
+          "evalCpMid": -364,
           "depth": 18
         }
       }
@@ -85,19 +85,19 @@
     {
       "id": "swi-004",
       "mode": "SWINDLE",
-      "source": "briefing-french-advance#p1",
+      "source": "briefing-dutch-stonewall#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbqkb1r/pp3ppp/2p2n2/3p4/3Pp3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5",
-          "evalCp": -487,
-          "evalCpMid": -502,
+          "fen": "rnbq1rk1/p3ppbp/1p3np1/2pp4/3P1P2/2PBPN2/PP6/RNBQK2R w KQ - 0 7",
+          "evalCp": -324,
+          "evalCpMid": -316,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bqkbnr/pp3ppp/2n5/3pP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 0 5",
-          "evalCp": -472,
-          "evalCpMid": -503,
+          "fen": "rnbqk2r/pp6/2pbpn2/3p1p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 b kq - 0 7",
+          "evalCp": -319,
+          "evalCpMid": -318,
           "depth": 18
         }
       }
@@ -105,19 +105,19 @@
     {
       "id": "swi-005",
       "mode": "SWINDLE",
-      "source": "briefing-italian-giuoco-piano#p1",
+      "source": "briefing-french-advance#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2P2N2/1P3PPP/RNBQ1RK1 w - - 0 7",
-          "evalCp": -315,
-          "evalCpMid": -338,
+          "fen": "rnbqkb1r/pp3ppp/2p2n2/3p4/2P1p3/2N1P3/PP4PP/R1BQKBNR w KQkq - 0 5",
+          "evalCp": -504,
+          "evalCpMid": -436,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbq1rk1/1p3ppp/2p2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 b - - 0 7",
-          "evalCp": -319,
-          "evalCpMid": -307,
+          "fen": "r1bqkbnr/pp4pp/2n1p3/2p1P3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 0 5",
+          "evalCp": -479,
+          "evalCpMid": -484,
           "depth": 18
         }
       }
@@ -125,19 +125,19 @@
     {
       "id": "swi-006",
       "mode": "SWINDLE",
-      "source": "briefing-kings-indian-classical#p1",
+      "source": "briefing-gruenfeld-exchange#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bqnrk1/pp2bppp/2n5/2p1p3/3pP3/3P1N2/PP2NPBP/R1BQ1RK1 w - - 0 9",
-          "evalCp": -465,
-          "evalCpMid": -492,
+          "fen": "r2qkb1r/p4ppp/2p1bn2/3pp3/2P5/8/PP3PBP/RNBQK2R w KQkq - 0 8",
+          "evalCp": -463,
+          "evalCpMid": -462,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bq1rk1/pp2npbp/3p1n2/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 0 9",
-          "evalCp": -460,
-          "evalCpMid": -467,
+          "fen": "rnbqk2r/pp3pbp/8/2p5/3PP3/2P1BN2/P4PPP/R2QKB1R b KQkq - 0 8",
+          "evalCp": -475,
+          "evalCpMid": -448,
           "depth": 18
         }
       }
@@ -145,19 +145,19 @@
     {
       "id": "swi-007",
       "mode": "SWINDLE",
-      "source": "briefing-modern-benoni#p1",
+      "source": "briefing-italian-giuoco-piano#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bqk2r/pp2bppp/2n2n2/4p3/2Pp4/5NP1/P4PBP/RNBQK2R w KQkq - 0 8",
-          "evalCp": -495,
-          "evalCpMid": -507,
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/5N2/PP3PPP/RNBQ1RK1 w - - 0 7",
+          "evalCp": -413,
+          "evalCpMid": -422,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbqk2r/p4pbp/5np1/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 0 8",
-          "evalCp": -491,
-          "evalCpMid": -530,
+          "fen": "rnbq1rk1/pp3ppp/5n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 b - - 0 7",
+          "evalCp": -432,
+          "evalCpMid": -417,
           "depth": 18
         }
       }
@@ -165,19 +165,19 @@
     {
       "id": "swi-008",
       "mode": "SWINDLE",
-      "source": "briefing-nimzo-indian-rubinstein#p1",
+      "source": "briefing-kings-indian-classical#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bq1rk1/pp3ppp/2nbpn2/1Bpp4/2PP4/4PN2/PP5P/RNBQ1RK1 w - - 0 7",
-          "evalCp": -505,
-          "evalCpMid": -543,
+          "fen": "r1bqnrk1/pp2bppp/2n5/2p1p3/3pP3/3P1NP1/PP2NPB1/R1BQ1RK1 w - - 0 9",
+          "evalCp": -468,
+          "evalCpMid": -483,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbq1rk1/pp5p/4pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 0 7",
-          "evalCp": -482,
-          "evalCpMid": -490,
+          "fen": "r1bq1rk1/pp2npb1/3p1np1/3Pp3/2P1P3/2N5/PP2BPPP/R1BQNRK1 b - - 0 9",
+          "evalCp": -470,
+          "evalCpMid": -459,
           "depth": 18
         }
       }
@@ -185,25 +185,105 @@
     {
       "id": "swi-009",
       "mode": "SWINDLE",
-      "source": "briefing-qgd-exchange#p1",
+      "source": "briefing-london-system#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbqkb1r/ppp2ppp/5n2/3p4/8/2N5/P3PPPP/R1BQKBNR w KQkq - 0 5",
-          "evalCp": -414,
-          "evalCpMid": -434,
+          "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/8/2P1PNB1/PP1N2PP/R2QKB1R w KQ - 0 8",
+          "evalCp": -501,
+          "evalCpMid": -530,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bqkbnr/p3pppp/2n5/8/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 5",
-          "evalCp": -437,
-          "evalCpMid": -457,
+          "fen": "r2qkb1r/pp1n2pp/2p1pnb1/8/2PP4/2NBPN2/PP3PPP/R1BQ1RK1 b kq - 0 8",
+          "evalCp": -499,
+          "evalCpMid": -500,
           "depth": 18
         }
       }
     },
     {
       "id": "swi-010",
+      "mode": "SWINDLE",
+      "source": "briefing-modern-benoni#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bqk2r/pp2bppp/2n2n2/4p3/2Pp4/3P1N2/PP3PB1/RNBQK2R w KQkq - 0 8",
+          "evalCp": -455,
+          "evalCpMid": -470,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "rnbqk2r/pp3pb1/3p1n2/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 0 8",
+          "evalCp": -455,
+          "evalCpMid": -454,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "swi-011",
+      "mode": "SWINDLE",
+      "source": "briefing-nimzo-indian-rubinstein#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bq1rk1/pp3ppp/2nbpn2/1Bpp4/2PP4/5N2/P4PPP/RNBQ1RK1 w - - 0 7",
+          "evalCp": -372,
+          "evalCpMid": -339,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "rnbq1rk1/p4ppp/5n2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 0 7",
+          "evalCp": -368,
+          "evalCpMid": -348,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "swi-012",
+      "mode": "SWINDLE",
+      "source": "briefing-petroff-main#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bq1rk1/pp2bppp/2n2n2/1NppN3/3P4/8/PPP1B2P/R1BQ1RK1 w - - 0 10",
+          "evalCp": -505,
+          "evalCpMid": -509,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "r1bq1rk1/ppp1b2p/8/3p4/1nPPn3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 10",
+          "evalCp": -481,
+          "evalCpMid": -461,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "swi-013",
+      "mode": "SWINDLE",
+      "source": "briefing-qgd-exchange#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "rnbqkb1r/ppp2ppp/5n2/3p4/8/2N5/PP2PP1P/R1BQKBNR w KQkq - 0 5",
+          "evalCp": -362,
+          "evalCpMid": -387,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "r1bqkbnr/pp2pp1p/2n5/8/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 5",
+          "evalCp": -364,
+          "evalCpMid": -386,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "swi-014",
       "mode": "SWINDLE",
       "source": "briefing-ruy-lopez-closed#p1",
       "summary": "a knight",
@@ -223,27 +303,27 @@
       }
     },
     {
-      "id": "swi-011",
+      "id": "swi-015",
       "mode": "SWINDLE",
       "source": "briefing-sicilian-najdorf#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r2qkb1r/ppp2ppp/1nn1b3/4p3/4P3/P2P1N2/6PP/RNBQKB1R w KQkq - 0 7",
-          "evalCp": -467,
-          "evalCpMid": -466,
+          "fen": "r2qkb1r/ppp2ppp/1nn1b3/4p3/4P3/3P1N2/1P3PP1/RNBQKB1R w KQkq - 0 7",
+          "evalCp": -364,
+          "evalCpMid": -342,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbqkb1r/6pp/p2p1n2/4p3/4P3/1NN1B3/PPP2PPP/R2QKB1R b KQkq - 0 7",
-          "evalCp": -458,
-          "evalCpMid": -430,
+          "fen": "rnbqkb1r/1p3pp1/3p1n2/4p3/4P3/1NN1B3/PPP2PPP/R2QKB1R b KQkq - 0 7",
+          "evalCp": -360,
+          "evalCpMid": -348,
           "depth": 18
         }
       }
     },
     {
-      "id": "swi-012",
+      "id": "swi-016",
       "mode": "SWINDLE",
       "source": "briefing-slav-main-line#p1",
       "summary": "two pawns",
@@ -258,86 +338,6 @@
           "fen": "rn1qk2r/5ppp/2p1pn2/5b2/PbBP4/2N1PN2/1P3PPP/R1BQ1RK1 b kq - 0 8",
           "evalCp": -417,
           "evalCpMid": -429,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "swi-013",
-      "mode": "SWINDLE",
-      "source": "bv-discovered-attack#p1",
-      "summary": "a bishop",
-      "placements": {
-        "WHITE": {
-          "fen": "r2q1r2/pb2ppkp/1p3np1/3n4/7P/1NN2P2/PPPQ2P1/2KR3R w - - 0 15",
-          "evalCp": -426,
-          "evalCpMid": -345,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "2kr3r/pppq2p1/1nn2p2/7p/3N4/1P3NP1/PB2PPKP/R2Q1R2 b - - 0 15",
-          "evalCp": -416,
-          "evalCpMid": -377,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "swi-014",
-      "mode": "SWINDLE",
-      "source": "bv-open-diagonal#p1",
-      "summary": "a bishop",
-      "placements": {
-        "WHITE": {
-          "fen": "r2n1rk1/4bnpp/4bp2/p1p1P3/1qPpPN2/3P1NP1/1P5P/R1BQ1R1K w - - 0 19",
-          "evalCp": -455,
-          "evalCpMid": -440,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "r1bq1r1k/1p5p/3p1np1/1QpPpn2/P1P1p3/4BP2/4BNPP/R2N1RK1 b - - 0 19",
-          "evalCp": -452,
-          "evalCpMid": -471,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "swi-015",
-      "mode": "SWINDLE",
-      "source": "di-attack-the-pinned-knight#p1",
-      "summary": "a bishop",
-      "placements": {
-        "WHITE": {
-          "fen": "5r2/1r2ppkp/p2p1np1/2qP4/p2NbPP1/2Q4P/1PP1R2K/R7 w - - 0 26",
-          "evalCp": -541,
-          "evalCpMid": -468,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "r7/1pp1r2k/2q4p/P2nBpp1/2Qp4/P2P1NP1/1R2PPKP/5R2 b - - 0 26",
-          "evalCp": -517,
-          "evalCpMid": -435,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "swi-016",
-      "mode": "SWINDLE",
-      "source": "di-benko-pawn-sacrifice#p1",
-      "summary": "two pawns",
-      "placements": {
-        "WHITE": {
-          "fen": "rnbqkbnr/pp2pppp/8/2p5/2Pp4/5N2/P2PPPP1/RNBQKB1R w KQkq - 0 3",
-          "evalCp": -370,
-          "evalCpMid": -378,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "rnbqkb1r/p2pppp1/5n2/2pP4/2P5/8/PP2PPPP/RNBQKBNR b KQkq - 0 3",
-          "evalCp": -353,
-          "evalCpMid": -348,
           "depth": 18
         }
       }
@@ -385,6 +385,26 @@
     {
       "id": "con-003",
       "mode": "CONVERSION",
+      "source": "briefing-catalan-open#p1",
+      "summary": "a pawn",
+      "placements": {
+        "WHITE": {
+          "fen": "rnbq1rk1/1pp1bppp/p3pn2/8/3P4/5NP1/PPQ1PPBP/RNB2RK1 w - - 0 8",
+          "evalCp": 145,
+          "evalCpMid": 144,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "rnb2rk1/ppq1ppbp/5np1/3p4/8/P3PN2/1PP1BPPP/RNBQ1RK1 b - - 0 8",
+          "evalCp": 139,
+          "evalCpMid": 146,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "con-004",
+      "mode": "CONVERSION",
       "source": "briefing-dutch-stonewall#p1",
       "summary": "a pawn",
       "placements": {
@@ -403,7 +423,27 @@
       }
     },
     {
-      "id": "con-004",
+      "id": "con-005",
+      "mode": "CONVERSION",
+      "source": "briefing-english-four-knights#p1",
+      "summary": "a pawn",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bqk2r/pp2bppp/1nn5/4p3/8/2N2NP1/PP1PPPBP/R1BQ1RK1 w kq - 0 8",
+          "evalCp": 150,
+          "evalCpMid": 152,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "r1bq1rk1/pp1pppbp/2n2np1/8/4P3/1NN5/PP2BPPP/R1BQK2R b KQ - 0 8",
+          "evalCp": 161,
+          "evalCpMid": 149,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "con-006",
       "mode": "CONVERSION",
       "source": "briefing-french-advance#p1",
       "summary": "a pawn",
@@ -423,7 +463,27 @@
       }
     },
     {
-      "id": "con-005",
+      "id": "con-007",
+      "mode": "CONVERSION",
+      "source": "briefing-gruenfeld-exchange#p1",
+      "summary": "a pawn",
+      "placements": {
+        "WHITE": {
+          "fen": "r2qkb1r/p4ppp/4bn2/3pp3/2P5/6P1/PP2PPBP/RNBQK2R w KQkq - 0 8",
+          "evalCp": 189,
+          "evalCpMid": 183,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "rnbqk2r/pp2ppbp/6p1/2p5/3PP3/4BN2/P4PPP/R2QKB1R b KQkq - 0 8",
+          "evalCp": 190,
+          "evalCpMid": 186,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "con-008",
       "mode": "CONVERSION",
       "source": "briefing-italian-giuoco-piano#p1",
       "summary": "a pawn",
@@ -443,7 +503,7 @@
       }
     },
     {
-      "id": "con-006",
+      "id": "con-009",
       "mode": "CONVERSION",
       "source": "briefing-kings-indian-classical#p1",
       "summary": "a pawn",
@@ -463,7 +523,47 @@
       }
     },
     {
-      "id": "con-007",
+      "id": "con-010",
+      "mode": "CONVERSION",
+      "source": "briefing-london-system#p1",
+      "summary": "a pawn",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bq1rk1/pp3ppp/2nb1n2/2pp4/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQ - 0 8",
+          "evalCp": 177,
+          "evalCpMid": 195,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "r2qkb1r/pp1n1ppp/2p1pnb1/3p4/2PP4/2NB1N2/PP3PPP/R1BQ1RK1 b kq - 0 8",
+          "evalCp": 185,
+          "evalCpMid": 193,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "con-011",
+      "mode": "CONVERSION",
+      "source": "briefing-modern-benoni#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bqk2r/p3bpp1/2n2n2/4p3/2Pp4/3P1NP1/PP3PBP/RNBQK2R w KQkq - 0 8",
+          "evalCp": 200,
+          "evalCpMid": 177,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "rnbqk2r/pp3pbp/3p1np1/2pP4/4P3/2N2N2/P3BPP1/R1BQK2R b KQkq - 0 8",
+          "evalCp": 209,
+          "evalCpMid": 193,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "con-012",
       "mode": "CONVERSION",
       "source": "briefing-nimzo-indian-rubinstein#p1",
       "summary": "a pawn",
@@ -483,7 +583,7 @@
       }
     },
     {
-      "id": "con-008",
+      "id": "con-013",
       "mode": "CONVERSION",
       "source": "briefing-qgd-exchange#p1",
       "summary": "a pawn",
@@ -503,7 +603,7 @@
       }
     },
     {
-      "id": "con-009",
+      "id": "con-014",
       "mode": "CONVERSION",
       "source": "briefing-ruy-lopez-closed#p1",
       "summary": "a pawn",
@@ -523,7 +623,7 @@
       }
     },
     {
-      "id": "con-010",
+      "id": "con-015",
       "mode": "CONVERSION",
       "source": "briefing-sicilian-najdorf#p1",
       "summary": "a pawn",
@@ -543,7 +643,7 @@
       }
     },
     {
-      "id": "con-011",
+      "id": "con-016",
       "mode": "CONVERSION",
       "source": "briefing-slav-main-line#p1",
       "summary": "a pawn",
@@ -563,121 +663,21 @@
       }
     },
     {
-      "id": "con-012",
-      "mode": "CONVERSION",
-      "source": "di-benko-pawn-sacrifice#p1",
-      "summary": "a pawn",
-      "placements": {
-        "WHITE": {
-          "fen": "rnbqkbnr/pp2pp1p/8/2p5/2Pp4/5N2/PP1PPPPP/RNBQKB1R w KQkq - 0 3",
-          "evalCp": 135,
-          "evalCpMid": 141,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "rnbqkb1r/pp1ppppp/5n2/2pP4/2P5/8/PP2PP1P/RNBQKBNR b KQkq - 0 3",
-          "evalCp": 130,
-          "evalCpMid": 150,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "con-013",
-      "mode": "CONVERSION",
-      "source": "di-keres-pawn-thrust#p1",
-      "summary": "a pawn",
-      "placements": {
-        "WHITE": {
-          "fen": "rnbqkb1r/pp3pp1/3ppn2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
-          "evalCp": 187,
-          "evalCpMid": 190,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/8/3PPN2/PP3PP1/RNBQKB1R b KQkq - 0 6",
-          "evalCp": 189,
-          "evalCpMid": 190,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "con-014",
-      "mode": "CONVERSION",
-      "source": "gms-caro-kann-classical-m16-centralise-the-queen#p1",
-      "summary": "a pawn",
-      "placements": {
-        "WHITE": {
-          "fen": "1k1r3r/pp1bqpp1/5n2/3p4/7p/2P1PN1P/PP2BPP1/R2Q1RK1 w - - 0 16",
-          "evalCp": 200,
-          "evalCpMid": 212,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "r2q1rk1/pp2bpp1/2p1pn1p/7P/3P4/5N2/PP1BQPP1/1K1R3R b - - 0 16",
-          "evalCp": 211,
-          "evalCpMid": 194,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "con-015",
-      "mode": "CONVERSION",
-      "source": "gms-kid-classical-m29-check-then-queen-to-h2#p1",
-      "summary": "a pawn",
-      "placements": {
-        "WHITE": {
-          "fen": "1r2b1k1/2q2n2/r4b1p/p3pNpQ/Pn1pP1P1/3P1N2/2P4R/R1B2BK1 w - - 0 29",
-          "evalCp": 172,
-          "evalCpMid": 142,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "r1b2bk1/2p4r/3p1n2/pN1Pp1p1/P3PnPq/R4B1P/2Q2N2/1R2B1K1 b - - 0 29",
-          "evalCp": 214,
-          "evalCpMid": 168,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "con-016",
-      "mode": "CONVERSION",
-      "source": "gms-najdorf-bc4-m12-save-the-knight#p1",
-      "summary": "two pawns",
-      "placements": {
-        "WHITE": {
-          "fen": "r4rk1/p4ppp/1n2bq2/4N3/3bP3/P2P4/1P2BPPP/RN1Q1RK1 w - - 0 12",
-          "evalCp": 178,
-          "evalCpMid": 138,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "rn1q1rk1/1p2bppp/p2p4/3Bp3/4n3/1N2BQ2/P4PPP/R4RK1 b - - 0 12",
-          "evalCp": 183,
-          "evalCpMid": 162,
-          "depth": 18
-        }
-      }
-    },
-    {
       "id": "tor-001",
       "mode": "TORTURE",
       "source": "briefing-caro-kann-classical#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1b1k2r/ppp2pp1/3q1nn1/3p4/7p/7P/1P1NPPP1/R2QKBNR w KQkq - 0 10",
-          "evalCp": -383,
-          "evalCpMid": -388,
+          "fen": "r1b1k2r/ppp2pp1/3q1nn1/3p4/7p/2P5/1P1NPPP1/R2QKBNR w KQkq - 0 10",
+          "evalCp": -308,
+          "evalCpMid": -309,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r2qkbnr/1p1nppp1/7p/7P/3P4/3Q1NN1/PPP2PP1/R1B1K2R b KQkq - 0 10",
-          "evalCp": -391,
-          "evalCpMid": -377,
+          "fen": "r2qkbnr/1p1nppp1/2p5/7P/3P4/3Q1NN1/PPP2PP1/R1B1K2R b KQkq - 0 10",
+          "evalCp": -315,
+          "evalCpMid": -307,
           "depth": 18
         }
       }
@@ -685,25 +685,65 @@
     {
       "id": "tor-002",
       "mode": "TORTURE",
-      "source": "briefing-dutch-stonewall#p1",
+      "source": "briefing-catalan-open#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbq1rk1/p3ppbp/1p3np1/2pp4/3P1P2/2PB1N2/1P4PP/RNBQK2R w KQ - 0 7",
-          "evalCp": -331,
-          "evalCpMid": -327,
+          "fen": "rnbq1rk1/1pp1bppp/p3pn2/8/2pP4/5NP1/1PQ2PBP/RNB2RK1 w - - 0 8",
+          "evalCp": -277,
+          "evalCpMid": -317,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbqk2r/1p4pp/2pb1n2/3p1p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 b kq - 0 7",
-          "evalCp": -317,
-          "evalCpMid": -318,
+          "fen": "rnb2rk1/1pq2pbp/5np1/2Pp4/8/P3PN2/1PP1BPPP/RNBQ1RK1 b - - 0 8",
+          "evalCp": -261,
+          "evalCpMid": -304,
           "depth": 18
         }
       }
     },
     {
       "id": "tor-003",
+      "mode": "TORTURE",
+      "source": "briefing-dutch-stonewall#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "rnbq1rk1/p3ppbp/1p3np1/2pp4/3P1P2/2PBPN2/PP6/RNBQK2R w KQ - 0 7",
+          "evalCp": -324,
+          "evalCpMid": -316,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "rnbqk2r/pp6/2pbpn2/3p1p2/2PP4/1P3NP1/P3PPBP/RNBQ1RK1 b kq - 0 7",
+          "evalCp": -319,
+          "evalCpMid": -318,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "tor-004",
+      "mode": "TORTURE",
+      "source": "briefing-english-four-knights#p1",
+      "summary": "two pawns",
+      "placements": {
+        "WHITE": {
+          "fen": "r1bqk2r/ppp1bppp/1nn5/4p3/8/2N2NP1/1P2PPBP/R1BQ1RK1 w kq - 0 8",
+          "evalCp": -184,
+          "evalCpMid": -157,
+          "depth": 18
+        },
+        "BLACK": {
+          "fen": "r1bq1rk1/1p2ppbp/2n2np1/8/4P3/1NN5/PPP1BPPP/R1BQK2R b KQ - 0 8",
+          "evalCp": -174,
+          "evalCpMid": -166,
+          "depth": 18
+        }
+      }
+    },
+    {
+      "id": "tor-005",
       "mode": "TORTURE",
       "source": "briefing-french-advance#p1",
       "summary": "two pawns",
@@ -723,61 +763,21 @@
       }
     },
     {
-      "id": "tor-004",
-      "mode": "TORTURE",
-      "source": "briefing-italian-giuoco-piano#p1",
-      "summary": "two pawns",
-      "placements": {
-        "WHITE": {
-          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2P2N2/1P3PPP/RNBQ1RK1 w - - 0 7",
-          "evalCp": -315,
-          "evalCpMid": -338,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "rnbq1rk1/1p3ppp/2p2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 b - - 0 7",
-          "evalCp": -319,
-          "evalCpMid": -307,
-          "depth": 18
-        }
-      }
-    },
-    {
-      "id": "tor-005",
-      "mode": "TORTURE",
-      "source": "briefing-modern-benoni#p1",
-      "summary": "two pawns",
-      "placements": {
-        "WHITE": {
-          "fen": "r1bqk2r/pp2bppp/2n2n2/4p3/2Pp4/3P1NP1/P4PB1/RNBQK2R w KQkq - 0 8",
-          "evalCp": -373,
-          "evalCpMid": -391,
-          "depth": 18
-        },
-        "BLACK": {
-          "fen": "rnbqk2r/p4pb1/3p1np1/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 0 8",
-          "evalCp": -360,
-          "evalCpMid": -351,
-          "depth": 18
-        }
-      }
-    },
-    {
       "id": "tor-006",
       "mode": "TORTURE",
-      "source": "briefing-nimzo-indian-rubinstein#p1",
+      "source": "briefing-gruenfeld-exchange#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bq1rk1/pp3ppp/2nbpn2/1Bpp4/2PP4/4PN2/5PPP/RNBQ1RK1 w - - 0 7",
-          "evalCp": -224,
-          "evalCpMid": -185,
+          "fen": "r2qkb1r/p4ppp/2p1bn2/3pp3/2P5/6P1/PP3PB1/RNBQK2R w KQkq - 0 8",
+          "evalCp": -323,
+          "evalCpMid": -316,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbq1rk1/5ppp/4pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 0 7",
-          "evalCp": -218,
-          "evalCpMid": -198,
+          "fen": "rnbqk2r/pp3pb1/6p1/2p5/3PP3/2P1BN2/P4PPP/R2QKB1R b KQkq - 0 8",
+          "evalCp": -350,
+          "evalCpMid": -298,
           "depth": 18
         }
       }
@@ -785,19 +785,19 @@
     {
       "id": "tor-007",
       "mode": "TORTURE",
-      "source": "briefing-qgd-exchange#p1",
+      "source": "briefing-italian-giuoco-piano#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbqkb1r/ppp2ppp/5n2/3p4/3P4/2N5/P3PPP1/R1BQKBNR w KQkq - 0 5",
-          "evalCp": -233,
-          "evalCpMid": -243,
+          "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/P4PP1/RNBQ1RK1 w - - 0 7",
+          "evalCp": -323,
+          "evalCpMid": -330,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bqkbnr/p3ppp1/2n5/3p4/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 5",
-          "evalCp": -247,
-          "evalCpMid": -224,
+          "fen": "rnbq1rk1/p4pp1/2pp1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 b - - 0 7",
+          "evalCp": -331,
+          "evalCpMid": -323,
           "depth": 18
         }
       }
@@ -805,19 +805,19 @@
     {
       "id": "tor-008",
       "mode": "TORTURE",
-      "source": "briefing-ruy-lopez-closed#p1",
+      "source": "briefing-london-system#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/3P1PPP/RNBQR1K1 w - - 0 9",
-          "evalCp": -241,
-          "evalCpMid": -267,
+          "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P2NB1/1P1N1PPP/R2QKB1R w KQ - 0 8",
+          "evalCp": -349,
+          "evalCpMid": -341,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbqr1k1/3p1ppp/1bp2n2/4p3/1P2P3/P1NP1N2/2P1BPPP/R1BQ1RK1 b - - 0 9",
-          "evalCp": -263,
-          "evalCpMid": -252,
+          "fen": "r2qkb1r/1p1n1ppp/2p2nb1/3p4/2PP4/2NBPN2/PP3PPP/R1BQ1RK1 b kq - 0 8",
+          "evalCp": -344,
+          "evalCpMid": -347,
           "depth": 18
         }
       }
@@ -825,19 +825,19 @@
     {
       "id": "tor-009",
       "mode": "TORTURE",
-      "source": "bv-open-diagonal#p1",
-      "summary": "a knight",
+      "source": "briefing-modern-benoni#p1",
+      "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r2n1rk1/4bnpp/4bp2/p1p1P3/1qPpP3/3P1NP1/1P4BP/R1BQ1R1K w - - 0 19",
-          "evalCp": -350,
-          "evalCpMid": -221,
+          "fen": "r1bqk2r/pp2bppp/2n2n2/4p3/2Pp4/3P1NP1/5PBP/RNBQK2R w KQkq - 0 8",
+          "evalCp": -297,
+          "evalCpMid": -308,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bq1r1k/1p4bp/3p1np1/1QpPp3/P1P1p3/4BP2/4BNPP/R2N1RK1 b - - 0 19",
-          "evalCp": -322,
-          "evalCpMid": -350,
+          "fen": "rnbqk2r/5pbp/3p1np1/2pP4/4P3/2N2N2/PP2BPPP/R1BQK2R b KQkq - 0 8",
+          "evalCp": -284,
+          "evalCpMid": -275,
           "depth": 18
         }
       }
@@ -845,19 +845,19 @@
     {
       "id": "tor-010",
       "mode": "TORTURE",
-      "source": "di-attack-the-pinned-knight#p1",
+      "source": "briefing-nimzo-indian-rubinstein#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "5r2/1r2ppkp/p2p1np1/2q5/p2NbPP1/1BQ4P/1P2R2K/R7 w - - 0 26",
-          "evalCp": -239,
-          "evalCpMid": -233,
+          "fen": "r1bq1rk1/pp3ppp/2nbpn2/1Bpp4/2PP4/5N2/1P3PPP/RNBQ1RK1 w - - 0 7",
+          "evalCp": -281,
+          "evalCpMid": -304,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r7/1p2r2k/1bq4p/P2nBpp1/2Q5/P2P1NP1/1R2PPKP/5R2 b - - 0 26",
-          "evalCp": -167,
-          "evalCpMid": -183,
+          "fen": "rnbq1rk1/1p3ppp/5n2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 b - - 0 7",
+          "evalCp": -283,
+          "evalCpMid": -291,
           "depth": 18
         }
       }
@@ -865,19 +865,19 @@
     {
       "id": "tor-011",
       "mode": "TORTURE",
-      "source": "di-benko-pawn-sacrifice#p1",
+      "source": "briefing-petroff-main#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbqkbnr/pp2pppp/8/2p5/2Pp4/5N2/P3PPPP/RNBQKB1R w KQkq - 0 3",
-          "evalCp": -323,
-          "evalCpMid": -333,
+          "fen": "r1bq1rk1/pp2bppp/2n2n2/1NppN3/3P4/8/PP2BPP1/R1BQ1RK1 w - - 0 10",
+          "evalCp": -371,
+          "evalCpMid": -387,
           "depth": 18
         },
         "BLACK": {
-          "fen": "rnbqkb1r/p3pppp/5n2/2pP4/2P5/8/PP2PPPP/RNBQKBNR b KQkq - 0 3",
-          "evalCp": -330,
-          "evalCpMid": -330,
+          "fen": "r1bq1rk1/pp2bpp1/8/3p4/1nPPn3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 10",
+          "evalCp": -372,
+          "evalCpMid": -368,
           "depth": 18
         }
       }
@@ -885,19 +885,19 @@
     {
       "id": "tor-012",
       "mode": "TORTURE",
-      "source": "di-in-between-capture#p1",
-      "summary": "a bishop",
+      "source": "briefing-qgd-exchange#p1",
+      "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "3r1rk1/ppq2pp1/2nbp2p/2Pp4/3P4/5bP1/PP3PP1/R1BQR1K1 w - - 0 15",
+          "fen": "rnbqkb1r/ppp2ppp/5n2/3p4/3P4/2N5/PP4PP/R1BQKBNR w KQkq - 0 5",
           "evalCp": -314,
-          "evalCpMid": -287,
+          "evalCpMid": -253,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bqr1k1/pp3pp1/5Bp1/3p4/2pP4/2NBP2P/PPQ2PP1/3R1RK1 b - - 0 15",
-          "evalCp": -287,
-          "evalCpMid": -302,
+          "fen": "r1bqkbnr/pp4pp/2n5/3p4/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 5",
+          "evalCp": -284,
+          "evalCpMid": -284,
           "depth": 18
         }
       }
@@ -905,19 +905,19 @@
     {
       "id": "tor-013",
       "mode": "TORTURE",
-      "source": "di-keres-pawn-thrust#p1",
+      "source": "briefing-ruy-lopez-closed#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "rnbqkb1r/pp3ppp/3ppn2/8/3N4/2N5/1PP2PPP/R1BQKB1R w KQkq - 0 6",
-          "evalCp": -166,
-          "evalCpMid": -176,
+          "fen": "r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/P2P1PP1/RNBQR1K1 w - - 0 9",
+          "evalCp": -317,
+          "evalCpMid": -302,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r1bqkb1r/1pp2ppp/2n5/3n4/8/3PPN2/PP3PPP/RNBQKB1R b KQkq - 0 6",
-          "evalCp": -164,
-          "evalCpMid": -167,
+          "fen": "rnbqr1k1/p2p1pp1/1bp2n2/4p3/1P2P3/P1NP1N2/2P1BPPP/R1BQ1RK1 b - - 0 9",
+          "evalCp": -315,
+          "evalCpMid": -306,
           "depth": 18
         }
       }
@@ -925,19 +925,19 @@
     {
       "id": "tor-014",
       "mode": "TORTURE",
-      "source": "di-najdorf-f5-break#p1",
-      "summary": "a bishop and a pawn",
+      "source": "briefing-sicilian-najdorf#p1",
+      "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1b1k2r/2qnbppp/p2pp3/1p4P1/3NPP2/2N2Q2/PPP5/2KR3R w kq - 0 13",
-          "evalCp": -297,
-          "evalCpMid": -251,
+          "fen": "r2qkb1r/ppp2ppp/1nn1b3/4p3/4P3/P2P1N2/5PP1/RNBQKB1R w KQkq - 0 7",
+          "evalCp": -350,
+          "evalCpMid": -367,
           "depth": 18
         },
         "BLACK": {
-          "fen": "2kr3r/ppp5/2n2q2/3npp2/1P4p1/P2PP3/2QNBPPP/R1B1K2R b KQ - 0 13",
-          "evalCp": -272,
-          "evalCpMid": -230,
+          "fen": "rnbqkb1r/5pp1/p2p1n2/4p3/4P3/1NN1B3/PPP2PPP/R2QKB1R b KQkq - 0 7",
+          "evalCp": -353,
+          "evalCpMid": -340,
           "depth": 18
         }
       }
@@ -945,19 +945,19 @@
     {
       "id": "tor-015",
       "mode": "TORTURE",
-      "source": "gms-caro-kann-classical-m16-centralise-the-queen#p1",
+      "source": "briefing-slav-main-line#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "1k1r3r/pppbqpp1/5n2/3p4/7p/5N1P/PP2BPP1/R2Q1RK1 w - - 0 16",
-          "evalCp": -351,
-          "evalCpMid": -347,
+          "fen": "r1bq1rk1/1p3ppp/2n1pn2/pBbp4/5B2/2P1PN2/PP3P2/RN1QK2R w KQ - 0 8",
+          "evalCp": -251,
+          "evalCpMid": -211,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r2q1rk1/pp2bpp1/5n1p/7P/3P4/5N2/PPPBQPP1/1K1R3R b - - 0 16",
-          "evalCp": -375,
-          "evalCpMid": -374,
+          "fen": "rn1qk2r/pp3p2/2p1pn2/5b2/PbBP4/2N1PN2/1P3PPP/R1BQ1RK1 b kq - 0 8",
+          "evalCp": -241,
+          "evalCpMid": -218,
           "depth": 18
         }
       }
@@ -965,19 +965,19 @@
     {
       "id": "tor-016",
       "mode": "TORTURE",
-      "source": "gms-kid-classical-m17-support-g4#p1",
+      "source": "bv-discovered-attack#p1",
       "summary": "two pawns",
       "placements": {
         "WHITE": {
-          "fen": "r1bq1rk1/2p1n1b1/1p1p1n2/pN1Pp1pp/2P2pP1/8/PPQBBN1P/R4RK1 w - - 0 17",
-          "evalCp": -363,
-          "evalCpMid": -332,
+          "fen": "r2q1r2/pb2ppkp/1p3np1/3n4/7P/1NN2P2/2PQ2P1/2KR1B1R w - - 0 15",
+          "evalCp": -373,
+          "evalCpMid": -339,
           "depth": 18
         },
         "BLACK": {
-          "fen": "r4rk1/ppqbbn1p/8/2p2Pp1/Pn1pP1PP/1P1P1N2/2P1N1B1/R1BQ1RK1 b - - 0 17",
-          "evalCp": -334,
-          "evalCpMid": -343,
+          "fen": "2kr1b1r/2pq2p1/1nn2p2/7p/3N4/1P3NP1/PB2PPKP/R2Q1R2 b - - 0 15",
+          "evalCp": -375,
+          "evalCpMid": -320,
           "depth": 18
         }
       }

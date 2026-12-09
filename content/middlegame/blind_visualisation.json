@@ -18,22 +18,9 @@
           "fen": "2rq1rk1/1QnB3p/8/p2p1p2/5P2/4B2P/P5P1/2b2RK1 w - - 0 25",
           "side_to_move": "WHITE",
           "best_move": "Bd4+",
-          "prelude": [
-            "Bc5",
-            "Qxd7",
-            "Rf3",
-            "Rf7",
-            "Rg3+",
-            "Kh8"
-          ],
-          "line": [
-            "Bd4+",
-            "Rg7",
-            "Rxg7"
-          ],
-          "wrong_moves": [
-            "Qxc8+"
-          ]
+          "prelude": ["Bc5", "Qxd7", "Rf3", "Rf7", "Rg3+", "Kh8"],
+          "line": ["Bd4+", "Rg7", "Rxg7"],
+          "wrong_moves": ["Qxc8+"]
         }
       ]
     },
@@ -54,19 +41,8 @@
           "fen": "r2q1r2/pb2ppkp/1p3np1/3n4/7P/1NN2P2/PPPQ2P1/2KR1B1R w - - 0 15",
           "side_to_move": "WHITE",
           "best_move": "Qg5+",
-          "prelude": [
-            "h5",
-            "Nc7",
-            "Nd4",
-            "e5",
-            "Nf5+",
-            "gxf5"
-          ],
-          "line": [
-            "Qg5+",
-            "Kh8",
-            "Rxd8"
-          ]
+          "prelude": ["h5", "Nc7", "Nd4", "e5", "Nf5+", "gxf5"],
+          "line": ["Qg5+", "Kh8", "Rxd8"]
         }
       ]
     },
@@ -87,50 +63,8 @@
           "fen": "4rk2/pQ1R2b1/8/2p2Pp1/2B4p/2q5/P4PP1/3K3R b - - 3 27",
           "side_to_move": "BLACK",
           "best_move": "Qa1+",
-          "prelude": [
-            "Qa1+",
-            "Kc2",
-            "Qc3+",
-            "Kb1",
-            "Re1+",
-            "Rd1"
-          ],
-          "line": [
-            "Qa1+",
-            "Kc2",
-            "Qxd1#"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "bv-rook-on-the-file",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Blind: count the attackers",
-      "pillar": "BLIND_VISUALISATION",
-      "difficulty_rating": 1500,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
-      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
-      "explanation": "In the final position Black has both rooks on the d-file, while White's d1-rook is defended only once. Rxd1 wins material: two black attackers against one white defender.",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "r6k/pp3pb1/q3b1pP/4p1Q1/3rB2P/5P2/1PP5/3RK2R b - - 3 24",
-          "side_to_move": "BLACK",
-          "best_move": "Rxd1",
-          "prelude": [
-            "Qa5+",
-            "Ke2",
-            "Rad8",
-            "h5",
-            "Bc4+",
-            "Kf2"
-          ],
-          "line": [
-            "Rxd1"
-          ]
+          "prelude": ["Qa1+", "Kc2", "Qc3+", "Kb1", "Re1+", "Rd1"],
+          "line": ["Qa1+", "Kc2", "Qxd1#"]
         }
       ]
     },
@@ -151,112 +85,82 @@
           "fen": "6k1/1p3p1n/p6Q/P4P2/2pP4/2P3qP/4r1P1/6RK b - - 0 33",
           "side_to_move": "BLACK",
           "best_move": "Ne4",
-          "prelude": [
-            "Qe3",
-            "Qb6",
-            "Kg7",
-            "Qxb7",
-            "Nf6",
-            "Qxa6"
-          ],
-          "line": [
-            "Ne4",
-            "Qd6",
-            "Nxd6"
-          ],
+          "prelude": ["Qe3", "Qb6", "Kg7", "Qxb7", "Nf6", "Qxa6"],
+          "line": ["Ne4", "Qd6", "Nxd6"],
           "eval_after_line": "black_winning"
         }
       ]
     },
     {
-      "id": "bv-open-diagonal",
+      "id": "bv-queen-sacrifice-deflection",
       "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Blind: the diagonal opens",
+      "title": "Blind: a queen sacrifice on the f-file",
       "pillar": "BLIND_VISUALISATION",
-      "difficulty_rating": 1600,
+      "difficulty_rating": 1900,
       "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
       "license": "OWN-WORK",
-      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
+      "provenance_notes": "Position from engine self-play in which one side made a plausible error (no game attribution); original prose.",
       "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
-      "explanation": "During the announced moves Black's f6-knight disappears from the long diagonal. In the final position nothing stands between the g7-bishop and the a1-rook, so Bxa1 wins the exchange.",
+      "explanation": "After the four announced moves Black's queen has gone to f7 and the rook is on e5. Qxe5 takes the rook, and Black has to recapture with the f-pawn. That opens the f-file, and Rxf7+ wins the queen. White ends a rook up (the engine scores it at about +2.6). A quiet rook move gives Black time to untangle, and the engine then sees the position as roughly level.",
       "positions": [
         {
           "id": "p1",
-          "fen": "r1bq1r1k/1p4bp/3p1np1/1QpPpn2/P1P1p3/4BP2/4BNPP/R2N1RK1 b - - 3 19",
+          "fen": "5r2/1pq3kp/4np2/P2p1Q2/6P1/2pP3P/N1b1r1B1/1R3R1K w - - 0 29",
+          "side_to_move": "WHITE",
+          "best_move": "Qxe5",
+          "prelude": ["Nxc3", "Re5", "Nxd5", "Qf7"],
+          "line": ["Qxe5", "fxe5", "Rxf7+", "Rxf7", "Rb6"]
+        }
+      ]
+    },
+    {
+      "id": "bv-bishop-sacrifice-f7",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: three pieces aim at f7",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1800,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play in which one side made a plausible error (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "In the final position the bishop on c4, the queen on b3 and the knight on g5 all aim at f7. Bxf7+ is decisive: Qxf7 runs into Qxf7+, and Kf8 allows Ne6+, after which White wins the queen. Black's best defence is Kh8, but then Qa4 keeps the attack going and White is about three pawns up in the engine's view. Quiet moves such as Rb1 or Nxf7 let the advantage slip away.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "r5k1/1bq2pp1/p4n1p/8/2B3P1/1Q3N1P/P4P2/4R1K1 w - - 2 26",
+          "side_to_move": "WHITE",
+          "best_move": "Bxf7+",
+          "prelude": ["g5", "hxg5", "Nxg5", "Rc8"],
+          "line": ["Bxf7+", "Kh8", "Qa4"],
+          "wrong_moves": ["Rb1", "Nxf7"],
+          "alternatives": [
+            ["Bxf7+", "Qxf7", "Qxf7+", "Kh8", "Qxb7"],
+            ["Bxf7+", "Kf8", "Ne6+", "Kxf7", "Nxc7+"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bv-queen-sacrifice-fork",
+      "kind": "MIDDLEGAME_EXERCISE",
+      "title": "Blind: give the queen to fork the queen",
+      "pillar": "BLIND_VISUALISATION",
+      "difficulty_rating": 1900,
+      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
+      "license": "OWN-WORK",
+      "provenance_notes": "Position from engine self-play in which one side made a plausible error (no game attribution); original prose.",
+      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
+      "explanation": "After the four announced moves White's rook stands on d6 and the queen on a7. bxc5 takes the pawn and prepares a combination. If White takes on c6 with the rook, Qxc3+ Kxc3 Nb5+ forks the king and the queen on a7, and Black comes out far ahead. If White takes on c5 with the queen, Nb5 attacks the c3-knight and Black is still almost five pawns up in the engine's view.",
+      "positions": [
+        {
+          "id": "p1",
+          "fen": "2r3k1/pp2Qp2/n1p3p1/2P1p2p/1P2P2P/P1N4q/2KR4/8 b - - 3 26",
           "side_to_move": "BLACK",
-          "best_move": "Bxa1",
-          "prelude": [
-            "exf3",
-            "Bxf3",
-            "e4",
-            "Be2",
-            "Nxd5",
-            "cxd5"
-          ],
-          "line": [
-            "Bxa1"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "bv-loose-rook",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Blind: a loose piece",
-      "pillar": "BLIND_VISUALISATION",
-      "difficulty_rating": 1400,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
-      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
-      "explanation": "At the end of the sequence a black rook stands on e4, attacked by White's queen and protected by nothing. Qxe4 simply wins it. Blind training is mostly about not losing track of which pieces are defended.",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "1r4k1/1P3p2/p2p1bN1/3P1P2/3r2Q1/2p1R1B1/7p/7K w - - 4 38",
-          "side_to_move": "WHITE",
-          "best_move": "Qxe4",
-          "prelude": [
-            "Re4",
-            "Rxe4",
-            "Nf4+",
-            "Kf8",
-            "Ne6+",
-            "Ke7"
-          ],
-          "line": [
-            "Qxe4"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "bv-queen-still-hanging",
-      "kind": "MIDDLEGAME_EXERCISE",
-      "title": "Blind: the block does not save the queen",
-      "pillar": "BLIND_VISUALISATION",
-      "difficulty_rating": 1700,
-      "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
-      "license": "OWN-WORK",
-      "provenance_notes": "Position from engine self-play (no game attribution); original prose.",
-      "prompt": "Do not move the pieces. Play the announced moves in your head, then find the best move in the final position.",
-      "explanation": "In the announced moves White's bishop arrives on b3, attacking Black's queen on e6, and Black answers with Bf7, which defends the queen and breaks the pin. But the queen is still attacked, so Bxe6 wins the queen for a bishop.",
-      "positions": [
-        {
-          "id": "p1",
-          "fen": "4b1k1/4qp1p/3Rp1p1/p3P1r1/1p6/4Q1PP/P4P1K/3B4 w - - 3 32",
-          "side_to_move": "WHITE",
-          "best_move": "Bxe6",
-          "prelude": [
-            "g4",
-            "f6",
-            "Rxe6",
-            "Qxe6",
-            "Bb3",
-            "Bf7"
-          ],
-          "line": [
-            "Bxe6"
+          "best_move": "bxc5",
+          "prelude": ["b6", "Qxa7", "Nc7", "Rd6"],
+          "line": ["bxc5", "Rxc6", "Qxc3+", "Kxc3", "Nb5+", "Kd3", "Nxa7"],
+          "alternatives": [
+            ["bxc5", "Qxc5", "Nb5"]
           ]
         }
       ]

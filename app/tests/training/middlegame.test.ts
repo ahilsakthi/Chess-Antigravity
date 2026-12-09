@@ -45,12 +45,12 @@ describe('exercise selection', () => {
     const blind = await mg.listExercises(db, { kind: 'BLIND', rating: 1600 });
     expect(blind.every((e) => e.pillar === 'BLIND_VISUALISATION')).toBe(true);
     const solitaire = await mg.listExercises(db, { kind: 'SOLITAIRE', rating: 1600 });
-    expect(solitaire.length).toBe(18); // engine self-play games shipped (H-8)
+    expect(solitaire.length).toBe(13); // engine self-play games shipped (H-8)
     expect(solitaire.every((e) => e.pillar === 'GM_SOLITAIRE')).toBe(true);
     const weekly = await mg.listExercises(db, { kind: 'ASSESSMENT', rating: 1600 });
     expect(new Set(weekly.map((e) => e.pillar)).size).toBe(weekly.length);
     expect(weekly.length).toBe(7); // 8 pillars minus the Chaos arena
-    expect((await mg.pillarProgress(db)).map((p) => p.total)).toEqual([8, 8, 8, 8, 8]);
+    expect((await mg.pillarProgress(db)).map((p) => p.total)).toEqual([8, 8, 8, 8, 7]);
   });
 });
 
@@ -75,10 +75,10 @@ describe('grading', () => {
 
   it('only-move positions accept the single move; listed wrong moves are always wrong', async () => {
     const { db } = await setup();
-    const om = (await mg.getExercise(db, 'om-block-the-battery'))!;
+    const om = (await mg.getExercise(db, 'om-pin-the-queen'))!;
     const nearAll = { analyse: async (fen: string) => ({ fen, depth: 12, engine: 'STOCKFISH_WASM' as const, lines: [{ moves: ['x'], cp: 0, mate: null, depth: 12, multipv: 1 }] }) };
-    expect((await mg.gradeExercise(om, ['g7g6'])).correct).toBe(true);
-    expect((await mg.gradeExercise(om, ['h7h6'], { analysis: nearAll })).correct).toBe(false);
+    expect((await mg.gradeExercise(om, ['d1b3'])).correct).toBe(true);
+    expect((await mg.gradeExercise(om, ['f2f4'], { analysis: nearAll })).correct).toBe(false);
     const bv = (await mg.getExercise(db, 'bv-long-diagonal-check'))!;
     expect((await mg.gradeExercise(bv, ['b7c8', 'c8c7', 'g3g7'], { analysis: nearAll })).correct).toBe(false);
   });

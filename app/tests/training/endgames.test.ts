@@ -37,7 +37,7 @@ describe('curriculum (FR-END-01)', () => {
   it('labels positions TABLEBASE only with a real, agreeing tablebase result', async () => {
     const db = await setup();
     const c = await eg.curriculum(db);
-    expect(c.length).toBe(31);
+    expect(c.length).toBe(27);
     expect(c.every((p) => p.verification === 'ENGINE' && p.verificationLabel === 'Engine/literature-verified')).toBe(true);
     expect(c[0]!.order).toBe(1);
     await db.run("INSERT INTO tablebase_verified (fen_normalized, wdl, dtz, best_moves, verified_at) VALUES (?, 2, 19, '[]', 'x')", ['8/8/8/4k3/8/8/8/4K2Q w - -']);
