@@ -82,7 +82,14 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 async function decodeAll(gz: Uint8Array): Promise<PackPuzzle[]> {
-  const stream = new Blob([gz as unknown as ArrayBuffer]).stream().pipeThrough(new DecompressionStream('gzip'));
+  if (typeof DecompressionStream === 'undefined') {
+    // Older Android WebViews (Chrome before 80) have no DecompressionStream: unzip with pako instead (loaded only then).
+    const { ungzip } = (await import('pako')) as unknown as { ungzip: (b: Uint8Array) => Uint8Array };
+    const text = new TextDecoder().decode(ungzip(gz));
+    return text.split('\n').filter((l) => l.length > 0).map(decodePuzzle);
+  }
+  // `new Response(blob).body` works on every WebView; Blob.stream() needs Chrome 76+.
+  const stream = new Response(new Blob([gz as unknown as ArrayBuffer])).body!.pipeThrough(new DecompressionStream('gzip'));
   const reader = stream.getReader();
   const dec = new TextDecoder();
   const out: PackPuzzle[] = [];
