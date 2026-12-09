@@ -80,6 +80,28 @@ for (let i = 0; i < 20 && !(await txt()).trim(); i++) await sleep(1500);
 let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
 check('home shows Chess Instinct + Play first', /Chess Instinct/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
+// Game 1 runs first on purpose: the long crawl below can starve a slow CI emulator, and a full game is the key proof.
+// Game 1: random-ish player (White) against the engine until a result
+check('game 1 starts', await startGame('White')); await shot('04-game-start');
+const t0 = Date.now(); let moves = 0, ended = false;
+let hangs = 0;
+while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
+  try {
+    if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
+    const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
+    if (s !== 'Your move') { await sleep(400); continue; }
+    if (await randomMove('white')) moves++; if (moves === 8) await shot('05-midgame');
+  } catch (e) {
+    hangs++; console.log('GAME-LOOP ERROR', String(e.message).slice(0, 200), 'moves', moves);
+    await shot(`05-hang-${hangs}`); console.log(sh('adb shell top -b -n 1 -m 8').slice(0, 900)); console.log(sh("adb shell dumpsys activity processes | grep -i -E 'anr|not responding' | head -5")); console.log('PAGEERRS', JSON.stringify(errs.slice(-8)));
+    check('page stays responsive during game', false, 'CDP stalled ' + (e.message || '').slice(0, 60));
+  }
+}
+report.notes.push(`game1 moves=${moves} ended=${ended}`); await shot('06-game1-end'); const r1 = await txt(); console.log('G1', r1.slice(0, 300));
+check('game 1 reaches a result', ended, `moves=${moves}`);
+if (ended) { check('result card readable', /You lost|You won|Draw/.test(r1) && /Review this game/.test(r1), r1.match(/(You lost|You won|Draw)[^|]*\|[^|]*\|[^|]*/)?.[0] || ''); await click('Done'); await sleep(1500); check('Done returns to Play setup', /Game settings/.test(await txt())); }
+else { await click('Resign'); await sleep(400); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(1000); }
+
 for (const tab of ['Today', 'Train', 'Progress', 'Profile', 'Play']) { await click(tab); await sleep(1200); const x = await txt(); await shot(`02-tab-${tab}`); check(`tab ${tab} renders`, x.length > 40 && !/Grandmaster|Forge/i.test(x), x.slice(0, 80)); }
 // Settings / About (reached from Progress)
 await click('Progress'); await sleep(800);
@@ -185,27 +207,6 @@ sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(
 
 } catch (e) { console.log('OFFLINE-STAGE ERROR', String(e.message).slice(0, 160)); await shot('19-offline-error'); sh('adb shell settings put global airplane_mode_on 0'); sh('adb shell svc wifi enable'); sh('adb shell svc data enable'); sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(3000); await attach(); }
 check('app still responsive after offline crawl', /Game settings/.test(await txt()));
-
-// Game 1: random-ish player (White) against the engine until a result
-check('game 1 starts', await startGame('White')); await shot('04-game-start');
-const t0 = Date.now(); let moves = 0, ended = false;
-let hangs = 0;
-while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
-  try {
-    if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
-    const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
-    if (s !== 'Your move') { await sleep(400); continue; }
-    if (await randomMove('white')) moves++; if (moves === 8) await shot('05-midgame');
-  } catch (e) {
-    hangs++; console.log('GAME-LOOP ERROR', String(e.message).slice(0, 200), 'moves', moves);
-    await shot(`05-hang-${hangs}`); console.log(sh('adb shell top -b -n 1 -m 8').slice(0, 900)); console.log(sh("adb shell dumpsys activity processes | grep -i -E 'anr|not responding' | head -5")); console.log('PAGEERRS', JSON.stringify(errs.slice(-8)));
-    check('page stays responsive during game', false, 'CDP stalled ' + (e.message || '').slice(0, 60));
-  }
-}
-report.notes.push(`game1 moves=${moves} ended=${ended}`); await shot('06-game1-end'); const r1 = await txt(); console.log('G1', r1.slice(0, 300));
-check('game 1 reaches a result', ended, `moves=${moves}`);
-if (ended) { check('result card readable', /You lost|You won|Draw/.test(r1) && /Review this game/.test(r1), r1.match(/(You lost|You won|Draw)[^|]*\|[^|]*\|[^|]*/)?.[0] || ''); await click('Done'); await sleep(1500); check('Done returns to Play setup', /Game settings/.test(await txt())); }
-else { await click('Resign'); await sleep(400); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(1000); }
 
 // Game 2: restart the app mid-game; it must come back to the same game (paused), then resume
 check('game 2 starts (Black)', await startGame('Black')); await sleep(5000); await shot('07-g2-start'); // engine moves first
