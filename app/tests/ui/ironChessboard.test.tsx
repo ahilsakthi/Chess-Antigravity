@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { vi } from 'vitest';
+import { Chessground } from '@lichess-org/chessground';
+import type { Key } from '@lichess-org/chessground/types';
 import { IronChessboard, FADE_AFTER_MS } from '../../src/components/board/IronChessboard';
 import { createDemoServices } from '../../src/ui/demoServices';
-import { START_FEN } from '../../src/ui/chess';
+import { START_FEN, legalDests } from '../../src/ui/chess';
 import type { ReviewAnalysisContext } from '../../src/ui/services';
 import { resetUiStores } from '../../src/ui/stores';
 import { FORBIDDEN_LIVE_CONTROL, recorder, renderUi } from './helpers';
@@ -129,5 +133,39 @@ describe('IronChessboard COACHING', () => {
     fireEvent.click(screen.getByRole('button', { name: /next/i }));
     fireEvent.click(screen.getByRole('button', { name: /resume live game/i }));
     expect(onResume).toHaveBeenCalled();
+  });
+});
+
+describe('the board takes a fast second tap (the first move was being swallowed on a phone)', () => {
+  // A thumb taps the piece and then the destination about 50ms apart. On Android that second tap was being read as the
+  // start of a double-tap zoom gesture instead of a square tap, so chessground's after callback never fired and the move
+  // was never dispatched. LiveGame paints the player's move optimistically before the service is asked, so a start
+  // position left on screen is proof the tap never reached the board.
+  const stylesCss = readFileSync(resolve(__dirname, '../../src/styles.css'), 'utf8');
+
+  test('the board host turns the double-tap gesture off (touch-action: manipulation)', () => {
+    expect(stylesCss).toMatch(/\.cg-board-host\s*\{[^}]*touch-action:\s*manipulation/);
+  });
+
+  test('a reconfigure between the two taps keeps the selection, so it is not what drops the move', () => {
+    // Candidate two: touch-move narrowing replaces the dests map on the first select, which does call adapter.set() in an
+    // effect (IronChessboard.tsx:120 -> BoardSurface.tsx:74-77). chessground's configure() re-selects the current square
+    // (config.js:34-35), so the destination tap is still a legal move afterwards. Proven here rather than assumed.
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const full = legalDests(START_FEN);
+    const api = Chessground(el, {
+      fen: START_FEN, orientation: 'white', turnColor: 'white',
+      movable: { free: false, color: 'white', dests: full as unknown as Map<Key, Key[]>, showDests: true },
+    });
+    api.selectSquare('e2' as Key);
+    expect(api.state.selected).toBe('e2');
+    api.set({
+      fen: START_FEN, orientation: 'white', turnColor: 'white',
+      movable: { free: false, color: 'white', dests: new Map([['e2', full.get('e2')!]]) as unknown as Map<Key, Key[]>, showDests: true },
+    });
+    expect(api.state.selected).toBe('e2');
+    expect(api.state.movable.dests?.get('e2' as Key)).toContain('e4');
+    api.destroy();
   });
 });

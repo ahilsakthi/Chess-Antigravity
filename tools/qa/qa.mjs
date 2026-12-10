@@ -391,7 +391,16 @@ for (const tab of ['Play', 'Today', 'Train', 'Progress']) {
   report.notes.push(`header top on ${tab} settings: ${topPx}px (page viewport, after native inset)`);
   await click(tab); await sleep(300);
 }
-await click('Profile'); await waitText(/Rating|Play a few games/, 90000); await sleep(500); { const pt = await txt(); await shot('13-profile'); check('Profile renders its sections', /Profile/.test(pt) && /Rating|Play a few games/.test(pt), pt.slice(0, 120)); }
+await click('Profile'); await waitText(/rating|Play a few games/i, 90000); await sleep(500); { const pt = await txt(); await shot('13-profile');
+  // Assert the stat elements, not the words. The old check matched /Rating/ case-sensitively, and the screen labels its
+  // stats "Game rating" and "Puzzle rating", so it failed on a screen that was rendering perfectly.
+  const prof = await page.evaluate(() => {
+    const t = document.body.innerText;
+    const stats = [...document.querySelectorAll('.stat')].map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    return { stats: stats.length, sample: stats.slice(0, 4), loadError: /could not load/i.test(t) };
+  });
+  check('Profile renders its sections', !prof.loadError && prof.stats >= 3, `${prof.stats} stat blocks${prof.sample.length ? ': ' + prof.sample.join(' / ') : ''}${prof.loadError ? ' - it says it could not load' : ''} :: ${pt.slice(0, 100)}`);
+}
 await click('Play'); await sleep(500);
 
 // --- The three problems Ahil hit in the old app: lag on tap, dead-end Openings page, puzzles not loading ---

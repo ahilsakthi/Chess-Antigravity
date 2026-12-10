@@ -177,8 +177,18 @@ async function dismiss() {
  * asserted against the board for every later screen - its Openings stage found only Resign and Hint, and it reported
  * "no opening set card" for a build whose set cards the main script tapped successfully two minutes earlier.
  */
-const liveGame = () => page.evaluate(() => !!document.querySelector('cg-board') &&
-  [...document.querySelectorAll('button')].some((b) => /^resign$/i.test((b.textContent || '').trim())));
+const liveGame = () => page.evaluate(() => {
+  // Visible only. The app keeps a board and a Resign button in the DOM on screens that are not a game, and counting those
+  // made the crawl declare a live game on every screen of run 48542044505 and refuse to walk any of them.
+  const shown = (el) => {
+    if (!el || el.offsetParent === null) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 40 && r.height > 40;
+  };
+  const board = document.querySelector('cg-board');
+  const resign = [...document.querySelectorAll('button')].find((b) => /^resign$/i.test((b.textContent || '').trim()));
+  return shown(board) && shown(resign);
+});
 
 /** Leave a live game the way a player does - resign, confirm, Done - so the next screen opens on the real app. */
 async function leaveGame() {
@@ -201,8 +211,40 @@ async function leaveGame() {
 const SKIP = /delete|remove|reset|erase|wipe|clear all|start over|sign out|log out|uninstall|sign in|sign-in|log in|login|connect to lichess|delete everything/i;
 
 // ---------------------------------------------------------------- screens
+/** Back to a tab root. A tap that opens a sub-screen leaves the crawl with no bottom nav to navigate from, which is why
+ *  12 controls came back "gone" in run 48542044505: it was still on Settings while it thought it was re-opening Play. */
+async function backToTabs() {
+  for (let i = 0; i < 3; i++) {
+    if (await page.evaluate(() => !!document.querySelector('.nav-btn'))) return true;
+    const left = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('button, a, [role="button"]')].find((x) => x.offsetParent !== null &&
+        /^(‹|<|back|close|done|cancel|not now)/i.test((x.getAttribute('aria-label') || x.textContent || '').trim()));
+      if (b) { b.click(); return true; }
+      return false;
+    });
+    if (!left) sh('adb shell input keyevent 4');
+    await sleep(900);
+  }
+  return page.evaluate(() => !!document.querySelector('.nav-btn'));
+}
+
 const openOpenings = async () => {
-  await nav('Train'); await sleep(400); await clickText('^Openings'); await sleep(400);
+  await backToTabs();
+  await nav('Train'); await sleep(400); await clickText('^Openings'); await sleep(500);
+  // A DOM click on the Train card did not open the list on run 48542044505; a thumb taps the card, so tap it for real.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (await page.evaluate(() => /Your opening sets|No openings to sync yet/i.test(document.body.innerText))) break;
+    const card = await page.evaluate(() => {
+      const c = [...document.querySelectorAll('.big-card, button')].find((x) => /^Openings/i.test((x.textContent || '').trim()) && x.offsetParent !== null);
+      if (!c) return null;
+      c.scrollIntoView({ block: 'center' });
+      const r = c.getBoundingClientRect();
+      return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
+    });
+    if (!card) break;
+    await page.touchscreen.tap(card.x, card.y);
+    await sleep(1000);
+  }
   // The set list comes out of the local store, and "Your opening sets are still loading" is a real state. A fixed 700ms
   // wait once found no rows on a screen that had them a second later, so wait for the rows (or the empty state) itself.
   for (let i = 0; i < 32; i++) {
@@ -286,6 +328,8 @@ async function openingCardTap() {
 async function crawlScreen(sc) {
   // Never walk into a live game: it is the one state that makes every later screen look broken.
   if (!(await leaveGame())) return;
+  // And always start from a tab root, or sc.open() has no bottom nav to work from.
+  await backToTabs();
   const before = await snapshot();
   await sc.open();
   if (await liveGame()) { await leaveGame(); await sc.open(); }
@@ -312,7 +356,7 @@ async function crawlScreen(sc) {
     seen.add(label);
     if (SKIP.test(label)) { results.push({ screen: sc.name, label, verdict: 'skipped', detail: 'destructive or leaves the app, checked by hand instead' }); continue; }
     await sc.open();
-    if (await liveGame()) { await leaveGame(); await sc.open(); }
+    if (await liveGame()) { await leaveGame(); await backToTabs(); await sc.open(); }
     const target = await locate(label);
     if (!target) { results.push({ screen: sc.name, label, verdict: 'gone', detail: 'not on the screen when re-opened' }); continue; }
     const before = await snapshot();
