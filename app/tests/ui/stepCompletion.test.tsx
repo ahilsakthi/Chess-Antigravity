@@ -39,7 +39,7 @@ describe('Today button opens the work and ticks nothing', () => {
       expect(useNav.getState().params).toMatchObject({ from: 'today', step: 'WARMUP', tab: 'warmup' });
       ui.tab('Today');
     }
-    expect(await screen.findByText('0 of 4 steps done today')).toBeTruthy();
+    expect(await screen.findByText('0 of 4 done today')).toBeTruthy();
     expect(screen.getByRole('button', { name: /start today's training/i })).toBeTruthy();
     expect(complete).not.toHaveBeenCalled();
     expect((await s.plans.today()).steps.some((x) => x.done)).toBe(false);
@@ -49,7 +49,7 @@ describe('Today button opens the work and ticks nothing', () => {
     const s = createDemoServices();
     const complete = vi.spyOn(s.plans, 'completeStep');
     boot(s);
-    fireEvent.click(await within(await screen.findByText(/Optional first step/).then((e) => e.closest('p')!)).findByRole('button', { name: 'Start' }));
+    fireEvent.click(await within(await screen.findByText(/New here\? A 15-minute check/).then((e) => e.closest('p')!)).findByRole('button', { name: 'Start check' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
     expect(useNav.getState().params.step).toBeUndefined();
     expect(complete).not.toHaveBeenCalled();
@@ -149,7 +149,7 @@ describe('finishing the work ticks the right step', () => {
     cleanup();
 
     const ui = boot(s);
-    expect(await screen.findByText('1 of 4 steps done today')).toBeTruthy();
+    expect(await screen.findByText('1 of 4 done today')).toBeTruthy();
     expect(screen.getByText('Next: Opening drills')).toBeTruthy();
     await ui.tap(/continue today's training/i);
     expect(await screen.findByRole('heading', { level: 1, name: 'Openings' })).toBeTruthy();

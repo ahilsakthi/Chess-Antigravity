@@ -31,13 +31,13 @@ export function TodayScreen() {
   const go_ = () => go(pick.route, { ...(pick.tab ? { tab: pick.tab } : {}), from: 'today', ...(pick.stepKind ? { step: pick.stepKind } : {}) });
 
   const lines: string[] = [];
-  if (!plan.restDay && plan.steps.length > 0) lines.push(done >= plan.steps.length ? 'Today’s training is done' : `${done} of ${plan.steps.length} steps done today`);
+  if (!plan.restDay && plan.steps.length > 0) lines.push(done >= plan.steps.length ? 'Today’s training is done' : `${done} of ${plan.steps.length} done today`);
   if (plan.restDay) lines.push('Rest day');
   const due = journalDue + openingsDue;
-  if (due > 0) lines.push(`${due} ${due === 1 ? 'review' : 'reviews'} waiting`);
+  if (due > 0) lines.push(`${due} ${due === 1 ? 'review' : 'reviews'} to do`);
   if (tour) lines.push(`${tour.name} in ${tour.daysLeft} ${tour.daysLeft === 1 ? 'day' : 'days'}`);
   // At most three quiet lines, but the provisional marker is never the one that gets cut.
-  const shown = cal.provisional ? [...lines.slice(0, 2), `Rating ${cal.rating} (provisional)`] : lines.slice(0, 3);
+  const shown = cal.provisional ? [...lines.slice(0, 2), `Rating ${cal.rating} (not final yet)`] : lines.slice(0, 3);
 
   return (
     <Screen title="Today">
@@ -49,9 +49,9 @@ export function TodayScreen() {
       {shown.length > 0 && <ul className="quiet-lines" aria-label="Status">{shown.map((l) => <li key={l}>{l}</li>)}</ul>}
       {!cal.levelCheckDone && !cal.levelCheckSkipped && (
         <p className="quiet-offer muted small">
-          Optional first step: a 15-minute level check.{' '}
-          <button type="button" className="link-btn" onClick={() => go('calibration', { from: 'today' })}>Start</button>{' · '}
-          <button type="button" className="link-btn" onClick={() => void s.training.calibration.skip().then(d.reload)}>Hide</button>
+          New here? A 15-minute check finds your level.{' '}
+          <button type="button" className="link-btn" onClick={() => go('calibration', { from: 'today' })}>Start check</button>{' · '}
+          <button type="button" className="link-btn" onClick={() => void s.training.calibration.skip().then(d.reload)}>Not now</button>
         </p>
       )}
     </Screen>
