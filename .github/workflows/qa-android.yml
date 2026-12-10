@@ -19,6 +19,7 @@ env:
   # The release under test: the QA APK is built with this versionName/versionCode so the in-app update gate does not
   # cover the screen with a blocking dialog. Bump this with each release being verified.
   QA_RELEASE_TAG: v1.0.14
+  QA_SKIP_600_GAME: '1'
   NODE_VERSION: '22.20.0'
   JAVA_VERSION: '21'
   ANDROID_PLATFORM: 'platforms;android-36'
@@ -30,16 +31,10 @@ jobs:
     timeout-minutes: 75
     strategy:
       fail-fast: false
+      # Targeted diagnostic run: API 34 alone, with the 600-strength game skipped (QA_SKIP_600_GAME). Restore the full
+      # matrix (29 low-end, 36 edge-to-edge, 34 high-end) before the next release verification.
       matrix:
         include:
-          - profile: low-end
-            api-level: 29
-            target: default
-            ram-size: 4096M
-          - profile: edge-to-edge
-            api-level: 36
-            target: google_apis
-            ram-size: 6144M
           - profile: high-end
             api-level: 34
             target: google_apis

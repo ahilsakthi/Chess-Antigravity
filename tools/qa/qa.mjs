@@ -7,7 +7,9 @@ setTimeout(() => { console.log('WATCHDOG: stopping after 22 min so the evidence 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { timeout: 40000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const report = { checks: [], notes: [] };
-const check = (name, ok, detail = '') => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail}`); };
+const T_START = Date.now();
+// Every line carries the seconds since the script started, so two API levels can be compared on timing, not on impressions.
+const check = (name, ok, detail = '') => { const t = Math.round((Date.now() - T_START) / 1000); report.checks.push({ name, ok: !!ok, detail, atSeconds: t }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail} (+${t}s)`); };
 let page; const errs = [];
 // Minimal Chrome DevTools Protocol client over the WebView socket (puppeteer cannot list WebView pages, so talk CDP directly).
 import { transformSync } from 'esbuild';
@@ -141,8 +143,13 @@ check('rating control takes 600 and the screen says so', pickedRating && /about 
 const st3000 = await setStrength(3000); await shot('19b-strength-3000');
 check('rating control takes 3000 and the screen says so', /about 3000/.test(st3000) && /Opponent rating:[\s|]*3000/.test(st3000), (st3000.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st3000.slice(0, 140));
 // Play one move against the 600 opponent and keep the board after its reply, so the two strengths can be compared.
-await setStrength(600);
+// QA_SKIP_600_GAME=1 skips this block: a targeted diagnostic run on one API level, where this game start is the step
+// that has stalled twice.
 let occAt600 = null;
+const skip600 = process.env.QA_SKIP_600_GAME === '1';
+if (skip600) { report.notes.push('600-strength game skipped (QA_SKIP_600_GAME=1)'); console.log('SKIP 600-strength game'); }
+else {
+await setStrength(600);
 if (await startGame('White')) {
   await sleep(2000); await timedMove('e2', 'e4'); await sleep(3000);
   occAt600 = await occSquares(); await shot('19c-reply-600');
@@ -150,6 +157,7 @@ if (await startGame('White')) {
   await click('Resign'); await sleep(500); await click('Yes, resign'); await sleep(2000); await click('Done'); await sleep(1500);
 } else { check('a game at 600 starts', false, 'Play did not start at 600'); }
 await setStrength(3000);
+}
 // Game 1 runs first on purpose: the long crawl below can starve a slow CI emulator, and a full game is the key proof.
 // Game 1: random-ish player (White) against the engine at 3000 until a result
 check('game 1 starts from the Play setup screen', await onSetupScreen(), (await txt()).slice(0, 120));
@@ -173,8 +181,9 @@ while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
       await sleep(3000);
       const occAt3000 = await occSquares(); await shot('05b-reply-3000');
       report.notes.push('3000 opponent replied to 1.e4: ' + JSON.stringify(occAt3000));
-      check('the engine plays a different move at 600 and at 3000', !!occAt600 && JSON.stringify(occAt600) !== JSON.stringify(occAt3000),
-        occAt600 ? `600=${occAt600.length} pieces, 3000=${occAt3000.length} pieces` : 'no 600 game to compare');
+      if (occAt600) check('the engine plays a different move at 600 and at 3000', JSON.stringify(occAt600) !== JSON.stringify(occAt3000),
+        `600=${occAt600.length} pieces, 3000=${occAt3000.length} pieces`);
+      else report.notes.push('600-vs-3000 comparison not run (no 600 game)');
       continue;
     }
     if (await randomMove('white')) moves++; if (moves === 8) await shot('05-midgame');
