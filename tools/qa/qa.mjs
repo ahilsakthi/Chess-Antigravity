@@ -4,14 +4,17 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 const OUT = process.env.QA_OUT || 'qa-out'; fs.mkdirSync(OUT, { recursive: true });
 // A truncated run must never look green: the watchdog writes what it has, leaves a marker, and exits non-zero so run.sh
-// fails the job. 22 minutes keeps the evidence inside the step budget.
-setTimeout(() => { console.log('WATCHDOG: stopping after 22 min so the evidence is uploaded'); try { fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); fs.writeFileSync(`${OUT}/watchdog.txt`, new Date().toISOString()); } catch {} process.exit(3); }, 22 * 60 * 1000);
+// fails the job. 15 minutes, because the budgets now have to add up to less than the step: boot 8 + script 15 + crawl 10.
+setTimeout(() => { console.log('WATCHDOG: stopping after 15 min so the evidence is uploaded'); try { fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); fs.writeFileSync(`${OUT}/watchdog.txt`, new Date().toISOString()); } catch {} process.exit(3); }, Number(process.env.QA_WATCHDOG_MIN || 15) * 60 * 1000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { timeout: 40000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const report = { checks: [], notes: [] };
 const T_START = Date.now();
 // Every line carries the seconds since the script started, so two API levels can be compared on timing, not on impressions.
-const check = (name, ok, detail = '') => { const t = Math.round((Date.now() - T_START) / 1000); report.checks.push({ name, ok: !!ok, detail, atSeconds: t }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail} (+${t}s)`); assertDeviceAlive(name); };
+const check = (name, ok, detail = '') => { const t = Math.round((Date.now() - T_START) / 1000); report.checks.push({ name, ok: !!ok, detail, atSeconds: t }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail} (+${t}s)`); CURRENT = `check "${name}"`; assertDeviceAlive(name); };
+// Where the run is right now. A stall or a crash names this instead of printing a stack trace nobody can attribute.
+let CURRENT = 'start-up';
+const step = (name) => { CURRENT = name; };
 // A device that vanishes mid-run used to look like a hung app for an hour. Two failed probes and we stop, naming the
 // check the device disappeared after.
 let deadProbes = 0;
@@ -27,6 +30,32 @@ const assertDeviceAlive = (name) => {
   }
 };
 let page; const errs = [];
+
+// A CDP call that never returns used to kill the process with a stack trace, twice, and the step then ran to its cap.
+// Now the failure names the step, probes the device once, records it, and ends the run.
+const finish = (code, why) => {
+  const failedNow = report.checks.filter((c) => !c.ok);
+  console.log(`\n${report.checks.length - failedNow.length}/${report.checks.length} checks passed`);
+  for (const c of failedNow) console.log(`FAILED: ${c.name}${c.detail ? ' - ' + String(c.detail).slice(0, 200) : ''}`);
+  if (why) console.log(`STOPPED: ${why}`);
+  try { page?.close(); } catch { /* ignore */ }
+  process.exit(code);
+};
+const crash = (e, kind) => {
+  const msg = (e && (e.message || String(e))) || 'unknown error';
+  const device = (sh('adb get-state') || '').trim();
+  const gone = !/device/.test(device);
+  const why = `${kind} while ${CURRENT}: ${msg}${gone ? ` (adb get-state: ${device || 'no output'}) - the emulator is gone, so nothing after this says anything about the app` : ''}`;
+  console.log(`FAIL  ${why}`);
+  report.checks.push({ name: `run ended while ${CURRENT}`, ok: false, detail: why, atSeconds: Math.round((Date.now() - T_START) / 1000) });
+  try {
+    fs.writeFileSync(`${OUT}/crashed.txt`, `${new Date().toISOString()} ${why}\n`);
+    if (gone) fs.writeFileSync(`${OUT}/device-gone.txt`, `${new Date().toISOString()} while ${CURRENT}\n`);
+  } catch { /* ignore */ }
+  finish(gone ? 6 : 1, why);
+};
+process.on('uncaughtException', (e) => crash(e, 'uncaught error'));
+process.on('unhandledRejection', (e) => crash(e, 'unhandled rejection'));
 // Minimal Chrome DevTools Protocol client over the WebView socket (puppeteer cannot list WebView pages, so talk CDP directly).
 import { transformSync } from 'esbuild';
 const lower = (src) => transformSync('(' + src + ')', { target: 'es2017' }).code.trim().replace(/;$/, '');
@@ -37,7 +66,8 @@ class Cdp {
       else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
       else if (d.method === 'Runtime.exceptionThrown') errs.push('PAGEERR ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300)); }; }
   get touchscreen() { return this.touch; }
-  send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, 120000); }); }
+  // 20s, not 120s: a wedged renderer is a finding, and waiting two minutes twice for it is how a run loses its hour.
+  send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, Number(process.env.QA_CDP_TIMEOUT_MS || 20000)); }); }
   async evaluate(fn, ...args) {
     const r = await this.send('Runtime.evaluate', { expression: `(${lower(typeof fn === 'string' ? fn : fn.toString())})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -69,7 +99,7 @@ async function attach() {
 }
 const shot = async (n) => { sh(`adb exec-out screencap -p > ${OUT}/${n}.png`); };
 const txt = () => page.evaluate(() => document.body.innerText.replace(/\n+/g, ' | '));
-const click = (t, cls) => page.evaluate((t, cls) => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t && (!cls || b.className.includes(cls))); if (x) { x.click(); return true; } return false; }, t, cls);
+const click = (t, cls) => { step(`tapping "${t}"`); return page.evaluate((t, cls) => { const x = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t && (!cls || b.className.includes(cls))); if (x) { x.click(); return true; } return false; }, t, cls); };
 const waitText = async (re, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (re.test(await txt())) return true; await sleep(500); } return false; };
 const geom = () => page.$eval('cg-board', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, s: r.width / 8, sc: r.width / e.offsetWidth }; });
 async function sendMove(from, to, white = true) {
@@ -132,7 +162,7 @@ async function timedMoveAny() {
   // board that simply was not ready.
   return { none: true, pieces: pieces.length };
 }
-async function startGame(colorLabel = 'White') { await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
+async function startGame(colorLabel = 'White') { step(`starting a game as ${colorLabel} from the Play setup screen`); await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
 
 sh('adb logcat -c');
 sh('adb shell am start -n org.grandmasterforge.app/.MainActivity');
@@ -399,6 +429,4 @@ if (noise.length) report.notes.push('capacitor bridge errors (upstream SystemBar
 report.consoleErrors = appErrs.slice(0, 20); check('no JS errors', appErrs.length === 0, appErrs.slice(0, 3).join(' || '));
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
 fs.writeFileSync(`${OUT}/logcat-tail.txt`, sh('adb logcat -d -t 400'));
-const failed = report.checks.filter((c) => !c.ok); console.log(`\n${report.checks.length - failed.length}/${report.checks.length} checks passed`);
-for (const c of failed) console.log(`FAILED: ${c.name}${c.detail ? ' - ' + String(c.detail).slice(0, 200) : ''}`);
-page?.close(); process.exit(failed.length ? 1 : 0);
+finish(report.checks.some((c) => !c.ok) ? 1 : 0);

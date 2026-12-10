@@ -4,6 +4,16 @@ set -uo pipefail
 # nobody could time. Now the boot is timed and capped, so a slow or dead image is named instead of eating the script's time.
 # Host evidence: if the runner OOM-kills qemu, no logcat line survives - only the host's own record does.
 mkdir -p qa-out
+# Bounded teardown. The step used to sit at its 60-minute cap because the action's own shutdown waits on an emulator that
+# is already dead; this script returns in about two minutes and then nothing was left to end it. Killing the emulator here
+# means the action has nothing to wait for, and whatever hangs, hangs after our evidence is on disk.
+on_exit() {
+  rc=$?
+  timeout 20 adb emu kill >/dev/null 2>&1 || true
+  pkill -9 -f qemu-system-x86_64 >/dev/null 2>&1 || true
+  exit $rc
+}
+trap on_exit EXIT
 { echo "== free before the run"; free -m; echo "== cpus"; nproc; echo "== kernel"; uname -a; } > qa-out/host-before.txt 2>&1
 { echo "== oom lines before"; sudo dmesg 2>/dev/null | grep -iE 'oom|killed process|qemu' | tail -20; } >> qa-out/host-before.txt 2>&1 || true
 echo "BOOT start $(date -u +%H:%M:%SZ) (t=0s)"
@@ -11,13 +21,13 @@ BOOT_T0=$(date +%s)
 timeout 120 adb wait-for-device || { echo "::error::no device appeared within 120s"; exit 5; }
 echo "BOOT device present at $(( $(date +%s) - BOOT_T0 ))s"
 BOOTED=no
-for i in $(seq 1 90); do
+for i in $(seq 1 48); do
   if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=yes; break; fi
   [ $((i % 10)) -eq 0 ] && echo "BOOT still booting at $(( $(date +%s) - BOOT_T0 ))s"
   sleep 10
 done
 echo "BOOT boot_completed=$BOOTED after $(( $(date +%s) - BOOT_T0 ))s"
-[ "$BOOTED" = "yes" ] || { echo "::error::the emulator never finished booting within 15 minutes"; exit 5; }
+[ "$BOOTED" = "yes" ] || { echo "::error::the emulator never finished booting within 8 minutes"; exit 5; }
 APK="${QA_APK:-$(ls android/app/build/outputs/apk/debug/*x86_64*.apk | head -n1)}"
 echo "installing $APK"; adb install -r -g "$APK" || { echo "::error::the APK did not install on the device"; exit 5; }
 unzip -l "$APK" | grep -E "packs/|assets/public/index" | head; adb shell pm list packages | grep grandmaster
@@ -32,8 +42,15 @@ QA_OUT=qa-out node tools/qa/qa.mjs 2>&1 | tee qa-out.log
 qa_status=${PIPESTATUS[0]}
 
 # The tap crawl runs as its own process with its own budget: every control on every screen tapped like a thumb.
-QA_OUT=qa-out node tools/qa/crawl.mjs 2>&1 | tee qa-out/crawl.log
-crawl_status=${PIPESTATUS[0]}
+# It is skipped, and the run says so, when the device is already gone: a crawl that cannot attach is not a crawl, and
+# "crawl could not attach" must never be the line that hides a dead emulator.
+if [ -f qa-out/device-gone.txt ]; then
+  echo "crawl skipped: the emulator was already gone before the crawl started" | tee qa-out/crawl.log
+  crawl_status=6
+else
+  QA_CRAWL_BUDGET_MIN=10 QA_OUT=qa-out node tools/qa/crawl.mjs 2>&1 | tee qa-out/crawl.log
+  crawl_status=${PIPESTATUS[0]}
+fi
 
 # Bounded: an unbounded dump on a stalled emulator can eat the rest of the step budget.
 timeout 60 adb logcat -d -t 3000 > qa-out/logcat.txt 2>&1 || echo "logcat dump timed out or failed" >> qa-out/logcat.txt
@@ -44,8 +61,11 @@ ps aux | grep -c qemu-system > qa-out/qemu-alive.txt || true
 free -m > qa-out/host-after.txt 2>&1 || true
 
 # The job must fail when the run did not: a crashed script or any FAIL check is a failed build, not a green one.
+if [ -f qa-out/device-gone.txt ]; then
+  echo "::error::the emulator disappeared during the run:"; cat qa-out/device-gone.txt; exit 6
+fi
 if [ -f qa-out/watchdog.txt ]; then
-  echo "::error::QA run was cut short by the 22-minute watchdog; the result is incomplete"; exit 4
+  echo "::error::QA run was cut short by the 15-minute watchdog; the result is incomplete"; exit 4
 fi
 if [ "$qa_status" -ne 0 ]; then
   echo "::error::QA script exited $qa_status (crash or failed check)"; exit "$qa_status"

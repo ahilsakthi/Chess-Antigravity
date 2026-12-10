@@ -12,7 +12,7 @@ import { transformSync } from 'esbuild';
 
 const OUT = process.env.QA_OUT || 'qa-out';
 fs.mkdirSync(OUT, { recursive: true });
-const BUDGET_MS = Number(process.env.QA_CRAWL_BUDGET_MIN || 15) * 60 * 1000;
+const BUDGET_MS = Number(process.env.QA_CRAWL_BUDGET_MIN || 10) * 60 * 1000;
 const MAX_PER_SCREEN = Number(process.env.QA_CRAWL_MAX_PER_SCREEN || 14);
 const T_START = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

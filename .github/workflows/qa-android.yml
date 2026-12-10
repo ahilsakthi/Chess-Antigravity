@@ -163,7 +163,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Play the app on the emulator (tools/qa)
-        timeout-minutes: 60
+        # 80 minutes against a 90-minute job: the internal budgets are boot 8 + script 15 + crawl 10 = 33, so this cap is
+        # only a backstop. It used to be 60, which the old budgets could reach on their own.
+        timeout-minutes: 80
         uses: reactivecircus/android-emulator-runner@v2.35.0
         with:
           api-level: ${{ matrix.api-level }}
