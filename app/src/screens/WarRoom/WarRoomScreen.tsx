@@ -14,8 +14,12 @@ export function WarRoomScreen() {
   const [days, setDays] = useState<'30' | '90' | '365'>('90');
   const d = useAsync(() => s.analytics.warRoom(Number(days)), [days]);
   const [msg, setMsg] = useState<ExportNotice | null>(null);
+  const [saving, setSaving] = useState<'md' | 'pdf' | null>(null);
   const exportReport = async (fmt: 'md' | 'pdf') => {
-    try { const r = await s.files.exportSelfReport(fmt); setMsg(exportNotice(r, `Saved ${r.fileName}`)); } catch (e) { setMsg({ tone: 'error', text: errorText(e) }); }
+    setSaving(fmt);
+    try { const r = await s.files.exportSelfReport(fmt); setMsg(exportNotice(r, `Saved ${r.fileName}`)); }
+    catch (e) { setMsg({ tone: 'error', text: errorText(e) }); }
+    finally { setSaving(null); }
   };
   return (
     <Screen title="Detailed stats">
@@ -55,8 +59,8 @@ export function WarRoomScreen() {
           <LineChart title="Lichess rating (as reported, not a promise)" points={pts(d.data.trends.lichessRating)} />
           <Card title="Save a report">
             <div className="row">
-              <button type="button" className="btn" onClick={() => void exportReport('md')}>Save as text</button>
-              <button type="button" className="btn" onClick={() => void exportReport('pdf')}>Save as PDF</button>
+              <button type="button" className="btn" disabled={saving !== null} onClick={() => void exportReport('md')}>{saving === 'md' ? 'Saving…' : 'Save as text'}</button>
+              <button type="button" className="btn" disabled={saving !== null} onClick={() => void exportReport('pdf')}>{saving === 'pdf' ? 'Saving…' : 'Save as PDF'}</button>
             </div>
             {msg && <p className={`small ${msg.tone === 'ok' ? 'ok' : msg.tone === 'error' ? 'error' : 'muted'}`} role="status">{msg.text}</p>}
           </Card>

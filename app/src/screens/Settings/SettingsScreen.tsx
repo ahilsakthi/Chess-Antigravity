@@ -115,7 +115,8 @@ export function SettingsScreen() {
         )}
       </Card>
 
-      <Card title="Engine (the program that plays and checks the moves)">
+      <Card title="Engine">
+        <p className="small muted">The program that plays the moves and checks them.</p>
         {engine.data ? (
           <ul className="plain">
             <li>Main engine: {engine.data.nativeOk ? 'Stockfish, running on this phone ✓' : 'not available'}</li>
