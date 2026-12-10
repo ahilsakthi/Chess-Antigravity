@@ -108,9 +108,11 @@ async function timedMoveAny() {
     await page.touchscreen.tap(g.x + d.x * g.sc + g.s / 2, g.y + d.y * g.sc + g.s / 2);
     let after = [], st = '', elapsed = 0;
     for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(d.k)) break; await sleep(40); }
-    return { after, st, elapsed, fromKey, toKey: d.k };
+    return { after, st, elapsed, fromKey, toKey: d.k, pieces: pieces.length };
   }
-  return null;
+  // No piece offered a legal destination: report how much was on the board, so a blank WebView is distinguishable from a
+  // board that simply was not ready.
+  return { none: true, pieces: pieces.length };
 }
 async function startGame(colorLabel = 'White') { await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
 
@@ -164,10 +166,10 @@ while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
       // Instant move (bug 5): the piece must already sit on its new square while the opponent is still thinking.
       const m = await timedMoveAny();
       await shot('05-instant-move');
-      check('move shows at once (piece on its new square while the opponent thinks)', !!m &&
+      check('move shows at once (piece on its new square while the opponent thinks)', !!m && !m.none &&
         !!m && m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 600,
-        m ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : 'no legal move found on the board');
-      moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m.elapsed, status: m.st }));
+        m && !m.none ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : `no legal move found (pieces on board: ${m?.pieces ?? 0})`);
+      moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m?.elapsed ?? null, status: m?.st ?? null, piecesOnBoard: m?.pieces ?? null }));
       await sleep(3000);
       const occAt3000 = await occSquares(); await shot('05b-reply-3000');
       report.notes.push('3000 opponent replied to 1.e4: ' + JSON.stringify(occAt3000));
