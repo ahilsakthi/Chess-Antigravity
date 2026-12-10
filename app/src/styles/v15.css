@@ -202,3 +202,16 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--primary); outline-offset: 2px; }
 /* A slider is a line, not a boxed field. */
 .field input[type='range'] { border: 0; background: transparent; padding: 0; min-height: 32px; }
+
+/* ---- A puzzle says one thing at a time ----
+   The task stands alone at reading size; difficulty and rating sit small underneath. */
+.puzzle-task { font-size: var(--t-md); font-weight: 650; line-height: 1.35; margin: 0 0 var(--s1); }
+.puzzle-meta { margin: 0 0 var(--s2); }
+
+/* A drill's verdict and its solution read as two lines, not one run-on sentence. */
+.feedback span { display: block; margin-top: var(--s1); font-variant-numeric: tabular-nums; }
+
+/* Tab rows wrap onto a second line rather than running off the edge.
+   Five puzzle tabs on a 390 phone are wider than the screen, and a fade over a half-seen pill reads as clipped. */
+.tabs { flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
+@media (max-width: 360px) { .tab { padding: 0 10px; font-size: var(--t-sm, 13px); } }

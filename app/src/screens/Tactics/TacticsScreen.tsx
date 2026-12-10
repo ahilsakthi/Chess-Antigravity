@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { errorText, useAsync, useNow, usePuzzlePack } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
-import { DrillBoard } from '../../components/board/DrillBoard';
+import { DrillBoard, scoreLine } from '../../components/board/DrillBoard';
 import { Card, EmptyState, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
@@ -60,15 +60,19 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
-      header={<p className="small muted">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move
-        {p.moves && p.moves > 1 ? ` · ${p.moves} moves to find (the replies are played for you)` : ''} · look for: {p.themes.join(', ')}
-        {p.blind && <> · <strong>No board to help</strong>: type the whole line; it is marked at the end.</>}</p>}
+      header={<>
+        <p className="puzzle-task">{p.playerColor === 'WHITE' ? 'White' : 'Black'} to move.{' '}
+          {p.moves && p.moves > 1 ? `Find ${p.moves} moves. The replies play themselves.` : 'Find the move.'}</p>
+        <p className="small muted puzzle-meta">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'}</p>
+        {p.blind && <p className="small muted">No board to help. Type the whole line. It is marked at the end.</p>}
+      </>}
       onStep={(line) => s.training.tactics.reply(p.id, line, { silent: !!p.blind })}
       onComplete={async (line) => {
         const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
         if (r.newRating) rating.setData(r.newRating);
         answered();
-        return { correct: r.correct, text: r.correct ? `Solution: ${r.solutionSan.join(' ')}` : `Solution: ${r.solutionSan.join(' ')}. Added to your failed set.` };
+        const score = scoreLine(p.fen, r.solutionSan);
+        return { correct: r.correct, text: r.correct ? `Solution: ${score}` : `Solution: ${score}. Added to your missed puzzles.` };
       }}
       onNext={() => { setN(n + 1); setT0(Date.now()); onSubmitted?.(); }} nextLabel="Next puzzle" />
   );

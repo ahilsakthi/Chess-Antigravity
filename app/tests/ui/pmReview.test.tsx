@@ -188,7 +188,7 @@ describe('PM-03: Repeat rounds can be played', () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); }); // let the board's mount effects settle before the first move
     await act(async () => { rec.last().movable!.events!.after!('d1' as never, 'd8' as never, {} as never); });
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(1), { timeout: 10000 }); // the async reply -> submit chain
-    await screen.findByText(/Solution: Rd8/, undefined, { timeout: 10000 });
+    await screen.findByText(/Solution: .*Rd8/, undefined, { timeout: 10000 });
     expect(submit).toHaveBeenCalledTimes(1);
     expect(submit.mock.calls[0]![0]).toBe('p1');
     expect(submit.mock.calls[0]![1]).toEqual(['d1d8']);
