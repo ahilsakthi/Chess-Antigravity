@@ -2,6 +2,10 @@
 set -uo pipefail
 # Boot instrumentation, first thing: the 60-minute step budget used to be shared by a boot nobody could see and a script
 # nobody could time. Now the boot is timed and capped, so a slow or dead image is named instead of eating the script's time.
+# Host evidence: if the runner OOM-kills qemu, no logcat line survives - only the host's own record does.
+mkdir -p qa-out
+{ echo "== free before the run"; free -m; echo "== cpus"; nproc; echo "== kernel"; uname -a; } > qa-out/host-before.txt 2>&1
+{ echo "== oom lines before"; sudo dmesg 2>/dev/null | grep -iE 'oom|killed process|qemu' | tail -20; } >> qa-out/host-before.txt 2>&1 || true
 echo "BOOT start $(date -u +%H:%M:%SZ) (t=0s)"
 BOOT_T0=$(date +%s)
 timeout 120 adb wait-for-device || { echo "::error::no device appeared within 120s"; exit 5; }
