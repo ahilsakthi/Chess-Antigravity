@@ -13,7 +13,9 @@ permissions:
 
 concurrency:
   group: qa-android-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push queues behind the run that is already in flight. It must never kill it: a cancelled run is
+  # not evidence, and every cancellation has cost us the crawl artifact that was the point of the run.
+  cancel-in-progress: false
 
 env:
   # The release under test: the QA APK is built with this versionName/versionCode so the in-app update gate does not
