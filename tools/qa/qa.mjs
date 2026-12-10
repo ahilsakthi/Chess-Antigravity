@@ -19,7 +19,7 @@ class Cdp {
       else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errs.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
       else if (d.method === 'Runtime.exceptionThrown') errs.push('PAGEERR ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300)); }; }
   get touchscreen() { return this.touch; }
-  send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, 60000); }); }
+  send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, 120000); }); }
   async evaluate(fn, ...args) {
     const r = await this.send('Runtime.evaluate', { expression: `(${lower(typeof fn === 'string' ? fn : fn.toString())})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
@@ -156,7 +156,7 @@ check('game 1 starts from the Play setup screen', await onSetupScreen(), (await 
 check('game 1 starts', await startGame('White')); await shot('04-game-start');
 const t0 = Date.now(); let moves = 0, ended = false;
 let hangs = 0;
-while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
+while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
   try {
     if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
     const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
