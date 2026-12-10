@@ -151,6 +151,21 @@ const destKeys = () => page.evaluate(() => [...document.querySelectorAll('cg-boa
 /** Wait for the destination dots to belong to the piece we just tapped. A leftover selection from an earlier check
  *  (chessground only clears a selection on a second tap of the same square when dragging is disabled) otherwise reads
  *  as "this piece has destinations" and the destination tap lands on a square with nothing selected. */
+/** Clear a selection an earlier check left on the board. chessground only clears on a second tap of the same square when
+ *  dragging is disabled, so tapping the same piece again does nothing; a tap on an empty square that is nobody's
+ *  destination only clears. Without this, a board that is already showing the dots we are about to wait for reads as
+ *  "no change" and the move helper reports noSelection. */
+async function clearSelection() {
+  const showing = await page.evaluate(() => !!document.querySelector('cg-board square.selected') || !!document.querySelector('cg-board square.move-dest'));
+  if (!showing) return;
+  const g = await geom();
+  // d5: no first move can reach it, so this tap can only clear and never play a move.
+  await page.touchscreen.tap(g.x + 3 * g.sc + g.s / 2, g.y + 3 * g.sc + g.s / 2);
+  for (let i = 0; i < 10; i++) {
+    if (!(await page.evaluate(() => !!document.querySelector('cg-board square.selected')))) return;
+    await sleep(100);
+  }
+}
 const selectedKey = () => page.evaluate(() => { const e = document.querySelector('cg-board square.selected'); if (!e) return ''; const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : ''; });
 async function waitDestsChanged(beforeKeys, expectKey) {
   const b = new Set(beforeKeys);
@@ -171,6 +186,7 @@ async function timedMove(from, to, white = true) {
     // land on that square" is a string comparison of like with like; x/y are the tap point in the middle of the square.
     return { key: `${Math.round(f * g.s)},${Math.round((7 - r) * g.s)}`, x: g.x + f * g.s + g.s / 2, y: g.y + (7 - r) * g.s + g.s / 2 }; };
   const a = pt(from), b = pt(to);
+  await clearSelection();
   const before = await turnStatus();
   const stale = await destKeys();
   await page.touchscreen.tap(a.x, a.y);
@@ -192,6 +208,7 @@ async function timedMoveAny(shotName = '', color = 'white') {
   const pieces = await page.evaluate((c) => [...document.querySelectorAll(`cg-board piece.${c}`)].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean), color);
   for (const [px, py] of pieces) {
     const tapFrom = { x: Math.round(g.x + px * g.sc + g.s / 2), y: Math.round(g.y + py * g.sc + g.s / 2) };
+    await clearSelection();
     const stale = await destKeys();
     await page.touchscreen.tap(tapFrom.x, tapFrom.y);
     const fresh = await waitDestsChanged(stale);
