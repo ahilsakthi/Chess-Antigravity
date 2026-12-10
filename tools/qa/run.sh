@@ -82,18 +82,35 @@ sudo dmesg 2>/dev/null | grep -i -E 'oom|killed process|qemu|segfault|trap' | ta
 ps aux | grep -c qemu-system > qa-out/qemu-alive.txt || true
 free -m > qa-out/host-after.txt 2>&1 || true
 
+# A GitHub annotation is a single line, so a FAIL line printed on the next line never reaches it. These put the first
+# few FAIL lines inside the annotation itself, which is the only thing a person reading the run page sees.
+fail_summary() { # $1 = log file
+  [ -f "$1" ] || return 0
+  grep '^FAIL' "$1" 2>/dev/null | head -3 | sed 's/^FAIL  *//' | cut -c1-200 | paste -sd ' | ' - 2>/dev/null
+}
+fail_count() { # $1 = log file
+  [ -f "$1" ] || { echo 0; return 0; }
+  # grep -c prints 0 and exits 1 when nothing matches, so its own 0 is the answer; the || true only silences the status.
+  grep -c '^FAIL' "$1" 2>/dev/null | head -1 || true
+}
 # The job must fail when the run did not: a crashed script or any FAIL check is a failed build, not a green one.
 if [ -f qa-out/device-gone.txt ]; then
   echo "::error::the emulator disappeared during the run:"; cat qa-out/device-gone.txt; exit 6
 fi
 if [ -f qa-out/watchdog.txt ]; then
-  echo "::error::QA run was cut short by the 15-minute watchdog; the result is incomplete"; exit 4
+  echo "::error::QA run was cut short by the ${QA_WATCHDOG_MIN:-20}-minute watchdog; the result is incomplete"; exit 4
 fi
 if [ "$qa_status" -ne 0 ]; then
-  echo "::error::QA script exited $qa_status (crash or failed check)"; exit "$qa_status"
+  # Name what failed in the annotation itself: "exited 1" alone made three runs unreadable, because a loop budget that
+  # ran out and a crash printed the same sentence.
+  echo "::error::QA script exited $qa_status with $(fail_count qa-out.log) FAIL line(s): $(fail_summary qa-out.log)"
+  grep '^FAIL' qa-out.log || true
+  exit "$qa_status"
 fi
 if grep -q '^FAIL' qa-out.log; then
-  echo "::error::QA checks failed:"; grep '^FAIL' qa-out.log; exit 1
+  echo "::error::QA checks failed ($(fail_count qa-out.log)): $(fail_summary qa-out.log)"
+  grep '^FAIL' qa-out.log || true
+  exit 1
 fi
 if [ ! -f qa-out/crawl.json ]; then
   echo "::error::the tap crawl produced no report; a crawl that did not run is not a pass"; exit 4
@@ -102,7 +119,13 @@ if [ -f qa-out/crawl-watchdog.txt ]; then
   echo "::error::tap crawl was cut short by its own budget; the crawl is incomplete"; exit 4
 fi
 if [ "$crawl_status" -ne 0 ] || grep -q '^FAIL' qa-out/crawl.log; then
-  echo "::error::tap crawl found dead or broken controls:"; grep '^FAIL' qa-out/crawl.log; exit 1
+  if [ "$(fail_count qa-out/crawl.log)" -eq 0 ]; then
+    echo "::error::tap crawl exited $crawl_status with no FAIL line of its own to name; the crawl log is the evidence"
+  else
+    echo "::error::tap crawl found dead or broken controls ($(fail_count qa-out/crawl.log)): $(fail_summary qa-out/crawl.log)"
+  fi
+  grep '^FAIL' qa-out/crawl.log || true
+  exit 1
 fi
 echo "QA: every check passed and every crawled control answered a tap." 
 
