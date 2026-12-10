@@ -1,7 +1,21 @@
 #!/usr/bin/env bash
 set -uo pipefail
+# Boot instrumentation, first thing: the 60-minute step budget used to be shared by a boot nobody could see and a script
+# nobody could time. Now the boot is timed and capped, so a slow or dead image is named instead of eating the script's time.
+echo "BOOT start $(date -u +%H:%M:%SZ) (t=0s)"
+BOOT_T0=$(date +%s)
+timeout 120 adb wait-for-device || { echo "::error::no device appeared within 120s"; exit 5; }
+echo "BOOT device present at $(( $(date +%s) - BOOT_T0 ))s"
+BOOTED=no
+for i in $(seq 1 90); do
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=yes; break; fi
+  [ $((i % 10)) -eq 0 ] && echo "BOOT still booting at $(( $(date +%s) - BOOT_T0 ))s"
+  sleep 10
+done
+echo "BOOT boot_completed=$BOOTED after $(( $(date +%s) - BOOT_T0 ))s"
+[ "$BOOTED" = "yes" ] || { echo "::error::the emulator never finished booting within 15 minutes"; exit 5; }
 APK="${QA_APK:-$(ls android/app/build/outputs/apk/debug/*x86_64*.apk | head -n1)}"
-echo "installing $APK"; adb install -r -g "$APK"
+echo "installing $APK"; adb install -r -g "$APK" || { echo "::error::the APK did not install on the device"; exit 5; }
 unzip -l "$APK" | grep -E "packs/|assets/public/index" | head; adb shell pm list packages | grep grandmaster
 adb shell dumpsys package org.grandmasterforge.app | grep -E "versionName|signatures|Signing" | head -5 || true
 adb shell cmd package resolve-activity --brief org.grandmasterforge.app | tail -1

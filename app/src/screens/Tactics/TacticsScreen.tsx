@@ -31,14 +31,14 @@ export function TacticsScreen() {
           {tab === 'warmup' && <WarmUp key={pack.status} noPack={pack.status === 'NO_PACK'} />}
           {tab === 'woodpecker' && <Woodpecker />}
           {tab === 'journal' && <Journal />}
-          {tab === 'failed' && <PuzzleRunner key={pack.status} mode="FAILED" noPack={pack.status === 'NO_PACK'} />}
+          {tab === 'failed' && <PuzzleRunner key={pack.status} mode="FAILED" noPack={pack.status === 'NO_PACK'} onGoSolve={() => setTab('ladder')} />}
         </>
       )}
     </Screen>
   );
 }
 
-function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'LADDER' | 'WARMUP' | 'FAILED' | 'ROUND'; noPack?: boolean; onSubmitted?(): void; onEmpty?(): void }) {
+function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty, onGoSolve }: { mode: 'LADDER' | 'WARMUP' | 'FAILED' | 'ROUND'; noPack?: boolean; onSubmitted?(): void; onEmpty?(): void; onGoSolve?(): void }) {
   const s = useServices();
   const [n, setN] = useState(0);
   const pz = useAsync(() => s.training.tactics.nextPuzzle(mode), [mode, n]);
@@ -50,7 +50,15 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
   // A finished Repeat-rounds cycle has no next puzzle: tell the parent so it can show the cooldown / next round.
   useEffect(() => { if (!pz.loading && !pz.data && !pz.error && mode === 'ROUND') onEmpty?.(); }, [pz.loading, pz.data, pz.error, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pz.loading) return <Loading />;
-  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No missed puzzles to redo.' : noPack ? 'No puzzles are ready yet.' : 'No puzzles available yet.'}</p>;
+  if (!pz.data) {
+    if (pz.error) return <ErrorNote error={pz.error} />;
+    return (
+      <>
+        <p className="muted">{mode === 'FAILED' ? 'No missed puzzles to redo.' : noPack ? 'No puzzles are ready yet.' : 'No puzzles available yet.'}</p>
+        {onGoSolve && <button type="button" className="btn btn-primary" onClick={onGoSolve}>Solve a puzzle</button>}
+      </>
+    );
+  }
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}

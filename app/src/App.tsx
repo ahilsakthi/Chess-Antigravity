@@ -36,11 +36,11 @@ export const TABS: { route: RouteName; label: string; icon: IconName }[] = [
 ];
 
 /** Screen -> [tab it lives under, screen the back link returns to (default: the tab itself), back-link label]. */
-export const PARENT: Partial<Record<RouteName, { tab: RouteName; back?: RouteName; label: string }>> = {
+export const PARENT: Partial<Record<RouteName, { tab: RouteName; back?: RouteName; label: string; fixedLabel?: boolean }>> = {
   openings: { tab: 'train', label: 'Train' }, middlegame: { tab: 'train', label: 'Train' }, tactics: { tab: 'train', label: 'Train' },
   endgames: { tab: 'train', label: 'Train' }, modes: { tab: 'train', label: 'Train' },
   review: { tab: 'progress', label: 'Progress' }, warroom: { tab: 'progress', label: 'Progress' }, plan: { tab: 'progress', label: 'Progress' },
-  calibration: { tab: 'progress', label: 'Progress' }, settings: { tab: 'progress', label: 'Progress' },
+  calibration: { tab: 'progress', label: 'Progress' }, settings: { tab: 'progress', label: 'Back', fixedLabel: true },
   about: { tab: 'progress', back: 'settings', label: 'Settings' },
 };
 
@@ -107,7 +107,8 @@ function Shell() {
   const base = PARENT[route];
   // A screen opened from another tab (Today > Level check, Play result > Review) goes back to where the player came from (PM-09).
   const origin = params.from ? TABS.find((t) => t.route === params.from) : undefined;
-  const parent = base && origin ? { tab: origin.route, label: origin.label } : base;
+  // Settings says "Back" wherever it was opened from; every other screen names the screen it returns to.
+  const parent = base && origin ? { tab: origin.route, label: base.fixedLabel ? base.label : origin.label } : base;
   const tab = parent?.tab ?? route;
   return (
     <div className="app">

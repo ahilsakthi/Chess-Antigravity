@@ -1,6 +1,6 @@
 // Pinned Android versions (BRD §2.2 "Version pinning"; mirrored in docs/VERSIONS.md).
 ext {
-    minSdkVersion = 29          // Android 10 (D-19)
+    minSdkVersion = 34          // Android 14 (D-19 as amended 10 Dec 2026: supported range is Android 14-16)
     compileSdkVersion = 36      // Android 16 — latest stable supported by Capacitor 8.6.2 template
     targetSdkVersion = 36
     ndkVersion = '27.3.13750724' // NDK r27d (LTS); only used to build the x86_64 Stockfish binary in CI

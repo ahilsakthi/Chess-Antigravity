@@ -59,7 +59,7 @@ function AddLines({ arsenals, onAdded }: { arsenals: ArsenalSummary[]; onAdded()
       )}
       <label className="field">Add to
         <select value={target} onChange={(e) => setId(e.target.value)}>
-          {arsenals.map((a) => <option key={a.id} value={a.id}>{ARSENAL_NAME[a.arsenalType]} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
+          {arsenals.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
         </select>
       </label>
       <label className="field">Moves (PGN text)<textarea rows={4} value={pgn} onChange={(e) => { setPgn(e.target.value); setDone(null); }} placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5" /></label>

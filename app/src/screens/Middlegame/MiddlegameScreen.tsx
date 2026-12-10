@@ -153,11 +153,17 @@ function Chaos() {
   const s = useServices();
   const list = useAsync(() => s.training.middlegame.list('CHAOS'), []);
   const { start, error, busy } = useStartGame();
+  const go = useNav((n) => n.go);
   return (
     <Card title="Unusual material">
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
-      {list.data?.length === 0 && <p className="muted">No unusual games are available yet.</p>}
+      {list.data?.length === 0 && (
+        <>
+          <p className="muted">No unusual games are available yet.</p>
+          <button type="button" className="btn" onClick={() => go('train')}>Back to Train</button>
+        </>
+      )}
       {list.data?.map((p) => (
         <button key={p.id} type="button" className="btn btn-block" disabled={busy}
           onClick={() => void start({ mode: 'CHAOS', engineProfile: 'LADDER_CLUB_PLUS', playerColor: p.playerColor, timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' }, startingFen: p.solveFen ?? p.fen })}>

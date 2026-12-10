@@ -7,7 +7,9 @@ import { useNav } from '../../ui/stores';
 const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train']);
 function SettingsButton() {
   const go = useNav((n) => n.go);
-  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /></button>;
+  // Remember where the gear was tapped: the back control on Settings returns there, not to a fixed tab.
+  const route = useNav((n) => n.route);
+  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings', { from: route })}><Icon name="gear" /></button>;
 }
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {

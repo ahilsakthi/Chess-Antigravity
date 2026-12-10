@@ -12,7 +12,7 @@ free Lichess features (game import, opening statistics, cloud eval, tablebase, s
 
 The app is not in the Play Store. Download the `-arm64-v8a.apk` from the
 [Releases page](https://github.com/ahilsakthi/Chess-Instinct/releases) and follow
-[`docs/SIDELOAD.md`](docs/SIDELOAD.md). Android 10 or newer, 64-bit (arm64), about 4 GB RAM.
+[`docs/SIDELOAD.md`](docs/SIDELOAD.md). Android 14 or newer, 64-bit (arm64), about 4 GB RAM.
 
 ## Before you trust a release: the 15-minute phone test
 

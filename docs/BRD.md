@@ -15,7 +15,7 @@
 
 **Who builds it:** Claude builds the app and writes the training content. Every chess move in that content is checked by the engine before it ships.
 
-**Which phones:** any recent Android phone (Android 10 or newer). The app measures each phone's speed on first launch and adjusts itself.
+**Which phones:** any recent Android phone (Android 14 or newer). The app measures each phone's speed on first launch and adjusts itself.
 
 **What it costs: ₹0.** There is no server and no monthly bill. The chess engine, puzzles and drills all live inside the app and work offline. Free Lichess services are used when he has internet: importing his games, opening statistics (needs him to sign in with his free Lichess account), extra analysis, and perfect endgame answers. The ₹0 covers running costs; building and content writing are done by Claude using the Claude subscription the sponsor already has, and the code lives in a free public GitHub project whose free build machines make and test the app. The app is installed straight from a file, with no Play Store fee.
 
@@ -60,7 +60,7 @@
 | D-16 | Lessons / authored courses | **Not included** (practice only) | Sponsor input |
 | D-17 | Interruptions (phone call, leaving the app, crash) | **Clock freezes** while the app is not in the foreground; the game resumes exactly where it stopped; every pause is logged and counted in his stats | Sponsor input (Championship BRD behaviour; overrides Forge's wall-clock deduction) |
 | D-18 | Builder & content author | **Claude** (via Claude Code) builds the app and writes all training content (structure guides, annotations, coaching templates, briefing cards). Every move, line and evaluation in that content is verified by the engine at build time (Section 3.10). | Sponsor input |
-| D-19 | Supported phones | **Any recent Android phone** — defined as Android 10 (API 29) or newer, 64-bit (arm64-v8a), ≥ 4 GB RAM, ≥ 1.5 GB free storage *(proposed definition; adjust if needed)*. Engine strength and optional features adapt per phone via the first-run benchmark. | Sponsor input |
+| D-19 | Supported phones | **Any recent Android phone** — defined as Android 14 (API 34) or newer, 64-bit (arm64-v8a), ≥ 4 GB RAM, ≥ 1.5 GB free storage *(proposed definition; adjust if needed)*. Engine strength and optional features adapt per phone via the first-run benchmark. | Sponsor input |
 | D-20 | Build host | **Public GitHub repository `ahilsakthi/grandmaster-forge`**; builds and emulator tests run on GitHub Actions standard Linux runners (free and unlimited for public repos). Claude Code (an existing subscription the sponsor already has, outside D-12) writes the code. | Sponsor input |
 | D-21 | PCI gate | The M1 gate for sharp tactical positions is **PCI ≥ 60** (was > 70). The PCI formula and weights are unchanged; the quiet-opening bound stays < 25. | Sponsor decision, 29 Nov 2026 |
 | D-22 | Force-kill clock | A force-killed live game resumes with up to **5 s** charged to the side to move (heartbeat interval), so a kill cannot refund thinking time. This is a deliberate, sponsor-approved departure from "exact clocks on resume". | Sponsor decision, 29 Nov 2026 |
@@ -286,7 +286,7 @@ There is no multi-user access, no viewer role, and no account system beyond opti
 ### 2.2 Pinned Technology Stack
 | Layer | Technology | Rationale |
 | :--- | :--- | :--- |
-| **App shell** | Capacitor (Android only), min Android 10 / API 29, target latest stable API (D-19) | Reuses Forge's web UI stack inside a native Android app; free to build and sideload. |
+| **App shell** | Capacitor (Android only), min Android 14 / API 34, target latest stable API (D-19 as amended) | Reuses Forge's web UI stack inside a native Android app; free to build and sideload. |
 | **UI** | React 19, TypeScript, Vite, Tailwind CSS, Zustand | Static bundle (no server rendering needed); strict types. |
 | **Chess UI & rules** | `chessground` (Lichess board), `chessops` or `chess.js` | 60 FPS board, arrows/circles, legal-move generation, FEN/PGN, draw-rule state. |
 | **Primary engine** | Native **Stockfish** (latest NNUE) arm64 binary in a Kotlin Capacitor plugin, UCI over stdin/stdout. Package the binary as `lib*.so` in `jniLibs` and enable `extractNativeLibs` / legacy packaging so Android extracts it to an executable location. | Full strength on-device; threads/hash set from the device benchmark. |
@@ -1195,7 +1195,7 @@ The Lichess token is never in config, source, logs or backups.
 9. **NFR-PORT:** all games, drill results and repertoires export as PGN/CSV; full backup/restore (FR-DATA-01).
 10. **NFR-LIC:** GPLv3 engines bundled in the APK → app source made available to APK recipients (keep repo open-source under GPLv3); About screen lists licences; weight licences checked before bundling.
 11. **NFR-CONTENT:** puzzle DB is CC0; every other content item is Claude-written original work or public-domain/CC0, records source and licence, and passes build-time engine verification before it ships (DB-enforced, Section 3.10).
-12. **NFR-PLATFORM:** Android only, sideloaded APK (D-13, D-14); supports Android 10+ arm64 phones (D-19); includes an x86_64 engine build only for emulator testing.
+12. **NFR-PLATFORM:** Android only, sideloaded APK (D-13, D-14); supports Android 14+ arm64 phones (D-19 as amended); includes an x86_64 engine build only for emulator testing.
 13. **NFR-A11Y:** WCAG contrast; external-keyboard playable.
 
 **Honest limits:**
@@ -1222,7 +1222,7 @@ Execute strictly sequentially (D-09). Tests: `vitest` (domain/unit); Playwright 
   3. `StockfishPlugin.kt` (arm64 binary packaged as `lib*.so`, UCI over pipes, Threads/Hash/MultiPV/`UCI_LimitStrength`/`UCI_Elo`; set `android:extractNativeLibs="true"` / `useLegacyPackaging = true` so the binary is extracted and executable) + `stockfish.wasm` fallback behind `engineBridge.ts`; `benchmark.ts`.
   4. **Feasibility spike:** choose the Maia/Lc0 integration path (Lc0 arm64 or ONNX Runtime Mobile) by measuring move time, APK size and memory on the low-end and high-end emulator profiles. If APK growth would exceed 150 MB *(proposed)* or no path works, ship with `lc0Mode='OFF'` and Stockfish fallbacks; otherwise ship `lc0Mode='AUTO'` (per-phone switch, Section 3.9).
   5. `complexityIndex.ts` (Win%, tiers, near-equal, PCI) and `drawRules.ts`.
-- **Verification Gate:** APK installs and launches offline on a free Android emulator matrix — Android 10 (API 29) with 4 GB RAM (low-end profile), and the latest stable Android (high-end profile) *(proposed matrix)*; `SELECT json_valid('{}')` and all schema triggers pass on each; native Stockfish returns legal moves at depth ≥ 20; the draw-avoidance rule declines a repetition when ahead by ≥ the configured margin; `UCI_Elo` cap honoured; killing the native engine mid-search falls back to WASM with the same FEN; PCI ≥ 60 on sharp tactical FENs and < 25 on symmetrical opening FENs *(D-21: sponsor accepted ~60 as the 'sharp' threshold on 29 Nov 2026; the spec formula and weights give ~61–64 for the sharpest screened positions, so the original > 70 was unreachable without re-tuning)*; draw-rule suite passes; spike result documented, `lc0Mode` set, and the per-phone switch turns Maia/Lc0 on for the high-end profile and off for a deliberately throttled profile.
+- **Verification Gate:** APK installs and launches offline on a free Android emulator matrix — Android 14 (API 34, the floor), Android 15 (API 35) and Android 16 (API 36) *(proposed matrix)*; `SELECT json_valid('{}')` and all schema triggers pass on each; native Stockfish returns legal moves at depth ≥ 20; the draw-avoidance rule declines a repetition when ahead by ≥ the configured margin; `UCI_Elo` cap honoured; killing the native engine mid-search falls back to WASM with the same FEN; PCI ≥ 60 on sharp tactical FENs and < 25 on symmetrical opening FENs *(D-21: sponsor accepted ~60 as the 'sharp' threshold on 29 Nov 2026; the spec formula and weights give ~61–64 for the sharpest screened positions, so the original > 70 was unreachable without re-tuning)*; draw-rule suite passes; spike result documented, `lc0Mode` set, and the per-phone switch turns Maia/Lc0 on for the high-end profile and off for a deliberately throttled profile.
 
 ### Milestone M2: Iron-Discipline Arena, Ladder, Calibration & Zero-Takeback
 - **Tasks:**
@@ -1316,7 +1316,7 @@ Execute strictly sequentially (D-09). Tests: `vitest` (domain/unit); Playwright 
 | OI-02 | Main time controls at his target events | Classical + Rapid presets both enabled |
 | OI-03 | Weekly training hours | Daily session ~60–90 min, editable |
 | OI-04 | Target tournament calendar (next 12 months) | None; Countdown activates when an event is added |
-| OI-05 | Confirm the proposed "recent Android" definition (Android 10+, arm64, ≥ 4 GB RAM, ≥ 1.5 GB free) | Used as stated in D-19 |
+| OI-05 | Confirm the proposed "recent Android" definition (Android 14+, arm64, ≥ 4 GB RAM, ≥ 1.5 GB free) | Used as stated in D-19 |
 | OI-06 | FIDE / AICF IDs and official ratings (if any) | Nullable fields |
 | OI-07 | Create the empty public repo `ahilsakthi/grandmaster-forge` (this session cannot create repos) | **Needed before M1** |
 | OI-08 | Keep the backup copy of the release signing key that Claude generates in M1 | Needed at M1 |

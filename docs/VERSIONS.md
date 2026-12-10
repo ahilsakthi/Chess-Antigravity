@@ -36,7 +36,7 @@ filled in. A filled-in value that does not match always fails CI.
 | Android Gradle Plugin | 8.13.0 | `android/build.gradle` |
 | Kotlin Gradle Plugin | 2.2.20 | `android/build.gradle` |
 | compileSdk / targetSdk | 36 / 36 | `android/variables.gradle` |
-| minSdk | 29 (Android 10, D-19) | `android/variables.gradle` |
+| minSdk | 34 (Android 14, D-19 as amended) | `android/variables.gradle` |
 | Android NDK | 27.3.13750724 (r27d) | `android/variables.gradle`, `ANDROID_NDK_VERSION` in workflows |
 | androidx.work | 2.10.1 | `android/variables.gradle` |
 | androidx core / appcompat / activity / webkit | 1.17.0 / 1.7.1 / 1.11.0 / 1.14.0 | `android/variables.gradle` (Capacitor 8.6.2 defaults) |

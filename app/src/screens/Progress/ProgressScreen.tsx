@@ -15,7 +15,7 @@ export function ProgressScreen() {
     return { cal, puzzle, stats };
   }, []);
   const gear = (
-    <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /></button>
+    <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings', { from: 'progress' })}><Icon name="gear" /></button>
   );
   return (
     <Screen title="Progress" actions={gear}>
