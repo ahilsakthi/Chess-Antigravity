@@ -22,15 +22,19 @@ export function SettingsScreen() {
   const gameLock = useAsync(() => s.lichess.liveGameLock(), []);
   const [msg, setMsg] = useState<ExportNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Anything that waits on the network or the disk says so: sign-in, import, share, backup.
+  const [busy, setBusy] = useState<string | null>(null);
 
   /** A string result is a success message; an ExportNotice carries its own tone (saved / not saved / failed). */
-  const act = async (fn: () => Promise<string | ExportNotice | void>) => {
+  const act = async (fn: () => Promise<string | ExportNotice | void>, busyWith?: string) => {
     setError(null); setMsg(null);
+    if (busyWith) setBusy(busyWith);
     try {
       const m = await fn();
       if (typeof m === 'string') setMsg({ tone: 'ok', text: m });
       else if (m) { if (m.tone === 'error') setError(m.text); else setMsg(m); }
     } catch (e) { setError(errorText(e)); }
+    finally { if (busyWith) setBusy(null); }
   };
   const update = (patch: Partial<AppSettings>) => act(async () => {
     const next = await s.settings.update(patch);
@@ -52,14 +56,15 @@ export function SettingsScreen() {
           <>
             <p>Signed in as <strong>{lichess.data.username}</strong>.{lichess.data.lastSyncAt && <span className="small muted"> Last import {lichess.data.lastSyncAt.slice(0, 16).replace('T', ' ')}</span>}</p>
             <div className="row">
-              <button type="button" className="btn" disabled={!online} onClick={() => void act(async () => { const r = await s.lichess.syncGames(); lichess.reload(); return `Imported ${r.imported} games.`; })}>Import games now</button>
+              <button type="button" className="btn" disabled={!online} onClick={() => void act(async () => { const r = await s.lichess.syncGames(); lichess.reload(); return `Imported ${r.imported} games.`; }, 'import')}>{busy === 'import' ? 'Importing…' : 'Import games now'}</button>
               <button type="button" className="btn" onClick={() => void act(async () => { lichess.setData(await s.lichess.signOut()); return 'Signed out. The saved login was erased from this phone.'; })}>Sign out</button>
             </div>
           </>
         ) : (
           <>
             <p className="small">Optional. Imports your games and opening stats.</p>
-            <button type="button" className="btn btn-primary" disabled={!online} onClick={() => void act(async () => { lichess.setData(await s.lichess.signIn()); })}>Sign in with Lichess</button>
+            <button type="button" className="btn btn-primary" disabled={!online || busy === 'signin'} onClick={() => void act(async () => { lichess.setData(await s.lichess.signIn()); }, 'signin')}>Sign in with Lichess</button>
+            {busy === 'signin' && <Loading what="Waiting for you to finish signing in" />}
           </>
         )}
         {prefs.data && (
@@ -79,7 +84,7 @@ export function SettingsScreen() {
 
       <Card title="Explanation reports">
         <p className="small">When an explanation looks wrong, report it on the game review screen. Reports waiting to be shared: {reports.data ?? 0}.</p>
-        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); })}>Share reports</button>
+        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); }, 'share')}>{busy === 'share' ? 'Sharing…' : 'Share reports'}</button>
       </Card>
 
       <Card title="Preferences">
