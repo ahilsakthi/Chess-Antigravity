@@ -73,6 +73,10 @@ async function randomMove(color) {
   }
   return false;
 }
+/** Switch tabs through the bottom nav only. A button whose text is just "Play" is the big start button on the setup
+ *  screen, and clicking that starts a game - which is how an earlier run ended up asserting against a live board. */
+const navTab = async (label) => { const ok = await page.evaluate((l) => { const n = [...document.querySelectorAll('nav.bottom-nav button')].find((b) => b.textContent.trim() === l); if (n) { n.click(); return true; } return false; }, label); await sleep(900); return ok; };
+const onSetupScreen = async () => { const x = await txt(); return /Pick a rating/.test(x) && /Opponent strength/.test(x); };
 const occSquares = () => page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : null; }).filter(Boolean));
 const turnStatus = () => page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent || '');
 /** Play one move and measure how long the board took to show it, so "the piece moves at once" is a number, not an impression. */
@@ -90,6 +94,24 @@ async function timedMove(from, to, white = true) {
   for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(b.key)) break; await sleep(40); }
   return { after, st, elapsed, fromKey: a.key, toKey: b.key };
 }
+/** Tap a piece that has legal destinations, then a destination, and time how long the board takes to show the move. */
+async function timedMoveAny() {
+  const g = await geom();
+  const pieces = await page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean));
+  for (const [px, py] of pieces) {
+    await page.touchscreen.tap(g.x + px * g.sc + g.s / 2, g.y + py * g.sc + g.s / 2);
+    let dests = [];
+    for (let i = 0; i < 20; i++) { dests = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? { k: `${Math.round(+m[1])},${Math.round(+m[2])}`, x: +m[1], y: +m[2] } : null; }).filter(Boolean)); if (dests.length) break; await sleep(50); }
+    if (!dests.length) continue;
+    const d = dests[0]; const fromKey = `${Math.round(px)},${Math.round(py)}`;
+    const t0 = Date.now();
+    await page.touchscreen.tap(g.x + d.x * g.sc + g.s / 2, g.y + d.y * g.sc + g.s / 2);
+    let after = [], st = '', elapsed = 0;
+    for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(d.k)) break; await sleep(40); }
+    return { after, st, elapsed, fromKey, toKey: d.k };
+  }
+  return null;
+}
 async function startGame(colorLabel = 'White') { await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
 
 sh('adb logcat -c');
@@ -105,10 +127,13 @@ check('no blocking update dialog on the first screen', !/Update available/i.test
 check('home shows Chess Instinct + Play first', /Chess Instinct/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
 // Opponent strength control (bug 3): pick a rating, see it on screen, and play a move at that strength.
-await click('Play'); await sleep(700);
+await navTab('Play');
+check('the Play setup screen is what a rating change runs against', await onSetupScreen(), (await txt()).slice(0, 140));
 const pickedRating = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Pick a rating'); if (!b) return false; b.click(); return true; });
 await sleep(700);
-const setStrength = async (v) => { await page.evaluate((v) => { const el = document.querySelector('#opponent-elo'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v); await sleep(800); return txt(); };
+const setStrength = async (v) => {
+  if (!(await onSetupScreen())) { check(`rating stage is still on the setup screen before setting ${v}`, false, (await txt()).slice(0, 140)); return txt(); }
+  await page.evaluate((v) => { const el = document.querySelector('#opponent-elo'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v); await sleep(800); return txt(); };
 const st600 = await setStrength(600); await shot('19-strength-600');
 check('rating control takes 600 and the screen says so', pickedRating && /about 600/.test(st600) && /Opponent rating:[\s|]*600/.test(st600), (st600.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st600.slice(0, 140));
 const st3000 = await setStrength(3000); await shot('19b-strength-3000');
@@ -125,6 +150,7 @@ if (await startGame('White')) {
 await setStrength(3000);
 // Game 1 runs first on purpose: the long crawl below can starve a slow CI emulator, and a full game is the key proof.
 // Game 1: random-ish player (White) against the engine at 3000 until a result
+check('game 1 starts from the Play setup screen', await onSetupScreen(), (await txt()).slice(0, 120));
 check('game 1 starts', await startGame('White')); await shot('04-game-start');
 const t0 = Date.now(); let moves = 0, ended = false;
 let hangs = 0;
@@ -136,11 +162,11 @@ while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
     if (!mine) { await sleep(400); continue; }
     if (moves === 0) {
       // Instant move (bug 5): the piece must already sit on its new square while the opponent is still thinking.
-      const m = await timedMove('e2', 'e4');
+      const m = await timedMoveAny();
       await shot('05-instant-move');
-      check('move shows at once (piece on its new square while the opponent thinks)',
-        m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 600,
-        `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}`);
+      check('move shows at once (piece on its new square while the opponent thinks)', !!m &&
+        !!m && m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 600,
+        m ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : 'no legal move found on the board');
       moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m.elapsed, status: m.st }));
       await sleep(3000);
       const occAt3000 = await occSquares(); await shot('05b-reply-3000');
@@ -328,8 +354,10 @@ check('game 3 (1+0) starts', await startGame('White')); await sleep(1000); await
 const ok3 = await waitText(/ran out of time|opponent ran out/i, 130000); await shot('14-g3-flag'); const r3 = await txt(); console.log('G3', r3.slice(0, 200));
 check('flag fall ends game with plain wording', ok3, r3.match(/(You lost|You won)[^|]*\|[^|]*/)?.[0] || '');
 
-const log = sh('adb logcat -d -s AndroidRuntime:E ActivityManager:E');
-check('no Android crash in logcat', !/FATAL EXCEPTION/.test(log));
+const log = sh('adb logcat -d -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F');
+// A WebView renderer abort (SIGABRT in Chrome_InProcGp) kills the app without a Java FATAL EXCEPTION, so it has to be
+// matched too - otherwise a dead process reads as a slow one.
+check('no Android crash in logcat', !/FATAL EXCEPTION|Fatal signal 6|SIGABRT/.test(log), (log.match(/FATAL EXCEPTION.*|Fatal signal 6.*|SIGABRT.*/g) || []).slice(0, 2).join(' || '));
 // Capacitor's own SystemBars plugin (8.6.2) logs "Error injecting safe area CSS" when it runs before the DOM exists.
 // It is upstream, and the app reads env(safe-area-inset-*) rather than those variables, so it cannot change layout here.
 // Keep it visible in the notes but do not let an upstream bridge message fail our run.
