@@ -230,6 +230,10 @@ await setStrength(3000);
 // Game 1: random-ish player (White) against the engine at 3000 until a result
 check('game 1 starts from the Play setup screen', await onSetupScreen(), (await txt()).slice(0, 120));
 check('game 1 starts', await startGame('White')); await shot('04-game-start');
+// The board as it was before White's first move. The 600-vs-3000 check below used to compare two positions without ever
+// requiring either of them to have moved, so on run 48530518923 it passed while the 3000 board was still the untouched
+// start position: "different" was true for the wrong reason.
+const occStart = await occSquares();
 const t0 = Date.now(); let moves = 0, ended = false;
 let hangs = 0;
 while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
@@ -243,13 +247,15 @@ while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
       await shot('05-instant-move');
       check('move shows at once (piece on its new square while the opponent thinks)', !!m && !m.none &&
         !!m && m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && !!m.st && m.st !== m.before && m.elapsed < 600,
-        m && !m.none ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : `no legal move found (pieces on board: ${m?.pieces ?? 0})`);
+        m && !m.none ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} from=${m.fromKey} to=${m.toKey} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : `no legal move found (pieces on board: ${m?.pieces ?? 0})`);
       moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m?.elapsed ?? null, status: m?.st ?? null, piecesOnBoard: m?.pieces ?? null }));
       await sleep(3000);
       const occAt3000 = await occSquares(); await shot('05b-reply-3000');
       report.notes.push('3000 opponent replied to 1.e4: ' + JSON.stringify(occAt3000));
-      if (occAt600) check('the engine plays a different move at 600 and at 3000', JSON.stringify(occAt600) !== JSON.stringify(occAt3000),
-        `600=${occAt600.length} pieces, 3000=${occAt3000.length} pieces`);
+      if (occAt600) check('the engine plays a different move at 600 and at 3000',
+        JSON.stringify(occAt3000) !== JSON.stringify(occStart) && JSON.stringify(occAt600) !== JSON.stringify(occAt3000),
+        `start=${occStart.length} pieces, 600=${occAt600.length} pieces, 3000=${occAt3000.length} pieces` +
+        (JSON.stringify(occAt3000) === JSON.stringify(occStart) ? ' - the 3000 board never moved off the start position' : ''));
       else report.notes.push('600-vs-3000 comparison not run (no 600 game)');
       continue;
     }
