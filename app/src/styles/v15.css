@@ -271,3 +271,13 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 /* The gear keeps its word on one line: a long screen subtitle must not break "Settings" in half. */
 .screen-head .icon-btn, .screen-head .icon-btn-label { white-space: nowrap; }
 .screen-head > div { min-width: 0; }
+
+/* ---- Review: the purpose line, the move-by-move list, and the one move that cost the game ---- */
+.review-purpose { margin: 0 0 var(--s3); }
+.review-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.rv-move { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: var(--s2) var(--s3); }
+.rv-move.bad { border-left: 4px solid var(--error, #b3261e); }
+.rv-move-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
+.rv-verdict { font-size: var(--t-sm); color: var(--muted); }
+.rv-verdict.bad { color: var(--error, #b3261e); font-weight: 650; }
+.rv-better { margin: var(--s1) 0 0; }

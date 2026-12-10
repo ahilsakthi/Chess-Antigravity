@@ -43,9 +43,11 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const posKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 const DAY = 86_400_000;
 
-function demoAutopsy(fenBefore: string, playedUci: string, replyLine: string[], tier: 'INACCURACY' | 'MISTAKE' | 'BLUNDER'): AutopsyOutput {
+function demoAutopsy(fenBefore: string, playedUci: string, replyLine: string[], tier: 'INACCURACY' | 'MISTAKE' | 'BLUNDER', bestUci?: string): AutopsyOutput {
   const legal = legalUciMoves(fenBefore).filter((u) => u !== playedUci);
-  const best = legal[0] ?? playedUci;
+  // Demo fixture only: the real coach takes the best move from the engine's line. With no engine here, a fixture that
+  // knows the right move names it, so the demo never shows a "better move" that the position contradicts.
+  const best = bestUci && legal.includes(bestUci) ? bestUci : legal[0] ?? playedUci;
   const playedSan = uciLineToSan(fenBefore, [playedUci])[0] ?? playedUci;
   const bestSan = uciLineToSan(fenBefore, [best])[0] ?? best;
   const after = applyUci(fenBefore, playedUci)?.fen ?? fenBefore;
@@ -120,7 +122,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
     });
     const blunder = moves[5]!;
     const coaching = new Map<string, CoachingPause>();
-    coaching.set(blunder.id, { moveId: blunder.id, fenBefore: blunder.fenBefore, fenAfter: blunder.fenAfter, autopsy: demoAutopsy(blunder.fenBefore, blunder.uci, ['h5f7'], 'BLUNDER') });
+    coaching.set(blunder.id, { moveId: blunder.id, fenBefore: blunder.fenBefore, fenAfter: blunder.fenAfter, autopsy: demoAutopsy(blunder.fenBefore, blunder.uci, ['h5f7'], 'BLUNDER', 'g7g6') });
     games.set(id, {
       view: {
         id, mode: 'SPARRING', engineProfile: 'LADDER_SPARRING_HUMANLIKE', engineImpl: 'STOCKFISH_LIMITED', playerColor: 'BLACK',

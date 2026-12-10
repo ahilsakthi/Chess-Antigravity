@@ -7,8 +7,8 @@ import { moveLabelAtPly, STANDARD_START_FEN } from '../../domain/startPosition';
 const TIER_LABEL: Record<string, string> = { BEST: 'Best move', GOOD: 'Good move', INACCURACY: 'Inaccuracy', MISTAKE: 'Mistake', BLUNDER: 'Blunder' };
 
 /** 4-layer explanation from templates (§3.4). Every card can be reported. */
-export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport }: {
-  output: AutopsyOutput; san?: string; ply?: number; /** the game's own starting FEN (labels move numbers correctly for FEN starts) */ startingFen?: string; moveId?: string; onReport?(r: ExplanationReport): Promise<void>;
+export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport, hideHeader }: {
+  output: AutopsyOutput; san?: string; ply?: number; /** the game's own starting FEN (labels move numbers correctly for FEN starts) */ startingFen?: string; moveId?: string; onReport?(r: ExplanationReport): Promise<void>; /** the caller already shows the move and the tier, so the card starts at the layers */ hideHeader?: boolean;
 }) {
   const fs = output.factSheet;
   const r = output.rendered;
@@ -17,11 +17,11 @@ export function AutopsyCard({ output, san, ply, startingFen, moveId, onReport }:
   const moveNo = ply ? `${moveLabelAtPly(startingFen ?? STANDARD_START_FEN, ply)} ` : '';
   return (
     <article className={`autopsy tier-${tier.toLowerCase()}`} aria-label={`Explanation for ${moveNo}${moveLabel}`}>
-      <header className="autopsy-head">
+      {!hideHeader && <header className="autopsy-head">
         <span className="tier-badge">{TIER_LABEL[tier]}</span>
         <strong>{moveNo}{moveLabel}</strong>
         <span className="muted small">−{fs.win_prob_drop.toFixed(0)}% winning chances</span>
-      </header>
+      </header>}
       {fs.is_near_equal && (
         <p className="judgment">Judgment call: <strong>{fs.played_move_san}</strong> and <strong>{fs.best_move_san}</strong> are almost equally good here.</p>
       )}

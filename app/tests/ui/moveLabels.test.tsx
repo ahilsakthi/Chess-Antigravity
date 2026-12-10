@@ -51,8 +51,10 @@ test('ReviewScreen root-cause chain and opening debrief use the starting FEN', a
   s.gameService.getReview = async () => rv;
   useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
   renderUi(<ReviewScreen />, { services: s });
-  const chain = (await screen.findAllByText(new RegExp(`^7… ${rv.moves[0]!.san}$`))).filter((e) => e.tagName === 'STRONG');
-  expect(chain).toHaveLength(1); // the chain entry (the move-list button is a <button>)
-  expect(screen.getAllByText(new RegExp(`^8\\. ${rv.moves[1]!.san}$`)).filter((e) => e.tagName === 'STRONG')).toHaveLength(1);
+  // the chain entry is a <strong>; the move-list button is a <button>, and the move-by-move list is its own section
+  const inChain = (e: HTMLElement) => e.tagName === 'STRONG' && !e.closest('.review-moves');
+  const chain = (await screen.findAllByText(new RegExp(`^7… ${rv.moves[0]!.san}$`))).filter(inChain);
+  expect(chain).toHaveLength(1);
+  expect(screen.getAllByText(new RegExp(`^8\\. ${rv.moves[1]!.san}$`)).filter(inChain)).toHaveLength(1);
   if (rv.openingDebrief) expect(screen.getByText(/left your opening set at move 8:/)).toBeTruthy();
 });

@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { errorText, exportNotice, useAsync, useOnline, type ExportNotice } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
-import type { GameSummary } from '../../ui/services';
+import type { GameSummary, ReviewView } from '../../ui/services';
 import { IronChessboard } from '../../components/board/IronChessboard';
 import { AutopsyCard } from '../../components/coaching/AutopsyCard';
+import type { AutopsyOutput } from '../../shared/ports';
 import { Card, EmptyState, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 import { OtbImportCard } from './OtbImport';
 import { displayOpponent } from '../../components/common/names';
@@ -60,6 +61,8 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
   const lastFen = rv.moves[rv.moves.length - 1]?.fenAfter ?? rv.startingFen;
   return (
     <Screen title="Review" subtitle={`${displayOpponent(rv.game.opponentName)} · ${RESULT_FOR(rv.game)} (${rv.game.result})`} actions={back}>
+      <p className="muted small review-purpose">Go through your game move by move: see what was fine, what went wrong, and what to play instead next time.</p>
+      <WhatCostTheGame review={rv} />
       <IronChessboard mode="REVIEW" fen={lastFen} orientation={rv.game.playerColor} gameStatus={rv.game.status} review={rv}
         onAnalyse={(fen, ctx) => s.gameService.analysePosition(fen, ctx)} />
       <ShareGame gameId={gameId} />
@@ -84,11 +87,28 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
           </ol>
         </Card>
       ))}
-      <h2 className="section-title">Explanations ({rv.autopsies.length})</h2>
-      {rv.autopsies.length === 0 && <p className="muted">No slips were found, or the analysis is still running. A slip is a move the engine rates as an inaccuracy (small), a mistake or a blunder (big).</p>}
-      {rv.autopsies.map((a) => (
-        <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
-      ))}
+      <h2 className="section-title">Move by move</h2>
+      {rv.autopsies.length === 0 && <p className="muted">No move in this game was marked wrong. Every move below is fine.</p>}
+      <ul className="review-moves" aria-label="Every move of the game">
+        {rv.moves.map((m) => {
+          const autopsy = rv.autopsies.find((a) => a.moveId === m.id);
+          const wrong = !!m.tier;
+          return (
+            <li key={m.id} className={wrong ? 'rv-move bad' : 'rv-move'}>
+              <div className="rv-move-head">
+                <strong>{moveLabelAtPly(rv.startingFen, m.ply)} {m.san}</strong>
+                <span className={wrong ? 'rv-verdict bad' : 'rv-verdict'}>{wrong ? TIER_WORD[m.tier!] : 'Fine'}</span>
+              </div>
+              {wrong && autopsy && (
+                <>
+                  <p className="small rv-better">Better was <strong>{autopsy.output.factSheet.best_move_san}</strong>. It cost you {Math.round(autopsy.output.factSheet.win_prob_drop)}% of your winning chances.</p>
+                  <AutopsyCard output={autopsy.output} san={autopsy.san} ply={autopsy.ply} startingFen={rv.startingFen} moveId={autopsy.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} hideHeader />
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
       {reviewOpen && rv.game.status === 'COMPLETED' && (
         <Card title="Finished reviewing?">
           <p className="small">Tick off today's review step once you have been through the moves and explanations.</p>
@@ -96,6 +116,37 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
         </Card>
       )}
     </Screen>
+  );
+}
+
+/** The template opens with the move's own name ("g6 keeps everything protected"); after "Better was g6." that repeats it. */
+function tipWithoutRepeating(o: AutopsyOutput): string {
+  const best = o.factSheet.best_move_san;
+  const tip = o.rendered.layer4_superior_plan.trim();
+  if (best && tip.startsWith(best + ' ')) return 'It ' + tip.slice(best.length + 1);
+  return tip;
+}
+
+const TIER_WORD: Record<string, string> = { INACCURACY: 'Inaccuracy', MISTAKE: 'Mistake', BLUNDER: 'Blunder' };
+
+/**
+ * After a loss, the one move that cost the game and what to play instead. It reads the worst flagged move by the
+ * player (biggest drop in winning chances) and stays silent for a win, a draw, or a game with nothing flagged: the card
+ * is a claim about this game, so it only shows when the analysis supports it.
+ */
+function WhatCostTheGame({ review }: { review: ReviewView }) {
+  const won = review.game.result === '*' ? null : (review.game.result === '1-0') === (review.game.playerColor === 'WHITE');
+  if (won !== false) return null;
+  const playerMoves = review.autopsies.filter((a) => review.moves.find((x) => x.id === a.moveId)?.side === review.game.playerColor);
+  const worstSide = review.game.playerColor;
+  let worst: (typeof playerMoves)[number] | null = null;
+  for (const a of playerMoves) if (!worst || a.output.factSheet.win_prob_drop > worst.output.factSheet.win_prob_drop) worst = a;
+  if (!worst) return null;
+  return (
+    <Card title="What cost you this game">
+      <p>Your move {fullMoveNumberAtPly(review.startingFen, worst.ply)} as {worstSide === 'WHITE' ? 'White' : 'Black'} was <strong>{worst.san}</strong>. It cost you {Math.round(worst.output.factSheet.win_prob_drop)}% of your winning chances.</p>
+      <p><strong>Better was {worst.output.factSheet.best_move_san}.</strong> {tipWithoutRepeating(worst.output)}</p>
+    </Card>
   );
 }
 
