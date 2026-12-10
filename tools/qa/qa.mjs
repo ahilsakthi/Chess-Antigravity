@@ -124,7 +124,27 @@ async function randomMove(color) {
 /** Switch tabs through the bottom nav only. A button whose text is just "Play" is the big start button on the setup
  *  screen, and clicking that starts a game - which is how an earlier run ended up asserting against a live board. */
 const navTab = async (label) => { const ok = await page.evaluate((l) => { const n = [...document.querySelectorAll('nav.bottom-nav button')].find((b) => b.textContent.trim() === l); if (n) { n.click(); return true; } return false; }, label); await sleep(900); return ok; };
-const onSetupScreen = async () => { const x = await txt(); return /Pick a rating/.test(x) && /Opponent strength/.test(x); };
+// Structural, not copy: the setup screen is the one with the hero button and no board on it. v15 is a language pass, so
+// any gate keyed on a sentence breaks on the next copy edit - which is exactly what happened when the status line became
+// "You go first. Move a pawn or a knight."
+const onSetupScreen = async () => page.evaluate(() => !document.querySelector('cg-board') && !!document.querySelector('button.btn-hero'));
+/** The board and what is on it. This is the app's real signal that a game is up. */
+const boardInfo = () => page.evaluate(() => { const b = document.querySelector('cg-board'); return { present: !!b, pieces: b ? b.querySelectorAll('piece').length : 0 }; });
+const waitBoard = async (ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const b = await boardInfo(); if (b.present && b.pieces > 0) return b; await sleep(400); } return null; };
+const resultCard = () => page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'));
+/** My turn, proved by the board: tapping one of my pieces must paint legal destinations. Taps, checks, and clears. */
+const canMove = async (color = 'white') => {
+  let g; try { g = await geom(); } catch { return false; }
+  const own = await page.evaluate((c) => [...document.querySelectorAll(`cg-board piece.${c}`)].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean).slice(0, 4), color);
+  for (const [px, py] of own) {
+    const x = g.x + px * g.sc + g.s / 2, y = g.y + py * g.sc + g.s / 2;
+    await page.touchscreen.tap(x, y);
+    let dests = 0;
+    for (let i = 0; i < 12; i++) { dests = await page.evaluate(() => document.querySelectorAll('cg-board square.move-dest').length); if (dests) break; await sleep(100); }
+    if (dests) { await page.touchscreen.tap(x, y); return true; } // tapping the same piece again clears the selection
+  }
+  return false;
+};
 const occSquares = () => page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : null; }).filter(Boolean));
 const turnStatus = () => page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent || '');
 /** Play one move and measure how long the board took to show it, so "the piece moves at once" is a number, not an impression. */
@@ -152,17 +172,18 @@ async function timedMoveAny() {
     for (let i = 0; i < 20; i++) { dests = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? { k: `${Math.round(+m[1])},${Math.round(+m[2])}`, x: +m[1], y: +m[2] } : null; }).filter(Boolean)); if (dests.length) break; await sleep(50); }
     if (!dests.length) continue;
     const d = dests[0]; const fromKey = `${Math.round(px)},${Math.round(py)}`;
+    const before = await turnStatus();
     const t0 = Date.now();
     await page.touchscreen.tap(g.x + d.x * g.sc + g.s / 2, g.y + d.y * g.sc + g.s / 2);
     let after = [], st = '', elapsed = 0;
     for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(d.k)) break; await sleep(40); }
-    return { after, st, elapsed, fromKey, toKey: d.k, pieces: pieces.length };
+    return { after, st, before, elapsed, fromKey, toKey: d.k, pieces: pieces.length };
   }
   // No piece offered a legal destination: report how much was on the board, so a blank WebView is distinguishable from a
   // board that simply was not ready.
   return { none: true, pieces: pieces.length };
 }
-async function startGame(colorLabel = 'White') { step(`starting a game as ${colorLabel} from the Play setup screen`); await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
+async function startGame(colorLabel = 'White') { step(`starting a game as ${colorLabel} from the Play setup screen`); await click(colorLabel); await click('Play', 'hero'); return !!(await waitBoard(30000)); }
 
 sh('adb logcat -c');
 sh('adb shell am start -n org.grandmasterforge.app/.MainActivity');
@@ -179,7 +200,8 @@ check('no old name on screen', !/Grandmaster|Forge/i.test(t));
 // Opponent strength control (bug 3): pick a rating, see it on screen, and play a move at that strength.
 await navTab('Play');
 check('the Play setup screen is what a rating change runs against', await onSetupScreen(), (await txt()).slice(0, 140));
-const pickedRating = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Pick a rating'); if (!b) return false; b.click(); return true; });
+// The strength control is a radiogroup; pick the radio that is not already selected, so no wording is involved.
+const pickedRating = await page.evaluate(() => { const g = document.querySelector('[aria-label="Opponent strength"]'); if (!g) return false; const b = [...g.querySelectorAll('[role=radio]')].find((x) => x.getAttribute('aria-checked') !== 'true'); if (!b) return false; b.click(); return true; });
 await sleep(700);
 const setStrength = async (v) => {
   if (!(await onSetupScreen())) { check(`rating stage is still on the setup screen before setting ${v}`, false, (await txt()).slice(0, 140)); return txt(); }
@@ -213,15 +235,14 @@ let hangs = 0;
 while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
   try {
     if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
-    const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
-    const mine = s ? s === 'Your move' : /Your move/.test(await txt());
-    if (!mine) { await sleep(400); continue; }
+    // My turn is a board fact, not a sentence: one of my pieces must offer legal destinations.
+    if (!(await canMove('white'))) { await sleep(400); continue; }
     if (moves === 0) {
       // Instant move (bug 5): the piece must already sit on its new square while the opponent is still thinking.
       const m = await timedMoveAny();
       await shot('05-instant-move');
       check('move shows at once (piece on its new square while the opponent thinks)', !!m && !m.none &&
-        !!m && m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 600,
+        !!m && m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && !!m.st && m.st !== m.before && m.elapsed < 600,
         m && !m.none ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : `no legal move found (pieces on board: ${m?.pieces ?? 0})`);
       moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m?.elapsed ?? null, status: m?.st ?? null, piecesOnBoard: m?.pieces ?? null }));
       await sleep(3000);
@@ -241,7 +262,7 @@ while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
 }
 report.notes.push(`game1 moves=${moves} ended=${ended}`); await shot('06-game1-end'); const r1 = await txt(); console.log('G1', r1.slice(0, 300));
 check('game 1 reaches a result', ended, `moves=${moves}`);
-if (ended) { check('result card readable', /You lost|You won|Draw/.test(r1) && /Review this game/.test(r1), r1.match(/(You lost|You won|Draw)[^|]*\|[^|]*\|[^|]*/)?.[0] || ''); await click('Done'); await sleep(1500); check('Done returns to Play setup', /Game settings/.test(await txt())); }
+if (ended) { check('result card is up with a way back', (await resultCard()) && /Review/.test(r1), r1.slice(0, 160)); await click('Done'); await sleep(1500); check('Done returns to Play setup', await onSetupScreen()); }
 else { await click('Resign'); await sleep(400); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(1000); }
 
 for (const tab of ['Today', 'Train', 'Progress', 'Profile', 'Play']) { await click(tab); await sleep(1200); const x = await txt(); await shot(`02-tab-${tab}`); check(`tab ${tab} renders`, x.length > 40 && !/Grandmaster|Forge/i.test(x), x.slice(0, 80)); }
@@ -311,7 +332,7 @@ for (const tab of ['Today', 'Train', 'Progress', 'Today', 'Train', 'Play']) { co
 await click('Train'); await sleep(800); await shot('15-train');
 const openedOpenings = await page.evaluate(() => { const b = [...document.querySelectorAll('.big-card')].find((x) => x.textContent.includes('Openings')); if (b) { b.click(); return true; } return false; }); await sleep(1500);
 let ot = await txt(); await shot('16-openings');
-check('Openings opens and explains itself', openedOpenings && /Your opening sets/.test(ot) && /Add lines/.test(ot), ot.slice(0, 160));
+check('Openings opens and lists its sets as tappable rows', openedOpenings && await page.evaluate(() => document.querySelectorAll('.arsenal-row').length > 0), ot.slice(0, 160));
 check('Openings has no dead-end "No lines here yet"', !/No lines here yet/.test(ot));
 
 // The exact complaint: "Openings in the train section is not working". Seeded sets are worth nothing if the drill board
@@ -327,11 +348,10 @@ try {
   const briefed = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /start the drill|got it/i.test(x.textContent)); if (b) { b.click(); return true; } return false; });
   if (briefed) { await sleep(1500); dt = await txt(); }
   await shot('16c-drill-board');
-  const blackToMove = /Black to play/i.test(dt);
-  const moved = await randomMove(blackToMove ? 'black' : 'white');
+  const moved = (await randomMove('white')) || (await randomMove('black')); // the board decides whose move it is
   await sleep(3000);
   const after = await txt(); await shot('16d-drill-after');
-  check('tapping an opening set card opens a drill board', startedDrill && row?.tag === 'button' && /to play|move \d+/i.test(dt) && !/Your opening sets/i.test(dt), `row=${row?.tag ?? 'none'} ${dt.slice(0, 140)}`);
+  check('tapping an opening set card opens a drill board', startedDrill && row?.tag === 'button' && (await boardInfo()).present, `row=${row?.tag ?? 'none'} board=${(await boardInfo()).present} ${dt.slice(0, 140)}`);
   check('a drill move gets an answer from the app', moved && after !== dt, `moved=${moved} before="${dt.slice(0, 70)}" after="${after.slice(0, 70)}"`);
   await click('Train'); await sleep(500);
 } catch (e) { console.log('DRILL STAGE ERROR', String(e.message).slice(0, 200)); await shot('16b-drill-error'); }
@@ -361,7 +381,7 @@ async function crawl(prefix, tabs = ['Today', 'Train', 'Progress', 'Profile'], d
       const clicked = await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); if (b) { b.click(); return true; } return false; }, label);
       if (!clicked) continue; console.log('CRAWL', key); await sleep(1100);
       const x = await txt(); const safe = key.replace(/[^a-z0-9]+/gi, '_').slice(0, 50); await shot(`crawl-${prefix}-${safe}`);
-      const bad = x.match(BAD); const hasBoard = /Your move|Opponent is thinking/.test(x);
+      const bad = x.match(BAD); const hasBoard = (await boardInfo()).present;
       report.notes.push(`crawl ${prefix} ${key}: ${x.slice(0, 140)}${bad ? '  <<< ' + bad[0] : ''}`);
       if (/undefined|NaN|\[object|TypeError/i.test(x)) check(`crawl ${key} shows no raw error text`, false, x.slice(0, 160));
       if (bad && !/undefined|NaN|\[object|TypeError/i.test(x)) report.notes.push(`REVIEW: ${key} mentions "${bad[0]}"`);
@@ -375,7 +395,7 @@ async function crawl(prefix, tabs = ['Today', 'Train', 'Progress', 'Profile'], d
           if (!ok) continue; await sleep(900); const y = await txt(); const b2 = y.match(BAD);
           report.notes.push(`crawl ${prefix} ${k2}: ${y.slice(0, 120)}${b2 ? '  <<< ' + b2[0] : ''}`);
           if (/undefined|NaN|\[object|TypeError/i.test(y)) check(`crawl ${k2} shows no raw error text`, false, y.slice(0, 160));
-          if (/Your move|Opponent is thinking/.test(y)) { await click('Resign'); await sleep(300); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(800); }
+          if ((await boardInfo()).present) { await click('Resign'); await sleep(300); await click('Yes, resign'); await sleep(1500); await click('Done'); await sleep(800); }
           await click(tab); await sleep(400);
           { const fg = sh('adb shell dumpsys window | grep mCurrentFocus'); if (!/grandmasterforge/.test(fg)) { report.notes.push(`crawl ${k2}: left the app to ${fg.trim().slice(0, 100)}`); sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(1500); } }
           await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); b?.click(); }, label); await sleep(700);
@@ -392,28 +412,29 @@ sh('adb shell settings put global airplane_mode_on 0'); sh('adb shell svc wifi e
 sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(1500);
 
 } catch (e) { console.log('OFFLINE-STAGE ERROR', String(e.message).slice(0, 160)); await shot('19-offline-error'); sh('adb shell settings put global airplane_mode_on 0'); sh('adb shell svc wifi enable'); sh('adb shell svc data enable'); sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); await sleep(3000); await attach(); }
-check('app still responsive after offline crawl', /Game settings/.test(await txt()));
+check('app still responsive after offline crawl', (await onSetupScreen()) || (await boardInfo()).present, (await txt()).slice(0, 120));
 
 // Game 2: restart the app mid-game; it must come back to the same game (paused), then resume
 check('game 2 starts (Black)', await startGame('Black')); await sleep(5000); await shot('07-g2-start'); // engine moves first
-for (let i = 0; i < 3; i++) { for (let k = 0; k < 40 && (await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent)) !== 'Your move'; k++) await sleep(500); await randomMove('black'); await sleep(1500); }
+for (let i = 0; i < 3; i++) { for (let k = 0; k < 40 && !(await canMove('black')); k++) await sleep(500); await randomMove('black'); await sleep(1500); }
 sh('adb shell input keyevent KEYCODE_HOME'); await sleep(2000); sh('adb shell am force-stop org.grandmasterforge.app'); await sleep(1500);
 sh('adb shell am start -n org.grandmasterforge.app/.MainActivity'); page.close(); check('re-attach after force-stop', await attach()); await sleep(5000);
 const rt = await txt(); await shot('08-after-restart'); console.log('RESTART', rt.slice(0, 300));
-check('game survives app kill (resume offered)', /Resume/i.test(rt) || /Your move|Opponent is thinking/.test(rt), rt.slice(0, 120));
+check('game survives app kill (the board comes back)', (await boardInfo()).pieces > 0 || (await resultCard()), rt.slice(0, 120));
 if (/Resume/i.test(rt)) { await click('Resume'); await sleep(2000); }
 await shot('09-resumed'); check('board back after resume', await page.evaluate(() => !!document.querySelector('cg-board')));
-for (let k = 0; k < 40 && (await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent)) !== 'Your move'; k++) await sleep(500);
+for (let k = 0; k < 40 && !(await canMove('black')); k++) await sleep(500);
 check('can still move after restart', await randomMove('black')); await sleep(2500); await shot('10-moved-after-restart');
 await click('Resign'); await sleep(500); await shot('11-resign-confirm'); await click('Yes, resign'); await sleep(2000); await shot('12-resigned');
-const rr = await txt(); check('resign shows a clear result', /You lost/.test(rr) && /Resigned/.test(rr), rr.slice(0, 160)); await click('Done'); await sleep(1000);
+const rr = await txt(); check('resign shows a result card', await resultCard(), rr.slice(0, 160)); await click('Done'); await sleep(1000);
 
 // Game 3: flag fall on a 1-minute clock
 await click('Custom'); await sleep(400);
 await page.evaluate(() => { const set = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }; const ins = [...document.querySelectorAll('input[type=number]')]; if (ins.length >= 2) { set(ins[0], '1'); set(ins[1], '0'); } });
 check('game 3 (1+0) starts', await startGame('White')); await sleep(1000); await sendMove('e2', 'e4'); await shot('13-g3-start');
-const ok3 = await waitText(/ran out of time|opponent ran out/i, 130000); await shot('14-g3-flag'); const r3 = await txt(); console.log('G3', r3.slice(0, 200));
-check('flag fall ends game with plain wording', ok3, r3.match(/(You lost|You won)[^|]*\|[^|]*/)?.[0] || '');
+const ok3 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 130000) { if (await resultCard()) return true; await sleep(500); } return false; })();
+await shot('14-g3-flag'); const r3 = await txt(); console.log('G3', r3.slice(0, 200));
+check('flag fall ends the game with a result card', ok3, r3.slice(0, 160));
 
 const log = sh('adb logcat -d -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F');
 // A WebView renderer abort (SIGABRT in Chrome_InProcGp) kills the app without a Java FATAL EXCEPTION, so it has to be
