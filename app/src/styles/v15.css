@@ -56,7 +56,7 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text); f
   padding: var(--sat) var(--sar) 0 var(--sal); }
 .app-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
   padding: var(--s3) 20px var(--s4); }
-.bottom-nav { position: static; flex: none; }
+.bottom-nav { position: static; flex: none; width: 100%; margin: 0; }
 
 /* ---- Type: one scale ---- */
 .screen-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s4); }
