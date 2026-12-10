@@ -39,30 +39,30 @@ jobs:
       # the tap crawl as the failing gate on each image.
       matrix:
         include:
-          # Same guest config as the run that died (6144M, 4 cores): the host was never short of memory (8.8 GB available
-          # before the device vanished), so the one variable here is the graphics path.
+          # Back to the configuration of the last run where all three images booted and passed (48457045037, head
+          # f515f56, 02:30Z: API 34 18 min, API 36 13 min, API 29 16 min). Everything since switched the graphics flag to
+          # swiftshader_indirect and failed at least one image every time, including two runs at 2 cores, so the core
+          # count was never the variable - the renderer was. -gpu guest is still software rendering: the guest renders
+          # with its own software GL. It is a different software renderer, not host graphics, so the gate stays a
+          # software-rendered gate. -no-snapshot is gone too: it forced a cold boot on every run for no measured gain.
           - profile: minimum
             api-level: 34
             target: google_apis
             ram-size: 6144M
-            cores: 4
-            gpu: swiftshader_indirect
-          # Every image renders in software. No green run has ever used host graphics: the standard ubuntu-24.04 runner
-          # has no GPU, and GPU runners are a separate product. The host-graphics experiment chased something that does
-          # not exist here, so all three images are swiftshader_indirect and comparable.
+            cores: 2
+            gpu: guest
           - profile: api-35
             api-level: 35
             target: google_apis
             ram-size: 6144M
-            cores: 4
-            gpu: swiftshader_indirect
-          # Software rendering here too, for the same reason. The gate is labelled software-rendered, not host graphics.
+            cores: 2
+            gpu: guest
           - profile: edge-to-edge
             api-level: 36
             target: google_apis
             ram-size: 6144M
-            cores: 4
-            gpu: swiftshader_indirect
+            cores: 2
+            gpu: guest
     name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
     steps:
       - name: Free disk space (the emulator needs about 7 GB for its data partition)
@@ -182,10 +182,9 @@ jobs:
           disk-size: 4096M
           force-avd-creation: false
           # 600s, stated rather than left to the action's default, so a boot that will never finish is a ten-minute
-          # failure and not a step that sits until its cap. -no-snapshot keeps a cached snapshot from being the thing
-          # that hangs the boot.
+          # failure and not a step that sits until its cap.
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot-save
           disable-animations: true
           script: bash tools/qa/run.sh
 
