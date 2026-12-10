@@ -1,9 +1,10 @@
-// Lichess OAuth2 PKCE redirect (grandmasterforge://oauth/callback, BRD 8). The manifest routes the URL to
+// Lichess OAuth2 PKCE redirect (org.grandmasterforge.app://oauth/callback, BRD 8). The manifest routes the URL to
 // MainActivity; delivering it to JS needs @capacitor/app ("appUrlOpen" + getLaunchUrl). Without that plugin
 // `available` is false and the LICHESS sign-in screen must say sign-in is unavailable in this build.
+import { OAUTH_REDIRECT_URI } from '../shared/oauthRedirect';
 import { AppPlugin, hasNativePlugin } from './plugins';
 
-export const OAUTH_REDIRECT_PREFIX = 'grandmasterforge://oauth/callback';
+export const OAUTH_REDIRECT_PREFIX = OAUTH_REDIRECT_URI;
 
 export function deepLinksAvailable(): boolean {
   return hasNativePlugin('App');

@@ -62,6 +62,24 @@ export function outcomesFromGames(games: readonly HistoryGame[]): GameOutcome[] 
     .filter((o): o is GameOutcome => o !== null);
 }
 
+/** Rounds and clamps a rating into the range the engine can express. */
+function clampRating(r: number): number {
+  return Number.isFinite(r) ? Math.min(MAX_RATING, Math.max(MIN_RATING, r)) : FALLBACK_RATING;
+}
+
+/**
+ * An opponent the player picked himself: the engine is capped at exactly that rating, with no automatic floor.
+ * This is the "choose a rating" control on the Play screen; Auto (opponentFor below) stays the default and keeps the
+ * offset floor, so the automatic opponent never drops to the player's own level.
+ */
+export function opponentForTarget(playerRatingIn: number, targetIn: number): AdaptiveOpponent {
+  const rating = clampRating(playerRatingIn);
+  const target = Math.min(MAX_RATING, Math.max(MIN_RATING, Math.round(Number.isFinite(targetIn) ? targetIn : rating)));
+  // Above the Club+ cap the engine cannot be limited to an Elo, so the same rule as the ladder applies: full strength.
+  if (target > CLUB_PLUS_MAX_TARGET) return { profile: 'LADDER_HARD_APEX', strengthCap: undefined, offset: target - rating, approxElo: Math.max(target, 2800) };
+  return { profile: 'LADDER_CLUB_PLUS', strengthCap: target, offset: target - rating, approxElo: target };
+}
+
 /** Maps the offset onto the existing engine ladder profiles. The target Elo is always rating + offset (never below the player). */
 export function opponentFor(ratingIn: number, offset: number): AdaptiveOpponent {
   // A corrupt or absurd rating must never reach the engine cap.

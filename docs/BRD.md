@@ -1161,7 +1161,7 @@ export const config = {
     explorerBase: 'https://explorer.lichess.org',   // requires bearer token
     tablebaseBase: 'https://tablebase.lichess.ovh',
     oauthClientId: 'grandmaster-forge-app',          // PKCE public client id (no secret)
-    redirectUri: 'grandmasterforge://oauth/callback',
+    redirectUri: 'org.grandmasterforge.app://oauth/callback',   // reverse-domain scheme: Lichess rejects one without a dot
     syncIntervalHours: 24,                           // inexact periodic WorkManager job (Android picks the time)
     backoffOn429Ms: 60_000,
   },

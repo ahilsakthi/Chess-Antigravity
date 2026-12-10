@@ -51,12 +51,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Lichess OAuth2 PKCE redirect (BRD 8: grandmasterforge://oauth/callback). -->
+            <!-- Lichess OAuth2 PKCE redirect (BRD 8: org.grandmasterforge.app://oauth/callback). The scheme is the
+                 applicationId because Lichess only accepts a reverse-domain custom scheme (a scheme with a dot). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="grandmasterforge" android:host="oauth" android:path="/callback" />
+                <data android:scheme="org.grandmasterforge.app" android:host="oauth" android:path="/callback" />
             </intent-filter>
             <!-- Share-to-app: "Share" a PGN (text or a .pgn file) to Chess Instinct (FR-LICH-05).
                  MainActivity turns it into grandmasterforge://import?pgn=... for the web layer. -->

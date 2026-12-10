@@ -1,5 +1,5 @@
-// Play: one big Play button. The opponent is chosen automatically (adaptive, see domain/adaptiveOpponent.ts);
-// time control and colour live behind a collapsed "Options" row. Specialist modes are under Train > Special games.
+// Play: one big Play button. The opponent is Automatic (adaptive, see domain/adaptiveOpponent.ts) unless the player picks a
+// rating himself; time control and colour live behind a collapsed "Options" row. Specialist modes are under Train > Special games.
 import { useEffect, useState } from 'react';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
@@ -26,9 +26,15 @@ export function PlayScreen() {
   return <GameSetup onStarted={() => void load()} />;
 }
 
+/** Rating the slider starts on when the player first switches from Automatic: his own rating, rounded to 25. */
+const sliderStart = (rating: number): number => Math.min(MAX_OPPONENT_ELO, Math.max(MIN_OPPONENT_ELO, Math.round(rating / 25) * 25));
+const MIN_OPPONENT_ELO = 600;
+const MAX_OPPONENT_ELO = 3000;
+
 function GameSetup({ onStarted }: { onStarted(): void }) {
   const { start, busy, error } = useStartGame();
-  const { opponent } = useAdaptiveOpponent();
+  const [manualElo, setManualElo] = useState<number | null>(null);
+  const { opponent, rating, auto } = useAdaptiveOpponent(manualElo);
   const o = useGameOptions();
   const onStart = async () => {
     if (!opponent) return;
@@ -41,6 +47,29 @@ function GameSetup({ onStarted }: { onStarted(): void }) {
         <button type="button" className="btn btn-primary btn-hero" disabled={busy || !opponent} onClick={() => void onStart()}>Play</button>
         <p className="hero-note muted">{opponent ? `Opponent strength: about ${opponent.approxElo}` : ' '}</p>
       </div>
+      <section className="card" aria-label="Opponent strength">
+        <h3>Opponent</h3>
+        <div className="chip-row" role="radiogroup" aria-label="Opponent strength">
+          <button type="button" role="radio" aria-checked={manualElo === null} className={`chip${manualElo === null ? ' selected' : ''}`}
+            onClick={() => setManualElo(null)}>Automatic</button>
+          <button type="button" role="radio" aria-checked={manualElo !== null} className={`chip${manualElo !== null ? ' selected' : ''}`}
+            onClick={() => setManualElo(sliderStart(rating))}>Pick a rating</button>
+        </div>
+        {manualElo === null ? (
+          <p className="small muted">
+            Automatic keeps the opponent a little stronger than you{auto ? `, about ${auto.approxElo} right now` : ''}.
+            It gets stronger when you win and eases off when you lose.
+          </p>
+        ) : (
+          <>
+            <label className="field" htmlFor="opponent-elo">Opponent rating: <strong>{manualElo}</strong>
+              <input id="opponent-elo" type="range" min={MIN_OPPONENT_ELO} max={MAX_OPPONENT_ELO} step={25} value={manualElo}
+                onChange={(e) => setManualElo(Number(e.target.value))} />
+            </label>
+            <p className="small muted">The opponent plays at this strength, whatever your own rating is. 600 is a beginner, 3000 is a very strong engine.</p>
+          </>
+        )}
+      </section>
       <GameOptions o={o} startOpen />
       <ErrorNote error={error} />
     </Screen>

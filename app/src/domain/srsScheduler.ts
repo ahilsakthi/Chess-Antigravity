@@ -9,6 +9,7 @@
 //   srs_next_review_at / last_reviewed_at = due / last review.
 // Wrong answer (BRD §3.6): FSRS "Again" updates stability/difficulty, then lapses+1, interval forced to 1 day,
 // and the card is re-queued in the same session. There is no undo path.
+import { DEFAULT_ARSENALS } from '../data/defaultArsenals';
 import { winProb } from './complexityIndex';
 import { Chess, normalizeMove, type Position } from 'chessops/chess';
 import { makeFen, parseFen } from 'chessops/fen';
@@ -216,6 +217,30 @@ export async function importRepertoirePgn(db: Db, ids: IdSource, time: TimeSourc
     }
   });
   return res;
+}
+
+export interface DefaultArsenalReport { created: number; lines: number; skippedMoves: number }
+
+/**
+ * FR-OPEN-01: gives a new install its eight opening sets (four White, four Black) with real lines, so the Openings screen
+ * is usable without the player first creating a set. Idempotent: a set that already exists for that colour and arsenal
+ * type is left exactly as it is, so this also runs safely on every start-up and after a restore without touching the
+ * player's own lines, versions or review history.
+ */
+export async function ensureDefaultArsenals(db: Db, ids: IdSource, time: TimeSource): Promise<DefaultArsenalReport> {
+  const report: DefaultArsenalReport = { created: 0, lines: 0, skippedMoves: 0 };
+  const existing = await listRepertoires(db);
+  for (const d of DEFAULT_ARSENALS) {
+    if (existing.some((r) => r.arsenal_type === d.arsenalType && r.color === d.color)) continue;
+    const id = await createRepertoire(db, ids, time, {
+      name: d.name, color: d.color, coverage: d.coverage, arsenalType: d.arsenalType, description: d.description,
+    });
+    const imported = await importRepertoirePgn(db, ids, time, id, d.pgn);
+    report.created++;
+    report.lines += imported.nodesAdded;
+    report.skippedMoves += imported.skippedMoves;
+  }
+  return report;
 }
 
 export async function updateBriefing(db: Db, nodeId: string, briefing: Record<string, unknown>): Promise<void> {

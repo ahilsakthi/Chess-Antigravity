@@ -1,4 +1,4 @@
-import { APEX_FROM_OFFSET, HISTORY_GAMES, MASTER_FROM_OFFSET, MAX_OFFSET, MIN_OFFSET, START_OFFSET, nextOffset, offsetFromOutcomes, opponentFor, outcomeOf, outcomesFromGames, type GameOutcome } from '../../src/domain/adaptiveOpponent';
+import { APEX_FROM_OFFSET, HISTORY_GAMES, MASTER_FROM_OFFSET, MAX_OFFSET, MIN_OFFSET, START_OFFSET, nextOffset, offsetFromOutcomes, opponentFor, opponentForTarget, outcomeOf, outcomesFromGames, type GameOutcome } from '../../src/domain/adaptiveOpponent';
 
 const W: GameOutcome = 'WIN'; const D: GameOutcome = 'DRAW'; const L: GameOutcome = 'LOSS';
 
@@ -103,5 +103,28 @@ describe('adaptive opponent rule (D-27: difficulty should be high)', () => {
     const out = outcomesFromGames([imp, { ...imp, startedAt: '2026-01-02', result: '0-1' }]);
     expect(out).toEqual([]);
     expect(offsetFromOutcomes(out)).toBe(START_OFFSET);
+  });
+});
+
+describe('an opponent rating the player picks himself', () => {
+  it('plays at exactly that strength, with no automatic floor above the player', () => {
+    const o = opponentForTarget(1608, 1000);
+    expect(o.strengthCap).toBe(1000);
+    expect(o.approxElo).toBe(1000);
+    expect(o.profile).toBe('LADDER_CLUB_PLUS');
+    // Far below the player's own rating: still exactly what was asked for, not the +300 floor Auto would apply.
+    expect(opponentForTarget(2200, 900).strengthCap).toBe(900);
+  });
+
+  it('rounds, clamps and survives nonsense input', () => {
+    expect(opponentForTarget(1608, 1234.6).strengthCap).toBe(1235);
+    expect(opponentForTarget(1608, 100).strengthCap).toBe(400);
+    expect(opponentForTarget(1608, 9999).strengthCap).toBe(3000);
+    expect(opponentForTarget(1608, Number.NaN).strengthCap).toBe(1608);
+  });
+
+  it('Auto keeps its floor, so the two paths cannot be confused', () => {
+    expect(opponentFor(1608, MIN_OFFSET).strengthCap).toBe(1908);
+    expect(opponentForTarget(1608, 1000).strengthCap).toBe(1000);
   });
 });

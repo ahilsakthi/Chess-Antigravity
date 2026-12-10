@@ -3,17 +3,21 @@ import { useState } from 'react';
 import type { Color, TimeControl } from '../../shared/types';
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
-import { offsetFromOutcomes, opponentFor, outcomesFromGames, type AdaptiveOpponent } from '../../domain/adaptiveOpponent';
+import { offsetFromOutcomes, opponentFor, opponentForTarget, outcomesFromGames, type AdaptiveOpponent } from '../../domain/adaptiveOpponent';
 import { TIME_PRESETS } from './timeControls';
 
-/** The opponent for the next standard game: strong for the player's rating, adapted from their recent results. */
-export function useAdaptiveOpponent(): { opponent: AdaptiveOpponent | null; rating: number } {
+/**
+ * The opponent for the next standard game. Auto (the default, `manualElo === null`) is strong for the player's rating and
+ * adapts from their recent results; a rating the player picked plays at exactly that strength.
+ */
+export function useAdaptiveOpponent(manualElo: number | null = null): { opponent: AdaptiveOpponent | null; rating: number; auto: AdaptiveOpponent | null } {
   const s = useServices();
   const cal = useAsync(() => s.training.calibration.status(), []);
   const games = useAsync(() => s.gameService.listGames(400), []);
   const rating = cal.data?.rating ?? 1608;
-  if (!cal.data || !games.data) return { opponent: null, rating };
-  return { opponent: opponentFor(rating, offsetFromOutcomes(outcomesFromGames(games.data))), rating };
+  if (!cal.data || !games.data) return { opponent: null, rating, auto: null };
+  const auto = opponentFor(rating, offsetFromOutcomes(outcomesFromGames(games.data)));
+  return { opponent: manualElo === null ? auto : opponentForTarget(rating, manualElo), rating, auto };
 }
 
 export interface GameOptionsState {

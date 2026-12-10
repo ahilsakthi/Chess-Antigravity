@@ -6,6 +6,7 @@ import { parseSan } from 'chessops/san';
 import { makeUci } from 'chessops/util';
 import type { Connectivity, Db, HttpClient, IdSource, NdjsonStreamClient, SecretStore, TimeSource } from '../shared/platform';
 import { cryptoIds, systemTime } from '../shared/platform';
+import { OAUTH_REDIRECT_URI } from '../shared/oauthRedirect';
 import type { AnalysisProvider, AutomaticEnd, ClaimableDraw } from '../shared/ports';
 import { MODE_TO_SOURCE, TOURNAMENT_MODES } from '../shared/types';
 import type { DeviceBudgets, EngineProfile, GameMode, GameSource, PvLine } from '../shared/types';
@@ -34,7 +35,8 @@ import type {
   AppServices, AppSettings, PgnImportSummary, BotGameView, CoachingPause, CreateGameOptions, GameResult, GameSummary, InterruptionReason, LichessStatus, LiveGameView,
   ReviewView, RootCauseLink, SandboxLine, StudySyncView,
 } from '../ui/services';
-import { seedContent as seedShippedContent } from '../data/seedContent';
+import { attachOpeningBriefings, seedContent as seedShippedContent } from '../data/seedContent';
+import { ensureDefaultArsenals } from '../domain/srsScheduler';
 import { recordSparringMetrics } from '../domain/endgames';
 import { lineTestBookMove, lineTestFor, recordLineTest } from '../domain/openingsLab';
 import { uciLineToSan } from '../domain/featureExtractor';
@@ -197,11 +199,18 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   await cal.ensureProfile(db, time);
   // Shipped, build-verified content (FR-MID-08): idempotent, so this is cheap after the first launch.
   const seed = deps.seedContent ?? ((d: Db) => seedShippedContent(d, { time }));
-  try { await seed(db); } catch { /* content stays empty; training screens show "no exercises" rather than failing start-up */ }
+  // FR-OPEN-01: the eight default opening sets, with lines, on a fresh install. Idempotent, so it never touches a set the
+  // player already has. Runs after the content seed because the opening briefings are attached from it below.
+  const seedArsenals = async (d: Db) => {
+    try { await ensureDefaultArsenals(d, ids, time); } catch { /* the Openings screen still works with whatever exists */ }
+    try { await attachOpeningBriefings(d); } catch { /* briefings are a nicety, never a start-up failure */ }
+  };
+  const seedEverything = async (d: Db) => { await seed(d); await seedArsenals(d); };
+  try { await seedEverything(db); } catch { /* content stays empty; training screens show "no exercises" rather than failing start-up */ }
 
   // ---------------------------------------------------------------- Lichess (single global queue)
   const queue = new LichessQueue({ http: deps.http, connectivity: deps.connectivity, time, ...(deps.scheduler ? { scheduler: deps.scheduler } : {}) });
-  const oauthConfig = { clientId: deps.lichessClientId ?? 'grandmaster-forge', redirectUri: deps.oauthRedirect?.redirectUri ?? 'grandmasterforge://oauth/callback', botBridge: false };
+  const oauthConfig = { clientId: deps.lichessClientId ?? 'grandmaster-forge', redirectUri: deps.oauthRedirect?.redirectUri ?? OAUTH_REDIRECT_URI, botBridge: false };
   const oauth = new LichessOAuth({ queue, secrets: deps.secrets, db, time, config: oauthConfig });
   const getToken = () => oauth.getToken();
   const explorer = new LichessExplorer({ queue, db, getToken, time });
@@ -737,7 +746,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       if (await botLockReason()) return { ok: false, message: 'Finish your Lichess bot game first (or confirm in Settings that it is over), then restore. Nothing was changed.' };
       try {
         const r = await backup.restoreBackup(file);
-        try { await seed(db); } catch { /* an older backup keeps its own content rows */ }
+        try { await seedEverything(db); } catch { /* an older backup keeps its own content rows */ }
         budgets = validBudgets((await profileRepo.get())?.deviceBudgets);
         await refreshOrchestrator();
         const active = await games.getActiveGame();
@@ -768,7 +777,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       botGame = null;
       await cal.ensureProfile(db, time);
       await training.readiness.seedDefaults();
-      await seed(db); // FR-DATA-03 empties shipped tables too: put the verified content back
+      await seedEverything(db); // FR-DATA-03 empties shipped tables too: put the verified content back
       await refreshOrchestrator();
       void startPuzzlePackImport(); // the pack is an app asset, not user data: bring the puzzles back
       void syncReminders(false);

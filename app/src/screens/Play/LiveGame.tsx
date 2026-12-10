@@ -8,6 +8,7 @@ import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
 import type { CoachingPause, LiveGameView, RouteName, TortureFeedbackView } from '../../ui/services';
 import { pieceCount } from '../../ui/chess';
+import { playUci } from '../../domain/drawRules';
 import { IronChessboard } from '../../components/board/IronChessboard';
 import { Clocks, displayedMs } from '../../components/board/Clocks';
 import { PauseOverlay } from '../../components/board/PauseOverlay';
@@ -48,6 +49,11 @@ export function resultText(reason: string | undefined, result: LiveGameView['res
   return RESULT_TEXT[reason] ?? reason.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 }
 
+/** The position after `uci`, for drawing the player's move before the service confirms it; null when the move is illegal. */
+function optimisticFen(fen: string, uci: string): string | null {
+  try { return playUci(fen, uci); } catch { return null; }
+}
+
 export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit(): void }) {
   const s = useServices();
   const go = useNav((n) => n.go);
@@ -57,6 +63,8 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resync, setResync] = useState(0);
+  /** The player's move as drawn on the board while the engine is still thinking (display only; see onMove). */
+  const [pending, setPending] = useState<{ fen: string; uci: string } | null>(null);
   const [tb, setTb] = useState<TortureFeedbackView | null>(null);
   const [sprint, setSprint] = useState(false);
   const prefs = useAsync(() => s.settings.get(), []);
@@ -85,15 +93,25 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
     try { await fn(); } catch (e) { setError(errorText(e)); setResync((n) => n + 1); } finally { setBusy(false); }
   };
 
-  const onMove = (uci: string) => run(async () => {
-    const r = await s.gameService.commitMove({ gameId: game.id, uci, clientMoveId: newClientId(), clientTimeSpentMs: 0 });
-    setGame(r.game);
-    if (r.coaching) setCoaching(r.coaching);
-    // Endgame practice is a teaching drill: exact tablebase feedback after each move (FR-END-02). Never in tournament modes.
-    if (r.game.mode === 'ENDGAME' && pieceCount(r.game.fen) <= 7) {
-      void s.training.endgames.tortureFeedback(r.game.id).then(setTb, () => setTb(null));
-    }
-  });
+  // The board must show the player's move the moment it is released, not after the engine has replied. `commitMove` plays
+  // the move, waits for the engine's answer, saves and returns the new position, so the confirmed position arrives a second
+  // or more later on a phone. `pending` is that move applied locally for display only; the service result replaces it, and a
+  // rejected move drops it and snaps the board back to the last confirmed position.
+  const onMove = (uci: string) => {
+    const shown = optimisticFen(game.fen, uci);
+    if (shown) setPending({ fen: shown, uci });
+    void run(async () => {
+      try {
+        const r = await s.gameService.commitMove({ gameId: game.id, uci, clientMoveId: newClientId(), clientTimeSpentMs: 0 });
+        setGame(r.game);
+        if (r.coaching) setCoaching(r.coaching);
+        // Endgame practice is a teaching drill: exact tablebase feedback after each move (FR-END-02). Never in tournament modes.
+        if (r.game.mode === 'ENDGAME' && pieceCount(r.game.fen) <= 7) {
+          void s.training.endgames.tortureFeedback(r.game.id).then(setTb, () => setTb(null));
+        }
+      } finally { setPending(null); }
+    });
+  };
   const onClaim = (rule: ClaimableDraw) => run(async () => setGame(await s.gameService.claimDraw(game.id, rule)));
   const onResign = () => run(async () => setGame(await s.gameService.resign(game.id)));
   const onResume = () => run(async () => setGame(await s.gameService.resume(game.id)));
@@ -109,6 +127,11 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
 
   const last = game.moves[game.moves.length - 1];
   const turn = turnOf(game.fen);
+  // What the board draws: the optimistic move while it is in flight, otherwise the confirmed position.
+  const boardFen = pending?.fen ?? game.fen;
+  const boardLast: [string, string] | undefined = pending
+    ? [pending.uci.slice(0, 2), pending.uci.slice(2, 4)]
+    : last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined;
   // When the running clock reaches zero the game must end by itself: ask the game service to settle it (it ends the game on
   // time, or changes nothing if the clock still has time left, and then the timer is set again).
   const [clockTick, setClockTick] = useState(0);
@@ -129,15 +152,15 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
       <EngineFallbackBanner active={game.engineFallback || game.engineImpl === 'STOCKFISH_WASM'} />
       {isBridge && <div className="live-head small muted">Move {Math.min(BRIDGE_CAP_MOVES, bridgeMovesDone + (active && turn === game.playerColor ? 1 : 0))} of {BRIDGE_CAP_MOVES}</div>}
       <Clocks clock={game.clock} turn={turn} playerColor={game.playerColor} status={game.status} opponentName={game.opponentName} />
-      <IronChessboard mode={isCoaching ? 'COACHING' : 'LIVE'} fen={game.fen} playerColor={game.playerColor}
-        interactive={active && !paused && !busy && !coaching} lastMove={last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined}
+      <IronChessboard mode={isCoaching ? 'COACHING' : 'LIVE'} fen={boardFen} playerColor={game.playerColor}
+        interactive={active && !paused && !busy && !coaching} lastMove={boardLast}
         onMove={(u) => void onMove(u)} resyncKey={resync} touchMoveStrict={game.touchMoveStrict}
         claimable={active ? game.claimable : []} onClaimDraw={(r) => void onClaim(r)}
         coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => void run(async () => { setGame(await s.gameService.resume(game.id)); setCoaching(null); })}
         onReport={(r) => s.coach.reportExplanation(r)} />
       {active && !coaching && !paused && (
         <p className="turn-status" aria-live="polite" data-testid="turn-status">
-          {busy || turn !== game.playerColor ? 'Opponent is thinking…' : 'Your move'}
+          {busy || turnOf(boardFen) !== game.playerColor ? 'Opponent is thinking…' : 'Your move'}
         </p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
