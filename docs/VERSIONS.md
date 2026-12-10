@@ -53,7 +53,7 @@ filled in. A filled-in value that does not match always fails CI.
 | actions/cache | v4.2.3 |
 | actions/upload-artifact | v4.6.2 |
 | reactivecircus/android-emulator-runner | v2.35.0 |
-| Emulator images | `system-images;android-29;default;x86_64` (4 GB RAM, low-end profile), `system-images;android-36;google_apis;x86_64` (high-end profile) |
+| Emulator images | `system-images;android-34;google_apis;x86_64` (the floor, Android 14), `system-images;android-35;google_apis;x86_64`, `system-images;android-36;google_apis;x86_64` (Android 16). API 29 is no longer built or tested: the app declares minSdk 34. |
 
 ## Release signing (BRD §2.2)
 
@@ -75,6 +75,24 @@ Optional but recommended: after the first signed release, copy the line "Signing
 that release run's job summary into a GitHub repository **variable** (not a secret) named `ANDROID_CERT_SHA256`
 (Settings > Secrets and variables > Actions > Variables). From then on `release.yml` fails if an APK is signed
 with any other key.
+
+## Promotion is a gate decision, not an archiving side effect
+
+`release.yml` publishes every release as a **pre-release**, and the app ignores pre-releases (GitHub's "latest" never
+returns one). A build reaches phones only when someone promotes it:
+
+`gh release edit vX.Y.Z --prerelease=false --latest`
+
+That flip is the moment a build is put in front of devices, so it carries the gate:
+
+1. the tap crawl (`tools/qa/crawl.mjs`, the failing gate in `qa-android.yml`) has passed on **API 34, 35 and 36** for
+   that exact build;
+2. only then is it promoted, and promotion is what makes the in-app updater offer it;
+3. the archiver keeps **promoted releases only**, so nothing depends on flipping early.
+
+Promoting early is not a cosmetic mistake: `/releases/latest` is what the in-app updater reads, so an unverified build
+goes straight to phones, and a build whose `minSdk` is above a phone's Android version produces a blocking update screen
+that phone can never clear.
 
 ## Release versioning
 
@@ -129,4 +147,5 @@ is uninstalling, which deletes the player's data (unless backed up). Never rotat
 | Assets | `grandmaster-forge-<tag>-arm64-v8a.apk` and `SHA256SUMS.txt` (lists that file name). The emulator APK and puzzle pack are also uploaded. | `release.yml`, `checkForUpdate` |
 | Endpoints the app calls | `https://api.github.com/repos/ahilsakthi/Chess-Instinct/releases/latest`, then the asset URLs on `github.com` (redirecting to `objects.githubusercontent.com` / `release-assets.githubusercontent.com`). No token, no account. | `tools/check_forbidden.mjs`, `UpdateUrlPolicy.kt` |
 | Pre-releases and drafts | ignored by the app (GitHub's "latest" never returns them) | `evaluateRelease` |
+| Android floor | a release's notes carry `android-floor: <minSdk>`. A phone whose Android version is below it is never offered that release and never gets a blocking gate: it sees one dismissible line instead. `ANDROID_FLOOR_SDK` in `app/src/platform/appUpdate.ts` must equal `minSdkVersion` in `android/variables.gradle`; `release.yml` fails if they disagree. | `releaseFloorSdk`, `androidSdkFromUserAgent`, `shouldBlockForUpdate` in `app/src/platform/appUpdate.ts`; `release.yml` "Assert the app's Android floor matches minSdkVersion" |
 

@@ -94,6 +94,24 @@ jobs:
             exit 1
           fi
 
+      - name: Assert the app's Android floor matches minSdkVersion
+        # app/src/platform/appUpdate.ts hides a release whose floor is above the phone's Android version, using this
+        # constant. If it drifted from the real minSdk the app would offer an install Android rejects (or hide one it
+        # would accept), so the release stops here instead of shipping a mismatch.
+        run: |
+          set -euo pipefail
+          gradle_floor="$(sed -n 's/.*minSdkVersion *= *\([0-9]\+\).*/\1/p' android/variables.gradle | head -n1)"
+          app_floor="$(sed -n 's/^export const ANDROID_FLOOR_SDK *= *\([0-9]\+\).*/\1/p' app/src/platform/appUpdate.ts | head -n1)"
+          if [ -z "$gradle_floor" ] || [ -z "$app_floor" ]; then
+            echo "::error::Could not read the Android floor (minSdkVersion='${gradle_floor:-}', ANDROID_FLOOR_SDK='${app_floor:-}')."
+            exit 1
+          fi
+          if [ "$gradle_floor" != "$app_floor" ]; then
+            echo "::error::minSdkVersion is $gradle_floor but ANDROID_FLOOR_SDK is $app_floor. They must match: the in-app updater hides a release whose floor is above the phone."
+            exit 1
+          fi
+          echo "Android floor: $gradle_floor (Gradle and app agree)"
+
       - name: Check signing secrets are configured
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -295,6 +313,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout (to read the app's Android floor for the release notes)
+        uses: actions/checkout@v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Read the Android floor
+        run: |
+          set -euo pipefail
+          floor="$(sed -n 's/^export const ANDROID_FLOOR_SDK *= *\([0-9]\+\).*/\1/p' app/src/platform/appUpdate.ts | head -n1)"
+          if ! [[ "$floor" =~ ^[0-9]{2}$ ]]; then echo "::error::Could not read ANDROID_FLOOR_SDK from app/src/platform/appUpdate.ts."; exit 1; fi
+          echo "FLOOR=$floor" >> "$GITHUB_ENV"
+
       - name: Download release assets
         uses: actions/download-artifact@v4.3.0
         with:
@@ -311,6 +341,7 @@ jobs:
           Install the **arm64-v8a** APK on your phone (see docs/SIDELOAD.md), then run docs/SMOKE_TEST.md.
           Source code (GPLv3, includes Stockfish): https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}
           SHA-256 checksums are in SHA256SUMS.txt.
+          android-floor: ${FLOOR}
           NOTES
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber

@@ -16,6 +16,42 @@ const RELEASE_DOWNLOAD_PREFIX_LC = RELEASE_DOWNLOAD_PREFIX.toLowerCase();
 export const SUMS_ASSET_NAME = 'SHA256SUMS.txt';
 export const ARM64_ABI = 'arm64-v8a';
 
+// ---- Android floor (minSdk) ---------------------------------------------------------------------------------
+// A release built with a higher minSdk cannot be installed on an older phone: Android refuses the install with
+// INSTALL_FAILED_OLDER_SDK. Offering it anyway would put a blocking "Update now" screen in front of a phone that can
+// never get past it, and the phone would be stuck. So the floor is read before anything is offered.
+// ANDROID_FLOOR_SDK MUST equal minSdkVersion in android/variables.gradle; release.yml fails if the two disagree.
+export const ANDROID_FLOOR_SDK = 34;
+
+const ANDROID_NAME_BY_SDK: Record<number, string> = {
+  29: 'Android 10', 30: 'Android 11', 31: 'Android 12', 32: 'Android 12L', 33: 'Android 13',
+  34: 'Android 14', 35: 'Android 15', 36: 'Android 16',
+};
+const SDK_BY_ANDROID_RELEASE: Record<string, number> = { '10': 29, '11': 30, '12': 31, '13': 33, '14': 34, '15': 35, '16': 36 };
+
+/** "Android 14" for 34. A level we do not know is worded as the number rather than guessed. */
+export function androidReleaseName(sdk: number | null): string {
+  if (sdk === null) return 'an unknown Android version';
+  return ANDROID_NAME_BY_SDK[sdk] ?? `Android API ${sdk}`;
+}
+
+/** The phone's API level from the WebView user agent ("Linux; Android 14; ..."), or null when it cannot be read. */
+export function androidSdkFromUserAgent(ua: string | null | undefined): number | null {
+  if (typeof ua !== 'string') return null;
+  const m = /Android (\d{1,2})(?:[.; )]|$)/.exec(ua);
+  if (!m) return null;
+  return SDK_BY_ANDROID_RELEASE[m[1]!] ?? null;
+}
+
+/** The floor a release declares in its notes ("android-floor: 34"), else this build's own floor (minSdk never drops). */
+export function releaseFloorSdk(body: unknown): number {
+  if (typeof body === 'string') {
+    const m = /android[ -]floor:\s*(\d{1,2})/i.exec(body);
+    if (m) { const n = Number(m[1]); if (n >= 21 && n <= 99) return n; }
+  }
+  return ANDROID_FLOOR_SDK;
+}
+
 // ---- version maths (MUST match .github/workflows/release.yml "Derive version" step) -------------------------
 
 export interface ParsedTag { major: number; minor: number; patch: number }
@@ -57,6 +93,8 @@ export interface UpdateOffer {
   notes: string;
   /** Where SHA256SUMS.txt is downloaded from. */
   sumsUrl: string;
+  /** The lowest Android API level this release installs on (its minSdk). */
+  floorSdk: number;
 }
 
 export type ReleaseVerdict =
@@ -95,6 +133,7 @@ export function evaluateRelease(release: unknown, installedVersionCode: number):
     offer: {
       versionName: tag, versionCode: code, apkUrl: apk.browser_download_url, size,
       notes: typeof r.body === 'string' ? r.body : '', sumsUrl: sums.browser_download_url,
+      floorSdk: releaseFloorSdk(r.body),
     },
   };
 }
@@ -106,6 +145,8 @@ export type UpdateUnknownReason = 'offline' | 'rate-limited' | 'http-error' | 'b
 export type UpdateCheckResult =
   | { status: 'available'; available: true; versionName: string; versionCode: number; apkUrl: string; sha256: string; size: number; notes: string }
   | { status: 'up-to-date'; available: false }
+  /** A newer release exists but it needs a newer Android than this phone has: never offered, never blocking. */
+  | { status: 'needs-newer-android'; available: false; requiredSdk: number; deviceSdk: number | null }
   | { status: 'unknown'; available: false; reason: UpdateUnknownReason };
 
 const unknown = (reason: UpdateUnknownReason): UpdateCheckResult => ({ status: 'unknown', available: false, reason });
@@ -114,7 +155,11 @@ const unknown = (reason: UpdateUnknownReason): UpdateCheckResult => ({ status: '
  * One read-only GET of the latest release plus (only if newer) one GET of SHA256SUMS.txt. Never throws: offline,
  * rate limit (403/429), malformed data or a missing hash all yield `unknown` and the app carries on.
  */
-export async function checkForUpdate(http: HttpClient, installed: { versionCode: number }): Promise<UpdateCheckResult> {
+export async function checkForUpdate(
+  http: HttpClient,
+  installed: { versionCode: number },
+  device: { sdk: number | null } = { sdk: androidSdkFromUserAgent(typeof navigator === 'undefined' ? null : navigator.userAgent) },
+): Promise<UpdateCheckResult> {
   let json: unknown;
   try {
     const res = await http.request({ method: 'GET', url: LATEST_RELEASE_URL, headers: { Accept: 'application/vnd.github+json' }, timeoutMs: 15_000 });
@@ -130,6 +175,10 @@ export async function checkForUpdate(http: HttpClient, installed: { versionCode:
   if (verdict.kind === 'ignored') return verdict.reason === 'bad-json' ? unknown('bad-response') : { status: 'up-to-date', available: false };
   if (verdict.kind === 'incomplete') return unknown('incomplete-release');
   const { offer } = verdict;
+  // Checked before the checksum fetch: there is nothing to offer when Android will refuse the install anyway.
+  if (device.sdk !== null && offer.floorSdk > device.sdk) {
+    return { status: 'needs-newer-android', available: false, requiredSdk: offer.floorSdk, deviceSdk: device.sdk };
+  }
   let sha: string | null = null;
   try {
     const res = await http.request({ method: 'GET', url: offer.sumsUrl, timeoutMs: 15_000 });
@@ -152,11 +201,13 @@ export type UpdateGate = 'BLOCK' | 'ASK_LATER' | 'NONE';
 /**
  * Sponsor rule (D-26): mandatory update, but never interrupt a game and never need the network to play.
  *  - nothing newer            -> NONE
+ *  - the release needs a newer Android than this phone -> NONE (a modal here could never be cleared: the install
+ *    fails with INSTALL_FAILED_OLDER_SDK, so the app would be bricked behind it)
  *  - newer, online, no game and no persisted bot-game lock -> BLOCK (full-screen "Update now")
  *  - newer but offline, or a game / bot lock is active     -> ASK_LATER (app keeps working; ask afterwards)
  */
-export function shouldBlockForUpdate(s: { available: boolean; online: boolean; gameActive: boolean; botLockActive: boolean }): UpdateGate {
-  if (!s.available) return 'NONE';
+export function shouldBlockForUpdate(s: { available: boolean; online: boolean; gameActive: boolean; botLockActive: boolean; androidTooOld: boolean }): UpdateGate {
+  if (!s.available || s.androidTooOld) return 'NONE';
   return s.online && !s.gameActive && !s.botLockActive ? 'BLOCK' : 'ASK_LATER';
 }
 

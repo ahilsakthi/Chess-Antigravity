@@ -1,5 +1,5 @@
 # On-device QA (plays real games in the app on emulators). Based on the emulator workflow; Android instrumented tests on KVM-accelerated x86_64 emulators (BRD 2.2, 10 M1 gate):
-# low-end profile = Android 10 (API 29) with 4 GB RAM; high-end = latest stable image (API 36).
+# The floor is Android 14 (API 34): every image from API 34 to 36 must pass, with the tap crawl as the failing gate.
 # Arm64-only checks (real Stockfish speed on the phone) are in docs/SMOKE_TEST.md.
 name: qa-android
 
@@ -110,7 +110,7 @@ jobs:
 
       - name: Set the app version to the release under test
         # Without this the debug build reports 0.1.0-dev, the in-app update gate sees the published v1.0.14 as newer and
-        # covers the whole screen with a blocking "Update available" dialog, which broke every check after it on API 29.
+        # covers the whole screen with a blocking "Update available" dialog, which broke every check after it.
         run: |
           tag="$QA_RELEASE_TAG"
           [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::QA_RELEASE_TAG is not vMAJOR.MINOR.PATCH: $tag"; exit 1; }

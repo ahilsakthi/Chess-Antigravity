@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { HttpClient, HttpRequest, HttpResponse } from '../../src/shared/platform';
 import {
-  LATEST_RELEASE_URL, apkAssetName, checkForUpdate, createAppUpdater, evaluateRelease, parseReleaseTag, parseSha256Sums,
+  LATEST_RELEASE_URL, ANDROID_FLOOR_SDK, androidReleaseName, androidSdkFromUserAgent, apkAssetName, checkForUpdate,
+  createAppUpdater, evaluateRelease, parseReleaseTag, parseSha256Sums, releaseFloorSdk,
   shouldBlockForUpdate, versionCodeFromTag, AppUpdateError,
 } from '../../src/platform/appUpdate';
 import type { AppUpdatePlugin } from '../../src/platform/plugins';
@@ -145,12 +146,59 @@ describe('checkForUpdate', () => {
   });
 });
 
+describe('Android floor: a phone too old is never offered a blocking update', () => {
+  const installedAt = { versionCode: 1_000_000 };
+  const routeFor = (rel: unknown) => (req: HttpRequest) => req.url === LATEST_RELEASE_URL ? ok(rel) : ok(sums());
+  const releaseWithFloor = (floor?: number) => release('v1.2.3', { body: floor === undefined ? 'Notes' : `Notes\n\nandroid-floor: ${floor}` });
+
+  it('reads the phone API level from the WebView user agent, and says so in plain words', () => {
+    expect(androidSdkFromUserAgent('Mozilla/5.0 (Linux; Android 12; Pixel 5 Build/SP1A.210812; wv) AppleWebKit/537.36')).toBe(31);
+    expect(androidSdkFromUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36')).toBe(34);
+    expect(androidSdkFromUserAgent('Mozilla/5.0 (Linux; Android 9; SM-G960F) AppleWebKit/537.36')).toBeNull();
+    expect(androidSdkFromUserAgent('Mozilla/5.0 (X11; Linux x86_64)')).toBeNull();
+    expect(androidSdkFromUserAgent(undefined)).toBeNull();
+    expect(androidReleaseName(34)).toBe('Android 14');
+    expect(androidReleaseName(31)).toBe('Android 12');
+    expect(androidReleaseName(null)).toBe('an unknown Android version');
+  });
+
+  it('a release that declares no floor is treated as this build floor', () => {
+    expect(releaseFloorSdk('Notes')).toBe(ANDROID_FLOOR_SDK);
+    expect(releaseFloorSdk('some words\nandroid-floor: 36')).toBe(36);
+    expect(releaseFloorSdk(undefined)).toBe(ANDROID_FLOOR_SDK);
+    expect(evaluateRelease(releaseWithFloor(), 1_000_000)).toMatchObject({ kind: 'newer', offer: { floorSdk: ANDROID_FLOOR_SDK } });
+  });
+
+  it('a phone below the floor gets no update and no gate', async () => {
+    const http = fakeHttp(routeFor(releaseWithFloor(34)));
+    const r = await checkForUpdate(http, installedAt, { sdk: 31 });
+    expect(r).toEqual({ status: 'needs-newer-android', available: false, requiredSdk: 34, deviceSdk: 31 });
+    expect(http.calls).toHaveLength(1); // it never even fetches the checksum
+    expect(shouldBlockForUpdate({ available: r.available, online: true, gameActive: false, botLockActive: false, androidTooOld: r.status === 'needs-newer-android' })).toBe('NONE');
+  });
+
+  it('a phone at the floor is offered the update, and the gate still blocks', async () => {
+    const r = await checkForUpdate(fakeHttp(routeFor(releaseWithFloor(34))), installedAt, { sdk: 34 });
+    expect(r.status).toBe('available');
+    expect(shouldBlockForUpdate({ available: true, online: true, gameActive: false, botLockActive: false, androidTooOld: false })).toBe('BLOCK');
+  });
+
+  it('a release that raises the floor above the running build is hidden from that build too', async () => {
+    expect((await checkForUpdate(fakeHttp(routeFor(releaseWithFloor(36))), installedAt, { sdk: 34 })).status).toBe('needs-newer-android');
+  });
+
+  it('an unreadable device version never blocks: the app carries on', async () => {
+    const r = await checkForUpdate(fakeHttp(routeFor(releaseWithFloor(34))), installedAt, { sdk: null });
+    expect(r.status).toBe('available');
+  });
+});
+
 describe('shouldBlockForUpdate (exhaustive)', () => {
   const bools = [false, true];
-  for (const available of bools) for (const online of bools) for (const gameActive of bools) for (const botLockActive of bools) {
-    const expected = !available ? 'NONE' : online && !gameActive && !botLockActive ? 'BLOCK' : 'ASK_LATER';
-    it(`available=${available} online=${online} game=${gameActive} botLock=${botLockActive} -> ${expected}`, () => {
-      expect(shouldBlockForUpdate({ available, online, gameActive, botLockActive })).toBe(expected);
+  for (const available of bools) for (const online of bools) for (const gameActive of bools) for (const botLockActive of bools) for (const androidTooOld of bools) {
+    const expected = !available || androidTooOld ? 'NONE' : online && !gameActive && !botLockActive ? 'BLOCK' : 'ASK_LATER';
+    it(`available=${available} online=${online} game=${gameActive} botLock=${botLockActive} androidTooOld=${androidTooOld} -> ${expected}`, () => {
+      expect(shouldBlockForUpdate({ available, online, gameActive, botLockActive, androidTooOld })).toBe(expected);
     });
   }
 });

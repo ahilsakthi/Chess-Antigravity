@@ -506,7 +506,11 @@ export interface PuzzlePackService { progress(): PuzzlePackProgress; subscribe(c
 
 // ---------------------------------------------------------------- in-app update (BRD D-26)
 export type UpdateGateState = 'BLOCK' | 'ASK_LATER' | 'NONE';
-export interface AppUpdateStatus { gate: UpdateGateState; versionName?: string; notes?: string; sizeMb?: number }
+export interface AppUpdateStatus {
+  gate: UpdateGateState; versionName?: string; notes?: string; sizeMb?: number;
+  /** The release needs a newer Android than this phone has: one plain dismissible line, never a blocking gate. */
+  androidNotice?: { requiredSdk: number; deviceSdk: number | null };
+}
 /** What the update screen shows: a progress bar, then "confirm in the Android window", or a plain failure message. */
 export type AppUpdatePhase =
   | { phase: 'DOWNLOADING'; fraction: number | null }

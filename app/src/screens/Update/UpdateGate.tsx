@@ -1,6 +1,7 @@
 // Mandatory in-app update (BRD D-26). Full-screen "Update now" when a newer version exists, the phone is online and no game
 // is running. Offline or mid-game the app keeps working; the check repeats when the game ends or the phone comes online.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { androidReleaseName } from '../../platform/appUpdate';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
 import type { AppUpdatePhase, AppUpdateStatus } from '../../ui/services';
@@ -24,7 +25,8 @@ function plainEnglish(line: string): string {
 function plainNotes(raw: string | undefined): string[] {
   if (!raw) return [];
   // Markdown marks go first, but underscores stay: they are part of `x86_64`, and mangling that turns it into "x8664".
-  const lines = raw.split(/\r?\n/).map((l) => plainEnglish(l.replace(/^\s*[-*+]\s+/, '').replace(/[#*`>\[\]]/g, '').replace(/\s+/g, ' ').trim())).filter(Boolean);
+  // The "android-floor:" line is for the updater, not for the person reading the notes.
+  const lines = raw.split(/\r?\n/).map((l) => plainEnglish(l.replace(/^\s*[-*+]\s+/, '').replace(/[#*`>\[\]]/g, '').replace(/\s+/g, ' ').trim())).filter((l) => l && !/^android[ -]floor:/i.test(l));
   const out: string[] = [];
   let used = 0;
   for (const l of lines) { if (used + l.length > NOTES_MAX || out.length >= 5) break; out.push(l); used += l.length; }
@@ -37,6 +39,7 @@ export function UpdateGate() {
   const [status, setStatus] = useState<AppUpdateStatus>({ gate: 'NONE' });
   const [phase, setPhase] = useState<AppUpdatePhase | null>(null);
   const [needsPermission, setNeedsPermission] = useState(false);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const busy = useRef(false);
   const seq = useRef(0);
 
@@ -60,8 +63,23 @@ export function UpdateGate() {
     return () => { globalThis.removeEventListener?.('online', again); document.removeEventListener('visibilitychange', onVisible); };
   }, [recheck]);
 
+  if (!appUpdate) return null;
+
+  // A release this phone is too old to install: one plain line the person can dismiss, never a blocking screen. The
+  // install would fail with INSTALL_FAILED_OLDER_SDK, so a modal here could never be cleared.
+  if (status.gate === 'NONE') {
+    const notice = status.androidNotice;
+    if (!notice || noticeDismissed) return null;
+    return (
+      <div className="update-banner" role="status">
+        <span>This app now needs {androidReleaseName(notice.requiredSdk)}. You are on {androidReleaseName(notice.deviceSdk)}, so you can keep using this version.</span>
+        <button type="button" className="btn btn-small" onClick={() => setNoticeDismissed(true)}>OK</button>
+      </div>
+    );
+  }
+
   // Never over a live game, whatever an earlier check said.
-  if (!appUpdate || status.gate === 'NONE' || (locked && status.gate === 'BLOCK')) return null;
+  if (locked && status.gate === 'BLOCK') return null;
 
   const start = () => {
     busy.current = true;

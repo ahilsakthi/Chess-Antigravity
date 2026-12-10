@@ -1,5 +1,6 @@
 # Android instrumented tests on KVM-accelerated x86_64 emulators (BRD 2.2, 10 M1 gate):
-# low-end profile = Android 10 (API 29) with 4 GB RAM; high-end = latest stable image (API 36).
+# The floor is Android 14 (API 34): the supported range is Android 14-16, so the low end is API 34 and the high end is
+# the latest stable image (API 36). API 29 is gone: the app declares minSdk 34 and cannot install there.
 # Arm64-only checks (real Stockfish speed on the phone) are in docs/SMOKE_TEST.md.
 name: emulator
 
@@ -30,10 +31,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: low-end
-            api-level: 29
-            target: default
-            ram-size: 4096M
+          - profile: minimum
+            api-level: 34
+            target: google_apis
+            ram-size: 6144M
           - profile: high-end
             api-level: 36
             target: google_apis

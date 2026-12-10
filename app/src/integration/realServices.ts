@@ -1217,12 +1217,14 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         const installed = await u.installedVersion();
         const r = await checkForUpdate(deps.http, installed);
         updateOffer = r.status === 'available' ? r : null;
+        // The release needs a newer Android than this phone has: no gate, just one plain line the person can dismiss.
+        if (r.status === 'needs-newer-android') return { gate: 'NONE', androidNotice: { requiredSdk: r.requiredSdk, deviceSdk: r.deviceSdk } };
         if (!updateOffer) return { gate: 'NONE' };
         const online = await deps.connectivity.isOnline().catch(() => false);
         // Game state is read AFTER the network calls so a game started meanwhile is seen.
         const gameActive = !!(await gamesRepo.getActive()) || !!botGame?.ongoing;
         const botLockActive = (await botLockReason().catch(() => 'unknown')) !== null;
-        const gate = shouldBlockForUpdate({ available: true, online, gameActive, botLockActive });
+        const gate = shouldBlockForUpdate({ available: true, online, gameActive, botLockActive, androidTooOld: false });
         return { gate, versionName: updateOffer.versionName, notes: updateOffer.notes, ...(updateOffer.size ? { sizeMb: Math.max(1, Math.round(updateOffer.size / 1_048_576)) } : {}) };
       } catch { return { gate: 'NONE' }; }
     },
