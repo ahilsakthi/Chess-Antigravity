@@ -325,7 +325,10 @@ try {
   // The START line ActivityTaskManager prints carries act/dat/cmp for the intent the app actually launched. dumpsys is
   // the fallback: it gives the data URI but not the component.
   const logLines = sh("adb logcat -d -t 4000 -b all | grep -E 'act=android\\.intent\\.action\\.VIEW' | grep -i lichess | tail -2");
-  const dumpLines = sh("adb shell dumpsys activity activities | grep -oE 'dat=https://lichess[^ }]+' | head -2");
+  // The whole intent line, not just its data field: dumpsys prints "Intent { act=... dat=... flg=... cmp=... }" for the
+  // top task, so act, dat and cmp come from one source and the check means the same thing whichever source it read.
+  // Grepping only dat= left act and cmp empty and reported "action=none, component=none" for a tap that worked.
+  const dumpLines = sh("adb shell dumpsys activity activities | grep 'act=android.intent.action.VIEW' | grep -i lichess | head -1");
   console.log('LICHESS INTENT LOG', logLines.slice(0, 600));
   console.log('LICHESS INTENT DUMPSYS', dumpLines.slice(0, 300));
   const intentLine = (logLines.trim().split('\n').filter(Boolean).pop() || dumpLines.trim().split('\n')[0] || '').trim();
