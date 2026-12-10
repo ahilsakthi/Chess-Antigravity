@@ -7,8 +7,21 @@ mkdir -p qa-out
 # Bounded teardown. The step used to sit at its 60-minute cap because the action's own shutdown waits on an emulator that
 # is already dead; this script returns in about two minutes and then nothing was left to end it. Killing the emulator here
 # means the action has nothing to wait for, and whatever hangs, hangs after our evidence is on disk.
+#
+# The monitors started further down die here too. A monitor that outlives this script holds the step's stdout open, so the
+# step ends on that monitor's timeout instead of on this script's exit code - which is exactly what happened on run
+# 48514006689, where the script's own last line was at 184s and the job ended 58 minutes later.
+MON_PIDS=()
+stop_monitors() {
+  for p in ${MON_PIDS[@]+"${MON_PIDS[@]}"}; do kill -9 "$p" >/dev/null 2>&1 || true; done
+  MON_PIDS=()
+  pkill -9 -f 'adb logcat' >/dev/null 2>&1 || true
+  pkill -9 -f 'qa-out/top.txt' >/dev/null 2>&1 || true
+  pkill -9 -f 'qa-out/hostmem.txt' >/dev/null 2>&1 || true
+}
 on_exit() {
   rc=$?
+  stop_monitors
   timeout 20 adb emu kill >/dev/null 2>&1 || true
   pkill -9 -f qemu-system-x86_64 >/dev/null 2>&1 || true
   exit $rc
@@ -34,13 +47,15 @@ unzip -l "$APK" | grep -E "packs/|assets/public/index" | head; adb shell pm list
 adb shell dumpsys package org.grandmasterforge.app | grep -E "versionName|signatures|Signing" | head -5 || true
 adb shell cmd package resolve-activity --brief org.grandmasterforge.app | tail -1
 mkdir -p qa-out
-(adb logcat -v time > qa-out/logcat-live.txt 2>&1 &) 
-(while true; do date -u +%H:%M:%S >> qa-out/hostmem.txt; free -m | sed -n 1,2p >> qa-out/hostmem.txt; sleep 20; done > /dev/null 2>&1 &)
+# Every monitor is backgrounded with its stdout redirected and its PID kept, so the trap can kill it and the step ends
+# on this script's exit code. That is the whole difference between a 25-minute step and a 55-minute one.
+adb logcat -v time > qa-out/logcat-live.txt 2>&1 & MON_PIDS+=($!)
+( while true; do date -u +%H:%M:%S >> qa-out/hostmem.txt; free -m | sed -n 1,2p >> qa-out/hostmem.txt; sleep 20; done > /dev/null 2>&1 ) & MON_PIDS+=($!)
 # Is the emulator itself starved? One sample every 10 s: pegged at 100% means CPU-bound, idle means a real deadlock.
 # The whole sampler is redirected, like the two above it. Without that it inherits the step's stdout and keeps the log
 # pipe open after the evidence is already on disk, so the step sits there until this timeout expires: that is where the
 # 58 minutes went on run 48514006689, where the script's own last line was at 184s and the job ended at 10:34.
-(timeout 900 bash -c 'while true; do date +%H:%M:%S >> qa-out/top.txt; timeout 15 adb shell top -n 1 -b -o PID,USER,%CPU,ARGS 2>/dev/null | head -12 >> qa-out/top.txt; sleep 10; done' > /dev/null 2>&1 &)
+( timeout 900 bash -c 'while true; do date +%H:%M:%S >> qa-out/top.txt; timeout 15 adb shell top -n 1 -b -o PID,USER,%CPU,ARGS 2>/dev/null | head -12 >> qa-out/top.txt; sleep 10; done' > /dev/null 2>&1 ) & MON_PIDS+=($!)
 QA_OUT=qa-out node tools/qa/qa.mjs 2>&1 | tee qa-out.log
 qa_status=${PIPESTATUS[0]}
 
@@ -54,6 +69,10 @@ else
   QA_CRAWL_BUDGET_MIN=10 QA_OUT=qa-out node tools/qa/crawl.mjs 2>&1 | tee qa-out/crawl.log
   crawl_status=${PIPESTATUS[0]}
 fi
+
+# Monitors stop here, before the evidence dump and the gates: nothing should still be writing to qa-out, and nothing
+# should be holding the step's stdout open while the gates decide the result.
+stop_monitors
 
 # Bounded: an unbounded dump on a stalled emulator can eat the rest of the step budget.
 timeout 60 adb logcat -d -t 3000 > qa-out/logcat.txt 2>&1 || echo "logcat dump timed out or failed" >> qa-out/logcat.txt

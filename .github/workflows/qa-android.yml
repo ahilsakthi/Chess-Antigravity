@@ -167,12 +167,11 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Play the app on the emulator (tools/qa)
-        # 55 minutes against a 90-minute job, and the only bound that a hung adb cannot outlive: the 15-minute watchdog in
-        # tools/qa/qa.mjs is checked between operations, so an adb call that never returns holds the step open until this
-        # cap fires. The internal budgets are boot 8 + script 15 + crawl 10 = 33, so a healthy run is well inside it; the
-        # slowest crawl seen so far (this morning's failing run) was about 60 minutes, which is the case this is meant to
-        # cut short instead of letting the 90-minute job cap kill the whole matrix entry silently.
-        timeout-minutes: 55
+        # 30 minutes: the step now ends on run.sh's exit code, because every monitor run.sh starts is redirected and killed
+        # in its trap, so the cap is a last resort and not the thing that ends a healthy run. A healthy image has been 13-18
+        # minutes (run 48457045037). The internal ceilings are boot 8 + script 15 + crawl 10 = 33, so 30 is the tightest cap
+        # that still lets a real budget finish; a run that reaches 30 is one whose own watchdog should have fired first.
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@v2.35.0
         with:
           api-level: ${{ matrix.api-level }}

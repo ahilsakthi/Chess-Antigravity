@@ -31,8 +31,10 @@ function writeReport(complete, why = '') {
     totals: { tapped: ok.length + dead.length, responded: ok.length, dead: dead.length, crashes: crashes.length, skipped: skipped.length },
     results, notes, consoleErrors,
   }, null, 2));
+  const wrong = results.filter((r) => r.verdict === 'wrong-screen');
   const lines = [
-    `crawl: ${ok.length} controls responded, ${dead.length} dead, ${crashes.length} crashes, ${skipped.length} skipped${complete ? '' : ' (INCOMPLETE: ' + why + ')'}`,
+    `crawl: ${ok.length} controls responded, ${dead.length} dead, ${crashes.length} crashes, ${skipped.length} skipped, ${wrong.length} screens never opened${complete ? '' : ' (INCOMPLETE: ' + why + ')'}`,
+    ...wrong.map((d) => `FAIL  harness: ${d.screen} | ${d.detail}`),
     ...dead.map((d) => `FAIL  dead tap: ${d.screen} | ${d.label} | ${d.detail}`),
     ...crashes.map((d) => `FAIL  crash: ${d.screen} | ${d.label} | ${d.detail}`),
   ];
@@ -169,11 +171,47 @@ async function dismiss() {
   await sleep(250);
 }
 
+/**
+ * A live board is on screen: the app is inside a game or a drill. Every screen walked from here is the board, not the
+ * screen the crawl thinks it opened. Run 48530518923 is the case: the crawl tapped Play, started a game, and then
+ * asserted against the board for every later screen - its Openings stage found only Resign and Hint, and it reported
+ * "no opening set card" for a build whose set cards the main script tapped successfully two minutes earlier.
+ */
+const liveGame = () => page.evaluate(() => !!document.querySelector('cg-board') &&
+  [...document.querySelectorAll('button')].some((b) => /^resign$/i.test((b.textContent || '').trim())));
+
+/** Leave a live game the way a player does - resign, confirm, Done - so the next screen opens on the real app. */
+async function leaveGame() {
+  for (let i = 0; i < 4; i++) {
+    if (!(await liveGame())) return true;
+    if (!(await clickText('^Resign$'))) break;
+    await sleep(600);
+    await clickText('^Yes, resign$');
+    await sleep(1500);
+    await clickText('^Done$');
+    await sleep(1000);
+    await dismiss();
+  }
+  const out = !(await liveGame());
+  if (!out) console.log('FAIL  harness: could not leave a live game; the crawl would be reading a board as if it were a screen');
+  return out;
+}
+
 // Never tapped: these either destroy the player's data or leave the app (system browser / sign-in).
 const SKIP = /delete|remove|reset|erase|wipe|clear all|start over|sign out|log out|uninstall|sign in|sign-in|log in|login|connect to lichess|delete everything/i;
 
 // ---------------------------------------------------------------- screens
-const openOpenings = async () => { await nav('Train'); await sleep(400); await clickText('^Openings'); await sleep(700); };
+const openOpenings = async () => {
+  await nav('Train'); await sleep(400); await clickText('^Openings'); await sleep(400);
+  // The set list comes out of the local store, and "Your opening sets are still loading" is a real state. A fixed 700ms
+  // wait once found no rows on a screen that had them a second later, so wait for the rows (or the empty state) itself.
+  for (let i = 0; i < 32; i++) {
+    const settled = await page.evaluate(() => !!document.querySelector('.arsenal-row') || /No openings to sync yet|still loading/i.test(document.body.innerText)).catch(() => false);
+    if (settled) break;
+    await sleep(250);
+  }
+  await sleep(200);
+};
 const openOpeningsTab = async (tab) => { await openOpenings(); await clickText('^' + tab + '$'); await sleep(700); };
 const SCREENS = [
   { name: 'Play', open: async () => { await nav('Play'); await sleep(500); } },
@@ -207,6 +245,7 @@ function judge(before, after, label) {
 
 // ---------------------------------------------------------------- the proof Main asked for: a thumb tap on a set card
 async function openingCardTap() {
+  await leaveGame();
   await openOpenings();
   const rows = await page.evaluate(() => [...document.querySelectorAll('.arsenal-row')].map((e) => e.tagName.toLowerCase()));
   const inert = rows.length > 0 && rows.some((t) => t !== 'button');
@@ -218,7 +257,15 @@ async function openingCardTap() {
     const r = el.getBoundingClientRect();
     return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), label: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
   });
-  if (!first) { console.log('FAIL  no opening set card found on Train > Openings'); return; }
+  if (!first) {
+    // Say which of the two it is: the app really has no set cards (a defect), or the crawl never reached the list (the
+    // harness). One line that names the screen it actually saw stops the next reader chasing the wrong one.
+    const seen = (await txt()).slice(0, 200);
+    const onList = /Your opening sets|No openings to sync yet/i.test(seen);
+    console.log(`${onList ? 'FAIL ' : 'FAIL  harness:'} no opening set card on Train > Openings after waiting 8s :: ${seen}`);
+    results.push({ screen: 'Train > Openings (my sets)', label: 'set card', verdict: onList ? 'dead' : 'wrong-screen', detail: `no .arsenal-row after an 8s wait; screen read: ${seen.slice(0, 140)}` });
+    return;
+  }
   await page.touchscreen.tap(first.x, first.y);
   await sleep(1500);
   const t = await txt();
@@ -230,7 +277,21 @@ async function openingCardTap() {
 
 // ---------------------------------------------------------------- crawl
 async function crawlScreen(sc) {
+  // Never walk into a live game: it is the one state that makes every later screen look broken.
+  if (!(await leaveGame())) return;
+  const before = await snapshot();
   await sc.open();
+  if (await liveGame()) { await leaveGame(); await sc.open(); }
+  const here = await snapshot();
+  // Navigation must have actually happened. A screen that did not change is the harness talking to itself, and it must
+  // never be reported as a dead control on that screen.
+  const arrived = here.url !== before.url || here.text !== before.text || here.tabs !== before.tabs || here.count !== before.count;
+  if (!arrived) {
+    const seen = here.text.slice(0, 140);
+    console.log(`FAIL  harness: ${sc.name} did not open (the screen did not change after its own navigation) :: ${seen}`);
+    results.push({ screen: sc.name, label: '<navigation>', verdict: 'wrong-screen', detail: `navigation did not change the screen; nothing tapped :: ${seen}` });
+    return;
+  }
   let els = await enumerate();
   if (!els.length) { notes.push(`${sc.name}: no interactive controls found`); return; }
   let tapped = 0;
@@ -244,6 +305,7 @@ async function crawlScreen(sc) {
     seen.add(label);
     if (SKIP.test(label)) { results.push({ screen: sc.name, label, verdict: 'skipped', detail: 'destructive or leaves the app, checked by hand instead' }); continue; }
     await sc.open();
+    if (await liveGame()) { await leaveGame(); await sc.open(); }
     const target = await locate(label);
     if (!target) { results.push({ screen: sc.name, label, verdict: 'gone', detail: 'not on the screen when re-opened' }); continue; }
     const before = await snapshot();
@@ -255,9 +317,14 @@ async function crawlScreen(sc) {
       continue;
     }
     const after = await snapshot();
-    const why = judge(before, after, label);
+    let why = judge(before, after, label);
+    // A tap that starts a game has responded, even when the screen it left looks the same; and the game must be left
+    // before the next control is looked for, or every later screen is the board.
+    const startedGame = await liveGame();
+    if (startedGame) why = why || 'started a game';
     results.push({ screen: sc.name, label, verdict: why ? 'ok' : 'dead', detail: why || `no visible change: ${target.w}x${target.h} at ${target.x},${target.y}` });
     tapped++;
+    if (startedGame) await leaveGame();
     await dismiss();
   }
 }
@@ -272,5 +339,5 @@ for (const sc of SCREENS) {
 const complete = Date.now() - T_START <= BUDGET_MS && !notes.some((n) => /budget spent/.test(n));
 writeReport(complete, complete ? '' : 'time budget');
 page?.close();
-const bad = results.filter((r) => r.verdict === 'dead' || r.verdict === 'crash');
+const bad = results.filter((r) => r.verdict === 'dead' || r.verdict === 'crash' || r.verdict === 'wrong-screen');
 process.exit(bad.length || !complete ? 1 : 0);
