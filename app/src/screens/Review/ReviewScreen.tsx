@@ -118,12 +118,12 @@ function ShareGame({ gameId }: { gameId: string }) {
   return (
     <Card title="Share this game">
       <div className="row">
-        <button type="button" className="btn" disabled={busy} onClick={() => void exportPgn()}>Save the game as PGN</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => void exportPgn()}>Save the game as a file</button>
       </div>
-      <OfflineBanner online={online} feature="Sending to a Lichess study" />
+      <OfflineBanner online={online} feature="Sending the game to Lichess" />
       <div className="row">
-        <label className="field">Lichess study (link or code)<input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="https://lichess.org/study/…" /></label>
-        <button type="button" className="btn" disabled={busy || !online || !studyId} onClick={() => void push()}>Send to study</button>
+        <label className="field">Lichess study link or code<input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="https://lichess.org/study/…" /></label>
+        <button type="button" className="btn" disabled={busy || !online || !studyId} onClick={() => void push()}>Send to Lichess</button>
       </div>
       {note && <p role="status" className={note.tone === 'ok' ? 'ok' : note.tone === 'error' ? 'error' : 'muted'}>{note.text}</p>}
     </Card>

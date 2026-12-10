@@ -167,7 +167,7 @@ describe('every earlier feature is still reachable', () => {
   it('Progress: game history + OTB import, detailed stats, schedule + tournament, level check', async () => {
     const ui = boot();
     await path(ui, [['Progress', /^Game history/]]);
-    expect(await screen.findByText('Import an over-the-board game')).toBeTruthy();
+    expect(await screen.findByText('Import a game played away from the app')).toBeTruthy();
     await ui.tab('Progress'); await ui.tap(/^Detailed stats/);
     expect(await screen.findByRole('heading', { level: 1, name: 'Detailed stats' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: /save as text/i })).toBeTruthy();
@@ -217,7 +217,7 @@ describe('every earlier feature is still reachable', () => {
   it('a finished game can be reviewed and exported from Game history', async () => {
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     boot();
-    expect(await screen.findByRole('button', { name: /save the game as pgn/i })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /save the game as a file/i })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Progress' }).some((b) => b.classList.contains('back-link'))).toBe(true);
     cleanup();
   });
@@ -275,7 +275,7 @@ describe('no instruction wording anywhere', () => {
     cleanup();
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' }, locked: false });
     render(<App services={s} />);
-    await screen.findByRole('button', { name: /save the game as pgn/i });
+    await screen.findByRole('button', { name: /save the game as a file/i });
     await settle();
     assertPlain('review');
     cleanup();
