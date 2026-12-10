@@ -224,6 +224,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 /* ---- mandatory in-app update (D-26) ---- */
 .update-gate { position: fixed; inset: 0; z-index: 1000; background: var(--bg); display: flex; align-items: flex-start; justify-content: center; padding: 18vh var(--s4) var(--s4); overflow-y: auto; }
 .update-notes { list-style: none; margin: var(--s3) 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); }
+/* Release notes are sentences, not identifiers: never split a word across lines (QA saw "APK" break in two). */
+.update-notes, .update-notes li { overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .update-gate-body { width: 100%; max-width: 420px; text-align: center; }
 .update-gate-body h1 { font-size: 1.75rem; margin: 0 0 var(--s2); }
 .update-progress { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: var(--s3) 0 var(--s2); }

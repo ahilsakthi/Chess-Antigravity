@@ -52,6 +52,16 @@ test('newer version, online, idle: full-screen Update now that cannot be dismiss
   expect(screen.getByRole('button', { name: 'Update now' })).toBeTruthy(); // try again; the gate stays
 });
 
+test('release notes are shown in plain words: no ABI name, no APK, no doc paths', async () => {
+  const notes = 'Install the **arm64-v8a** APK on your phone (see docs/SIDELOAD.md), then run docs/SMOKE_TEST.md.';
+  const f = fake({ gate: 'BLOCK', versionName: 'v1.2.0', notes });
+  render(<App services={withUpdate(f.svc)} />);
+  const dlg = await screen.findByRole('alertdialog');
+  const list = dlg.querySelector('.update-notes')!;
+  expect(list.textContent).toMatch(/Install the app file on your phone\./);
+  expect(list.textContent).not.toMatch(/arm64|x86_64|APK|SIDELOAD|SMOKE_TEST|docs\//);
+});
+
 test('first update asks for the one-time install permission before Update now', async () => {
   const f = fake({ gate: 'BLOCK', versionName: 'v1.2.0' }, { permission: true });
   render(<App services={withUpdate(f.svc)} />);
