@@ -234,10 +234,14 @@ async function crawlScreen(sc) {
   let els = await enumerate();
   if (!els.length) { notes.push(`${sc.name}: no interactive controls found`); return; }
   let tapped = 0;
+  const seen = new Set();
   for (let i = 0; i < els.length; i++) {
     if (Date.now() - T_START > BUDGET_MS) { notes.push('budget spent during ' + sc.name); return; }
     if (tapped >= MAX_PER_SCREEN) { notes.push(`${sc.name}: stopped after ${MAX_PER_SCREEN} taps (${els.length} controls on the screen)`); break; }
     const label = els[i].label;
+    // Two controls with the same label cannot be told apart by a label-based re-find: tap the first, note the rest.
+    if (seen.has(label)) { results.push({ screen: sc.name, label, verdict: 'skipped', detail: 'same label as a control already tapped on this screen' }); continue; }
+    seen.add(label);
     if (SKIP.test(label)) { results.push({ screen: sc.name, label, verdict: 'skipped', detail: 'destructive or leaves the app, checked by hand instead' }); continue; }
     await sc.open();
     const target = await locate(label);
