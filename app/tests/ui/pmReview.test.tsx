@@ -87,7 +87,7 @@ describe('PM-07: the result card never shows a raw code or the wrong side', () =
 
 describe('PM-09 / PM-21: back link and Done go where the player came from', () => {
   const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
-  const offerStart = async () => fireEvent.click(within((await screen.findByText(/Optional first step/)).closest('p')!).getByRole('button', { name: 'Start' }));
+  const offerStart = async () => fireEvent.click(within((await screen.findByText(/New here\? A 15-minute check/)).closest('p')!).getByRole('button', { name: 'Start check' }));
 
   test('Today > optional level check says "Today" and returns there', async () => {
     render(<App services={createDemoServices()} />);
@@ -149,12 +149,12 @@ describe('PM-04: no readiness number until something is measured', () => {
   const withReadiness = (r: number | null): AppServices => { const s = createDemoServices(); s.analytics.warRoom = () => data(r); return s; };
   test('Detailed stats: null readiness shows a quiet line instead of a gauge', async () => {
     renderUi(<WarRoomScreen />, { services: withReadiness(null) });
-    expect(await screen.findByText(/Readiness appears after your first games and drills/)).toBeTruthy();
-    expect(screen.queryByLabelText(/Readiness \d+ out of 100/)).toBeNull();
+    expect(await screen.findByText(/How ready you are appears after your first games and drills/)).toBeTruthy();
+    expect(screen.queryByLabelText(/How ready \d+ out of 100/)).toBeNull();
   });
   test('Progress: null readiness shows a dash, a number shows the number', async () => {
     const { unmount } = renderUi(<ProgressScreen />, { services: withReadiness(null) });
-    const stat = async () => (await screen.findByText('Readiness')).parentElement!.querySelector('.stat-value')!.textContent;
+    const stat = async () => (await screen.findByText('Ready for a game')).parentElement!.querySelector('.stat-value')!.textContent;
     await waitFor(async () => expect(await stat()).toBe('—'));
     unmount();
     renderUi(<ProgressScreen />, { services: withReadiness(61) });
@@ -162,7 +162,7 @@ describe('PM-04: no readiness number until something is measured', () => {
   });
   test('a real number still draws the gauge', async () => {
     renderUi(<WarRoomScreen />, { services: withReadiness(61) });
-    expect(await screen.findByLabelText('Readiness 61 out of 100')).toBeTruthy();
+    expect(await screen.findByLabelText('How ready 61 out of 100')).toBeTruthy();
   });
   test('targets carry the same unit as the current value', async () => {
     renderUi(<WarRoomScreen />);
@@ -188,7 +188,7 @@ describe('PM-03: Repeat rounds can be played', () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); }); // let the board's mount effects settle before the first move
     await act(async () => { rec.last().movable!.events!.after!('d1' as never, 'd8' as never, {} as never); });
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(1), { timeout: 10000 }); // the async reply -> submit chain
-    await screen.findByText(/Solution: Rd8/, undefined, { timeout: 10000 });
+    await screen.findByText(/Solution: .*Rd8/, undefined, { timeout: 10000 });
     expect(submit).toHaveBeenCalledTimes(1);
     expect(submit.mock.calls[0]![0]).toBe('p1');
     expect(submit.mock.calls[0]![1]).toEqual(['d1d8']);

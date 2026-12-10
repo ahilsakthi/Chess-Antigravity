@@ -313,6 +313,9 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
       theme: ui.theme ?? 'system', touchMoveDefault: s.touch_move_strict === true, fadingBoardDefault: ui.fadingBoardDefault ?? false,
       shockPct: Math.round((rate <= 1 ? rate * 100 : rate)), backupReminderWeekly: false, keepAwake: ui.keepAwake ?? true,
       botSparring: ui.botSparring ?? false,
+      // An unknown or missing value falls back to the board the app has always shown.
+      boardTheme: ui.boardTheme === 'green' || ui.boardTheme === 'paper' ? ui.boardTheme : 'classic',
+      pieceTheme: ui.pieceTheme === 'bold' ? 'bold' : 'classic',
     };
   };
 
@@ -1140,7 +1143,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         const cur = await readSettings();
         const next = { ...cur, ...patch };
         const prof = await profileRepo.get();
-        const ui = { theme: next.theme, fadingBoardDefault: next.fadingBoardDefault, backupReminderWeekly: next.backupReminderWeekly, keepAwake: next.keepAwake, botSparring: next.botSparring };
+        const ui = { theme: next.theme, fadingBoardDefault: next.fadingBoardDefault, backupReminderWeekly: next.backupReminderWeekly, keepAwake: next.keepAwake, botSparring: next.botSparring, boardTheme: next.boardTheme, pieceTheme: next.pieceTheme };
         await profileRepo.updateSettings({
           ...(prof?.settings ?? {}), touch_move_strict: next.touchMoveDefault,
           shock_injection_rate: Math.max(0, Math.min(50, next.shockPct)) / 100, ui,

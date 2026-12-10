@@ -61,7 +61,7 @@ describe('Today', () => {
 
   it('a brand-new player is never forced to "check your level": the big button goes to the plan on a provisional rating (D-29)', async () => {
     const ui = boot();
-    expect(await screen.findByText(/Rating 1608 \(provisional\)/)).toBeTruthy();
+    expect(await screen.findByText(/Rating 1608 \(not final yet\)/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /check your level/i })).toBeNull();
     await ui.tap(/start today's training/i);
     expect(await screen.findByRole('heading', { level: 1, name: 'Puzzles' })).toBeTruthy(); // first plan step, not Level check
@@ -70,10 +70,10 @@ describe('Today', () => {
   it('the level check is one quiet optional line: Start opens it; Hide removes the offer for good (Progress still lists it)', async () => {
     const s = createDemoServices();
     const ui = boot(s);
-    const offer = (await screen.findByText(/Optional first step: a 15-minute level check/)).closest('p')!;
-    expect(within(offer).getAllByRole('button').map((b) => b.textContent)).toEqual(['Start', 'Hide']);
-    fireEvent.click(within(offer).getByRole('button', { name: 'Hide' }));
-    await waitFor(() => expect(screen.queryByText(/Optional first step/)).toBeNull());
+    const offer = (await screen.findByText(/New here\? A 15-minute check finds your level/)).closest('p')!;
+    expect(within(offer).getAllByRole('button').map((b) => b.textContent)).toEqual(['Start check', 'Not now']);
+    fireEvent.click(within(offer).getByRole('button', { name: 'Not now' }));
+    await waitFor(() => expect(screen.queryByText(/New here\? A 15-minute check/)).toBeNull());
     expect((await s.training.calibration.status()).levelCheckSkipped).toBe(true);
     await ui.tab('Progress');
     expect(await screen.findByRole('button', { name: /level check/i })).toBeTruthy();
@@ -167,7 +167,7 @@ describe('every earlier feature is still reachable', () => {
   it('Progress: game history + OTB import, detailed stats, schedule + tournament, level check', async () => {
     const ui = boot();
     await path(ui, [['Progress', /^Game history/]]);
-    expect(await screen.findByText('Import an over-the-board game')).toBeTruthy();
+    expect(await screen.findByText('Import a game played away from the app')).toBeTruthy();
     await ui.tab('Progress'); await ui.tap(/^Detailed stats/);
     expect(await screen.findByRole('heading', { level: 1, name: 'Detailed stats' })).toBeTruthy();
     expect(await screen.findByRole('button', { name: /save as text/i })).toBeTruthy();
@@ -217,7 +217,7 @@ describe('every earlier feature is still reachable', () => {
   it('a finished game can be reviewed and exported from Game history', async () => {
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     boot();
-    expect(await screen.findByRole('button', { name: /save the game as pgn/i })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /save the game as a file/i })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Progress' }).some((b) => b.classList.contains('back-link'))).toBe(true);
     cleanup();
   });
@@ -275,7 +275,7 @@ describe('no instruction wording anywhere', () => {
     cleanup();
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' }, locked: false });
     render(<App services={s} />);
-    await screen.findByRole('button', { name: /save the game as pgn/i });
+    await screen.findByRole('button', { name: /save the game as a file/i });
     await settle();
     assertPlain('review');
     cleanup();

@@ -3,8 +3,7 @@
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
-import { Loading, RowLink, Screen, Stat } from '../../components/common/ui';
-import { Icon } from '../../components/common/icons';
+import { Loading, RowLink, Screen, SettingsButton, Stat } from '../../components/common/ui';
 import { Day30Card } from '../WarRoom/WarRoomScreen';
 
 export function ProgressScreen() {
@@ -14,18 +13,16 @@ export function ProgressScreen() {
     const [cal, puzzle, stats] = await Promise.all([s.training.calibration.status(), s.training.tactics.rating().catch(() => null), s.analytics.warRoom(90).catch(() => null)]);
     return { cal, puzzle, stats };
   }, []);
-  const gear = (
-    <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings', { from: 'progress' })}><Icon name="gear" /></button>
-  );
+  const gear = <SettingsButton />;
   return (
     <Screen title="Progress" actions={gear}>
       {d.loading && !d.data && <Loading />}
       {d.data && (
         <>
           <div className="stats stats-3">
-            <Stat label="Rating" value={d.data.cal.provisional ? `${d.data.cal.rating} ±` : d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'provisional' } : {})} />
+            <Stat label="Rating" value={d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'not settled yet' } : {})} />
             <Stat label="Puzzles" value={d.data.puzzle ?? '—'} />
-            <Stat label="Readiness" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} />
+            <Stat label="Ready for a game" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} hint="out of 100" />
           </div>
           {d.data.stats && <Day30Card kpis={d.data.stats.kpis} onDecided={d.reload} />}
         </>

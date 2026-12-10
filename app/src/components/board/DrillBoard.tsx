@@ -19,19 +19,21 @@ function playAll(fen: string, line: readonly string[]): string {
   return cur;
 }
 
-function numbered(startFen: string, sans: string[]): string {
-  const black = startFen.split(' ')[1] === 'b';
-  let n = Number(startFen.split(' ')[5] ?? '1') || 1;
+/** A move list as a game score: move numbers, and whose move each one is, so the line reads like a score sheet. */
+export function scoreLine(startFen: string, sans: string[]): string {
+  const f = startFen.split(' ');
+  const black = f[1] === 'b';
+  let n = Number(f[5] ?? '1') || 1;
   const out: string[] = [];
   sans.forEach((s, i) => {
     const whiteMove = black ? i % 2 === 1 : i % 2 === 0;
-    if (whiteMove) out.push(`${n}.${s}`);
-    else { out.push(i === 0 ? `${n}...${s}` : s); n++; }
+    if (whiteMove) out.push(`${n}. ${s}`);
+    else { out.push(i === 0 ? `${n}… ${s}` : s); n++; }
   });
   return out.join(' ');
 }
 
-export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswer, onStep, onComplete, onNext, nextLabel = 'Next', header }: {
+export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswer, onStep, onComplete, onNext, nextLabel = 'Next', header, guidance }: {
   fen: string;
   /** Position the answer is played from when it differs from the shown board (blind trees with announced moves). */
   answerFen?: string;
@@ -39,7 +41,7 @@ export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswe
   onAnswer?(uci: string): Promise<DrillFeedback>;
   onStep?(line: string[]): Promise<DrillReply>;
   onComplete?(line: string[]): Promise<DrillFeedback>;
-  onNext?(): void; nextLabel?: string; header?: ReactNode;
+  onNext?(): void; nextLabel?: string; header?: ReactNode; /** One plain line under the board: the rule of this drill, or what to do next. */ guidance?: ReactNode;
 }) {
   const start = answerFen ?? fen;
   const hiddenTree = blind && answerFen !== undefined && answerFen !== fen;
@@ -87,7 +89,8 @@ export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswe
       {header}
       <IronChessboard mode={blind ? 'BLIND' : 'LIVE'} fen={hiddenTree ? fen : shownFen} playerColor={playerColor} interactive={!feedback && !busy}
         onMove={(u) => void answer(u)} fading={fading} {...(hiddenTree ? { inputFen: logicFen } : {})} />
-      {multi && sans.length > 0 && <p className="small" aria-label="Your line">Your line: {numbered(start, sans)}</p>}
+      {guidance && <div className="guidance">{guidance}</div>}
+      {multi && sans.length > 0 && <p className="small" aria-label="Your line">Your line: {scoreLine(start, sans)}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {feedback && (
         <div ref={verdict} className={`feedback ${feedback.correct === null ? '' : feedback.correct ? 'ok' : 'bad'}`} role="status">

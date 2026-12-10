@@ -45,7 +45,7 @@ export function CalibrationScreen() {
         {!c.benchmarkDone && <p className="small muted">Run the speed test first.</p>}
       </Card>
       <Card title="Your rating">
-        <div className="stats"><Stat label={c.provisional ? 'Rating (provisional)' : 'Rating'} value={c.provisional ? `${c.rating} ±` : c.rating} /><Stat label="Puzzle rating" value={c.puzzleRating ?? '—'} /></div>
+        <div className="stats"><Stat label="Rating" value={c.rating} {...(c.provisional ? { hint: 'not settled yet' } : {})} /><Stat label="Puzzle rating" value={c.puzzleRating ?? '—'} /></div>
         <p className="small muted">{c.provisional ? `It settles after ${c.assessmentGamesRequired} games in Play: ${Math.min(c.assessmentGamesPlayed, c.assessmentGamesRequired)} of ${c.assessmentGamesRequired} so far.` : 'Settled by your first games.'}</p>
         <button type="button" className="btn btn-primary" onClick={() => go(from === 'today' ? 'today' : 'progress')}>{from === 'today' ? 'Back to Today' : 'Back to Progress'}</button>
       </Card>

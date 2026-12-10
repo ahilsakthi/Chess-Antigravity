@@ -20,7 +20,7 @@ describe('OTB PGN import (FR-LICH-05)', () => {
     const spy = vi.spyOn(s.lichess, 'importPgn');
     useNav.setState({ route: 'review', params: {} });
     renderUi(<ReviewScreen />, { services: s });
-    fireEvent.change(screen.getByLabelText('PGN text'), { target: { value: GOOD } });
+    fireEvent.change(screen.getByLabelText('Game moves'), { target: { value: GOOD } });
     fireEvent.change(screen.getByLabelText('I played'), { target: { value: 'WHITE' } });
     fireEvent.click(screen.getByRole('button', { name: /import game/i }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith(GOOD, { playerColor: 'WHITE' }));
@@ -29,7 +29,7 @@ describe('OTB PGN import (FR-LICH-05)', () => {
 
   it('refuses a game with Result "*" and shows why (Invariant 5)', async () => {
     renderUi(<ReviewScreen />);
-    fireEvent.change(screen.getByLabelText('PGN text'), { target: { value: LIVE } });
+    fireEvent.change(screen.getByLabelText('Game moves'), { target: { value: LIVE } });
     fireEvent.click(screen.getByRole('button', { name: /import game/i }));
     const r = await screen.findByRole('status', { name: /import result/i });
     expect(r.textContent).toMatch(/imported 0 games/i);
@@ -39,7 +39,7 @@ describe('OTB PGN import (FR-LICH-05)', () => {
   it('a PGN shared from another app lands in the box', async () => {
     useUi.getState().setSharedPgn(GOOD);
     renderUi(<ReviewScreen />);
-    await waitFor(() => expect((screen.getByLabelText('PGN text') as HTMLTextAreaElement).value).toBe(GOOD));
+    await waitFor(() => expect((screen.getByLabelText('Game moves') as HTMLTextAreaElement).value).toBe(GOOD));
     expect(useUi.getState().sharedPgn).toBeNull();
   });
 
@@ -66,7 +66,7 @@ describe('PGN export (FR-LICH-10)', () => {
     const spy = vi.spyOn(s.files, 'exportGamePgn');
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     renderUi(<ReviewScreen />, { services: s });
-    fireEvent.click(await screen.findByRole('button', { name: /save the game as pgn/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /save the game as a file/i }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith('sample-1'));
     expect(await screen.findByText(/not saved/i)).toBeTruthy();
     expect(screen.queryByText(/^shared /i)).toBeNull();
@@ -77,8 +77,8 @@ describe('PGN export (FR-LICH-10)', () => {
     const spy = vi.spyOn(s.lichess.studies, 'pushGame');
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     renderUi(<ReviewScreen />, { services: s });
-    fireEvent.change(await screen.findByLabelText(/lichess study \(link or code\)/i), { target: { value: 'https://lichess.org/study/AbCd1234/xyz' } });
-    fireEvent.click(screen.getByRole('button', { name: /send to study/i }));
+    fireEvent.change(await screen.findByLabelText(/lichess study link or code/i), { target: { value: 'https://lichess.org/study/AbCd1234/xyz' } });
+    fireEvent.click(screen.getByRole('button', { name: /send to lichess/i }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith('sample-1', 'AbCd1234'));
     expect(await screen.findByText(/sent to your lichess study/i)).toBeTruthy();
   });

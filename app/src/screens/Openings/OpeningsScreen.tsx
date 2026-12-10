@@ -9,8 +9,7 @@ import { useNav } from '../../ui/stores';
 import { FINISH_RULES, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
 import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
-import { Icon } from '../../components/common/icons';
-import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
+import { Card, EmptyState, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
 
 type Tab = 'arsenals' | 'srs' | 'debrief' | 'novelty' | 'scouting';
 /** One opening set the player tapped, so the drill can be scoped to it. */
@@ -176,17 +175,15 @@ function ModelGameLinks({ nodeId }: { nodeId: string }) {
   );
 }
 
-/** One opening set. This is a real button, so a thumb tap anywhere on the row opens the drill for that set. */
 function ArsenalRow({ a, onOpen }: { a: ArsenalSummary; onOpen(a: ArsenalSummary): void }) {
+  const remembered = a.retentionPct === null ? 'You have not played this set yet.' : `You remember ${a.retentionPct}%.`;
   return (
     <button type="button" className="arsenal-row" onClick={() => onOpen(a)}
-      aria-label={`${a.dueCount > 0 ? 'Practise' : 'Open'} ${a.name}: ${a.lineCount} lines, ${a.dueCount} due today`}>
-      <span className="arsenal-row-head">
-        <strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span>
-        <span className="arsenal-go" aria-hidden="true">{a.dueCount > 0 ? 'Practise' : 'Open'} <Icon name="chevron" /></span>
-      </span>
-      <span className="small muted arsenal-row-note">{a.lineCount} lines · remembered {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due today</span>
-      <span className="meter" aria-label={`Remembered ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></span>
+      aria-label={`Practise ${a.name}: ${a.lineCount} lines, ${a.dueCount} due today`}>
+      <span className="arsenal-title"><strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span></span>
+      <span className="small muted">{a.lineCount} lines. {a.dueCount === 1 ? '1 is' : `${a.dueCount} are`} due today. {remembered}</span>
+      <span className="meter" aria-label={remembered}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></span>
+      <span className="btn btn-small arsenal-go">Practise this set</span>
     </button>
   );
 }
@@ -268,7 +265,7 @@ function Debrief() {
     <>
       <Card title="Opening debriefs">
         <p className="small muted">Book means the moves in your opening set.</p>
-        {d.data?.length === 0 && <p className="muted">No games to debrief yet.</p>}
+        {d.data?.length === 0 && <EmptyState title="No games to go over yet"><p>Finish a game and it lands here, ready to go over.</p></EmptyState>}
         <ul className="list">
           {d.data?.map((x) => (
             <li key={x.gameId} className="list-static">

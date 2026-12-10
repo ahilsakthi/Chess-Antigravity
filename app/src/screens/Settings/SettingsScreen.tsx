@@ -22,20 +22,27 @@ export function SettingsScreen() {
   const gameLock = useAsync(() => s.lichess.liveGameLock(), []);
   const [msg, setMsg] = useState<ExportNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Anything that waits on the network or the disk says so: sign-in, import, share, backup.
+  const [busy, setBusy] = useState<string | null>(null);
 
   /** A string result is a success message; an ExportNotice carries its own tone (saved / not saved / failed). */
-  const act = async (fn: () => Promise<string | ExportNotice | void>) => {
+  const act = async (fn: () => Promise<string | ExportNotice | void>, busyWith?: string) => {
     setError(null); setMsg(null);
+    if (busyWith) setBusy(busyWith);
     try {
       const m = await fn();
       if (typeof m === 'string') setMsg({ tone: 'ok', text: m });
       else if (m) { if (m.tone === 'error') setError(m.text); else setMsg(m); }
     } catch (e) { setError(errorText(e)); }
+    finally { if (busyWith) setBusy(null); }
   };
   const update = (patch: Partial<AppSettings>) => act(async () => {
     const next = await s.settings.update(patch);
     prefs.setData(next);
     if (patch.theme) setTheme(patch.theme);
+    // Board and pieces change on the spot: the next board you open uses them.
+    if (patch.boardTheme) document.documentElement.dataset.board = patch.boardTheme;
+    if (patch.pieceTheme) document.documentElement.dataset.pieces = patch.pieceTheme;
   });
 
   return (
@@ -49,14 +56,15 @@ export function SettingsScreen() {
           <>
             <p>Signed in as <strong>{lichess.data.username}</strong>.{lichess.data.lastSyncAt && <span className="small muted"> Last import {lichess.data.lastSyncAt.slice(0, 16).replace('T', ' ')}</span>}</p>
             <div className="row">
-              <button type="button" className="btn" disabled={!online} onClick={() => void act(async () => { const r = await s.lichess.syncGames(); lichess.reload(); return `Imported ${r.imported} games.`; })}>Import games now</button>
+              <button type="button" className="btn" disabled={!online} onClick={() => void act(async () => { const r = await s.lichess.syncGames(); lichess.reload(); return `Imported ${r.imported} games.`; }, 'import')}>{busy === 'import' ? 'Importing…' : 'Import games now'}</button>
               <button type="button" className="btn" onClick={() => void act(async () => { lichess.setData(await s.lichess.signOut()); return 'Signed out. The saved login was erased from this phone.'; })}>Sign out</button>
             </div>
           </>
         ) : (
           <>
             <p className="small">Optional. Imports your games and opening stats.</p>
-            <button type="button" className="btn btn-primary" disabled={!online} onClick={() => void act(async () => { lichess.setData(await s.lichess.signIn()); })}>Sign in with Lichess</button>
+            <button type="button" className="btn btn-primary" disabled={!online || busy === 'signin'} onClick={() => void act(async () => { lichess.setData(await s.lichess.signIn()); }, 'signin')}>Sign in with Lichess</button>
+            {busy === 'signin' && <Loading what="Waiting for you to finish signing in" />}
           </>
         )}
         {prefs.data && (
@@ -76,7 +84,7 @@ export function SettingsScreen() {
 
       <Card title="Explanation reports">
         <p className="small">When an explanation looks wrong, report it on the game review screen. Reports waiting to be shared: {reports.data ?? 0}.</p>
-        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); })}>Share reports</button>
+        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); }, 'share')}>{busy === 'share' ? 'Sharing…' : 'Share reports'}</button>
       </Card>
 
       <Card title="Preferences">
@@ -90,19 +98,29 @@ export function SettingsScreen() {
             <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default (once you touch a piece you must move it)</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board by default</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.keepAwake} onChange={(e) => void update({ keepAwake: e.target.checked })} /> Keep screen awake during games</label>
-            <label className="field">How often a surprise line appears in opening practice: {prefs.data.shockPct}%
+            <label className="field">Board
+              <select value={prefs.data.boardTheme} onChange={(e) => void update({ boardTheme: e.target.value as AppSettings['boardTheme'] })}>
+                <option value="classic">Classic brown</option><option value="paper">Paper</option><option value="green">Green</option>
+              </select>
+            </label>
+            <label className="field">Pieces
+              <select value={prefs.data.pieceTheme} onChange={(e) => void update({ pieceTheme: e.target.value as AppSettings['pieceTheme'] })}>
+                <option value="classic">Classic</option><option value="bold">Bold edge</option>
+              </select>
+            </label>
+            <label className="field">Surprise moves in practice: {prefs.data.shockPct}%
               <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
             </label>
           </>
         )}
       </Card>
 
-      <Card title="Engine (the program that plays and checks the moves)">
+      <Card title="Engine">
+        <p className="small muted">The part that picks and checks the moves.</p>
         {engine.data ? (
           <ul className="plain">
             <li>Main engine: {engine.data.nativeOk ? 'Stockfish, running on this phone ✓' : 'not available'}</li>
             <li>Backup engine (used only if the main one fails): {engine.data.wasmFallbackActive ? 'in use' : 'standing by'}</li>
-            <li>Human-like opponent engine: {engine.data.lc0Enabled ? 'on' : engine.data.lc0Mode === 'OFF' ? 'not included in this build' : 'off on this phone'}</li>
             {engine.data.benchmarkNps && <li className="small muted">Speed: about {Math.round(engine.data.benchmarkNps / 1000)} thousand positions a second · measured {engine.data.measuredAt?.slice(0, 10)}</li>}
           </ul>
         ) : <Loading />}

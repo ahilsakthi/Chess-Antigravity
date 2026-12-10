@@ -1,7 +1,7 @@
 // Multi-move drills (puzzles / blind trees) and the new screen entry points.
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
-import { DrillBoard } from '../../src/components/board/DrillBoard';
+import { DrillBoard, scoreLine } from '../../src/components/board/DrillBoard';
 import { EndgamesScreen } from '../../src/screens/Endgames/EndgamesScreen';
 import { MiddlegameScreen } from '../../src/screens/Middlegame/MiddlegameScreen';
 import { OpeningsScreen } from '../../src/screens/Openings/OpeningsScreen';
@@ -71,7 +71,7 @@ describe('screen entry points', () => {
     expect(await screen.findByText(/Practising Open Games/)).toBeTruthy();
     resetUiStores();
     renderUi(<OpeningsScreen />, { services: createDemoServices({ online: () => true }) });
-    fireEvent.click(await screen.findByRole('button', { name: /^Open Dutch/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Practise Dutch/ }));
     expect(await screen.findByText(/Nothing due in Dutch/)).toBeTruthy();
     expect(await screen.findByText(/none of them are due today/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Practise all my sets instead' }));
@@ -88,5 +88,16 @@ describe('screen entry points', () => {
     renderUi(<EndgamesScreen />);
     fireEvent.click(screen.getByRole('tab', { name: 'Your results' }));
     expect(await screen.findByText('Wins finished')).toBeTruthy();
+  });
+});
+
+describe('a solution reads like a score sheet', () => {
+  it('numbers a line that starts with Black and keeps one move per side on its own number', () => {
+    const fen = 'r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R b KQkq - 3 30';
+    expect(scoreLine(fen, ['Bxe6', 'Bxe6', 'Qxe7', 'Qxe7', 'Rxe7'])).toBe('30… Bxe6 31. Bxe6 Qxe7 32. Qxe7 Rxe7');
+  });
+  it('numbers a line that starts with White from the position\'s own move number', () => {
+    const fen = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1';
+    expect(scoreLine(fen, ['Rd8#'])).toBe('1. Rd8#');
   });
 });

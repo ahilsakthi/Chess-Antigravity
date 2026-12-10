@@ -103,6 +103,18 @@ function Shell() {
     return () => { cancelled = true; remove?.(); };
   }, []);
 
+  const services = useServices();
+  // v15: the board and piece choice is remembered, so it is applied before the first board is drawn.
+  useEffect(() => {
+    let cancelled = false;
+    void services.settings.get().then((p) => {
+      if (cancelled) return;
+      document.documentElement.dataset.board = p.boardTheme;
+      document.documentElement.dataset.pieces = p.pieceTheme;
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [services]);
+
   const Current = SCREENS[route];
   const base = PARENT[route];
   // A screen opened from another tab (Today > Level check, Play result > Review) goes back to where the player came from (PM-09).

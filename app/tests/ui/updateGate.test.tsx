@@ -41,7 +41,8 @@ test('newer version, online, idle: full-screen Update now that cannot be dismiss
   const dlg = await screen.findByRole('alertdialog');
   expect(dlg.textContent).toMatch(/Version v1\.2\.0 · 70 MB/);
   expect(dlg.textContent).not.toMatch(/[#*]/);
-  expect(screen.queryByRole('button', { name: /later|skip|close|not now/i })).toBeNull();
+  // The gate itself offers no way out (the Today screen behind it has its own "Not now", so scope the check to the dialog).
+  expect(within(dlg).queryByRole('button', { name: /later|skip|close|not now/i })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
   await waitFor(() => expect(f.calls).toContain('start'));
   expect(await screen.findByText(/Downloading… 40%/)).toBeTruthy();
@@ -50,6 +51,16 @@ test('newer version, online, idle: full-screen Update now that cannot be dismiss
   act(() => f.emit({ phase: 'FAILED', message: 'The download stopped.' }));
   expect((await screen.findByRole('alert')).textContent).toMatch(/stopped/);
   expect(screen.getByRole('button', { name: 'Update now' })).toBeTruthy(); // try again; the gate stays
+});
+
+test('release notes are shown in plain words: no ABI name, no APK, no doc paths', async () => {
+  const notes = 'Install the **arm64-v8a** APK on your phone (see docs/SIDELOAD.md), then run docs/SMOKE_TEST.md.';
+  const f = fake({ gate: 'BLOCK', versionName: 'v1.2.0', notes });
+  render(<App services={withUpdate(f.svc)} />);
+  const dlg = await screen.findByRole('alertdialog');
+  const list = dlg.querySelector('.update-notes')!;
+  expect(list.textContent).toMatch(/Install the app file on your phone\./);
+  expect(list.textContent).not.toMatch(/arm64|x86_64|APK|SIDELOAD|SMOKE_TEST|docs\//);
 });
 
 test('first update asks for the one-time install permission before Update now', async () => {

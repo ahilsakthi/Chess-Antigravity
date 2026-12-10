@@ -69,6 +69,7 @@ export function BotGame({ initial, onExit }: { initial: BotGameView; onExit(): v
       <p className="small bot-clocks">{g.botName}: {fmt(g.playerColor === 'WHITE' ? g.blackMs : g.whiteMs)} · You: {fmt(g.playerColor === 'BLACK' ? g.blackMs : g.whiteMs)}</p>
       <IronChessboard mode="LIVE" fen={g.fen} playerColor={g.playerColor ?? 'WHITE'} interactive={myTurn && !busy}
         lastMove={last ? [last.uci.slice(0, 2), last.uci.slice(2, 4)] : undefined} onMove={(u) => void onMove(u)} resyncKey={resync} />
+      {busy && <p className="turn-status"><span className="spinner" aria-hidden="true" /> Opponent is thinking…</p>}
       {g.message && <p className="small muted" role="status">{g.message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {g.ongoing ? (

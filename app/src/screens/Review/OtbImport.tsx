@@ -37,12 +37,13 @@ export function OtbImportCard({ onImported }: { onImported(): void }) {
   };
 
   return (
-    <Card title="Import an over-the-board game">
-      <label className="field">PGN text
-        <textarea aria-label="PGN text" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={'[Event "Club night"]\n[White "…"]\n[Black "…"]\n[Result "1-0"]\n\n1. e4 e5 …'} />
+    <Card title="Import a game played away from the app">
+      <p className="small muted">Paste the moves of the game. Most chess apps and sites copy them as text in this shape.</p>
+      <label className="field">Game moves
+        <textarea aria-label="Game moves" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={'[Event "Club night"]\n[White "…"]\n[Black "…"]\n[Result "1-0"]\n\n1. e4 e5 …'} />
       </label>
       <div className="row">
-        <label className="field">Your name in the PGN (optional)<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="field">Your name in the game (optional)<input value={name} onChange={(e) => setName(e.target.value)} /></label>
         <label className="field">I played
           <select aria-label="I played" value={side} onChange={(e) => setSide(e.target.value as Color | 'AUTO')}>
             <option value="AUTO">Find me by name</option><option value="WHITE">White</option><option value="BLACK">Black</option>

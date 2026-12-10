@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { errorText, useAsync, useNow, usePuzzlePack } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
-import { DrillBoard } from '../../components/board/DrillBoard';
-import { Card, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
+import { DrillBoard, scoreLine } from '../../components/board/DrillBoard';
+import { Card, EmptyState, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 import { FINISH_RULES, useItemCounter } from '../../ui/useStepCompletion';
@@ -50,27 +50,30 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty, onGoSolve }:
   // A finished Repeat-rounds cycle has no next puzzle: tell the parent so it can show the cooldown / next round.
   useEffect(() => { if (!pz.loading && !pz.data && !pz.error && mode === 'ROUND') onEmpty?.(); }, [pz.loading, pz.data, pz.error, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pz.loading) return <Loading />;
-  if (!pz.data) {
-    if (pz.error) return <ErrorNote error={pz.error} />;
-    return (
-      <>
-        <p className="muted">{mode === 'FAILED' ? 'No missed puzzles to redo.' : noPack ? 'No puzzles are ready yet.' : 'No puzzles available yet.'}</p>
-        {onGoSolve && <button type="button" className="btn btn-primary" onClick={onGoSolve}>Solve a puzzle</button>}
-      </>
-    );
-  }
+  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : (
+    <EmptyState title={mode === 'FAILED' ? 'Nothing to redo yet' : noPack ? 'Puzzles are not ready' : 'No puzzles yet'}>
+      <p>{mode === 'FAILED' ? 'Puzzles missed in a game or a lesson land here, ready to try again.'
+        : noPack ? 'Download the puzzle pack to start. It only takes a moment.'
+        : 'Try again in a moment.'}</p>
+      {onGoSolve && <button type="button" className="btn btn-primary" onClick={onGoSolve}>Solve a puzzle</button>}
+    </EmptyState>
+  );
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
-      header={<p className="small muted">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move
-        {p.moves && p.moves > 1 ? ` · ${p.moves} moves to find (the replies are played for you)` : ''} · ideas: {p.themes.join(', ')}
-        {p.blind && <> · <strong>No board to help</strong>: type the whole line; it is marked at the end.</>}</p>}
+      header={<>
+        <p className="puzzle-task">{p.playerColor === 'WHITE' ? 'White' : 'Black'} to move.{' '}
+          {p.moves && p.moves > 1 ? `Find ${p.moves} moves. The replies play themselves.` : 'Find the move.'}</p>
+        <p className="small muted puzzle-meta">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'}</p>
+        {p.blind && <p className="small muted">No board to help. Type the whole line. It is marked at the end.</p>}
+      </>}
       onStep={(line) => s.training.tactics.reply(p.id, line, { silent: !!p.blind })}
       onComplete={async (line) => {
         const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
         if (r.newRating) rating.setData(r.newRating);
         answered();
-        return { correct: r.correct, text: r.correct ? `Solution: ${r.solutionSan.join(' ')}` : `Solution: ${r.solutionSan.join(' ')}. Added to your failed set.` };
+        const score = scoreLine(p.fen, r.solutionSan);
+        return { correct: r.correct, text: r.correct ? `Solution: ${score}` : `Solution: ${score}. Added to Missed puzzles.` };
       }}
       onNext={() => { setN(n + 1); setT0(Date.now()); onSubmitted?.(); }} nextLabel="Next puzzle" />
   );
@@ -106,13 +109,13 @@ function Woodpecker() {
           {w.locked && <p className="small muted">🔒 This set is locked: the puzzles cannot be changed once a round has started.</p>}
           {w.status === 'ACTIVE' && w.locked ? (
             <>
-              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A wrong answer moves to Missed puzzles.</p>
+              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A puzzle you miss goes to Missed puzzles.</p>
               <PuzzleRunner mode="ROUND" onSubmitted={() => { void s.training.woodpecker.state().then(st.setData, () => undefined); }} onEmpty={() => st.reload()} />
             </>
           ) : cooling ? (
             <div className="banner banner-warn" role="status">
               Next round opens {new Date(w.cooldownUntil!).toLocaleString()}.
-              {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Start anyway (recorded)</button>}
+              {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Start anyway (it gets logged)</button>}
             </div>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => void act(() => s.training.woodpecker.startCycle())}>{w.cycle ? `Start round ${w.cycle + 1}` : 'Start round 1'}</button>
@@ -129,6 +132,12 @@ function Woodpecker() {
   );
 }
 
+function journalProgress(streak: number): string {
+  if (streak <= 0) return 'None right yet.';
+  if (streak === 1) return 'One right so far.';
+  return 'Two right so far, one more to go.';
+}
+
 function Journal() {
   const s = useServices();
   const due = useAsync(() => s.training.journal.due(), []);
@@ -137,12 +146,18 @@ function Journal() {
   const items = due.data ?? [];
   const item = items[i];
   if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing to redo today.</p></Card>;
+  // The phase and the tag are often the same word: say it once. The clearing rule lives in the strip under the board.
+  const phase = item.phase.toLowerCase();
+  const theme = item.theme.trim().toLowerCase();
+  const origin = theme && theme !== phase ? `From your game: ${phase}, ${theme}.` : `From your game: ${phase}.`;
   return (
     <DrillBoard key={item.id + i} fen={item.fen} playerColor={item.playerColor}
-      header={<p className="small muted">From your game · {item.phase.toLowerCase()} · {item.theme} · solved cleanly {item.streak} of 3 times in a row</p>}
+      header={<p className="small muted">{origin}</p>}
+      guidance={<><p className="guidance-state">Get it right 3 times in a row and it stops coming back.</p>
+        <p className="guidance-watch">{journalProgress(item.streak)}</p></>}
       onAnswer={async (uci) => {
         const r = await s.training.journal.submit(item.id, uci);
-        return { correct: r.correct, text: r.graduated ? 'Third clean solve — this mistake is retired!' : r.correct ? `Streak ${r.streak}/3.` : `The best move was ${r.bestSan}. Your streak starts again.` };
+        return { correct: r.correct, text: r.graduated ? 'Three in a row. This one will not come back.' : r.correct ? `That is ${r.streak} in a row. ${r.streak === 1 ? 'Two more' : 'One more'} and it is gone.` : `The move was ${r.bestSan}. The count starts again: three in a row is what clears it.` };
       }}
       onNext={() => setI(i + 1)} />
   );

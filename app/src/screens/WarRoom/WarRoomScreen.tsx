@@ -14,8 +14,12 @@ export function WarRoomScreen() {
   const [days, setDays] = useState<'30' | '90' | '365'>('90');
   const d = useAsync(() => s.analytics.warRoom(Number(days)), [days]);
   const [msg, setMsg] = useState<ExportNotice | null>(null);
+  const [saving, setSaving] = useState<'md' | 'pdf' | null>(null);
   const exportReport = async (fmt: 'md' | 'pdf') => {
-    try { const r = await s.files.exportSelfReport(fmt); setMsg(exportNotice(r, `Saved ${r.fileName}`)); } catch (e) { setMsg({ tone: 'error', text: errorText(e) }); }
+    setSaving(fmt);
+    try { const r = await s.files.exportSelfReport(fmt); setMsg(exportNotice(r, `Saved ${r.fileName}`)); }
+    catch (e) { setMsg({ tone: 'error', text: errorText(e) }); }
+    finally { setSaving(null); }
   };
   return (
     <Screen title="Detailed stats">
@@ -25,11 +29,11 @@ export function WarRoomScreen() {
       {d.data && (
         <>
           {d.data.baselineDay !== null && d.data.baselineDay <= 30 && (
-            <div className="banner" role="status">Baseline: day {d.data.baselineDay} of 30.</div>
+            <div className="banner" role="status">Measuring your normal: day {d.data.baselineDay} of 30.</div>
           )}
           <Day30Card kpis={d.data.kpis} onDecided={d.reload} />
           <Card>
-            {d.data.readiness === null ? <p className="muted">Readiness appears after your first games and drills.</p> : <Gauge value={d.data.readiness} label="Readiness" />}
+            {d.data.readiness === null ? <p className="muted">How ready you are appears after your first games and drills.</p> : <Gauge value={d.data.readiness} label="How ready" />}
           </Card>
           <Card title="Targets">
             <table className="kpis">
@@ -45,18 +49,18 @@ export function WarRoomScreen() {
           <Matrix title="Accuracy by part of the game (quiet vs sharp)" cols={['Quiet', 'Sharp']}
             rows={d.data.phaseMatrix.map((r) => ({ label: r.phase.charAt(0) + r.phase.slice(1).toLowerCase(), values: [r.quiet, r.sharp] }))} />
           <BarChart title="Points lost by mistake type" bars={d.data.pareto.map((p) => ({ label: p.theme, value: p.pointsLost }))} />
-          <RadarChart title="Opening vulnerability (score at move 15, by opening)" axes={d.data.openingRadar.map((o) => ({ label: o.eco, value: o.evalAt15 }))} />
+          <RadarChart title="Openings that cost you most" axes={d.data.openingRadar.map((o) => ({ label: o.eco, value: o.evalAt15 }))} />
           <ScatterChart title="Time used vs how sharp the position was" xLabel="how sharp" yLabel="seconds used"
             points={d.data.clockVsComplexity.map((p) => ({ x: p.complexity, y: p.seconds, tone: p.flag === 'IMPULSIVE_BLITZ' ? 'bad' : p.flag === 'TIME_SINKHOLE' ? 'warn' : 'ok' }))} />
-          <LineChart title="Stamina: accuracy by move number" points={d.data.stamina.map((x) => ({ label: x.moveBucket, value: x.accuracy }))} unit="%" />
+          <LineChart title="Accuracy as the game goes on" points={d.data.stamina.map((x) => ({ label: x.moveBucket, value: x.accuracy }))} unit="%" />
           <LineChart title="Opening lines remembered" points={pts(d.data.trends.retention)} unit="%" />
           <LineChart title="Puzzle rating" points={pts(d.data.trends.puzzleRating)} />
-          <LineChart title="Sparring accuracy" points={pts(d.data.trends.sparringAccuracy)} unit="%" />
+          <LineChart title="Practice game accuracy" points={pts(d.data.trends.sparringAccuracy)} unit="%" />
           <LineChart title="Lichess rating (as reported, not a promise)" points={pts(d.data.trends.lichessRating)} />
           <Card title="Save a report">
             <div className="row">
-              <button type="button" className="btn" onClick={() => void exportReport('md')}>Save as text</button>
-              <button type="button" className="btn" onClick={() => void exportReport('pdf')}>Save as PDF</button>
+              <button type="button" className="btn" disabled={saving !== null} onClick={() => void exportReport('md')}>{saving === 'md' ? 'Saving…' : 'Save as text'}</button>
+              <button type="button" className="btn" disabled={saving !== null} onClick={() => void exportReport('pdf')}>{saving === 'pdf' ? 'Saving…' : 'Save as PDF'}</button>
             </div>
             {msg && <p className={`small ${msg.tone === 'ok' ? 'ok' : msg.tone === 'error' ? 'error' : 'muted'}`} role="status">{msg.text}</p>}
           </Card>

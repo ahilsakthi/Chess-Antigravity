@@ -7,10 +7,24 @@ import type { AppUpdatePhase, AppUpdateStatus } from '../../ui/services';
 
 const NOTES_MAX = 240;
 
+/** Build jargon that means nothing to the person installing the app. The release notes carry it, so it is translated here
+ * too: releases already published keep their wording, and this screen is read by whoever installs the app. */
+function plainEnglish(line: string): string {
+  return line
+    .replace(/\b(arm64-v8a|x86_64)\s+APKs?\b/gi, 'app file')
+    .replace(/\bAPKs?\b/gi, 'app file')
+    .replace(/\s*\(see docs\/[A-Z_]+\.md\)/gi, '')
+    .replace(/\s*,?\s*then run docs\/[A-Z_]+\.md\.?/gi, '.')
+    .replace(/\s+([.,])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Release notes as a few plain lines (markdown marks removed), capped so the screen stays short. */
 function plainNotes(raw: string | undefined): string[] {
   if (!raw) return [];
-  const lines = raw.split(/\r?\n/).map((l) => l.replace(/^\s*[-*+]\s+/, '').replace(/[#*_`>\[\]]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  // Markdown marks go first, but underscores stay: they are part of `x86_64`, and mangling that turns it into "x8664".
+  const lines = raw.split(/\r?\n/).map((l) => plainEnglish(l.replace(/^\s*[-*+]\s+/, '').replace(/[#*`>\[\]]/g, '').replace(/\s+/g, ' ').trim())).filter(Boolean);
   const out: string[] = [];
   let used = 0;
   for (const l of lines) { if (used + l.length > NOTES_MAX || out.length >= 5) break; out.push(l); used += l.length; }
