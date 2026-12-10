@@ -32,7 +32,7 @@ export function ReviewScreen() {
           <li key={g.id}>
             <button type="button" className="list-item" disabled={g.status !== 'COMPLETED'} onClick={() => setSelected(g.id)}>
               <span><strong>{displayOpponent(g.opponentName)}</strong> · {g.playerColor === 'WHITE' ? 'White' : 'Black'} · {RESULT_FOR(g)}</span>
-              <span className="small muted">{g.openingName ?? (g.mode ? g.mode.replace(/_/g, ' ').toLowerCase() : g.source === 'OTB_PGN_UPLOAD' ? 'over the board' : 'Lichess game')} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · in progress' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
+              <span className="small muted">{g.openingName ?? (g.mode ? g.mode.replace(/_/g, ' ').toLowerCase() : g.source === 'OTB_PGN_UPLOAD' ? 'played away from the app' : 'Lichess game')} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · in progress' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
             </button>
           </li>
         ))}
@@ -66,9 +66,9 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
       {rv.openingDebrief && rv.openingDebrief.exitPly !== null && (
         <Card title="Opening debrief">
           <p>
-            The game left your repertoire at move {fullMoveNumberAtPly(rv.startingFen, rv.openingDebrief.exitPly)}:{' '}
+            The game left your opening set at move {fullMoveNumberAtPly(rv.startingFen, rv.openingDebrief.exitPly)}:{' '}
             {rv.openingDebrief.deviatedBy === 'PLAYER' ? 'you' : 'your opponent'} played <strong>{rv.openingDebrief.playedSan}</strong>
-            {rv.openingDebrief.bookSan && <> instead of the book move <strong>{rv.openingDebrief.bookSan}</strong></>}.
+            {rv.openingDebrief.bookSan && <> instead of the move in your set, <strong>{rv.openingDebrief.bookSan}</strong></>}.
           </p>
           {rv.openingDebrief.idea && <p className="small">{rv.openingDebrief.idea}</p>}
         </Card>
@@ -85,7 +85,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
         </Card>
       ))}
       <h2 className="section-title">Explanations ({rv.autopsies.length})</h2>
-      {rv.autopsies.length === 0 && <p className="muted">No inaccuracies, mistakes or blunders were found — or analysis is still running.</p>}
+      {rv.autopsies.length === 0 && <p className="muted">No slips were found, or the analysis is still running. A slip is a move the engine rates as an inaccuracy (small), a mistake or a blunder (big).</p>}
       {rv.autopsies.map((a) => (
         <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
       ))}
@@ -118,11 +118,11 @@ function ShareGame({ gameId }: { gameId: string }) {
   return (
     <Card title="Share this game">
       <div className="row">
-        <button type="button" className="btn" disabled={busy} onClick={() => void exportPgn()}>Export PGN</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => void exportPgn()}>Save the game as PGN</button>
       </div>
       <OfflineBanner online={online} feature="Sending to a Lichess study" />
       <div className="row">
-        <label className="field">Lichess study (link or id)<input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="https://lichess.org/study/…" /></label>
+        <label className="field">Lichess study (link or code)<input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="https://lichess.org/study/…" /></label>
         <button type="button" className="btn" disabled={busy || !online || !studyId} onClick={() => void push()}>Send to study</button>
       </div>
       {note && <p role="status" className={note.tone === 'ok' ? 'ok' : note.tone === 'error' ? 'error' : 'muted'}>{note.text}</p>}

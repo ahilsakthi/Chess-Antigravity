@@ -154,7 +154,7 @@ describe('every earlier feature is still reachable', () => {
     await ui.tab('Train'); await ui.tap(/^Puzzles/);
     for (const t of ['Solve', 'Warm-up', 'Repeat rounds', 'My mistakes', 'Missed puzzles']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
     await ui.tab('Train'); await ui.tap(/^Endgames/);
-    for (const t of ['Positions', 'Perfect play', 'From your games', 'Your results']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
+    for (const t of ['Lessons', 'Perfect play', 'From your games', 'Your results']) expect(await screen.findByRole('tab', { name: t })).toBeTruthy();
   });
 
   it('Train > Special games: every specialist mode and the Lichess bot', async () => {
@@ -170,7 +170,7 @@ describe('every earlier feature is still reachable', () => {
     expect(await screen.findByText('Import an over-the-board game')).toBeTruthy();
     await ui.tab('Progress'); await ui.tap(/^Detailed stats/);
     expect(await screen.findByRole('heading', { level: 1, name: 'Detailed stats' })).toBeTruthy();
-    expect(await screen.findByRole('button', { name: /export markdown/i })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /save as text/i })).toBeTruthy();
     await ui.tab('Progress'); await ui.tap(/^Schedule/);
     expect(await screen.findByText('Tournament countdown')).toBeTruthy();
     await ui.tab('Progress'); await ui.tap(/^Level check/);
@@ -217,7 +217,7 @@ describe('every earlier feature is still reachable', () => {
   it('a finished game can be reviewed and exported from Game history', async () => {
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     boot();
-    expect(await screen.findByRole('button', { name: /export pgn/i })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /save the game as pgn/i })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Progress' }).some((b) => b.classList.contains('back-link'))).toBe(true);
     cleanup();
   });
@@ -275,7 +275,7 @@ describe('no instruction wording anywhere', () => {
     cleanup();
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' }, locked: false });
     render(<App services={s} />);
-    await screen.findByRole('button', { name: /export pgn/i });
+    await screen.findByRole('button', { name: /save the game as pgn/i });
     await settle();
     assertPlain('review');
     cleanup();

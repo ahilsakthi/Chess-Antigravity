@@ -51,11 +51,11 @@ describe('screen entry points', () => {
     expect((screen.getByRole('button', { name: 'Challenge bot' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  test('Openings → Arsenals has "Sync with Lichess study"', async () => {
+  test('Openings → Arsenals has "Copy to a Lichess study"', async () => {
     const s = createDemoServices({ online: () => true });
     renderUi(<OpeningsScreen />, { services: s });
-    expect(await screen.findByText('Sync with Lichess study')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Study link or id'), { target: { value: 'https://lichess.org/study/abcd1234' } });
+    expect(await screen.findByText('Copy to a Lichess study')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Study link or code'), { target: { value: 'https://lichess.org/study/abcd1234' } });
     fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(await screen.findByText(/push it to the study/)).toBeTruthy();
   });
@@ -69,6 +69,6 @@ describe('screen entry points', () => {
     resetUiStores();
     renderUi(<EndgamesScreen />);
     fireEvent.click(screen.getByRole('tab', { name: 'Your results' }));
-    expect(await screen.findByText('Wins converted')).toBeTruthy();
+    expect(await screen.findByText('Wins finished')).toBeTruthy();
   });
 });

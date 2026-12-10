@@ -76,7 +76,7 @@ describe('Settings export buttons go through services.files', () => {
     const s = createDemoServices({ exportFile: async () => cancelled });
     const spy = vi.spyOn(s.files, 'exportSelfReport');
     renderUi(<WarRoomScreen />, { services: s });
-    fireEvent.click(await screen.findByRole('button', { name: /export markdown/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /save as text/i }));
     expect(await screen.findByText(/not saved/i)).toBeTruthy();
     expect(spy).toHaveBeenCalledWith('md');
     expect(screen.queryByText(/^saved /i)).toBeNull();
@@ -184,12 +184,12 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
     const { services, set } = withPack({ status: 'IMPORTING', imported: 400, total: 1000 });
     renderUi(<TacticsScreen />, { services });
     expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/preparing puzzles… 40%/i);
-    expect(screen.queryByText(/rating \d+ · your rating/i)).toBeNull();
+    expect(screen.queryByText(/puzzle difficulty \d+ · your puzzle rating/i)).toBeNull();
     set({ status: 'IMPORTING', imported: 900, total: 1000 });
     await waitFor(() => expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/90%/));
     set({ status: 'IMPORTED', imported: 1000, total: 1000 });
     await waitFor(() => expect(screen.queryByRole('status', { name: /puzzle pack/i })).toBeNull());
-    expect(await screen.findByText(/your rating/i)).toBeTruthy();
+    expect(await screen.findByText(/your puzzle rating/i)).toBeTruthy();
   });
 
   it('tolerates NO_PACK with a clear message and keeps the Mistake Journal usable', async () => {
@@ -197,7 +197,7 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
     services.training.tactics.nextPuzzle = async () => null;
     renderUi(<TacticsScreen />, { services });
     expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/no puzzles in this build/i);
-    expect(await screen.findByText(/no puzzles yet/i)).toBeTruthy();
+    expect(await screen.findByText(/no puzzles are ready yet/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /my mistakes/i }));
     expect(screen.queryByRole('status', { name: /puzzle pack/i })).toBeNull();
   });

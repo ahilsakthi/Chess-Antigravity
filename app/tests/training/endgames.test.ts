@@ -36,10 +36,13 @@ class FakeTb implements TablebasePort {
 describe('curriculum (FR-END-01)', () => {
   it('labels positions TABLEBASE only with a real, agreeing tablebase result', async () => {
     const db = await setup();
+    // Start from a database with no stored tablebase results, so every position must fall back to ENGINE.
+    // (The shipped bundle now carries real Syzygy MATCH rows, which this test adds back one at a time below.)
+    await db.run('DELETE FROM tablebase_verified');
     const c = await eg.curriculum(db);
-    expect(c.length).toBe(27);
+    expect(c.length).toBe(40);
     expect(c.every((p) => p.verification === 'ENGINE' && p.verificationLabel === 'Engine/literature-verified')).toBe(true);
-    expect(c[0]!.order).toBe(1);
+    expect(c[0]!.order).toBe(0.01); // the rules band (content/rules) sorts before the endgame band
     await db.run("INSERT INTO tablebase_verified (fen_normalized, wdl, dtz, best_moves, verified_at) VALUES (?, 2, 19, '[]', 'x')", ['8/8/8/4k3/8/8/8/4K2Q w - -']);
     const opp = c.find((p) => p.goal === 'DRAW')!;
     await db.run("INSERT INTO tablebase_verified (fen_normalized, wdl, dtz, best_moves, verified_at) VALUES (?, -2, -5, '[]', 'x')", [opp.fen.split(' ').slice(0, 4).join(' ')]);

@@ -1,22 +1,22 @@
 {
  "schema": "gmf-generated-content/1",
- "generated_at": "2026-12-09T08:18:58.470Z",
+ "generated_at": "2026-12-10T02:06:51.226Z",
  "verification": {
   "depth_requested": 18,
   "depth_min_reached": 18,
   "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-  "tablebase_mode": "offline",
-  "report_generated_at": "2026-12-09T07:01:52.964Z",
-  "strict": false
+  "tablebase_mode": "online",
+  "report_generated_at": "2026-12-10T02:06:51.070Z",
+  "strict": true
  },
  "counts": {
   "gm_solitaire": 13,
-  "content_items": 131,
+  "content_items": 144,
   "structure_playbooks": 12,
   "middlegame_exercises": 75,
-  "endgame_lessons": 27,
+  "endgame_lessons": 40,
   "opening_briefings": 17,
-  "tablebase_verified": 0,
+  "tablebase_verified": 37,
   "excluded": 0
  },
  "content_items": [
@@ -62,15 +62,15 @@
        "depth": 18,
        "eval_cp_white": 594
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -116,15 +116,15 @@
        "depth": 18,
        "eval_cp_white": 20
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -183,15 +183,15 @@
        "depth": 18,
        "eval_cp_white": 603
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -250,15 +250,15 @@
        "depth": 18,
        "eval_cp_white": 607
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -309,15 +309,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -355,15 +355,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -416,15 +416,15 @@
        "depth": 18,
        "eval_cp_white": 946
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -477,15 +477,15 @@
        "depth": 18,
        "eval_cp_white": 849
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -538,15 +538,15 @@
        "depth": 18,
        "eval_cp_white": 1000
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -633,7 +633,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -686,15 +686,15 @@
        "depth": 18,
        "eval_cp_white": 474
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -732,15 +732,15 @@
        "depth": 18,
        "eval_cp_white": 3
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -801,15 +801,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -862,15 +862,15 @@
        "depth": 18,
        "eval_cp_white": 465
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -908,15 +908,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -954,15 +954,15 @@
        "depth": 18,
        "eval_cp_white": 51
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1033,15 +1033,15 @@
        "depth": 18,
        "eval_cp_white": 1000
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1079,15 +1079,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1137,15 +1137,15 @@
        "depth": 18,
        "eval_cp_white": 663
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1189,15 +1189,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1235,15 +1235,15 @@
        "depth": 18,
        "eval_cp_white": 1
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1296,15 +1296,15 @@
        "depth": 18,
        "eval_cp_white": 1000
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1365,15 +1365,15 @@
        "depth": 18,
        "eval_cp_white": 0
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1411,15 +1411,15 @@
        "depth": 18,
        "eval_cp_white": 262
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1457,15 +1457,15 @@
        "depth": 18,
        "eval_cp_white": 18
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1503,15 +1503,15 @@
        "depth": 18,
        "eval_cp_white": 270
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1549,15 +1549,15 @@
        "depth": 18,
        "eval_cp_white": 196
       },
-      "result_verification": "ENGINE_VERIFIED_TABLEBASE_PENDING"
+      "result_verification": "TABLEBASE_VERIFIED"
      }
     ],
     "verification": {
-     "status": "PASS_PENDING_TABLEBASE",
+     "status": "PASS",
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1614,7 +1614,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1662,7 +1662,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1721,7 +1721,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1777,7 +1777,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1834,7 +1834,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1893,7 +1893,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -1962,7 +1962,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2048,7 +2048,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2128,7 +2128,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2208,7 +2208,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2289,7 +2289,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2369,7 +2369,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2467,7 +2467,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2560,7 +2560,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2622,7 +2622,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2693,7 +2693,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2759,7 +2759,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2809,7 +2809,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": [
       "p1: accepted Nf1: ΔW 2.99% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 0.45%"
      ]
@@ -2855,7 +2855,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2915,7 +2915,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -2969,7 +2969,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3032,7 +3032,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3091,7 +3091,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3140,7 +3140,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3200,7 +3200,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3283,7 +3283,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3339,7 +3339,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3402,7 +3402,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3450,7 +3450,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3548,7 +3548,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3664,7 +3664,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3768,7 +3768,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3888,7 +3888,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -3999,7 +3999,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4108,7 +4108,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4221,7 +4221,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4365,7 +4365,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4465,7 +4465,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4588,7 +4588,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4716,7 +4716,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4820,7 +4820,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -4957,7 +4957,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": [
       "line move 3 (Rd2): ΔW 2.85% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 1.35%"
      ]
@@ -5028,7 +5028,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5085,7 +5085,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5151,7 +5151,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5201,7 +5201,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5265,7 +5265,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5344,7 +5344,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5415,7 +5415,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5489,7 +5489,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5571,7 +5571,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5614,7 +5614,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5686,7 +5686,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5753,7 +5753,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5809,7 +5809,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5879,7 +5879,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -5951,7 +5951,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6024,7 +6024,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6099,7 +6099,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6142,7 +6142,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6191,7 +6191,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6246,7 +6246,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6287,7 +6287,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6328,7 +6328,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6370,7 +6370,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6445,7 +6445,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6507,7 +6507,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6574,7 +6574,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6617,7 +6617,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6666,7 +6666,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6733,7 +6733,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6796,7 +6796,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6861,7 +6861,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -6934,7 +6934,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7007,7 +7007,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7099,7 +7099,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7214,7 +7214,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7316,7 +7316,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7424,7 +7424,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7515,7 +7515,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7616,7 +7616,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7700,7 +7700,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7806,7 +7806,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -7922,7 +7922,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8028,7 +8028,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8136,7 +8136,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8239,7 +8239,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8329,7 +8329,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8424,7 +8424,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8527,7 +8527,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8622,7 +8622,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8721,13 +8721,779 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
    "source": "Grandmaster Forge original content (Claude-authored, engine-verified)",
    "license": "OWN-WORK",
    "provenance_notes": "Original prose; only the engine-verified move shown is claimed as good.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-rook-straight-lines",
+   "content_type": "ENDGAME_LESSON",
+   "title": "The rook moves in straight lines",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.01,
+    "goal": "WIN",
+    "why_it_matters": "Rooks decide most endgames, so you need to see every square a rook can reach.",
+    "explanation": "Rooks decide most endgames, so you need to see every square a rook can reach. A rook moves any number of empty squares in a straight line: along a rank (a row of squares) or a file (a column of squares). It cannot jump over a piece. Here the black king is stuck on the back rank (the row where the pieces start). Put the rook on that same row and the king is attacked with no square to run to. That is checkmate.",
+    "step": "Your turn: move the rook to the last row and mate the king.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "6k1/8/6K1/8/8/8/8/R7 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Ra8#",
+      "line": [
+       "Ra8#"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Mate in one.",
+      "solve_fen": "6k1/8/6K1/8/8/8/8/R7 w - - 0 1",
+      "best_move_san": "Ra8#",
+      "best_move_uci": "a1a8",
+      "line_san": [
+       "Ra8#"
+      ],
+      "line_uci": [
+       "a1a8"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-bishop-diagonal",
+   "content_type": "ENDGAME_LESSON",
+   "title": "The bishop moves on diagonals",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.02,
+    "goal": "WIN",
+    "why_it_matters": "A bishop only ever sees one colour of square, and that is how you spot the pieces it can win.",
+    "explanation": "A bishop only ever sees one colour of square, and that is how you spot the pieces it can win. A bishop moves any number of empty squares along a diagonal (a slanted line of squares of one colour). It never changes colour, and it cannot jump. Here the black queen stands on the same diagonal as your bishop, with nothing in between, so your bishop can take her. A queen is worth about nine pawns and a bishop about three, so this trade wins the game.",
+    "step": "Your turn: take the queen with your bishop.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "7k/7q/8/8/8/8/P1B3P1/6K1 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Bxh7",
+      "line": [
+       "Bxh7",
+       "Kxh7"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. The queen is on your bishop's diagonal.",
+      "solve_fen": "7k/7q/8/8/8/8/P1B3P1/6K1 w - - 0 1",
+      "best_move_san": "Bxh7",
+      "best_move_uci": "c2h7",
+      "line_san": [
+       "Bxh7",
+       "Kxh7"
+      ],
+      "line_uci": [
+       "c2h7",
+       "h8h7"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 836
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-knight-jump",
+   "content_type": "ENDGAME_LESSON",
+   "title": "The knight jumps in an L",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.03,
+    "goal": "WIN",
+    "why_it_matters": "A knight fork wins material in almost every game, and no piece can block a knight.",
+    "explanation": "A knight fork wins material in almost every game, and no piece can block a knight. A knight moves in the shape of an L: two squares one way, then one square sideways. It is the only piece that jumps over other pieces, so nothing can block it. A fork is one move that attacks two pieces at once. Your knight can jump to the square where it attacks the king and the queen together. The king has to move first, and then you take the queen.",
+    "step": "Your turn: jump in with the knight and fork the king and queen.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "q3k3/8/8/3N4/8/8/PP6/3K4 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Nc7+",
+      "line": [
+       "Nc7+",
+       "Kd7"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Find the fork.",
+      "solve_fen": "q3k3/8/8/3N4/8/8/PP6/3K4 w - - 0 1",
+      "best_move_san": "Nc7+",
+      "best_move_uci": "d5c7",
+      "line_san": [
+       "Nc7+",
+       "Kd7"
+      ],
+      "line_uci": [
+       "d5c7",
+       "e8d7"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 780
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-queen-lines",
+   "content_type": "ENDGAME_LESSON",
+   "title": "The queen moves like a rook and a bishop",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.04,
+    "goal": "WIN",
+    "why_it_matters": "The queen is your strongest piece. Seeing all her lines is how you find mates in real games.",
+    "explanation": "The queen is your strongest piece. Seeing all her lines is how you find mates in real games. The queen moves in straight lines: along ranks, along files and along diagonals, as far as the squares are empty. Here she can slide onto the back rank beside the enemy king. The king cannot run away and cannot take her, because your own king is guarding her. That is checkmate.",
+    "step": "Your turn: mate the king in one move.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "7k/8/6K1/8/8/8/8/3Q4 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Qd8#",
+      "line": [
+       "Qd8#"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Mate in one.",
+      "solve_fen": "7k/8/6K1/8/8/8/8/3Q4 w - - 0 1",
+      "best_move_san": "Qd8#",
+      "best_move_uci": "d1d8",
+      "line_san": [
+       "Qd8#"
+      ],
+      "line_uci": [
+       "d1d8"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-pawn-promotes",
+   "content_type": "ENDGAME_LESSON",
+   "title": "The pawn becomes a queen",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.05,
+    "goal": "WIN",
+    "why_it_matters": "Most endgames are won by a pawn reaching the last row. This is the move that does it.",
+    "explanation": "Most endgames are won by a pawn reaching the last row. This is the move that does it. A pawn moves one square forward. On its very first move it may move two squares. It captures one square diagonally forward, and it can never move backwards. When a pawn reaches the last rank it must turn into another piece, almost always a queen. That is called promotion, and it is how a small pawn wins a whole game.",
+    "step": "Your turn: push the pawn to the last row and promote it to a queen.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "8/4P1k1/8/4K3/8/8/8/8 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "e8=Q",
+      "line": [
+       "e8=Q"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Promote the pawn.",
+      "solve_fen": "8/4P1k1/8/4K3/8/8/8/8 w - - 0 1",
+      "best_move_san": "e8=Q",
+      "best_move_uci": "e7e8q",
+      "line_san": [
+       "e8=Q"
+      ],
+      "line_uci": [
+       "e7e8q"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-en-passant",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Capturing en passant",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.06,
+    "goal": "WIN",
+    "why_it_matters": "En passant is the move that surprises players. Knowing it wins pawns your opponent thinks are safe.",
+    "explanation": "En passant is the move that surprises players. Knowing it wins pawns your opponent thinks are safe. En passant is French for in passing. When an enemy pawn moves two squares forward and lands right beside your pawn, you may capture it as if it had moved only one square. Your pawn goes to the square the enemy pawn jumped over, and the enemy pawn comes off the board. The chance lasts for one move only, so take it straight away.",
+    "step": "Your turn: take the pawn in passing.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "8/8/k7/3pP3/4K3/8/8/8 w - d6 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "exd6",
+      "line": [
+       "exd6"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. The black pawn just jumped two squares.",
+      "solve_fen": "8/8/k7/3pP3/4K3/8/8/8 w - d6 0 1",
+      "best_move_san": "exd6",
+      "best_move_uci": "e5d6",
+      "line_san": [
+       "exd6"
+      ],
+      "line_uci": [
+       "e5d6"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 623
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-castling",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Castling keeps the king safe",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.07,
+    "goal": "WIN",
+    "why_it_matters": "A king left in the middle of the board loses games. Castling is the fastest way to safety.",
+    "explanation": "A king left in the middle of the board loses games. Castling is the fastest way to safety. Castling is the only move where two of your pieces move at once. The king moves two squares towards a rook, and that rook jumps over to the square the king crossed. You may castle only when neither piece has moved yet, the squares between them are empty, and the king is not in check, does not pass through an attacked square and does not land on one. Castling also brings a rook into the game, so it is usually the best move you can make in the first ten moves.",
+    "step": "Your turn: castle on the king's side (the short castle, with the rook on the h-file).",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "O-O",
+      "line": [
+       "O-O"
+      ],
+      "eval_claim": "equal",
+      "caption": "White to move. Get the king out of the middle.",
+      "solve_fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1",
+      "best_move_san": "O-O",
+      "best_move_uci": "e1h1",
+      "line_san": [
+       "O-O"
+      ],
+      "line_uci": [
+       "e1h1"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 9
+      }
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-back-rank-mate",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Mate on the back rank",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.08,
+    "goal": "WIN",
+    "why_it_matters": "This mate decides more club games than any other. Once you see it you will also stop walking into it.",
+    "explanation": "This mate decides more club games than any other. Once you see it you will also stop walking into it. The back rank is the row of squares where the pieces start. A king on that row is safe only while a pawn stands in front of it. When the king has no square to step to, a rook or queen arriving on that row is checkmate. Here the black king is boxed in by its own pawns, so one rook move ends the game.",
+    "step": "Your turn: bring the rook to the back rank for checkmate.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Re8#",
+      "line": [
+       "Re8#"
+      ],
+      "eval_claim": "white_winning",
+      "caption": "White to move. Mate in one.",
+      "solve_fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+      "best_move_san": "Re8#",
+      "best_move_uci": "e1e8",
+      "line_san": [
+       "Re8#"
+      ],
+      "line_uci": [
+       "e1e8"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      }
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-two-rooks-mate",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Two rooks mate together",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.09,
+    "goal": "WIN",
+    "why_it_matters": "Two rooks are the easiest mate to learn, and the same idea of taking rows away wins endgames.",
+    "explanation": "Two rooks are the easiest mate to learn, and the same idea of taking rows away wins endgames. One rook takes a whole rank away from the king, and the other rook checks along the next rank. You push the king back one row at a time until it reaches the edge of the board, and then it is mate. Here your first rook already controls the seventh rank (the row just below the last one). Slide the second rook to the last rank.",
+    "step": "Your turn: finish the ladder with checkmate.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "4k3/7R/8/8/8/8/8/R5K1 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Ra8#",
+      "line": [
+       "Ra8#"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Mate in one.",
+      "solve_fen": "4k3/7R/8/8/8/8/8/R5K1 w - - 0 1",
+      "best_move_san": "Ra8#",
+      "best_move_uci": "a1a8",
+      "line_san": [
+       "Ra8#"
+      ],
+      "line_uci": [
+       "a1a8"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-stalemate-trap",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Do not stalemate a winning position",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.1,
+    "goal": "WIN",
+    "why_it_matters": "This one mistake turns more wins into draws than any other, and it takes only one careless move.",
+    "explanation": "This one mistake turns more wins into draws than any other, and it takes only one careless move. You stalemate your opponent when it is their turn, their king is not in check, and they have no legal move at all. The game is then a draw, even if you are a queen ahead. With a queen and a king you can always mate, but you must leave the enemy king one square to move to until the mate is ready.",
+    "step": "Your turn: mate the king. Be careful: one queen move in this position stalemates him.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "k7/8/1K6/8/8/8/8/2Q5 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Qc8#",
+      "wrong_moves": [
+       "Qc7"
+      ],
+      "line": [
+       "Qc8#"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Mate, but not the careless queen move.",
+      "solve_fen": "k7/8/1K6/8/8/8/8/2Q5 w - - 0 1",
+      "best_move_san": "Qc8#",
+      "best_move_uci": "c1c8",
+      "line_san": [
+       "Qc8#"
+      ],
+      "line_uci": [
+       "c1c8"
+      ],
+      "wrong_moves_uci": [
+       "c1c7"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-pin",
+   "content_type": "ENDGAME_LESSON",
+   "title": "A pinned piece cannot move",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.11,
+    "goal": "WIN",
+    "why_it_matters": "A pin wins material without any trick. If a piece cannot move, you can attack it with anything.",
+    "explanation": "A pin wins material without any trick. If a piece cannot move, you can attack it with anything. A piece is pinned when it stands between an enemy rook, bishop or queen and its own king. It cannot step away, because then the king would be in check. Here your rook pins the black knight to the black king, so the knight cannot run. Take it, and after the king recaptures you are left with two pawns against a bare king, which you win.",
+    "step": "Your turn: take the knight that cannot move.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "3k4/3n4/8/8/8/8/PP2K3/3R4 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Rxd7+",
+      "line": [
+       "Rxd7+",
+       "Kxd7"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. The knight is pinned.",
+      "solve_fen": "3k4/3n4/8/8/8/8/PP2K3/3R4 w - - 0 1",
+      "best_move_san": "Rxd7+",
+      "best_move_uci": "d1d7",
+      "line_san": [
+       "Rxd7+",
+       "Kxd7"
+      ],
+      "line_uci": [
+       "d1d7",
+       "d8d7"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 888
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-trade-when-ahead",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Trade queens when you are ahead",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.12,
+    "goal": "WIN",
+    "why_it_matters": "Most players lose won games by keeping the queens on the board. Trading when ahead is the simplest plan there is.",
+    "explanation": "Most players lose won games by keeping the queens on the board. Trading when ahead is the simplest plan there is. Every piece has a value counted in pawns: a pawn is 1, a knight or bishop about 3, a rook 5 and a queen 9. When you are ahead in material, swapping pieces makes your advantage easier to use, because your opponent has fewer pieces left to attack with. Here you are a whole rook ahead. Offer the queen trade, and what is left is a rook against a bare king.",
+    "step": "Your turn: force the queen trade.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "3q2k1/8/8/8/8/8/8/R2Q2K1 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Qxd8+",
+      "line": [
+       "Qxd8+"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. You are a rook up.",
+      "solve_fen": "3q2k1/8/8/8/8/8/8/R2Q2K1 w - - 0 1",
+      "best_move_san": "Qxd8+",
+      "best_move_uci": "d1d8",
+      "line_san": [
+       "Qxd8+"
+      ],
+      "line_uci": [
+       "d1d8"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 1000
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
+   "rights_reviewed": 1,
+   "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+   "published": 1
+  },
+  {
+   "id": "rules-rook-and-king",
+   "content_type": "ENDGAME_LESSON",
+   "title": "Rook and king against a bare king",
+   "body": {
+    "kind": "ENDGAME_LESSON",
+    "level": "starter",
+    "theme": "the rules",
+    "order": 0.13,
+    "goal": "WIN",
+    "why_it_matters": "This is the mate you will need most often, and the method always works if you take it in two steps.",
+    "explanation": "This is the mate you will need most often, and the method always works if you take it in two steps. A rook on its own cannot mate: it needs the king to help. The plan has two steps. First the rook cuts the enemy king off by taking a whole rank or file away from it, so it cannot come closer. Then your king walks up to help, and the mate follows. Here the black king stands in the middle of the board, so push it back with the rook.",
+    "step": "Your turn: cut the black king off with your rook.",
+    "positions": [
+     {
+      "id": "p1",
+      "fen": "8/8/8/4k3/8/8/8/R5K1 w - - 0 1",
+      "side_to_move": "WHITE",
+      "best_move": "Ra4",
+      "line": [
+       "Ra4",
+       "Kd5"
+      ],
+      "tablebase": {
+       "expected": "WIN"
+      },
+      "caption": "White to move. Take a rank away from the king.",
+      "solve_fen": "8/8/8/4k3/8/8/8/R5K1 w - - 0 1",
+      "best_move_san": "Ra4",
+      "best_move_uci": "a1a4",
+      "line_san": [
+       "Ra4",
+       "Kd5"
+      ],
+      "line_uci": [
+       "a1a4",
+       "e5d5"
+      ],
+      "engine_check": {
+       "depth": 18,
+       "eval_cp_white": 519
+      },
+      "result_verification": "TABLEBASE_VERIFIED"
+     }
+    ],
+    "verification": {
+     "status": "PASS",
+     "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
+     "depth": 18,
+     "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
+     "verified_at": "2026-12-10T02:06:51.070Z",
+     "warnings": []
+    }
+   },
+   "source": "Chess Instinct original content (written for this app; every position and line machine-checked by tools/verify_content.ts with the Syzygy tablebase and Stockfish)",
+   "license": "OWN-WORK",
+   "provenance_notes": "Constructed teaching position; original prose. Not taken from any game.",
    "rights_reviewed": 1,
    "quality_signed_off_by": "CLAUDE+ENGINE_VERIFIED",
    "published": 1
@@ -8839,7 +9605,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -8960,7 +9726,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9085,7 +9851,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9197,7 +9963,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9325,7 +10091,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": [
       "line move 3 (Rb1): ΔW 2.63% at depth 18 is within ±0.5 of 3% → re-verified at depth 24: ΔW 2.63%"
      ]
@@ -9450,7 +10216,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9564,7 +10330,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9695,7 +10461,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9798,7 +10564,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -9929,7 +10695,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -10063,7 +10829,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -10194,7 +10960,7 @@
      "signed_off_by": "CLAUDE+ENGINE_VERIFIED",
      "depth": 18,
      "engine": "stockfish.js 19 lite-single (app/src/engine/nodeEngine.ts)",
-     "verified_at": "2026-12-09T07:01:52.964Z",
+     "verified_at": "2026-12-10T02:06:51.070Z",
      "warnings": []
     }
    },
@@ -13723,6 +14489,655 @@
    }
   }
  ],
- "tablebase_verified": [],
+ "tablebase_verified": [
+  {
+   "fen_normalized": "8/4k3/8/8/4K3/8/4P3/8 w - -",
+   "wdl": 2,
+   "dtz": 3,
+   "best_moves": [
+    "e4d5",
+    "e4e5",
+    "e4f5",
+    "e4d3",
+    "e4e3",
+    "e4f3",
+    "e4d4",
+    "e4f4"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/4k3/8/8/4K3/4P3/8 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "e6e5"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "4k3/8/4K3/4P3/8/8/8/8 w - -",
+   "wdl": 2,
+   "dtz": 3,
+   "best_moves": [
+    "e6d6",
+    "e6f6"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "4k3/8/8/8/8/8/4P3/4K3 w - -",
+   "wdl": 2,
+   "dtz": 9,
+   "best_moves": [
+    "e1d2",
+    "e1f2"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/8/P4k2/8/8/7K b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "f4e4",
+    "f4e5"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/2k5/8/P7/1K6/8/8/8 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "c7c6",
+    "c7d6",
+    "c7b7",
+    "c7d7",
+    "c7b8",
+    "c7c8",
+    "c7d8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/8/3k4/8/5PP1/6K1 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "g1h2",
+    "f2f3",
+    "g2g4",
+    "g2g3",
+    "f2f4",
+    "g1f1",
+    "g1h1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/p1k5/P7/2K5/6P1/8 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "g2g4",
+    "c3d3",
+    "g2g3",
+    "c3b3",
+    "c3b2",
+    "c3c2",
+    "c3d2"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/2k5/1pP5/1P6/8/3K4/8 w - -",
+   "wdl": 2,
+   "dtz": 9,
+   "best_moves": [
+    "d2e3",
+    "d2c2",
+    "d2e2",
+    "d2c3",
+    "d2c1",
+    "d2d1",
+    "d2e1",
+    "d2d3"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "2K5/2P1k3/8/8/8/8/1r6/3R4 w - -",
+   "wdl": 2,
+   "dtz": 9,
+   "best_moves": [
+    "d1e1",
+    "d1a1",
+    "d1c1",
+    "d1f1",
+    "d1d3",
+    "d1d4",
+    "d1d7",
+    "d1g1",
+    "d1h1",
+    "d1d5",
+    "d1d8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "4k3/R7/1r6/4PK2/8/8/8/8 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "b6b1",
+    "b6b2",
+    "b6b3",
+    "b6b4",
+    "b6c6",
+    "b6h6",
+    "e8d8",
+    "e8f8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "4k3/R7/4PK2/8/8/8/8/1r6 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "b1f1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "1K6/1P1k4/8/8/8/8/r7/2R5 w - -",
+   "wdl": 2,
+   "dtz": 15,
+   "best_moves": [
+    "c1d1",
+    "c1c4",
+    "c1b1",
+    "c1e1",
+    "c1f1",
+    "c1g1",
+    "c1h1",
+    "c1c3",
+    "c1c7",
+    "c1c5",
+    "c1c8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/R7/P5k1/8/8/6K1/r7 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "a1b1",
+    "a1c1",
+    "a1d1",
+    "a1e1",
+    "a1a2",
+    "a1a3",
+    "a1a4",
+    "g5f4",
+    "g5g4",
+    "g5h4",
+    "g5f5",
+    "g5h5"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7k/8/5K1P/8/8/8/8/3B4 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "h8h7",
+    "h8g8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7k/8/5K1P/8/8/8/8/4B3 w - -",
+   "wdl": 2,
+   "dtz": 3,
+   "best_moves": [
+    "f6g6",
+    "e1b4",
+    "e1d2",
+    "e1c3",
+    "f6f7",
+    "e1f2",
+    "e1g3",
+    "e1a5",
+    "f6g5",
+    "e1h4",
+    "f6f5",
+    "f6e5",
+    "f6e6",
+    "f6e7"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/b3k3/8/8/2B1PK2/8/8/8 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "a7g1",
+    "a7f2",
+    "a7d4",
+    "a7c5",
+    "a7b6",
+    "a7b8",
+    "e7d6",
+    "e7f6",
+    "e7d7",
+    "e7d8",
+    "e7e8",
+    "e7f8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7Q/6K1/8/8/8/8/1pk5/8 w - -",
+   "wdl": 2,
+   "dtz": 35,
+   "best_moves": [
+    "h8h2",
+    "h8h7",
+    "h8c8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/8/8/1Q6/p7/1k5K b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "b1a1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/4k3/8/8/8/1N2K1N1 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "e5d4",
+    "e5e4",
+    "e5f4",
+    "e5d5",
+    "e5f5",
+    "e5d6",
+    "e5e6",
+    "e5f6"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/4k3/8/8/8/4K2Q w - -",
+   "wdl": 2,
+   "dtz": 13,
+   "best_moves": [
+    "h1c6",
+    "h1f1",
+    "h1f3",
+    "h1h3",
+    "h1h4",
+    "h1h5",
+    "h1h6",
+    "h1b7",
+    "h1h7",
+    "h1a8",
+    "h1h8",
+    "e1d2",
+    "e1e2",
+    "e1f2",
+    "h1g1",
+    "h1g2",
+    "h1h2",
+    "e1d1",
+    "e1f1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7K/8/k1P5/7p/8/8/8/8 w - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "h8g7"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/4k3/8/8/8/2B1KB2 w - -",
+   "wdl": 2,
+   "dtz": 33,
+   "best_moves": [
+    "c1b2",
+    "c1d2",
+    "c1e3",
+    "f1e2",
+    "f1g2",
+    "e1d2",
+    "e1e2",
+    "e1f2",
+    "c1a3",
+    "c1g5",
+    "c1h6",
+    "f1d3",
+    "f1h3",
+    "f1c4",
+    "f1b5",
+    "f1a6",
+    "e1d1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7k/8/6K1/8/2b5/8/8/R7 b - -",
+   "wdl": 0,
+   "dtz": 0,
+   "best_moves": [
+    "c4b3",
+    "c4d3",
+    "c4d5",
+    "c4e6"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7Q/8/8/3k4/8/8/2r5/K7 w - -",
+   "wdl": 2,
+   "dtz": 55,
+   "best_moves": [
+    "a1b1",
+    "h8f6",
+    "h8g7",
+    "h8h7",
+    "h8h4",
+    "h8b8",
+    "h8d8",
+    "h8f8",
+    "h8h1",
+    "h8h3",
+    "h8h5",
+    "h8h6",
+    "h8a8",
+    "h8e8",
+    "h8g8"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/4k3/8/8/8/1N2KB2 w - -",
+   "wdl": 2,
+   "dtz": 59,
+   "best_moves": [
+    "b1d2",
+    "b1c3",
+    "f1d3",
+    "e1d2",
+    "e1f2",
+    "b1a3",
+    "f1e2",
+    "f1g2",
+    "f1c4",
+    "f1b5",
+    "f1a6",
+    "e1d1",
+    "e1e2",
+    "f1h3"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "6k1/8/6K1/8/8/8/8/R7 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "a1a8",
+    "a1f1",
+    "a1b1",
+    "a1c1",
+    "a1d1",
+    "a1e1",
+    "a1g1",
+    "a1h1",
+    "a1a2",
+    "a1a3",
+    "a1a4",
+    "a1a5",
+    "a1a6",
+    "g6f6",
+    "g6g5",
+    "g6f5",
+    "a1a7",
+    "g6h5",
+    "g6h6"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7k/7q/8/8/8/8/P1B3P1/6K1 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "c2h7"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "q3k3/8/8/3N4/8/8/PP6/3K4 w - -",
+   "wdl": 2,
+   "dtz": 3,
+   "best_moves": [
+    "d5c7"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "7k/8/6K1/8/8/8/8/3Q4 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "d1d8",
+    "d1a1",
+    "d1b1",
+    "d1c1",
+    "d1e1",
+    "d1h1",
+    "d1c2",
+    "d1d2",
+    "d1e2",
+    "d1d3",
+    "d1f3",
+    "d1a4",
+    "d1d4",
+    "d1g4",
+    "d1d6",
+    "d1d7",
+    "g6f7",
+    "d1f1",
+    "d1g1",
+    "d1h5",
+    "g6f6",
+    "g6h6",
+    "g6f5",
+    "g6g5",
+    "g6h5"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/4P1k1/8/4K3/8/8/8/8 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "e7e8q",
+    "e5e6",
+    "e7e8r",
+    "e5d6"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/k7/3pP3/4K3/8/8/8 w - d6",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "e5d6",
+    "e4d5",
+    "e4d4"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "4k3/7R/8/8/8/8/8/R5K1 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "a1a8",
+    "a1b1",
+    "a1d1",
+    "a1f1",
+    "a1a2",
+    "a1a3",
+    "a1a4",
+    "a1a5",
+    "a1a6",
+    "a1a7",
+    "h7b7",
+    "g1f1",
+    "g1h1",
+    "g1f2",
+    "g1g2",
+    "g1h2",
+    "a1c1",
+    "a1e1",
+    "h7c7",
+    "h7g7",
+    "h7a7",
+    "h7h6",
+    "h7h1",
+    "h7h2",
+    "h7h3",
+    "h7h4",
+    "h7h5",
+    "h7h8",
+    "h7f7",
+    "h7d7",
+    "h7e7"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "k7/8/1K6/8/8/8/8/2Q5 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "c1c8",
+    "c1a1",
+    "c1d1",
+    "c1e1",
+    "c1f1",
+    "c1g1",
+    "c1h1",
+    "c1b2",
+    "c1d2",
+    "c1a3",
+    "c1c3",
+    "c1e3",
+    "c1c4",
+    "c1c5",
+    "c1g5",
+    "c1c6",
+    "c1h6",
+    "b6c7",
+    "c1b1",
+    "c1c2",
+    "b6a6",
+    "b6c6",
+    "b6a5",
+    "b6b5",
+    "b6c5"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "3k4/3n4/8/8/8/8/PP2K3/3R4 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "d1d7",
+    "a2a4",
+    "b2b4",
+    "e2e3",
+    "a2a3",
+    "b2b3",
+    "d1c1",
+    "d1d2",
+    "d1d3",
+    "d1d4",
+    "d1d5",
+    "d1d6",
+    "e2f2",
+    "e2f3",
+    "e2d3",
+    "d1f1",
+    "d1g1",
+    "d1h1",
+    "e2e1",
+    "e2f1",
+    "e2d2",
+    "d1a1",
+    "d1b1",
+    "d1e1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "3q2k1/8/8/8/8/8/8/R2Q2K1 w - -",
+   "wdl": 2,
+   "dtz": 1,
+   "best_moves": [
+    "d1d8",
+    "d1g4",
+    "d1b3",
+    "a1c1",
+    "a1b1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  },
+  {
+   "fen_normalized": "8/8/8/4k3/8/8/8/R5K1 w - -",
+   "wdl": 2,
+   "dtz": 27,
+   "best_moves": [
+    "a1d1",
+    "a1a4",
+    "a1a5",
+    "g1f1",
+    "g1f2",
+    "g1g2",
+    "g1h2",
+    "a1b1",
+    "a1c1",
+    "a1e1",
+    "a1f1",
+    "a1a2",
+    "a1a3",
+    "a1a6",
+    "a1a7",
+    "a1a8",
+    "g1h1"
+   ],
+   "verified_at": "2026-12-10T02:00:02.406Z"
+  }
+ ],
  "excluded": []
 }

@@ -66,7 +66,7 @@ describe('PGN export (FR-LICH-10)', () => {
     const spy = vi.spyOn(s.files, 'exportGamePgn');
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     renderUi(<ReviewScreen />, { services: s });
-    fireEvent.click(await screen.findByRole('button', { name: /export pgn/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /save the game as pgn/i }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith('sample-1'));
     expect(await screen.findByText(/not saved/i)).toBeTruthy();
     expect(screen.queryByText(/^shared /i)).toBeNull();
@@ -77,7 +77,7 @@ describe('PGN export (FR-LICH-10)', () => {
     const spy = vi.spyOn(s.lichess.studies, 'pushGame');
     useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
     renderUi(<ReviewScreen />, { services: s });
-    fireEvent.change(await screen.findByLabelText(/lichess study \(link or id\)/i), { target: { value: 'https://lichess.org/study/AbCd1234/xyz' } });
+    fireEvent.change(await screen.findByLabelText(/lichess study \(link or code\)/i), { target: { value: 'https://lichess.org/study/AbCd1234/xyz' } });
     fireEvent.click(screen.getByRole('button', { name: /send to study/i }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith('sample-1', 'AbCd1234'));
     expect(await screen.findByText(/sent to your lichess study/i)).toBeTruthy();
@@ -109,7 +109,7 @@ describe('About (M-4)', () => {
 describe('Openings: trap alerts, model games, Novelty job', () => {
   it('lists trap alerts on the Arsenals tab', async () => {
     renderUi(<OpeningsScreen />);
-    expect(await screen.findByText(/trap & anti-theory alerts/i)).toBeTruthy();
+    expect(await screen.findByText(/traps to know/i)).toBeTruthy();
     expect(screen.getByText(/bishop pin on g4/i)).toBeTruthy();
   });
 

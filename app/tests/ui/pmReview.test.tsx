@@ -217,7 +217,7 @@ describe('PM-06: no instruction that cannot be followed', () => {
     render(<App services={createDemoServices()} />);
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Train' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Openings/ }));
-    await screen.findByText('Sync with Lichess study');
+    await screen.findByText('Copy to a Lichess study');
     expect(document.body.textContent ?? '').not.toMatch(/import a pgn|import an arsenal|arsenal/i);
   });
 });

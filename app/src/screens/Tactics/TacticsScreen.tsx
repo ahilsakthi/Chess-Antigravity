@@ -50,13 +50,13 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
   // A finished Repeat-rounds cycle has no next puzzle: tell the parent so it can show the cooldown / next round.
   useEffect(() => { if (!pz.loading && !pz.data && !pz.error && mode === 'ROUND') onEmpty?.(); }, [pz.loading, pz.data, pz.error, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pz.loading) return <Loading />;
-  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No missed puzzles.' : noPack ? 'No puzzles yet.' : 'No puzzles available.'}</p>;
+  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No missed puzzles to redo.' : noPack ? 'No puzzles are ready yet.' : 'No puzzles available yet.'}</p>;
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
-      header={<p className="small muted">Rating {p.rating} · your rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move
-        {p.moves && p.moves > 1 ? ` · ${p.moves}-move combination (replies are played for you)` : ''} · themes: {p.themes.join(', ')}
-        {p.blind && <> · <strong>Blind submission</strong>: give the whole line; it is graded only at the end.</>}</p>}
+      header={<p className="small muted">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move
+        {p.moves && p.moves > 1 ? ` · ${p.moves} moves to find (the replies are played for you)` : ''} · ideas: {p.themes.join(', ')}
+        {p.blind && <> · <strong>No board to help</strong>: type the whole line; it is marked at the end.</>}</p>}
       onStep={(line) => s.training.tactics.reply(p.id, line, { silent: !!p.blind })}
       onComplete={async (line) => {
         const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
@@ -91,20 +91,20 @@ function Woodpecker() {
   const act = async (fn: () => Promise<typeof w>) => { setError(null); try { st.setData(await fn()); } catch (e) { setError(errorText(e)); } };
   return (
     <Card title="Repeat rounds">
-      <p className="small">Rounds: 28 → 14 → 7 → 4 → 2 → 1 days.</p>
+      <p className="small">The same set of puzzles comes back again and again, with longer gaps each time: 28, 14, 7, 4, 2 and 1 day. That is what makes the patterns stick.</p>
       {w.setId ? (
         <>
           <div className="stats"><Stat label="Set size" value={w.size} /><Stat label="Round" value={w.cycle || '—'} /><Stat label="Days this round" value={w.cycle ? w.cycleDays : '—'} /><Stat label="Solved" value={`${w.solved}/${w.size}`} /></div>
-          {w.locked && <p className="small muted">🔒 Set locked (cannot change puzzles).</p>}
+          {w.locked && <p className="small muted">🔒 This set is locked: the puzzles cannot be changed once a round has started.</p>}
           {w.status === 'ACTIVE' && w.locked ? (
             <>
-              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A wrong answer goes to Missed puzzles.</p>
+              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A wrong answer moves to Missed puzzles.</p>
               <PuzzleRunner mode="ROUND" onSubmitted={() => { void s.training.woodpecker.state().then(st.setData, () => undefined); }} onEmpty={() => st.reload()} />
             </>
           ) : cooling ? (
             <div className="banner banner-warn" role="status">
               Next round opens {new Date(w.cooldownUntil!).toLocaleString()}.
-              {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Override (logged)</button>}
+              {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Start anyway (recorded)</button>}
             </div>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => void act(() => s.training.woodpecker.startCycle())}>{w.cycle ? `Start round ${w.cycle + 1}` : 'Start round 1'}</button>
@@ -112,7 +112,7 @@ function Woodpecker() {
         </>
       ) : (
         <form className="row" onSubmit={(e) => { e.preventDefault(); void act(() => s.training.woodpecker.createSet(size)); }}>
-          <label className="field">Set size (300–800)<input type="number" min={300} max={800} value={size} onChange={(e) => setSize(Number(e.target.value))} /></label>
+          <label className="field">How many puzzles (300–800)<input type="number" min={300} max={800} value={size} onChange={(e) => setSize(Number(e.target.value))} /></label>
           <button type="submit" className="btn btn-primary">Create set</button>
         </form>
       )}
@@ -128,13 +128,13 @@ function Journal() {
   if (due.loading) return <Loading />;
   const items = due.data ?? [];
   const item = items[i];
-  if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing due.</p></Card>;
+  if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing to redo today.</p></Card>;
   return (
     <DrillBoard key={item.id + i} fen={item.fen} playerColor={item.playerColor}
-      header={<p className="small muted">From your game · {item.phase.toLowerCase()} · {item.theme} · clean solves in a row: {item.streak}/3</p>}
+      header={<p className="small muted">From your game · {item.phase.toLowerCase()} · {item.theme} · solved cleanly {item.streak} of 3 times in a row</p>}
       onAnswer={async (uci) => {
         const r = await s.training.journal.submit(item.id, uci);
-        return { correct: r.correct, text: r.graduated ? 'Third clean solve — this mistake is retired!' : r.correct ? `Streak ${r.streak}/3.` : `Best was ${r.bestSan}. Streak reset to 0.` };
+        return { correct: r.correct, text: r.graduated ? 'Third clean solve — this mistake is retired!' : r.correct ? `Streak ${r.streak}/3.` : `The best move was ${r.bestSan}. Your streak starts again.` };
       }}
       onNext={() => setI(i + 1)} />
   );

@@ -51,14 +51,14 @@ function AddLines({ arsenals, onAdded }: { arsenals: ArsenalSummary[]; onAdded()
       {arsenals.length === 0 ? (
         <p className="muted small">Your opening sets are still loading. Close the app and open it again to get the starter sets.</p>
       ) : (
-      <p className="muted small">Paste the moves of a game or a study. They are added to the set you pick here, and you practise them in the Practice tab.</p>
+      <p className="muted small">Paste the moves of a game as PGN (the standard text for chess moves). They are added to the set you pick here, and you practise them in the Practice tab.</p>
       )}
       <label className="field">Add to
         <select value={target} onChange={(e) => setId(e.target.value)}>
           {arsenals.map((a) => <option key={a.id} value={a.id}>{ARSENAL_NAME[a.arsenalType]} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
         </select>
       </label>
-      <label className="field">Moves (PGN)<textarea rows={4} value={pgn} onChange={(e) => { setPgn(e.target.value); setDone(null); }} placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5" /></label>
+      <label className="field">Moves (PGN text)<textarea rows={4} value={pgn} onChange={(e) => { setPgn(e.target.value); setDone(null); }} placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5" /></label>
       <button type="button" className="btn btn-primary" disabled={busy || !pgn.trim() || !target} onClick={() => void add()}>{busy ? 'Adding…' : 'Add lines'}</button>
       {done && <p className="small" role="status">{done}</p>}
       <ErrorNote error={error} />
@@ -87,7 +87,7 @@ function Arsenals() {
   return (
     <>
       <ErrorNote error={list.error} />
-      <p className="muted small">Your opening sets. A set is a group of opening lines. You practise them in the Practice tab.</p>
+      <p className="muted small">Your opening sets. A set is a group of opening lines (the moves you have chosen to play). You practise them in the Practice tab.</p>
       <h2 className="section-title">White</h2>{group('WHITE')}
       <h2 className="section-title">Black</h2>{group('BLACK')}
       <AddLines arsenals={list.data ?? []} onAdded={() => setRev((n) => n + 1)} />
@@ -113,7 +113,8 @@ function StudySync({ arsenals }: { arsenals: ArsenalSummary[] }) {
   };
   const study = studyId.trim().replace(/^https?:\/\/lichess\.org\/study\//, '').split(/[/?#]/)[0] ?? '';
   return (
-    <Card title="Sync with Lichess study">
+    <Card title="Copy to a Lichess study">
+      <p className="small muted">A study is a set of moves you keep on Lichess. This copies lines between the two.</p>
       <OfflineBanner online={online} feature="Study sync" />
       {arsenals.length === 0 ? <p className="muted small">No openings to sync yet.</p> : (
         <>
@@ -122,13 +123,13 @@ function StudySync({ arsenals }: { arsenals: ArsenalSummary[] }) {
               {arsenals.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.color === 'WHITE' ? 'White' : 'Black'})</option>)}
             </select>
           </label>
-          <label className="field">Study link or id<input value={studyId} onChange={(e) => { setStudyId(e.target.value); setView(null); }} placeholder="https://lichess.org/study/abcd1234" /></label>
+          <label className="field">Study link or code<input value={studyId} onChange={(e) => { setStudyId(e.target.value); setView(null); }} placeholder="https://lichess.org/study/abcd1234" /></label>
           <div className="row">
             <button type="button" className="btn" disabled={!online || !study || busy} onClick={() => void run(() => s.lichess.studies.status(id, study))}>Check</button>
             <button type="button" className="btn" disabled={!online || !study || busy || (view !== null && !view.canPush)} onClick={() => void run(() => s.lichess.studies.push(id, study, view?.state === 'CONFLICT' || view?.state === 'REMOTE_AHEAD'))}>
-              {view?.state === 'CONFLICT' || view?.state === 'REMOTE_AHEAD' ? 'Push (keep mine)' : 'Push'}</button>
+              {view?.state === 'CONFLICT' || view?.state === 'REMOTE_AHEAD' ? 'Send mine' : 'Send'}</button>
             <button type="button" className="btn" disabled={!online || !study || busy || (view !== null && !view.canPull)} onClick={() => void run(() => s.lichess.studies.pull(id, study, view?.state === 'CONFLICT'))}>
-              {view?.state === 'CONFLICT' ? 'Pull (merge Lichess lines)' : 'Pull'}</button>
+              {view?.state === 'CONFLICT' ? 'Bring in the Lichess lines' : 'Bring in'}</button>
           </div>
         </>
       )}
@@ -144,7 +145,7 @@ function TrapAlertsCard() {
   const alerts = useAsync(() => s.training.openings.trapAlerts(), []);
   if (!alerts.data || alerts.data.length === 0) return <ErrorNote error={alerts.error} />;
   return (
-    <Card title="Trap & anti-theory alerts">
+    <Card title="Traps to know">
       <ul className="list">
         {alerts.data.map((a) => (
           <li key={a.nodeId} className="list-static">
@@ -175,8 +176,8 @@ function ArsenalRow({ a }: { a: ArsenalSummary }) {
   return (
     <div className="arsenal-row">
       <div><strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span></div>
-      <div className="small muted">{a.lineCount} lines · retention {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due · v{a.version}</div>
-      <div className="meter" aria-label={`Retention ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></div>
+      <div className="small muted">{a.lineCount} lines · remembered {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due today</div>
+      <div className="meter" aria-label={`Remembered ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></div>
     </div>
   );
 }
@@ -217,7 +218,7 @@ function SrsSessionView() {
             <ul className="plain">{card.traps.map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
         )}
-        <button type="button" className="btn btn-primary" onClick={() => setBriefed(new Set([...briefed, card.nodeId]))}>Got it — drill it</button>
+        <button type="button" className="btn btn-primary" onClick={() => setBriefed(new Set([...briefed, card.nodeId]))}>Got it, start the drill</button>
       </Card>
     );
   }
@@ -231,7 +232,7 @@ function SrsSessionView() {
           </div>
         )}
         <ModelGameLinks nodeId={card.nodeId} />
-        <p className="small muted">{q.length} left · surprise lines {sess.data.shockPct}% · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play</p>
+        <p className="small muted">{q.length} left · surprise lines {sess.data.shockPct}% (lines you rarely see) · move {card.moveNumber}, {card.playerColor === 'WHITE' ? 'White' : 'Black'} to play</p>
       </>}
       onAnswer={async (uci) => {
         const r = await s.training.srs.review(card.nodeId, uci);
@@ -252,6 +253,7 @@ function Debrief() {
   return (
     <>
       <Card title="Opening debriefs">
+        <p className="small muted">Book means the moves in your opening set.</p>
         {d.data?.length === 0 && <p className="muted">No games to debrief yet.</p>}
         <ul className="list">
           {d.data?.map((x) => (
@@ -262,7 +264,7 @@ function Debrief() {
           ))}
         </ul>
       </Card>
-      <Card title="Blitz line test">
+      <Card title="Line test (3+2 blitz)">
         {lt.data?.length === 0 && <p className="muted small">No lines to test yet.</p>}
         <ErrorNote error={lt.error} />
         {lt.data?.map((l) => (
@@ -297,15 +299,15 @@ function NoveltyLab() {
   return (
     <Card title="New ideas">
       <OfflineBanner online={online} feature="The Novelty Lab" />
-      <p className="small">Sound lines that score over 60% at your level.</p>
+      <p className="small">Safe lines that win more than 60% of games at your level.</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); void start(); }}>
-        <label className="field">ECO code<input value={eco} onChange={(e) => setEco(e.target.value.toUpperCase())} /></label>
+        <label className="field">Opening code (ECO)<input value={eco} onChange={(e) => setEco(e.target.value.toUpperCase())} /></label>
         <button type="submit" className="btn" disabled={!online || running}>{running ? 'Scanning…' : 'Scan'}</button>
         {running && <button type="button" className="btn" onClick={() => { s.training.openings.noveltyCancel(); setJob(s.training.openings.noveltyStatus()); }}>Cancel</button>}
       </form>
       {running && <p className="small muted" role="status">Looked at {job.lookups} positions · {job.found} line{job.found === 1 ? '' : 's'} found so far.</p>}
       {job.state === 'CANCELLED' && <p className="small muted" role="status">Cancelled. Lines found so far are shown below.</p>}
-      {job.state === 'DONE' && !job.complete && <p className="small muted" role="status">Stopped at the lookup limit: the lines below come from the most promising part of the family.</p>}
+      {job.state === 'DONE' && !job.complete && <p className="small muted" role="status">Stopped at the lookup limit: the lines below come from the most promising part of this opening.</p>}
       <ErrorNote error={error ?? (job.state === 'FAILED' ? job.message : null)} />
       {res && !running && (res.length === 0 ? <p className="muted">No lines passed the filters.</p> : (
         <ul className="list">{res.map((l, i) => <li key={i} className="list-static"><code>{l.sanLine.join(' ')}</code> <span className="small">eval {(l.evalCp / 100).toFixed(2)} · scores {l.scorePct}% · {l.games} games</span></li>)}</ul>
@@ -324,7 +326,7 @@ function Scouting() {
   const [error, setError] = useState<string | null>(null);
   return (
     <Card title="Opponent prep">
-      <p className="small">Lichess username (online) or a pasted PGN.</p>
+      <p className="small">A Lichess username (needs internet) or pasted games as PGN.</p>
       <form onSubmit={async (e) => {
         e.preventDefault(); setError(null);
         try { setDossier(await s.training.scouting.buildDossier({ opponentName: name || user || 'Opponent', lichessUsername: user || undefined, pgnText: pgn || undefined })); } catch (err) { setError(errorText(err)); }

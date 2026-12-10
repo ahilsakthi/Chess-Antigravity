@@ -163,7 +163,9 @@ describe('completion features (real services)', () => {
     expect((await s.training.endgames.tortureFeedback(g.id)).source).toBe('PRE_VERIFIED');
     expect((await s.training.endgames.curriculum()).find((p) => p.fen === KQK)!.verification).toBe('TABLEBASE');
     const off = await s.training.endgames.torture();
-    expect(off.positions.filter((p) => p.available).map((p) => p.fen)).toEqual([KQK]);
+    // The shipped bundle now carries real Syzygy rows for the whole curriculum, so more than KQK is playable offline;
+    // what matters here is that the position probed in this test is now pre-verified.
+    expect(off.positions.filter((p) => p.available).map((p) => p.fen)).toContain(KQK);
     void AFTER;
     await s.gameService.resign(g.id);
     await H.idle();

@@ -75,7 +75,7 @@ export function SettingsScreen() {
       )}
 
       <Card title="Explanation reports">
-        <p className="small">{reports.data ?? 0} not yet shared.</p>
+        <p className="small">When an explanation looks wrong, report it on the game review screen. Reports waiting to be shared: {reports.data ?? 0}.</p>
         <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); })}>Share reports</button>
       </Card>
 
@@ -87,23 +87,23 @@ export function SettingsScreen() {
                 <option value="system">Follow phone</option><option value="light">Light</option><option value="dark">Dark</option>
               </select>
             </label>
-            <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default</label>
+            <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default (once you touch a piece you must move it)</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board by default</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.keepAwake} onChange={(e) => void update({ keepAwake: e.target.checked })} /> Keep screen awake during games</label>
-            <label className="field">Surprise sidelines in opening drills: {prefs.data.shockPct}%
+            <label className="field">How often a surprise line appears in opening practice: {prefs.data.shockPct}%
               <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
             </label>
           </>
         )}
       </Card>
 
-      <Card title="Engine">
+      <Card title="Engine (the program that plays and checks the moves)">
         {engine.data ? (
           <ul className="plain">
-            <li>Main engine: {engine.data.nativeOk ? 'Stockfish (native) ✓' : 'not available'}</li>
-            <li>Backup engine: {engine.data.wasmFallbackActive ? 'in use (Stockfish WASM)' : 'standby (Stockfish WASM)'}</li>
-            <li>Human-like engine: {engine.data.lc0Enabled ? 'on' : engine.data.lc0Mode === 'OFF' ? 'not included in this build' : 'off on this phone (Stockfish versions used)'}</li>
-            {engine.data.benchmarkNps && <li className="small muted">Speed: {Math.round(engine.data.benchmarkNps / 1000)}k positions/s · measured {engine.data.measuredAt?.slice(0, 10)}</li>}
+            <li>Main engine: {engine.data.nativeOk ? 'Stockfish, running on this phone ✓' : 'not available'}</li>
+            <li>Backup engine (used only if the main one fails): {engine.data.wasmFallbackActive ? 'in use' : 'standing by'}</li>
+            <li>Human-like opponent engine: {engine.data.lc0Enabled ? 'on' : engine.data.lc0Mode === 'OFF' ? 'not included in this build' : 'off on this phone'}</li>
+            {engine.data.benchmarkNps && <li className="small muted">Speed: about {Math.round(engine.data.benchmarkNps / 1000)} thousand positions a second · measured {engine.data.measuredAt?.slice(0, 10)}</li>}
           </ul>
         ) : <Loading />}
         <button type="button" className="btn" onClick={() => void act(async () => { await s.training.calibration.runBenchmark(); engine.reload(); return 'Speed test finished.'; })}>Re-run phone speed test</button>
@@ -112,7 +112,7 @@ export function SettingsScreen() {
       <RowLink title="Licences and source code" onClick={() => go('about')} />
 
       <Card title="Delete all data" tone="danger">
-        <p className="small">Erases every game, drill and setting on this phone. This cannot be undone.</p>
+        <p className="small">Erases every game, every practice result and every setting on this phone. This cannot be undone.</p>
         {activeGame.data && <p className="error small" role="alert">You have a game in progress. Deleting everything resigns it first and records a loss.</p>}
         <ConfirmButton label="Delete all data…" confirmLabel="Delete everything" danger requireText="DELETE"
           prompt={activeGame.data ? 'Delete all training data from this phone? This resigns your game in progress and records a loss.' : 'Delete all training data from this phone?'}

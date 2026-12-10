@@ -9,7 +9,8 @@ import { Card, ErrorNote, Loading, OfflineBanner, Screen, Stat, Tabs } from '../
 import { useNav } from '../../ui/stores';
 
 type Tab = 'curriculum' | 'torture' | 'decomposition' | 'sparring';
-const VERIFIED: Record<EndgamePosition['verification'], string> = { TABLEBASE: 'Verified', ENGINE: 'Checked', LITERATURE: 'Checked' };
+// Plain chip words: a tablebase result is exact, anything else was checked by the engine.
+const VERIFIED: Record<EndgamePosition['verification'], string> = { TABLEBASE: 'Exact', ENGINE: 'Checked', LITERATURE: 'Checked' };
 
 export function EndgamesScreen() {
   const initial = useNav((n) => n.params.tab) as Tab | undefined;
@@ -17,7 +18,7 @@ export function EndgamesScreen() {
   return (
     <Screen title="Endgames">
       <Tabs<Tab> label="Endgame sections" value={tab} onChange={setTab} tabs={[
-        { id: 'curriculum', label: 'Positions' }, { id: 'torture', label: 'Perfect play' }, { id: 'decomposition', label: 'From your games' }, { id: 'sparring', label: 'Your results' },
+        { id: 'curriculum', label: 'Lessons' }, { id: 'torture', label: 'Perfect play' }, { id: 'decomposition', label: 'From your games' }, { id: 'sparring', label: 'Your results' },
       ]} />
       {tab === 'curriculum' && <Curriculum />}
       {tab === 'torture' && <Torture />}
@@ -44,7 +45,8 @@ function Curriculum() {
   return (
     <>
       <ErrorNote error={c.error} />
-      {c.data?.length === 0 && <p className="muted">No endgame lessons are installed.</p>}
+      <p className="small muted">Exact means the best move in every position here is known for certain, from the tablebase (a computer table of perfect play in positions with few pieces). Checked means the engine checked it.</p>
+      {c.data?.length === 0 && <p className="muted">No lessons are installed yet.</p>}
       {c.data?.map((p) => (
         <Card key={p.id} title={p.title}>
           <p className="small">{p.goal === 'WIN' ? 'Goal: win' : 'Goal: hold the draw'} · {p.pieces} pieces · <span className="chip-static">{VERIFIED[p.verification]}</span>
@@ -64,12 +66,12 @@ function Torture() {
   if (t.loading) return <Loading />;
   return (
     <>
-      <OfflineBanner online={online} feature="Exact tablebase feedback for new positions" />
+      <OfflineBanner online={online} feature="Exact feedback for positions you have not played before" />
       <ErrorNote error={t.error} />
-      {t.data && t.data.positions.filter((p) => p.available).length === 0 && <p className="muted">Needs internet for new positions.</p>}
+      {t.data && t.data.positions.filter((p) => p.available).length === 0 && <p className="muted">These positions need internet the first time.</p>}
       {t.data?.positions.map((p) => (
         <Card key={p.id} title={p.title}>
-          <p className="small">{p.pieces} pieces · {p.available ? (t.data!.online ? 'live tablebase' : 'pre-verified (offline)') : 'needs internet'}</p>
+          <p className="small">{p.pieces} pieces · {p.available ? (t.data!.online ? 'checked now' : 'checked earlier, works offline') : 'needs internet'}</p>
           {p.available ? <PracticeButton p={p} label="Practise" /> : <p className="banner banner-offline" role="status">{p.reason ?? 'Needs internet'}</p>}
         </Card>
       ))}
@@ -81,11 +83,11 @@ function Decomposition() {
   const s = useServices();
   const d = useAsync(() => s.training.endgames.decompositionNext(), []);
   if (d.loading) return <Loading />;
-  if (!d.data) return <p className="muted">No endgames from your games yet.</p>;
+  if (!d.data) return <p className="muted">No endgames from your own games yet.</p>;
   const st = d.data.step;
   return (
     <Card title={d.data.title}>
-      <p className="small">{d.data.goal === 'WIN' ? 'Goal: convert' : 'Goal: hold'} · {d.data.pieces} pieces{st ? ` · step ${st.index + 1} of ${st.total}` : ''}</p>
+      <p className="small">{d.data.goal === 'WIN' ? 'Goal: win' : 'Goal: hold the draw'} · {d.data.pieces} pieces{st ? ` · step ${st.index + 1} of ${st.total}` : ''}</p>
       {d.data.explanation && <p className="small">{d.data.explanation}</p>}
       <PracticeButton p={d.data} />
     </Card>
@@ -99,12 +101,12 @@ function Sparring() {
   if (!m.data) return <ErrorNote error={m.error} />;
   const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
   return (
-    <Card title="Practical endgame sparring">
+    <Card title="How you do in endgames">
       <div className="stats">
-        <Stat label="Games" value={m.data.games} /><Stat label="Wins converted" value={pct(m.data.conversionRate)} />
-        <Stat label="Moves to convert" value={m.data.avgConversionMoves ?? '—'} /><Stat label="Draws held" value={pct(m.data.fortressRate)} />
+        <Stat label="Games" value={m.data.games} /><Stat label="Wins finished" value={pct(m.data.conversionRate)} />
+        <Stat label="Moves to win" value={m.data.avgConversionMoves ?? '—'} /><Stat label="Draws saved" value={pct(m.data.fortressRate)} />
       </div>
-      <p className="small">50-move rule: {m.data.fiftyMoveIncidents} winning position(s) drifted towards the 50-move draw · {m.data.fiftyMoveClaims} correct 50-move claim(s) when defending.</p>
+      <p className="small">Fifty-move rule (the game is drawn if fifty moves pass with no capture and no pawn move): {m.data.fiftyMoveIncidents} winning position(s) drifted towards that draw · {m.data.fiftyMoveClaims} correct fifty-move claim(s) when defending.</p>
     </Card>
   );
 }

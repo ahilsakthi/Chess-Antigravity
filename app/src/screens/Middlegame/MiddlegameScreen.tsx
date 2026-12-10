@@ -46,7 +46,7 @@ function Pillars() {
           <p className="small">{x.plain}</p>
           <div className="meter"><span style={{ width: `${(100 * x.done) / Math.max(1, x.total)}%` }} /></div>
           <p className="small muted">{x.done}/{x.total} done</p>
-          <button type="button" className="btn" onClick={() => setPillar(x.id)}>Train</button>
+          <button type="button" className="btn" onClick={() => setPillar(x.id)}>Start</button>
         </Card>
       ))}
     </>
@@ -61,7 +61,7 @@ function BlindGym() {
   return (
     <>
       <Card>
-        <label className="toggle"><input type="checkbox" checked={fade} onChange={(e) => setFading(e.target.checked)} /> Fading board (pieces disappear after 60 seconds)</label>
+        <label className="toggle"><input type="checkbox" checked={fade} onChange={(e) => setFading(e.target.checked)} /> Fading board (the pieces vanish after 60 seconds, so you have to remember them)</label>
       </Card>
       <ExerciseRunner kind="BLIND" blind fading={fade} />
     </>
@@ -86,7 +86,7 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
   if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly test done" tone="ok"><p>All exercises finished.</p></Card>;
   const ex = list.data[i % Math.max(1, list.data.length)];
   if (!ex) return <p className="muted">{kind === 'SOLITAIRE' ? 'No annotated model games are installed yet.' : 'No exercises available yet.'}</p>;
-  if (over) return <Card title="Run over" tone="warn"><p>Only-move streak: {streak}.</p><button type="button" className="btn" onClick={() => { setOver(false); setStreak(0); }}>Try again</button></Card>;
+  if (over) return <Card title="Run over" tone="warn"><p>You found the only move {streak} times in a row.</p><button type="button" className="btn" onClick={() => { setOver(false); setStreak(0); }}>Try again</button></Card>;
   const multi = (ex.requiredMoves ?? 1) > 1;
   const announced = ex.announcedSan ?? [];
   const solveFen = ex.solveFen ?? ex.fen;
@@ -105,8 +105,8 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
           <h3>{ex.title}</h3>
           <p className="small">{ex.prompt}</p>
           {ex.difficulty && <p className="small muted">Level {ex.difficulty}{ex.structure ? ` · ${ex.structure.replace(/_/g, ' ').toLowerCase()}` : ''}{multi ? ` · give ${ex.requiredMoves} moves` : ''}</p>}
-          {kind === 'ONLY_MOVE' && <p className="small muted">Streak: {streak}</p>}
-          {withPlan && <label className="field">Your plan (one sentence)<input value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="e.g. Pressure e5, then castle" /></label>}
+          {kind === 'ONLY_MOVE' && <p className="small muted">Streak: {streak} · only one move keeps the game alive</p>}
+          {withPlan && <label className="field">Your plan, in one sentence<input value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="e.g. Pressure e5, then castle" /></label>}
         </div>
       )}
       {...(multi
@@ -125,7 +125,8 @@ function Structures() {
   return (
     <>
       <Card title="12 core pawn structures">
-        <button type="button" className="btn" onClick={() => setDrill('')}>Drill all structures</button>
+        <p className="small muted">A structure is the shape your pawns make. It decides where your pieces belong.</p>
+        <button type="button" className="btn" onClick={() => setDrill('')}>Practise all structures</button>
       </Card>
       {books.loading && <Loading />}
       <ErrorNote error={books.error} />
@@ -140,7 +141,7 @@ function Structures() {
           )}
           <div className="row">
             <button type="button" className="btn btn-small" onClick={() => setOpen(open === b.id ? null : b.id)}>{open === b.id ? 'Hide plans' : 'Show plans'}</button>
-            <button type="button" className="btn btn-small" onClick={() => setDrill(b.structure)}>Drill</button>
+            <button type="button" className="btn btn-small" onClick={() => setDrill(b.structure)}>Practise</button>
           </div>
         </Card>
       ))}

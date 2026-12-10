@@ -115,7 +115,7 @@ describe('War Room on the real services', () => {
   it('self-report export goes through files.exportSelfReport (markdown, share sheet)', async () => {
     const { H, sent } = await boot(() => ({ ok: true, via: 'share' }));
     renderUi(<WarRoomScreen />, { services: H.services });
-    fireEvent.click(await screen.findByRole('button', { name: /export markdown/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /save as text/i }));
     expect(await screen.findByText(/^saved self-report/i, undefined, { timeout: 20000 })).toBeTruthy();
     expect(sent).toHaveLength(1);
     expect(sent[0]!.via).toBe('share');

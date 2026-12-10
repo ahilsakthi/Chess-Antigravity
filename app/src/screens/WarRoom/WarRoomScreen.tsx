@@ -42,21 +42,21 @@ export function WarRoomScreen() {
               </tbody>
             </table>
           </Card>
-          <Matrix title="Accuracy by phase (quiet vs sharp positions)" cols={['Quiet', 'Sharp']}
+          <Matrix title="Accuracy by part of the game (quiet vs sharp)" cols={['Quiet', 'Sharp']}
             rows={d.data.phaseMatrix.map((r) => ({ label: r.phase.charAt(0) + r.phase.slice(1).toLowerCase(), values: [r.quiet, r.sharp] }))} />
           <BarChart title="Points lost by mistake type" bars={d.data.pareto.map((p) => ({ label: p.theme, value: p.pointsLost }))} />
-          <RadarChart title="Opening vulnerability (eval at move 15, by opening)" axes={d.data.openingRadar.map((o) => ({ label: o.eco, value: o.evalAt15 }))} />
-          <ScatterChart title="Clock vs complexity" xLabel="complexity" yLabel="seconds used"
+          <RadarChart title="Opening vulnerability (score at move 15, by opening)" axes={d.data.openingRadar.map((o) => ({ label: o.eco, value: o.evalAt15 }))} />
+          <ScatterChart title="Time used vs how sharp the position was" xLabel="how sharp" yLabel="seconds used"
             points={d.data.clockVsComplexity.map((p) => ({ x: p.complexity, y: p.seconds, tone: p.flag === 'IMPULSIVE_BLITZ' ? 'bad' : p.flag === 'TIME_SINKHOLE' ? 'warn' : 'ok' }))} />
           <LineChart title="Stamina: accuracy by move number" points={d.data.stamina.map((x) => ({ label: x.moveBucket, value: x.accuracy }))} unit="%" />
-          <LineChart title="Opening retention" points={pts(d.data.trends.retention)} unit="%" />
+          <LineChart title="Opening lines remembered" points={pts(d.data.trends.retention)} unit="%" />
           <LineChart title="Puzzle rating" points={pts(d.data.trends.puzzleRating)} />
           <LineChart title="Sparring accuracy" points={pts(d.data.trends.sparringAccuracy)} unit="%" />
-          <LineChart title="Lichess rating (reported, not promised)" points={pts(d.data.trends.lichessRating)} />
-          <Card title="Export self-report">
+          <LineChart title="Lichess rating (as reported, not a promise)" points={pts(d.data.trends.lichessRating)} />
+          <Card title="Save a report">
             <div className="row">
-              <button type="button" className="btn" onClick={() => void exportReport('md')}>Export Markdown</button>
-              <button type="button" className="btn" onClick={() => void exportReport('pdf')}>Export PDF</button>
+              <button type="button" className="btn" onClick={() => void exportReport('md')}>Save as text</button>
+              <button type="button" className="btn" onClick={() => void exportReport('pdf')}>Save as PDF</button>
             </div>
             {msg && <p className={`small ${msg.tone === 'ok' ? 'ok' : msg.tone === 'error' ? 'error' : 'muted'}`} role="status">{msg.text}</p>}
           </Card>
