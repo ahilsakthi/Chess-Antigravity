@@ -219,7 +219,13 @@ const detectorSnapshot = () => page.evaluate(() => {
 async function leaveGame() {
   for (let i = 0; i < 4; i++) {
     if (!(await liveGame())) return true;
-    if (!(await clickText('^Resign$'))) break;
+    // The fork that matters: a button that was not found is the crawl's problem, a button that was found and ignored is the
+    // app's. Print both halves of it rather than a bare "could not leave".
+    const clicked = await clickText('^Resign$');
+    await sleep(400);
+    const screenAfterClick = (await txt()).slice(0, 240);
+    console.log(`LEAVE-GAME: clickText('^Resign$') returned ${clicked}; confirm prompt 400ms later: ${/Resign this game\?/i.test(screenAfterClick)}; screen :: ${screenAfterClick}`);
+    if (!clicked) break;
     await sleep(600);
     await clickText('^Yes, resign$');
     await sleep(1500);
@@ -386,18 +392,24 @@ async function crawlScreen(sc) {
     if (!target) { results.push({ screen: sc.name, label, verdict: 'gone', detail: 'not on the screen when re-opened' }); continue; }
     const before = await snapshot();
     await page.touchscreen.tap(target.x, target.y);
-    await sleep(600);
+    await sleep(300);
     if (!(await appAlive())) {
       results.push({ screen: sc.name, label, verdict: 'crash', detail: 'the app stopped responding after this tap' });
       if (!(await relaunch())) { notes.push('the app did not come back after the crash; crawl stopped'); return; }
       continue;
     }
-    const after = await snapshot();
-    let why = judge(before, after, label);
-    // A tap that starts a game has responded, even when the screen it left looks the same; and the game must be left
-    // before the next control is looked for, or every later screen is the board.
-    const startedGame = await liveGame();
-    if (startedGame) why = why || 'started a game';
+    // Poll for up to five seconds for a live game or a changed screen, and record which happened. One look after 600ms was
+    // how the crawl started a game, saw nothing yet, filed "the screen text changed", and only then landed on a board it
+    // could not leave - the board that then broke every later screen.
+    let startedGame = false, after = before, why = '';
+    for (let i = 0; i < 10; i++) {
+      await sleep(500);
+      if (await liveGame()) { startedGame = true; break; }
+      after = await snapshot();
+      why = judge(before, after, label);
+      if (why) break;
+    }
+    if (startedGame) { after = await snapshot(); why = why || 'started a game'; }
     results.push({ screen: sc.name, label, verdict: why ? 'ok' : 'dead', detail: why || `no visible change: ${target.w}x${target.h} at ${target.x},${target.y}` });
     tapped++;
     if (startedGame) await leaveGame();
