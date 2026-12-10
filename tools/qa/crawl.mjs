@@ -26,20 +26,28 @@ function writeReport(complete, why = '') {
   const crashes = results.filter((r) => r.verdict === 'crash');
   const skipped = results.filter((r) => r.verdict === 'skipped');
   const ok = results.filter((r) => r.verdict === 'ok');
+  // "gone" is a control that was on the screen and had vanished when the crawl came back for it. It was never counted, so
+  // run 48552142383 filed twelve Play setup controls as gone, printed 27 FAIL lines, and still said every control
+  // responded. A control that disappears is a failure of the crawl's own premise and has to be in the count.
+  const gone = results.filter((r) => r.verdict === 'gone');
   fs.writeFileSync(`${OUT}/crawl.json`, JSON.stringify({
     complete, why, budgetMinutes: BUDGET_MS / 60000, generatedAt: new Date().toISOString(),
-    totals: { tapped: ok.length + dead.length, responded: ok.length, dead: dead.length, crashes: crashes.length, skipped: skipped.length },
+    totals: { tapped: ok.length + dead.length, responded: ok.length, dead: dead.length, gone: gone.length, crashes: crashes.length, skipped: skipped.length },
     results, notes, consoleErrors,
   }, null, 2));
   const wrong = results.filter((r) => r.verdict === 'wrong-screen');
   const lines = [
-    `crawl: ${ok.length} controls responded, ${dead.length} dead, ${crashes.length} crashes, ${skipped.length} skipped, ${wrong.length} screens never opened${complete ? '' : ' (INCOMPLETE: ' + why + ')'}`,
+    `crawl: ${ok.length} controls responded, ${dead.length} dead, ${gone.length} vanished, ${crashes.length} crashes, ${skipped.length} skipped, ${wrong.length} screens never opened${complete ? '' : ' (INCOMPLETE: ' + why + ')'}`,
     ...wrong.map((d) => `FAIL  harness: ${d.screen} | ${d.detail}`),
+    ...gone.map((d) => `FAIL  gone: ${d.screen} | ${d.label} | ${d.detail}`),
     ...dead.map((d) => `FAIL  dead tap: ${d.screen} | ${d.label} | ${d.detail}`),
     ...crashes.map((d) => `FAIL  crash: ${d.screen} | ${d.label} | ${d.detail}`),
   ];
   for (const l of lines) console.log(l);
-  if (complete && !dead.length && !crashes.length) console.log('CRAWL: every control on every crawled screen responded to a tap.');
+  // The all-clear is withheld whenever a failure line was written, not only when a tap was dead or the app crashed.
+  const failures = dead.length + gone.length + crashes.length + wrong.length;
+  if (complete && failures === 0) console.log('CRAWL: every control on every crawled screen responded to a tap.');
+  else console.log(`CRAWL: NOT clean - ${failures} failure line(s) above, so no all-clear.`);
 }
 
 // A crawl that runs out of budget must never look green.
