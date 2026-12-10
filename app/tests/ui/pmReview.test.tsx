@@ -154,7 +154,7 @@ describe('PM-04: no readiness number until something is measured', () => {
   });
   test('Progress: null readiness shows a dash, a number shows the number', async () => {
     const { unmount } = renderUi(<ProgressScreen />, { services: withReadiness(null) });
-    const stat = async () => (await screen.findByText('How ready')).parentElement!.querySelector('.stat-value')!.textContent;
+    const stat = async () => (await screen.findByText('Ready for a game')).parentElement!.querySelector('.stat-value')!.textContent;
     await waitFor(async () => expect(await stat()).toBe('—'));
     unmount();
     renderUi(<ProgressScreen />, { services: withReadiness(61) });

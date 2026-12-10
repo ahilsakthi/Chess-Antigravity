@@ -105,7 +105,7 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
           <h3>{ex.title}</h3>
           <p className="small">{ex.prompt}</p>
           {ex.difficulty && <p className="small muted">Level {ex.difficulty}{ex.structure ? ` · ${ex.structure.replace(/_/g, ' ').toLowerCase()}` : ''}{multi ? ` · give ${ex.requiredMoves} moves` : ''}</p>}
-          {kind === 'ONLY_MOVE' && <p className="small muted">Streak: {streak} · only one move keeps the game alive</p>}
+          {kind === 'ONLY_MOVE' && <p className="small muted">{streak === 0 ? 'No right answers yet' : `${streak} right in a row`} · only one move keeps the game alive</p>}
           {withPlan && <label className="field">Your plan, in one sentence<input value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="e.g. Pressure e5, then castle" /></label>}
         </div>
       )}

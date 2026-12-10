@@ -15,7 +15,7 @@ export const TRAIN_ITEMS: { route: RouteName; title: string; note: string }[] = 
 export function TrainScreen() {
   const go = useNav((n) => n.go);
   return (
-    <Screen title="Train">
+    <Screen title="Train" subtitle="Pick one. Each takes 10 to 20 minutes.">
       <ul className="card-grid">
         {TRAIN_ITEMS.map((i) => (
           <li key={i.route}>

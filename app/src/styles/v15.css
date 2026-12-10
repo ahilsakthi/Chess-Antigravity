@@ -214,4 +214,38 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 /* Tab rows wrap onto a second line rather than running off the edge.
    Five puzzle tabs on a 390 phone are wider than the screen, and a fade over a half-seen pill reads as clipped. */
 .tabs { flex-wrap: wrap; overflow: visible; mask-image: none; -webkit-mask-image: none; }
-@media (max-width: 360px) { .tab { padding: 0 10px; font-size: var(--t-sm, 13px); } }
+.tabs-compact { display: none; }
+
+/* ---- Narrow phones: a section picker, and a board that fits on the screen ----
+   Five pills at 320 wide stack into three rows and push the board under the fold. One picker plus a
+   shorter heading keeps the board in view, sized by the height left over rather than the full width. */
+@media (max-width: 360px) {
+  .tab { padding: 0 10px; }
+  .tabs { display: none; }
+  .tabs-compact { display: block; position: relative; margin: 0 0 var(--s2); }
+  .tabs-select { width: 100%; min-height: 44px; appearance: none; border-radius: var(--pill); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 650; padding: 0 40px 0 16px; }
+  .tabs-caret { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
+  .screen-head { min-height: 36px; margin-bottom: var(--s3); }
+  .screen-head h1 { font-size: 22px; }
+  .drill .cg-board-host { width: min(100%, calc(100dvh - 392px)); margin-inline: auto; }
+  .puzzle-task { font-size: var(--t-sm); }
+}
+
+/* ---- Guidance strip ----
+   The line under a drill board that carries the rule or the next step, so the space is not dead. */
+.guidance { margin: var(--s2) 0 0; padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.guidance p { margin: 0; font-size: var(--t-sm); color: var(--text); }
+
+/* ---- Opening set cards are buttons ----
+   A card that opens its practice has to look and behave like one: full width, its own words, a clear action. */
+.arsenal-row { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: var(--s3); margin: 0 0 var(--s2); cursor: pointer; font: inherit; color: var(--text); }
+.arsenal-row:active { background: var(--surface-2); }
+.arsenal-title { display: block; }
+.arsenal-go { display: inline-block; margin-top: var(--s2); }
+
+/* ---- Guidance strip lines ----
+   One state line at reading size, one quieter watch line under it. Never more than two. */
+.guidance-state { font-size: var(--t-md); font-weight: 650; color: var(--text); margin: 0; }
+.guidance-watch { font-size: var(--t-sm); color: var(--muted); margin: var(--s1) 0 0; }

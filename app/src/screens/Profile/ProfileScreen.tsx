@@ -56,7 +56,7 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
     <>
       <div className="stats stats-3">
         <Stat label="Rating" value={rating ?? '—'} />
-        <Stat label="How ready" value={w.readiness === null ? '—' : Math.round(w.readiness)} hint="out of 100" />
+        <Stat label="Ready for a game" value={w.readiness === null ? '—' : Math.round(w.readiness)} hint="out of 100" />
         <Stat label="Puzzles" value={w.trends.puzzleRating.length ? Math.round(w.trends.puzzleRating[w.trends.puzzleRating.length - 1]!.value) : '—'} />
       </div>
       {empty && <Card><p>Play a few games and solve some puzzles. This page fills in as you train.</p></Card>}
@@ -104,6 +104,7 @@ export function ProfileScreen() {
   }, []);
   return (
     <Screen title="Profile" subtitle="How you are doing">
+      <p className="small muted">This is how you are getting better. Green is good.</p>
       {d.loading && !d.data && <Loading />}
       {d.error && !d.data && <Card tone="warn"><p>Your profile could not load. Pull back to another tab and return.</p></Card>}
       {d.data && <ProfileView w={d.data.w} rating={d.data.rating} />}

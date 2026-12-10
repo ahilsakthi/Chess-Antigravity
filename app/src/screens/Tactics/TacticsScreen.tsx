@@ -72,7 +72,7 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
         if (r.newRating) rating.setData(r.newRating);
         answered();
         const score = scoreLine(p.fen, r.solutionSan);
-        return { correct: r.correct, text: r.correct ? `Solution: ${score}` : `Solution: ${score}. Added to your missed puzzles.` };
+        return { correct: r.correct, text: r.correct ? `Solution: ${score}` : `Solution: ${score}. Added to Missed puzzles.` };
       }}
       onNext={() => { setN(n + 1); setT0(Date.now()); onSubmitted?.(); }} nextLabel="Next puzzle" />
   );
@@ -108,13 +108,13 @@ function Woodpecker() {
           {w.locked && <p className="small muted">🔒 This set is locked: the puzzles cannot be changed once a round has started.</p>}
           {w.status === 'ACTIVE' && w.locked ? (
             <>
-              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A wrong answer moves to Missed puzzles.</p>
+              <p className="small muted">Round {w.cycle}: {w.attempted ?? 0} of {w.size} puzzles tried. A puzzle you miss goes to Missed puzzles.</p>
               <PuzzleRunner mode="ROUND" onSubmitted={() => { void s.training.woodpecker.state().then(st.setData, () => undefined); }} onEmpty={() => st.reload()} />
             </>
           ) : cooling ? (
             <div className="banner banner-warn" role="status">
               Next round opens {new Date(w.cooldownUntil!).toLocaleString()}.
-              {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Start anyway (recorded)</button>}
+              {w.overrideAllowed && <button type="button" className="btn btn-small" onClick={() => void act(() => s.training.woodpecker.startCycle(true))}>Start anyway (it gets logged)</button>}
             </div>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => void act(() => s.training.woodpecker.startCycle())}>{w.cycle ? `Start round ${w.cycle + 1}` : 'Start round 1'}</button>
@@ -131,6 +131,12 @@ function Woodpecker() {
   );
 }
 
+function journalProgress(streak: number): string {
+  if (streak <= 0) return 'None right yet.';
+  if (streak === 1) return 'One right so far.';
+  return 'Two right so far, one more to go.';
+}
+
 function Journal() {
   const s = useServices();
   const due = useAsync(() => s.training.journal.due(), []);
@@ -139,12 +145,18 @@ function Journal() {
   const items = due.data ?? [];
   const item = items[i];
   if (!item) return <Card title="My mistakes" tone="ok"><p>Nothing to redo today.</p></Card>;
+  // The phase and the tag are often the same word: say it once. The clearing rule lives in the strip under the board.
+  const phase = item.phase.toLowerCase();
+  const theme = item.theme.trim().toLowerCase();
+  const origin = theme && theme !== phase ? `From your game: ${phase}, ${theme}.` : `From your game: ${phase}.`;
   return (
     <DrillBoard key={item.id + i} fen={item.fen} playerColor={item.playerColor}
-      header={<p className="small muted">From your game · {item.phase.toLowerCase()} · {item.theme} · solved cleanly {item.streak} of 3 times in a row</p>}
+      header={<p className="small muted">{origin}</p>}
+      guidance={<><p className="guidance-state">Get it right 3 times in a row and it stops coming back.</p>
+        <p className="guidance-watch">{journalProgress(item.streak)}</p></>}
       onAnswer={async (uci) => {
         const r = await s.training.journal.submit(item.id, uci);
-        return { correct: r.correct, text: r.graduated ? 'Third clean solve — this mistake is retired!' : r.correct ? `Streak ${r.streak}/3.` : `The best move was ${r.bestSan}. Your streak starts again.` };
+        return { correct: r.correct, text: r.graduated ? 'Three in a row. This one will not come back.' : r.correct ? `That is ${r.streak} in a row. ${r.streak === 1 ? 'Two more' : 'One more'} and it is gone.` : `The move was ${r.bestSan}. The count starts again: three in a row is what clears it.` };
       }}
       onNext={() => setI(i + 1)} />
   );

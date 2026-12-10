@@ -4,10 +4,12 @@ import { Icon } from './icons';
 import { useNav } from '../../ui/stores';
 
 /** Settings is one tap away from every main screen. */
-const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train']);
+const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train', 'Profile']);
 export function SettingsButton() {
   const go = useNav((n) => n.go);
-  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /><span className="icon-btn-label">Settings</span></button>;
+  const route = useNav((n) => n.route);
+  // Settings returns to the tab it was opened from, not to a fixed one (a child who came from Play must land back on Play).
+  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings', { from: route })}><Icon name="gear" /><span className="icon-btn-label">Settings</span></button>;
 }
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
@@ -40,13 +42,22 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
     if (el && on) el.scrollLeft = Math.max(0, on.offsetLeft - 16);
   }, [value]);
   return (
-    <div className="tabs" role="tablist" aria-label={label} ref={row}>
-      {tabs.map((t) => (
-        <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={value === t.id ? 'tab active' : 'tab'} onClick={() => onChange(t.id)}>
-          {t.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="tabs" role="tablist" aria-label={label} ref={row}>
+        {tabs.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={value === t.id ? 'tab active' : 'tab'} onClick={() => onChange(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {/* On a narrow phone a row of pills either scrolls out of reach or stacks the board off the screen: one named picker instead. */}
+      <div className="tabs-compact">
+        <select className="tabs-select" aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>
+          {tabs.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+        </select>
+        <span className="tabs-caret" aria-hidden="true">⌄</span>
+      </div>
+    </>
   );
 }
 

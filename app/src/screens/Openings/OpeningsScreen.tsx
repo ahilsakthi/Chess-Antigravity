@@ -173,12 +173,15 @@ function ModelGameLinks({ nodeId }: { nodeId: string }) {
 }
 
 function ArsenalRow({ a }: { a: ArsenalSummary }) {
+  const go = useNav((n) => n.go);
+  const remembered = a.retentionPct === null ? 'You have not played this set yet.' : `You remember ${a.retentionPct}%.`;
   return (
-    <div className="arsenal-row">
-      <div><strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span></div>
-      <div className="small muted">{a.lineCount} lines · remembered {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due today</div>
-      <div className="meter" aria-label={`Remembered ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></div>
-    </div>
+    <button type="button" className="arsenal-row" onClick={() => go('openings', { tab: 'srs' })}>
+      <span className="arsenal-title"><strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span></span>
+      <span className="small muted">{a.lineCount} lines. {a.dueCount === 1 ? '1 is' : `${a.dueCount} are`} due today. {remembered}</span>
+      <span className="meter" aria-label={remembered}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></span>
+      <span className="btn btn-small arsenal-go">Practise this set</span>
+    </button>
   );
 }
 
@@ -202,7 +205,7 @@ function SrsSessionView() {
   if (!card) {
     return (
       <Card title="Session complete" tone="ok">
-        <p>All due lines reviewed.</p>
+        <p>Nothing left to review today.</p>
         {bridge && <button type="button" className="btn" onClick={() => void start({ mode: 'BRIDGE', engineProfile: 'LADDER_CLUB_PLUS', playerColor: bridge.color, timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' }, startingFen: bridge.fen })}>Play on from the end of the line (Bridge)</button>}
         <button type="button" className="btn" onClick={() => { setQueue(null); sess.reload(); }}>New session</button>
       </Card>

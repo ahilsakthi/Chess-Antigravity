@@ -20,9 +20,9 @@ export function ProgressScreen() {
       {d.data && (
         <>
           <div className="stats stats-3">
-            <Stat label="Rating" value={d.data.cal.provisional ? `${d.data.cal.rating} ±` : d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'not final yet' } : {})} />
+            <Stat label="Rating" value={d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'not settled yet' } : {})} />
             <Stat label="Puzzles" value={d.data.puzzle ?? '—'} />
-            <Stat label="How ready" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} />
+            <Stat label="Ready for a game" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} hint="out of 100" />
           </div>
           {d.data.stats && <Day30Card kpis={d.data.stats.kpis} onDecided={d.reload} />}
         </>

@@ -108,7 +108,7 @@ export function SettingsScreen() {
                 <option value="classic">Classic</option><option value="bold">Bold edge</option>
               </select>
             </label>
-            <label className="field">How often a surprise line appears in opening practice: {prefs.data.shockPct}%
+            <label className="field">Surprise moves in practice: {prefs.data.shockPct}%
               <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
             </label>
           </>
@@ -116,12 +116,11 @@ export function SettingsScreen() {
       </Card>
 
       <Card title="Engine">
-        <p className="small muted">The program that plays the moves and checks them.</p>
+        <p className="small muted">The part that picks and checks the moves.</p>
         {engine.data ? (
           <ul className="plain">
             <li>Main engine: {engine.data.nativeOk ? 'Stockfish, running on this phone ✓' : 'not available'}</li>
             <li>Backup engine (used only if the main one fails): {engine.data.wasmFallbackActive ? 'in use' : 'standing by'}</li>
-            <li>Human-like opponent engine: {engine.data.lc0Enabled ? 'on' : engine.data.lc0Mode === 'OFF' ? 'not included in this build' : 'off on this phone'}</li>
             {engine.data.benchmarkNps && <li className="small muted">Speed: about {Math.round(engine.data.benchmarkNps / 1000)} thousand positions a second · measured {engine.data.measuredAt?.slice(0, 10)}</li>}
           </ul>
         ) : <Loading />}

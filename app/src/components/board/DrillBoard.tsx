@@ -33,7 +33,7 @@ export function scoreLine(startFen: string, sans: string[]): string {
   return out.join(' ');
 }
 
-export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswer, onStep, onComplete, onNext, nextLabel = 'Next', header }: {
+export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswer, onStep, onComplete, onNext, nextLabel = 'Next', header, guidance }: {
   fen: string;
   /** Position the answer is played from when it differs from the shown board (blind trees with announced moves). */
   answerFen?: string;
@@ -41,7 +41,7 @@ export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswe
   onAnswer?(uci: string): Promise<DrillFeedback>;
   onStep?(line: string[]): Promise<DrillReply>;
   onComplete?(line: string[]): Promise<DrillFeedback>;
-  onNext?(): void; nextLabel?: string; header?: ReactNode;
+  onNext?(): void; nextLabel?: string; header?: ReactNode; /** One plain line under the board: the rule of this drill, or what to do next. */ guidance?: ReactNode;
 }) {
   const start = answerFen ?? fen;
   const hiddenTree = blind && answerFen !== undefined && answerFen !== fen;
@@ -89,6 +89,7 @@ export function DrillBoard({ fen, answerFen, playerColor, blind, fading, onAnswe
       {header}
       <IronChessboard mode={blind ? 'BLIND' : 'LIVE'} fen={hiddenTree ? fen : shownFen} playerColor={playerColor} interactive={!feedback && !busy}
         onMove={(u) => void answer(u)} fading={fading} {...(hiddenTree ? { inputFen: logicFen } : {})} />
+      {guidance && <div className="guidance">{guidance}</div>}
       {multi && sans.length > 0 && <p className="small" aria-label="Your line">Your line: {scoreLine(start, sans)}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {feedback && (
