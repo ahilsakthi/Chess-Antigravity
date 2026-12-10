@@ -267,3 +267,7 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 .hint-row .btn { min-height: 36px; }
 .hint-text { flex: 1 1 100%; margin: 0; }
 .level-line { margin: 0 0 var(--s1); }
+
+/* The gear keeps its word on one line: a long screen subtitle must not break "Settings" in half. */
+.screen-head .icon-btn, .screen-head .icon-btn-label { white-space: nowrap; }
+.screen-head > div { min-width: 0; }
