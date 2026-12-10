@@ -47,24 +47,22 @@ jobs:
             ram-size: 6144M
             cores: 4
             gpu: swiftshader_indirect
-          # API 35 renders in software from the start: a GPU-less runner can no longer cost it 80 minutes, and the
-          # image still plays every screen and the whole tap crawl.
+          # Every image renders in software. No green run has ever used host graphics: the standard ubuntu-24.04 runner
+          # has no GPU, and GPU runners are a separate product. The host-graphics experiment chased something that does
+          # not exist here, so all three images are swiftshader_indirect and comparable.
           - profile: api-35
             api-level: 35
             target: google_apis
             ram-size: 6144M
             cores: 4
             gpu: swiftshader_indirect
-          # API 36 is the single host-graphics probe. If its preflight reports no GPU on this runner, it moves to
-          # swiftshader_indirect as well and we stop trying: all three images software-rendered, and the gate is
-          # labelled software-rendered rather than host graphics.
+          # Software rendering here too, for the same reason. The gate is labelled software-rendered, not host graphics.
           - profile: edge-to-edge
             api-level: 36
             target: google_apis
             ram-size: 6144M
             cores: 4
-            gpu: host
-            gpu: host
+            gpu: swiftshader_indirect
     name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
     steps:
       - name: Free disk space (the emulator needs about 7 GB for its data partition)
@@ -167,14 +165,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-
-      - name: "Preflight: can this runner do hardware rendering at all?"
-        # Only the host-graphics images can hit a GPU-less runner. swiftshader_indirect renders in software and boots
-        # everywhere, so it needs no preflight. A miss here costs about two minutes and says "not an app result", where
-        # the emulator action would have waited its 600s boot timeout and then sat until the 80-minute step cap.
-        if: matrix.gpu == 'host'
-        timeout-minutes: 4
-        run: bash tools/qa/gpu_preflight.sh "${{ matrix.api-level }}"
 
       - name: Play the app on the emulator (tools/qa)
         # 80 minutes against a 90-minute job: the internal budgets are boot 8 + script 15 + crawl 10 = 33, so this cap is
