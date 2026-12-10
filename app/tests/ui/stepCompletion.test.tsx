@@ -48,7 +48,7 @@ describe('Today button opens the work and ticks nothing', () => {
     const s = createDemoServices();
     const complete = vi.spyOn(s.plans, 'completeStep');
     boot(s);
-    fireEvent.click(await within(await screen.findByText(/New here\? A 15-minute check/).then((e) => e.closest('p')!)).findByRole('button', { name: 'Start check' }));
+    fireEvent.click(within((await screen.findByText(/A 15-minute check finds your level/)).closest('.first-step') as HTMLElement).getByRole('button', { name: 'Start the check' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Level check' })).toBeTruthy();
     expect(useNav.getState().params.step).toBeUndefined();
     expect(complete).not.toHaveBeenCalled();

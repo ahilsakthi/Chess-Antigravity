@@ -70,10 +70,10 @@ describe('Today', () => {
   it('the level check is one quiet optional line: Start opens it; Hide removes the offer for good (Progress still lists it)', async () => {
     const s = createDemoServices();
     const ui = boot(s);
-    const offer = (await screen.findByText(/New here\? A 15-minute check finds your level/)).closest('p')!;
-    expect(within(offer).getAllByRole('button').map((b) => b.textContent)).toEqual(['Start check', 'Not now']);
+    const offer = (await screen.findByText(/A 15-minute check finds your level/)).closest('.first-step') as HTMLElement;
+    expect(within(offer).getAllByRole('button').map((b) => b.textContent)).toEqual(['Start the check', 'Not now']);
     fireEvent.click(within(offer).getByRole('button', { name: 'Not now' }));
-    await waitFor(() => expect(screen.queryByText(/New here\? A 15-minute check/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/A 15-minute check finds your level/)).toBeNull());
     expect((await s.training.calibration.status()).levelCheckSkipped).toBe(true);
     await ui.tab('Progress');
     expect(await screen.findByRole('button', { name: /level check/i })).toBeTruthy();

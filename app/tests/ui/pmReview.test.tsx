@@ -87,7 +87,7 @@ describe('PM-07: the result card never shows a raw code or the wrong side', () =
 
 describe('PM-09 / PM-21: back link and Done go where the player came from', () => {
   const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
-  const offerStart = async () => fireEvent.click(within((await screen.findByText(/New here\? A 15-minute check/)).closest('p')!).getByRole('button', { name: 'Start check' }));
+  const offerStart = async () => fireEvent.click(within((await screen.findByText(/A 15-minute check finds your level/)).closest('.first-step') as HTMLElement).getByRole('button', { name: 'Start the check' }));
 
   test('Today > optional level check says "Today" and returns there', async () => {
     render(<App services={createDemoServices()} />);

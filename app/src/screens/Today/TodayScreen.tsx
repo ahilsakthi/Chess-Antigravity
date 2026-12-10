@@ -37,6 +37,14 @@ export function TodayScreen() {
   return (
     <Screen title="Today">
       <PuzzlePackBanner />
+      {!cal.levelCheckDone && !cal.levelCheckSkipped && (
+        <div className="first-step" role="region" aria-label="First step">
+          <strong className="first-step-title">Find your level first</strong>
+          <p className="first-step-why">A 15-minute check finds your level, so the drills are not too easy or too hard.</p>
+          <button type="button" className="btn btn-primary first-step-start" onClick={() => go('calibration', { from: 'today' })}>Start the check</button>
+          <button type="button" className="btn first-step-later" onClick={() => void s.training.calibration.skip().then(d.reload)}>Not now</button>
+        </div>
+      )}
       {plan.steps.length > 0 && (
         <>
           <p className="muted small">Do these in order. You can stop after any step.</p>
@@ -59,13 +67,6 @@ export function TodayScreen() {
         <button type="button" className="btn btn-primary" onClick={() => go('tactics', { tab: 'ladder', from: 'today' })}>Practise a little</button>
       )}
       {shown.length > 0 && <ul className="quiet-lines" aria-label="Status">{shown.map((l) => <li key={l}>{l}</li>)}</ul>}
-      {!cal.levelCheckDone && !cal.levelCheckSkipped && (
-        <p className="quiet-offer muted small">
-          New here? A 15-minute check finds your level.{' '}
-          <button type="button" className="link-btn" onClick={() => go('calibration', { from: 'today' })}>Start check</button>{' · '}
-          <button type="button" className="link-btn" onClick={() => void s.training.calibration.skip().then(d.reload)}>Not now</button>
-        </p>
-      )}
     </Screen>
   );
 }

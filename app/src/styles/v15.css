@@ -271,3 +271,14 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 /* The gear keeps its word on one line: a long screen subtitle must not break "Settings" in half. */
 .screen-head .icon-btn, .screen-head .icon-btn-label { white-space: nowrap; }
 .screen-head > div { min-width: 0; }
+
+/* ---- First step: the level check is a card, not a footnote ----
+   The first thing a new player should do carries the same weight as a step card, with a real button. */
+.first-step { background: var(--surface); border: 1px solid var(--primary); border-radius: var(--radius);
+  padding: var(--s3); margin: 0 0 var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.first-step-title { font-size: var(--t-md); font-weight: 700; }
+.first-step-why { margin: 0; font-size: var(--t-sm); color: var(--text); }
+.first-step-start { min-height: 48px; width: 100%; }
+.first-step-later { align-self: flex-start; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; min-height: 44px; }
+.step .btn { flex: 0 0 auto; white-space: nowrap; }
+.step-text strong { hyphens: none; overflow-wrap: normal; }
