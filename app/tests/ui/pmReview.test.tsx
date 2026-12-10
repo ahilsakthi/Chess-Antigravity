@@ -149,12 +149,12 @@ describe('PM-04: no readiness number until something is measured', () => {
   const withReadiness = (r: number | null): AppServices => { const s = createDemoServices(); s.analytics.warRoom = () => data(r); return s; };
   test('Detailed stats: null readiness shows a quiet line instead of a gauge', async () => {
     renderUi(<WarRoomScreen />, { services: withReadiness(null) });
-    expect(await screen.findByText(/Readiness appears after your first games and drills/)).toBeTruthy();
-    expect(screen.queryByLabelText(/Readiness \d+ out of 100/)).toBeNull();
+    expect(await screen.findByText(/How ready you are appears after your first games and drills/)).toBeTruthy();
+    expect(screen.queryByLabelText(/How ready \d+ out of 100/)).toBeNull();
   });
   test('Progress: null readiness shows a dash, a number shows the number', async () => {
     const { unmount } = renderUi(<ProgressScreen />, { services: withReadiness(null) });
-    const stat = async () => (await screen.findByText('Readiness')).parentElement!.querySelector('.stat-value')!.textContent;
+    const stat = async () => (await screen.findByText('How ready')).parentElement!.querySelector('.stat-value')!.textContent;
     await waitFor(async () => expect(await stat()).toBe('—'));
     unmount();
     renderUi(<ProgressScreen />, { services: withReadiness(61) });
@@ -162,7 +162,7 @@ describe('PM-04: no readiness number until something is measured', () => {
   });
   test('a real number still draws the gauge', async () => {
     renderUi(<WarRoomScreen />, { services: withReadiness(61) });
-    expect(await screen.findByLabelText('Readiness 61 out of 100')).toBeTruthy();
+    expect(await screen.findByLabelText('How ready 61 out of 100')).toBeTruthy();
   });
   test('targets carry the same unit as the current value', async () => {
     renderUi(<WarRoomScreen />);

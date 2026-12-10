@@ -33,7 +33,7 @@ export function WarRoomScreen() {
           )}
           <Day30Card kpis={d.data.kpis} onDecided={d.reload} />
           <Card>
-            {d.data.readiness === null ? <p className="muted">Readiness appears after your first games and drills.</p> : <Gauge value={d.data.readiness} label="Readiness" />}
+            {d.data.readiness === null ? <p className="muted">How ready you are appears after your first games and drills.</p> : <Gauge value={d.data.readiness} label="How ready" />}
           </Card>
           <Card title="Targets">
             <table className="kpis">

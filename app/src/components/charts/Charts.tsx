@@ -106,7 +106,7 @@ export function Gauge({ value, label }: { value: number; label: ReactNode }) {
   const y = 76 - r * Math.sin(angle);
   return (
     <figure className="gauge">
-      <svg viewBox="0 0 160 90" role="img" aria-label={`Readiness ${v} out of 100`}>
+      <svg viewBox="0 0 160 90" role="img" aria-label={`How ready ${v} out of 100`}>
         <path d="M20,76 A60,60 0 0 1 140,76" className="chart-grid" fill="none" strokeWidth={10} />
         <path d={`M20,76 A60,60 0 0 1 ${x.toFixed(1)},${y.toFixed(1)}`} className="chart-line" fill="none" strokeWidth={10} />
         <text x={80} y={72} textAnchor="middle" className="gauge-value">{v}</text>
