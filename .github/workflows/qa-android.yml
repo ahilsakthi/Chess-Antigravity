@@ -47,17 +47,23 @@ jobs:
             ram-size: 6144M
             cores: 4
             gpu: swiftshader_indirect
+          # API 35 renders in software from the start: a GPU-less runner can no longer cost it 80 minutes, and the
+          # image still plays every screen and the whole tap crawl.
           - profile: api-35
             api-level: 35
             target: google_apis
             ram-size: 6144M
             cores: 4
-            gpu: host
+            gpu: swiftshader_indirect
+          # API 36 is the single host-graphics probe. If its preflight reports no GPU on this runner, it moves to
+          # swiftshader_indirect as well and we stop trying: all three images software-rendered, and the gate is
+          # labelled software-rendered rather than host graphics.
           - profile: edge-to-edge
             api-level: 36
             target: google_apis
             ram-size: 6144M
             cores: 4
+            gpu: host
             gpu: host
     name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
     steps:
@@ -182,7 +188,11 @@ jobs:
           ram-size: ${{ matrix.ram-size }}
           disk-size: 4096M
           force-avd-creation: false
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot-save
+          # 600s, stated rather than left to the action's default, so a boot that will never finish is a ten-minute
+          # failure and not a step that sits until its cap. -no-snapshot keeps a cached snapshot from being the thing
+          # that hangs the boot.
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
           disable-animations: true
           script: bash tools/qa/run.sh
 
