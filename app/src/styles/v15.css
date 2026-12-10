@@ -286,3 +286,9 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 /* Review history: a game whose review died says so in its row, and can be retried from it. */
 .hist-row { display: grid; gap: 6px; }
 .hist-retry { display: flex; justify-content: flex-end; }
+
+/* Progress: the count beside a mistake name stays on one line, even at 320 (it wrapped to "4" / "times"). */
+.pb-head { gap: 12px; }
+.pb-head > span:last-child { white-space: nowrap; }
+/* The two change windows sit side by side when there is room and stack when there is not. */
+.pt-delta { display: flex; flex-wrap: wrap; gap: 4px 12px; }

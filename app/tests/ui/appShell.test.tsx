@@ -9,8 +9,8 @@ beforeEach(() => resetUiStores());
 test('five tabs, each reaches its screen', async () => {
   render(<App services={createDemoServices()} />);
   const nav = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Play', 'Today', 'Train', 'Progress', 'Profile']);
-  for (const label of ['Play', 'Train', 'Progress', 'Today', 'Profile']) {
+  expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Play', 'Today', 'Train', 'Progress']);
+  for (const label of ['Play', 'Train', 'Progress', 'Today']) {
     fireEvent.click(within(nav).getByRole('button', { name: label }));
     expect(await screen.findByRole('heading', { level: 1, name: label })).toBeTruthy();
   }

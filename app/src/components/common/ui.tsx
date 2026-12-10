@@ -4,7 +4,7 @@ import { Icon } from './icons';
 import { useNav } from '../../ui/stores';
 
 /** Settings is one tap away from every main screen. */
-const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train', 'Profile']);
+const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train', 'Progress']);
 export function SettingsButton() {
   const go = useNav((n) => n.go);
   const route = useNav((n) => n.route);

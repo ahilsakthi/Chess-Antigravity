@@ -20,7 +20,6 @@ import { SettingsScreen } from './screens/Settings/SettingsScreen';
 import { ReviewScreen } from './screens/Review/ReviewScreen';
 import { PlanScreen } from './screens/Plan/PlanScreen';
 import { CalibrationScreen } from './screens/Calibration/CalibrationScreen';
-import { ProfileScreen } from './screens/Profile/ProfileScreen';
 import { AboutScreen } from './screens/About/AboutScreen';
 import { UpdateGate } from './screens/Update/UpdateGate';
 import { Icon, type IconName } from './components/common/icons';
@@ -32,7 +31,6 @@ export const TABS: { route: RouteName; label: string; icon: IconName }[] = [
   { route: 'today', label: 'Today', icon: 'today' },
   { route: 'train', label: 'Train', icon: 'train' },
   { route: 'progress', label: 'Progress', icon: 'progress' },
-  { route: 'profile', label: 'Profile', icon: 'profile' },
 ];
 
 /** Screen -> [tab it lives under, screen the back link returns to (default: the tab itself), back-link label]. */
@@ -45,7 +43,7 @@ export const PARENT: Partial<Record<RouteName, { tab: RouteName; back?: RouteNam
 };
 
 const SCREENS: Record<RouteName, () => ReactElement> = {
-  today: TodayScreen, play: PlayScreen, train: TrainScreen, progress: ProgressScreen, profile: ProfileScreen,
+  today: TodayScreen, play: PlayScreen, train: TrainScreen, progress: ProgressScreen,
   openings: OpeningsScreen, middlegame: MiddlegameScreen, tactics: TacticsScreen, endgames: EndgamesScreen, modes: SpecialGamesScreen,
   warroom: WarRoomScreen, settings: SettingsScreen, review: ReviewScreen, plan: PlanScreen, calibration: CalibrationScreen, about: AboutScreen,
 };
