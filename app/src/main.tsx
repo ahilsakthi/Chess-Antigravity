@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
 import '@lichess-org/chessground/assets/chessground.base.css';
@@ -19,14 +19,37 @@ const getServices = (): Promise<AppServices> => resolveServices({
 });
 
 const root = createRoot(document.getElementById('root')!);
-getServices().then(
-  (services) => root.render(
-    <StrictMode>
-      <App services={services} />
-    </StrictMode>,
-  ),
-  (e: unknown) => {
-    const msg = e instanceof Error ? e.message : String(e);
-    root.render(<div role="alert" style={{ padding: 16 }}>Chess Instinct could not start: {msg}</div>);
-  },
-);
+let attempts = 0;
+
+/**
+ * Shown when the app cannot open its saved data. It used to be a dead end with no way out, which on the phone means
+ * uninstalling - the one thing that really would lose his games. So: say plainly that nothing is deleted, offer a retry
+ * (most failures here are the storage engine not being ready yet), and keep the technical detail available but folded away.
+ */
+function StartFailure({ message, attempts, onRetry }: { message: string; attempts: number; onRetry(): void }) {
+  const [details, setDetails] = useState(false);
+  return (
+    <div role="alert" className="start-failure">
+      <h1>Chess Instinct could not open your saved data</h1>
+      <p>Your games, opening sets and progress are still on this phone. Nothing has been deleted.</p>
+      <p>This usually clears on its own. Tap Try again. If it does not work, close the app completely and open it again.</p>
+      <button type="button" className="btn btn-primary btn-big" onClick={onRetry}>Try again</button>
+      <p className="small muted">Tried {attempts} {attempts === 1 ? 'time' : 'times'} so far.</p>
+      <button type="button" className="btn small" onClick={() => setDetails((d) => !d)}>{details ? 'Hide details' : 'Show details'}</button>
+      {details && <p className="small muted" style={{ wordBreak: 'break-word' }}>{message}</p>}
+    </div>
+  );
+}
+
+function showApp(services: AppServices) {
+  root.render(<StrictMode><App services={services} /></StrictMode>);
+}
+
+function startFailed(e: unknown) {
+  attempts += 1;
+  root.render(<StartFailure message={e instanceof Error ? e.message : String(e)} attempts={attempts} onRetry={() => boot()} />);
+}
+
+function boot() { void getServices().then(showApp, startFailed); }
+
+boot();

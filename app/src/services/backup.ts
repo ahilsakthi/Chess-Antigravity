@@ -3,7 +3,7 @@
 import { Chess, isNormal, parseUci } from 'chessops';
 import { normalizeMove } from 'chessops/chess';
 import { makeFen, parseFen } from 'chessops/fen';
-import { SCHEMA_VERSION } from '../data/migrate';
+import { SCHEMA_VERSION, migrate } from '../data/migrate';
 import { AuditLogRepo } from '../data/repositories/auditLogRepo';
 import type { Db, IdSource, SecretStore, TimeSource } from '../shared/platform';
 
@@ -290,6 +290,12 @@ export class BackupService {
         throw new BackupError('BACKUP_INVALID', 'Not a Chess Instinct backup file');
       }
       const live = await userVersion(this.db);
+      // An older backup is not refused: it is upgraded in this temporary copy (never in the live database), so a file made
+      // by an earlier version can still be restored and a bad file cannot touch the data already on the phone.
+      if (found < SCHEMA_VERSION) {
+        await migrate(src);
+        found = await userVersion(src);
+      }
       if (found !== SCHEMA_VERSION || live !== SCHEMA_VERSION) {
         await this.reject('SCHEMA_VERSION_MISMATCH', { found, expected: SCHEMA_VERSION, live });
         throw new BackupError('SCHEMA_VERSION_MISMATCH', `Backup schema version ${found} does not match app schema version ${SCHEMA_VERSION}`);

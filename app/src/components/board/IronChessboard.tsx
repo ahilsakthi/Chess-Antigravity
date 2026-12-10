@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ClaimableDraw } from '../../shared/ports';
 import type { BoardArrow, Color, PvLine } from '../../shared/types';
-import { boardMoveToUci, legalDests, turnOf } from '../../ui/chess';
+import { boardMoveToUci, isPromotion, legalDests, turnOf } from '../../ui/chess';
 import type { CoachingPause, ExplanationReport, GameStatus, ReviewAnalysisContext, ReviewView, SandboxLine } from '../../ui/services';
 import { BlindKeypad } from './BlindKeypad';
 import { BoardSurface } from './BoardSurface';
@@ -98,6 +98,8 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
 
   // Touch-move (FR-RULE-02): first touched piece with a legal move becomes the only movable piece.
   const [touched, setTouched] = useState<string | null>(null);
+  const [promo, setPromo] = useState<{ orig: string; dest: string } | null>(null);
+  useEffect(() => { setPromo(null); }, [fen]);
   useEffect(() => { setTouched(null); }, [fen]);
   const dests = useMemo(() => {
     if (!touched) return fullDests;
@@ -118,7 +120,12 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
   const onSelect = (key: string) => {
     if (props.touchMoveStrict && !blind && canMove && !touched && fullDests.has(key)) setTouched(key);
   };
-  const onBoardMove = (orig: string, dest: string) => props.onMove?.(boardMoveToUci(fen, orig, dest));
+  // A pawn reaching the last rank is not an automatic queen: the player picks the piece (FR-RULE-03). The board waits on
+  // that choice, so the move is not committed until they pick.
+  const onBoardMove = (orig: string, dest: string) => {
+    if (isPromotion(fen, orig, dest)) { setPromo({ orig, dest }); return; }
+    props.onMove?.(boardMoveToUci(fen, orig, dest));
+  };
   const claimable = mode === 'LIVE' || mode === 'COACHING' ? props.claimable ?? [] : [];
 
   return (
@@ -141,6 +148,18 @@ function PlayBoard(props: IronChessboardProps & { orientation: Color }) {
               <button type="button" className="btn btn-big" onClick={() => props.onClaimDraw?.(rule)}>Claim draw ({DRAW_LABEL[rule]})</button>
             </span>
           ))}
+        </div>
+      )}
+      {promo && (
+        <div className="promotion-choice" role="group" aria-label="Choose the piece to promote to">
+          <p className="small">Your pawn reached the last rank. Which piece should it become?</p>
+          <div className="row">
+            {([['q', 'Queen'], ['r', 'Rook'], ['b', 'Bishop'], ['n', 'Knight']] as const).map(([piece, label]) => (
+              <button key={piece} type="button" className="btn btn-big" disabled={!canMove}
+                onClick={() => { const chosen = promo.orig + promo.dest + piece; setPromo(null); props.onMove?.(chosen); }}>{label}</button>
+            ))}
+          </div>
+          <button type="button" className="btn small" onClick={() => setPromo(null)}>Cancel the move</button>
         </div>
       )}
       {props.children}

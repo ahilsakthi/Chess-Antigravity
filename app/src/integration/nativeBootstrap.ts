@@ -1,6 +1,7 @@
 // Android (Capacitor) wiring for the real services. Loaded only when Capacitor.isNativePlatform() is true
 // (main.tsx imports this module dynamically, so the plain-browser demo never loads native adapters).
 import { CapacitorSQLite, SQLiteConnection } from '@capacitor-community/sqlite';
+import { Browser } from '@capacitor/browser';
 import sqlWasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 import stockfishJsUrl from 'stockfish/bin/stockfish-19-lite-single.js?url';
 import stockfishWasmUrl from 'stockfish/bin/stockfish-19-lite-single.wasm?url';
@@ -30,10 +31,14 @@ function openAndWaitForRedirect(url: string): Promise<string> {
       if (!link.startsWith(OAUTH_REDIRECT_PREFIX)) return;
       clearTimeout(timer);
       stop();
+      // The browser tab has done its job once it hands us the code.
+      void Browser.close().catch(() => undefined);
       resolve(link);
     });
-    // External https URLs leave the WebView: Capacitor hands them to the system browser.
-    globalThis.open?.(url, '_blank');
+    // Open the authorize page in a real browser tab. window.open is not reliable inside an Android WebView (no multiple
+    // windows), so the sign-in page never appeared. Browser.open uses a Chrome custom tab and keeps the app in memory, so
+    // the org.grandmasterforge.app://oauth/callback deep link brings the player straight back here.
+    void Browser.open({ url }).catch(() => { globalThis.open?.(url, '_blank'); });
   });
 }
 

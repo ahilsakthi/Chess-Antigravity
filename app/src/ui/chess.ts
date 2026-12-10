@@ -79,6 +79,14 @@ export function boardMoveToUci(fen: string, orig: string, dest: string): string 
   return orig + dest;
 }
 
+/** True when a pawn is moving to the last rank: the player must choose which piece it becomes (Q, R, B or N). */
+export function isPromotion(fen: string, orig: string, dest: string): boolean {
+  const pos = position(fen);
+  const sq = parseUci(orig + dest);
+  if (!pos || !sq || !('from' in sq)) return false;
+  return pos.board.get(sq.from)?.role === 'pawn' && (dest[1] === '8' || dest[1] === '1');
+}
+
 export function legalUciMoves(fen: string): string[] {
   const out: string[] = [];
   for (const [from, tos] of legalDests(fen)) for (const to of tos) out.push(boardMoveToUci(fen, from, to));

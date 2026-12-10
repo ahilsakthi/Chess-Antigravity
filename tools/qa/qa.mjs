@@ -106,6 +106,26 @@ for (const tab of ['Today', 'Train', 'Progress', 'Profile', 'Play']) { await cli
 // Settings / About (reached from Progress)
 await click('Progress'); await sleep(800);
 for (const label of ['Settings', 'About']) { const ok = await page.evaluate((l) => { const x = [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith(l)); if (x) { x.click(); return true; } return false; }, label); await sleep(1000); const x = await txt(); await shot(`03-${label}`); report.notes.push(`${label} clicked=${ok}: ${x.slice(0, 200)}`); check(`${label} screen has no old name`, !/Grandmaster Forge/i.test(x)); }
+
+// Lichess sign-in (FR-LICH-01): the authorize page has to open in a real browser tab and the org.grandmasterforge.app://
+// oauth/callback deep link has to bring the app back. This used to be window.open, which an Android WebView silently drops,
+// so tapping Sign in did nothing at all. Proven here rather than assumed: what is foregrounded is read from the device.
+try {
+  await page.evaluate(() => [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith('Settings'))?.click());
+  await sleep(1200);
+  const tapped = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /sign in with lichess/i.test(x.textContent)); if (!b) return false; b.click(); return true; });
+  await shot('20-lichess-tap'); await sleep(6000);
+  const fg = sh("adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3");
+  console.log('LICHESS FOREGROUND', fg);
+  const browserUp = /chrome|customtab|browser|org\.mozilla/i.test(fg);
+  await shot('21-lichess-browser');
+  sh('adb shell am start -a android.intent.action.VIEW -d "org.grandmasterforge.app://oauth/callback?code=qa-probe&state=qa-probe"');
+  await sleep(4000);
+  let back = ''; try { await attach(); back = await txt(); } catch (e) { back = String(e.message); }
+  await shot('22-lichess-back');
+  check('Lichess sign-in opens a real browser tab', tapped && browserUp, `tapped=${tapped} fg=${fg.slice(0, 140)}`);
+  check('the oauth callback deep link returns to the app', back.length > 40, back.slice(0, 120));
+} catch (e) { console.log('LICHESS STAGE ERROR', String(e.message).slice(0, 200)); await shot('20-lichess-error'); }
 await click('Play'); await sleep(800);
 
 // Train must never be blank: all five areas listed, and each one opens real content (the bug Ahil hit on his phone).

@@ -36,7 +36,7 @@ test('his move is on the board before the engine has answered', async () => {
   renderUi(<LiveGame initial={g} onExit={() => undefined} />, { services: s, adapter: rec.factory });
   expect(rec.last().fen).toBe(START_FEN);
 
-  await act(async () => { rec.last().movable!.events!.after!('e2', 'e4'); });
+  await act(async () => { rec.last().movable!.events!.after!('e2', 'e4', {} as never); });
 
   // The board already shows the pawn on e4 while commitMove is still unresolved.
   expect(rec.last().fen).toBe(AFTER_E4);
@@ -54,7 +54,7 @@ test('a rejected move snaps the board back to the confirmed position', async () 
   s.gameService.commitMove = vi.fn(async () => { await gate; throw new Error('unreachable'); });
   const rec = recorder();
   renderUi(<LiveGame initial={g} onExit={() => undefined} />, { services: s, adapter: rec.factory });
-  await act(async () => { rec.last().movable!.events!.after!('e2', 'e4'); });
+  await act(async () => { rec.last().movable!.events!.after!('e2', 'e4', {} as never); });
   expect(rec.last().fen).toBe(AFTER_E4);
   await act(async () => { fail(new Error('Move rejected')); });
   await waitFor(() => expect(rec.last().fen).toBe(START_FEN));

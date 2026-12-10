@@ -165,7 +165,11 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .engine-lines { padding-left: 20px; }
 .keypad-entry { display: flex; gap: 8px; }
 .keypad-entry input { flex: 1; min-width: 0; min-height: var(--tap); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 1.1rem; }
-.keypad-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
+.keypad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+/* Every key is a real touch target: 4 per row on a 360 dp phone keeps each one well over 44 px wide, not the 36 px
+   that eight per row gave. */
+.key { min-height: 44px; }
+.promotion-choice { margin: 8px 0; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
 .key { min-height: var(--tap); border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-weight: 600; }
 .key-wide { grid-column: span 2; }
 .feedback { scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom)); padding: 10px 12px; border-radius: 10px; margin: 8px 0; background: var(--surface-2); }
@@ -302,3 +306,7 @@ button { -webkit-user-select: none; user-select: none; }
 .pb-track { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; } .pb-fill { height: 100%; background: var(--primary); border-radius: 6px; }
 .profile-pn { display: flex; flex-direction: column; gap: var(--s2); } .profile-pn li { font-size: 0.98rem; }
 .nav-label { font-size: 0.78rem; }
+
+/* Startup failure screen: readable, calm, and never a dead end (it offers a retry). */
+.start-failure { max-width: 34rem; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+.start-failure h1 { font-size: 1.25rem; margin: 0; }

@@ -1,5 +1,7 @@
 // App shell: state-based routing (no router lib), bottom navigation, light/dark theme via CSS variables.
 import { ScreenGuard } from './components/common/ScreenGuard';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { useEffect, type ReactElement } from 'react';
 import { ServicesProvider, useServices } from './ui/ServicesContext';
 import { useNav, useUi } from './ui/stores';
@@ -79,6 +81,27 @@ function Shell() {
     const root = document.documentElement;
     if (theme === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // The phone's back button (or back gesture) goes up one level, not out of the app: a sub-screen returns to the screen it
+  // belongs to, a tab returns to Today, and only Today sends the app to the background. A live game keeps the screen.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let remove: (() => void) | undefined;
+    let cancelled = false;
+    void CapacitorApp.addListener('backButton', () => {
+      const nav = useNav.getState();
+      if (nav.locked) return;
+      const isTab = TABS.some((t) => t.route === nav.route);
+      if (isTab) {
+        if (nav.route !== 'today') { nav.go('today'); return; }
+        void CapacitorApp.minimizeApp().catch(() => undefined);
+        return;
+      }
+      const parent = PARENT[nav.route];
+      nav.go(parent?.back ?? parent?.tab ?? 'today');
+    }).then((h) => { if (cancelled) void h.remove(); else remove = () => void h.remove(); });
+    return () => { cancelled = true; remove?.(); };
+  }, []);
 
   const Current = SCREENS[route];
   const base = PARENT[route];
