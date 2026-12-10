@@ -936,6 +936,12 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
         };
       },
       async listGames(limit = 50) { return (await gamesRepo.listRecent(limit)).map(summaryOf); },
+      async retryAnalysis(gameId: string) {
+        const g = await gamesRepo.getById(gameId);
+        if (!g || g.status !== 'COMPLETED' || g.analysisStatus !== 'FAILED') return;
+        await gamesRepo.setAnalysisStatus(gameId, 'PENDING');
+        void runPipeline(() => pipeline.analysePending());
+      },
       analysePosition: (fen: string, ctx?: ReviewAnalysisContext) => analysePositionImpl(fen, ctx),
     },
 

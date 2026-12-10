@@ -37,6 +37,8 @@ export interface DemoOptions {
   day30Pending?: Day30Pending | null;
   /** Initial state of the first-run puzzle import (demo/tests). */
   puzzlePack?: PuzzlePackProgress;
+  /** Games whose analysis died (demo/tests): the Review list shows them as FAILED, with the retry. */
+  failedAnalysis?: string[];
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -94,6 +96,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
   let roundPuzzle: (typeof puzzles)[number] | null = null;
   const doneSteps = new Set<string>();
   const failed = new Set<string>();
+  const analysisFailed = new Set<string>(opts.failedAnalysis ?? []);
   let day30: Day30Pending | null = opts.day30Pending ?? null;
   let pack: PuzzlePackProgress = opts.puzzlePack ?? { status: 'ALREADY_IMPORTED', imported: 1200, total: 1200 };
   const packListeners = new Set<(p: PuzzlePackProgress) => void>();
@@ -139,7 +142,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       id: g.view.id, mode: g.view.mode, engineProfile: g.view.engineProfile, playerColor: g.view.playerColor,
       opponentName: g.view.opponentName, result: g.view.result, status: g.view.status, startedAt: g.startedAt,
       completedAt: g.completedAt, openingName: g.view.id === 'sample-1' ? "Italian Game: Scholar's attack" : undefined,
-      analysisStatus: g.view.status === 'COMPLETED' ? 'DONE' : 'PENDING',
+      analysisStatus: g.view.status !== 'COMPLETED' ? 'PENDING' : analysisFailed.has(g.view.id) ? 'FAILED' : 'DONE',
     };
   }
 
@@ -401,6 +404,11 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
       },
       async listGames(limit = 50) {
         return [...games.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, limit).map(summary);
+      },
+      async retryAnalysis(gameId) {
+        const g = games.get(gameId);
+        if (!g || g.view.status !== 'COMPLETED' || !analysisFailed.has(gameId)) return;
+        analysisFailed.delete(gameId);
       },
       async analysePosition(fen, ctx) {
         // Same rule as the real services (M-2): only positions derived from a reviewed (completed) game.

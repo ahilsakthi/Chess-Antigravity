@@ -282,3 +282,7 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 .first-step-later { align-self: flex-start; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; min-height: 44px; }
 .step .btn { flex: 0 0 auto; white-space: nowrap; }
 .step-text strong { hyphens: none; overflow-wrap: normal; }
+
+/* Review history: a game whose review died says so in its row, and can be retried from it. */
+.hist-row { display: grid; gap: 6px; }
+.hist-retry { display: flex; justify-content: flex-end; }

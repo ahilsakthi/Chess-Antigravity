@@ -114,6 +114,11 @@ export interface GameService {
   getReview(gameId: string): Promise<ReviewView>;
   listGames(limit?: number): Promise<GameSummary[]>;
   /**
+   * A game whose background analysis died stays FAILED for good (the pipeline only picks up PENDING/RUNNING), so the
+   * review list offers this: FAILED goes back to PENDING and the pipeline picks it up again. Any other state is a no-op.
+   */
+  retryAnalysis(gameId: string): Promise<void>;
+  /**
    * Engine lines for a position of a REVIEWED game only (M-2 / Invariant 5: there is no free-FEN analysis box).
    * Without `ctx` the position must be an exact position of a completed game; with `ctx` it may also be a legal side
    * variation from one of that game's positions.

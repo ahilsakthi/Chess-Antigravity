@@ -20,6 +20,14 @@ export function ReviewScreen() {
   const go = useNav((n) => n.go);
   const [selected, setSelected] = useState<string | null>(params.gameId ?? null);
   const list = useAsync(() => s.gameService.listGames(50), []);
+  const [retrying, setRetrying] = useState<string | null>(null);
+  const [retryError, setRetryError] = useState<string | null>(null);
+  const retry = async (gameId: string) => {
+    setRetrying(gameId); setRetryError(null);
+    try { await s.gameService.retryAnalysis(gameId); list.reload(); }
+    catch (e) { setRetryError(errorText(e)); }
+    finally { setRetrying(null); }
+  };
 
   if (selected) return <GameReview gameId={selected} onBack={() => { setSelected(null); go('review', params.from ? { from: params.from } : {}); }} />;
   return (
@@ -27,15 +35,28 @@ export function ReviewScreen() {
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
       {list.data?.length === 0 && <EmptyState title="No games to look at yet"><p>Play a game and it shows up here, ready to look over.</p></EmptyState>}
+      <ErrorNote error={retryError} />
       <ul className="list">
-        {list.data?.map((g) => (
-          <li key={g.id}>
-            <button type="button" className="list-item" disabled={g.status !== 'COMPLETED'} onClick={() => setSelected(g.id)}>
-              <span><strong>{displayOpponent(g.opponentName)}</strong> · {g.playerColor === 'WHITE' ? 'White' : 'Black'} · {RESULT_FOR(g)}</span>
-              <span className="small muted">{g.openingName ?? (g.mode ? g.mode.replace(/_/g, ' ').toLowerCase() : g.source === 'OTB_PGN_UPLOAD' ? 'played away from the app' : 'Lichess game')} · {g.startedAt.slice(0, 10)}{g.status !== 'COMPLETED' ? ' · in progress' : g.analysisStatus !== 'DONE' ? ' · analysing…' : ''}</span>
-            </button>
-          </li>
-        ))}
+        {list.data?.map((g) => {
+          // A game whose analysis died said "analysing…" forever. It says what happened instead, and offers the retry.
+          const analysisFailed = g.status === 'COMPLETED' && g.analysisStatus === 'FAILED';
+          const progress = g.status !== 'COMPLETED' ? ' · in progress' : analysisFailed ? " · review didn't finish" : g.analysisStatus !== 'DONE' ? ' · analysing…' : '';
+          return (
+            <li key={g.id} className="hist-row">
+              <button type="button" className="list-item" disabled={g.status !== 'COMPLETED'} onClick={() => setSelected(g.id)}>
+                <span><strong>{displayOpponent(g.opponentName)}</strong> · {g.playerColor === 'WHITE' ? 'White' : 'Black'} · {RESULT_FOR(g)}</span>
+                <span className="small muted">{g.openingName ?? (g.mode ? g.mode.replace(/_/g, ' ').toLowerCase() : g.source === 'OTB_PGN_UPLOAD' ? 'played away from the app' : 'Lichess game')} · {g.startedAt.slice(0, 10)}{progress}</span>
+              </button>
+              {analysisFailed && (
+                <div className="hist-retry">
+                  <button type="button" className="btn btn-small" disabled={retrying === g.id}
+                    aria-label={`Try the review again: ${displayOpponent(g.opponentName)}, ${g.startedAt.slice(0, 10)}`}
+                    onClick={() => void retry(g.id)}>{retrying === g.id ? 'Trying…' : 'Try again'}</button>
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <details className="options hist-import">
         <summary>Import a game</summary>
