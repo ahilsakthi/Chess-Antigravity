@@ -23,7 +23,7 @@ export interface TodayPick {
   phase: 'PLAN' | 'EXTRA' | 'REST';
 }
 
-const STEP_TAB: Partial<Record<SessionStepKind, string>> = { WARMUP: 'warmup' };
+export const STEP_TAB: Partial<Record<SessionStepKind, string>> = { WARMUP: 'warmup' };
 
 export function pickTodaySession(i: TodaySessionInput): TodayPick {
   if (!i.restDay) {

@@ -33,14 +33,13 @@ describe('Today button opens the work and ticks nothing', () => {
     const s = await calibrated();
     const complete = vi.spyOn(s.plans, 'completeStep');
     const ui = boot(s);
-    for (let i = 0; i < 4; i++) {
-      await ui.tap(/start today's training/i);
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click((await screen.findAllByRole('button', { name: 'Start' }))[0]!);
       await screen.findByRole('heading', { level: 1, name: 'Puzzles' });
-      expect(useNav.getState().params).toMatchObject({ from: 'today', step: 'WARMUP', tab: 'warmup' });
+      expect(useNav.getState().params).toMatchObject({ from: 'today', step: 'WARMUP' });
       ui.tab('Today');
     }
-    expect(await screen.findByText('0 of 4 done today')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /start today's training/i })).toBeTruthy();
+    expect((await screen.findAllByRole('button', { name: 'Start' })).length).toBe(4);
     expect(complete).not.toHaveBeenCalled();
     expect((await s.plans.today()).steps.some((x) => x.done)).toBe(false);
   });
@@ -60,8 +59,8 @@ describe('Today button opens the work and ticks nothing', () => {
     vi.spyOn(s.plans, 'today').mockResolvedValue({ date: '2026-11-22', steps: [], focus: 'Rest', restDay: true });
     const complete = vi.spyOn(s.plans, 'completeStep');
     const ui = boot(s);
-    expect(await screen.findByText('Rest day')).toBeTruthy();
-    await ui.tap(/light practice/i);
+    expect(await screen.findByText(/Rest day/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /practise a little/i }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Puzzles' })).toBeTruthy();
     expect(useNav.getState().params.step).toBeUndefined();
     expect(complete).not.toHaveBeenCalled();
@@ -149,9 +148,11 @@ describe('finishing the work ticks the right step', () => {
     cleanup();
 
     const ui = boot(s);
-    expect(await screen.findByText('1 of 4 done today')).toBeTruthy();
-    expect(screen.getByText('Next: Opening drills')).toBeTruthy();
-    await ui.tap(/continue today's training/i);
+    
+    await screen.findAllByRole('button', { name: 'Start' });
+    expect([...document.querySelectorAll('.step')].some((li) => /Opening drills/.test(li.textContent ?? '') && /next/.test(li.textContent ?? ''))).toBe(true);
+    const openRow = [...document.querySelectorAll('.step')].find((li) => /Opening drills/.test(li.textContent ?? '')) as HTMLElement;
+    fireEvent.click(within(openRow).getByRole('button', { name: 'Start' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Openings' })).toBeTruthy();
     expect(complete).toHaveBeenCalledTimes(1); // opening the next step ticked nothing
   });

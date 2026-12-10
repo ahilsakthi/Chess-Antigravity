@@ -44,6 +44,7 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
   const pz = useAsync(() => s.training.tactics.nextPuzzle(mode), [mode, n]);
   const rating = useAsync(() => s.training.tactics.rating(), []);
   const [t0, setT0] = useState(() => Date.now());
+  const [wrong, setWrong] = useState(0);
   // Plan steps (PM-08): five answered warm-up puzzles finish the warm-up; ten answered puzzles finish a Tactics focus step.
   const warm = mode === 'WARMUP';
   const answered = useItemCounter(warm ? FINISH_RULES.warmupPuzzles : FINISH_RULES.tacticsItems, warm ? 'WARMUP' : 'FOCUS', warm ? {} : { target: 'tactics' });
@@ -58,23 +59,28 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
     </EmptyState>
   );
   const p = pz.data;
+  const mate = p.themes.some((t) => /mate/i.test(t));
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
       header={<>
-        <p className="puzzle-task">{p.playerColor === 'WHITE' ? 'White' : 'Black'} to move.{' '}
-          {p.moves && p.moves > 1 ? `Find ${p.moves} moves. The replies play themselves.` : 'Find the move.'}</p>
-        <p className="small muted puzzle-meta">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'}</p>
+        <p className="puzzle-task">{p.playerColor === 'WHITE' ? 'You are White.' : 'You are Black.'}{' '}
+          {p.moves && p.moves > 1 ? `Find ${p.moves} moves. The replies play themselves.` : mate ? `Mate them in ${p.moves ?? 1} move.` : 'Find the best move.'}</p>
+        <p className="small muted puzzle-meta">Puzzle {p.rating} · you are {rating.data ?? '—'}</p>
         {p.blind && <p className="small muted">No board to help. Type the whole line. It is marked at the end.</p>}
       </>}
+      guidance={<><p className="guidance-watch">{mate ? 'Their king has nowhere to run. Look along the back row.' : 'Look for a check, a capture, or a threat.'}</p>
+        <p className="guidance-watch">Stuck? The answer comes up after two tries.</p></>}
       onStep={(line) => s.training.tactics.reply(p.id, line, { silent: !!p.blind })}
       onComplete={async (line) => {
         const r = await s.training.tactics.submit(p.id, line, Date.now() - t0);
         if (r.newRating) rating.setData(r.newRating);
         answered();
         const score = scoreLine(p.fen, r.solutionSan);
-        return { correct: r.correct, text: r.correct ? `Solution: ${score}` : `Solution: ${score}. Added to Missed puzzles.` };
+        if (r.correct) return { correct: true, text: `Yes. ${r.solutionSan[0]} ${mate ? 'is mate' : 'is the move'}.` };
+        const seen = wrong; setWrong((w) => w + 1);
+        return { correct: false, text: seen >= 1 ? `Not that one. The answer is ${score}.` : 'Not that one. Try again.' };
       }}
-      onNext={() => { setN(n + 1); setT0(Date.now()); onSubmitted?.(); }} nextLabel="Next puzzle" />
+      onNext={() => { setN(n + 1); setT0(Date.now()); setWrong(0); onSubmitted?.(); }} nextLabel="Next puzzle" />
   );
 }
 
