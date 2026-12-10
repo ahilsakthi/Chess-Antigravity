@@ -1,0 +1,189 @@
+# On-device QA (plays real games in the app on emulators). Based on the emulator workflow; Android instrumented tests on KVM-accelerated x86_64 emulators (BRD 2.2, 10 M1 gate):
+# The floor is Android 14 (API 34): every image from API 34 to 36 must pass, with the tap crawl as the failing gate.
+# Arm64-only checks (real Stockfish speed on the phone) are in docs/SMOKE_TEST.md.
+name: qa-diagnostic
+
+# One image, chosen at dispatch time, with a chosen core count. This exists to answer a single question: do the emulator
+# deaths ("CDP timeout", "error: closed", "adb: device not found") survive when the guest runs on 2 cores instead of 4?
+# It runs the same steps as qa-android.yml against the same app tree. It is not a gate and must never be treated as one.
+on:
+  workflow_dispatch:
+    inputs:
+      api-level:
+        description: 'One image only: 34, 35 or 36'
+        required: true
+        default: '34'
+      cores:
+        description: 'Guest cores'
+        required: true
+        default: '2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-diagnostic-${{ github.ref }}
+  # A new push queues behind the run that is already in flight. It must never kill it: a cancelled run is
+  # not evidence, and every cancellation has cost us the crawl artifact that was the point of the run.
+  cancel-in-progress: false
+
+env:
+  # The release under test: the QA APK is built with this versionName/versionCode so the in-app update gate does not
+  # cover the screen with a blocking dialog. Bump this with each release being verified.
+  # Every image in the matrix runs the tap crawl (tools/qa/crawl.mjs) and the crawl is a failing gate: a screen whose
+  # control swallows a tap fails the job by name. A cancelled or timed-out job fails too, so a run that never started
+  # can never be mistaken for a pass.
+  QA_RELEASE_TAG: v1.0.15
+  NODE_VERSION: '22.20.0'
+  JAVA_VERSION: '21'
+  ANDROID_PLATFORM: 'platforms;android-36'
+  ANDROID_NDK_VERSION: '27.3.13750724'
+
+jobs:
+  instrumented:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      # The floor is Android 14 (API 34): the supported range is Android 14-16, so every one of these must pass, with
+      # the tap crawl as the failing gate on each image.
+      matrix:
+        include:
+          - profile: diagnostic
+            api-level: ${{ fromJSON(inputs.api-level) }}
+            target: google_apis
+            ram-size: 6144M
+            cores: ${{ fromJSON(inputs.cores) }}
+            gpu: swiftshader_indirect
+    name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
+    steps:
+      - name: Free disk space (the emulator needs about 7 GB for its data partition)
+        run: |
+          df -h / /home/runner | cat
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules/.cache "$AGENT_TOOLSDIRECTORY" /opt/hostedtoolcache/CodeQL || true
+          sudo apt-get clean || true
+          df -h / /home/runner | cat
+
+      - name: Checkout
+        uses: actions/checkout@v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node (.nvmrc)
+        if: hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Setup Node (pinned)
+        if: hashFiles('.nvmrc') == ''
+        uses: actions/setup-node@v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Lichess puzzle dump
+        uses: actions/cache@v4.2.3
+        with:
+          path: ${{ runner.temp }}/puzzles
+          key: lichess-puzzle-dump-${{ hashFiles('tools/puzzle_pack.pin.json') }}
+
+      - name: Build bundled puzzle pack (same command as the release build)
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y zstd >/dev/null 2>&1 || true
+          mkdir -p "$RUNNER_TEMP/puzzles"
+          DUMP="$RUNNER_TEMP/puzzles/lichess_db_puzzle.csv.zst"
+          [ -s "$DUMP" ] || curl -fL --retry 3 -o "$DUMP" "$(jq -r .source_url tools/puzzle_pack.pin.json)"
+          node --experimental-strip-types tools/build_puzzle_pack.ts --input "$DUMP" \
+            --min-rating 1000 --max-rating 2400 --max-count 60000 --bucket 100 \
+            --min-plays 300 --min-popularity 80 --max-rd 100 --require-count 50000 \
+            --bundle-dir app/public/packs --no-sqlite
+          ls -l app/public/packs
+
+      - name: Set the app version to the release under test
+        # Without this the debug build reports 0.1.0-dev, the in-app update gate sees the published v1.0.14 as newer and
+        # covers the whole screen with a blocking "Update available" dialog, which broke every check after it.
+        run: |
+          tag="$QA_RELEASE_TAG"
+          [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::QA_RELEASE_TAG is not vMAJOR.MINOR.PATCH: $tag"; exit 1; }
+          echo "GMF_VERSION_NAME=$tag" >> "$GITHUB_ENV"
+          echo "GMF_VERSION_CODE=$((10#${BASH_REMATCH[1]}*1000000 + 10#${BASH_REMATCH[2]}*1000 + 10#${BASH_REMATCH[3]}))" >> "$GITHUB_ENV"
+
+      - name: Web build (Vite)
+        run: npx vite build
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5.0.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install Android SDK platform + NDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "$ANDROID_PLATFORM" "ndk;$ANDROID_NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4.2.3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Build x86_64 Stockfish for the emulator
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABIS: x86_64
+          STRICT: '0'
+        run: bash android/scripts/fetch_stockfish.sh
+
+      - name: Pre-build test APKs (outside the emulator time budget)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Play the app on the emulator (tools/qa)
+        # 80 minutes against a 90-minute job: the internal budgets are boot 8 + script 15 + crawl 10 = 33, so this cap is
+        # only a backstop. It used to be 60, which the old budgets could reach on their own.
+        timeout-minutes: 80
+        uses: reactivecircus/android-emulator-runner@v2.35.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          ram-size: ${{ matrix.ram-size }}
+          disk-size: 4096M
+          force-avd-creation: false
+          # 600s, stated rather than left to the action's default, so a boot that will never finish is a ten-minute
+          # failure and not a step that sits until its cap. -no-snapshot keeps a cached snapshot from being the thing
+          # that hangs the boot.
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot -no-snapshot-save
+          disable-animations: true
+          script: bash tools/qa/run.sh
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: qa-android-api${{ matrix.api-level }}
+          path: |
+            qa-out
+            qa-out.log
+          if-no-files-found: warn
