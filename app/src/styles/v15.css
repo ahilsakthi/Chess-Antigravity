@@ -292,3 +292,13 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 .pb-head > span:last-child { white-space: nowrap; }
 /* The two change windows sit side by side when there is room and stack when there is not. */
 .pt-delta { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+/* ---- Progress stat tiles on a narrow phone ----
+   At 320 the three tiles left the captions breaking into three and four short lines ("Rating / not settled /
+   yet"). Smaller type and tighter padding give each caption the two lines it needs. */
+@media (max-width: 360px) {
+  .stats-3 { gap: 6px; }
+  .stats-3 .stat { padding: 10px 5px; }
+  .stats-3 .stat-value { font-size: 1.35rem; }
+  .stats-3 .stat-label, .stats-3 .stat .small { font-size: 11px; line-height: 1.2; }
+}

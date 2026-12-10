@@ -24,7 +24,7 @@ export function ProgressScreen() {
           <div className="stats stats-3">
             <Stat label="Rating" value={d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'not settled yet' } : {})} />
             <Stat label="Puzzles" value={d.data.puzzle ?? '—'} />
-            <Stat label="Ready for a game" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} hint="out of 100" />
+            <Stat label="Ready to play" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} hint="out of 100" />
           </div>
           {d.data.stats && <ReadinessExplainer w={d.data.stats} />}
           {d.data.stats && <Day30Card kpis={d.data.stats.kpis} onDecided={d.reload} />}
