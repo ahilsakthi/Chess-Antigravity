@@ -162,6 +162,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: "Preflight: can this runner do hardware rendering at all?"
+        # Only the host-graphics images can hit a GPU-less runner. swiftshader_indirect renders in software and boots
+        # everywhere, so it needs no preflight. A miss here costs about two minutes and says "not an app result", where
+        # the emulator action would have waited its 600s boot timeout and then sat until the 80-minute step cap.
+        if: matrix.gpu == 'host'
+        timeout-minutes: 4
+        run: bash tools/qa/gpu_preflight.sh "${{ matrix.api-level }}"
+
       - name: Play the app on the emulator (tools/qa)
         # 80 minutes against a 90-minute job: the internal budgets are boot 8 + script 15 + crawl 10 = 33, so this cap is
         # only a backstop. It used to be 60, which the old budgets could reach on their own.
