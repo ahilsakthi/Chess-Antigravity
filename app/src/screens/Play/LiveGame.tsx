@@ -14,10 +14,13 @@ import { Clocks, displayedMs } from '../../components/board/Clocks';
 import { PauseOverlay } from '../../components/board/PauseOverlay';
 import { EngineFallbackBanner } from '../../components/board/EngineFallbackBanner';
 import { ConfirmButton } from '../../components/common/ui';
-import { Guidance } from '../../components/board/Guidance';
+import { Guidance, GAME_HINTS } from '../../components/board/Guidance';
 import { endgameGoal, stateLine, watchLine } from '../../domain/guidance';
 import { OnlyMoveSprint } from './OnlyMoveSprint';
 import { gameCountsAsFinished, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
+
+/** A competitive game has no hint control: the weekly test, the level check, the only-move sprint and anything rated. */
+const COMPETITIVE_MODES = new Set(['LINE_TEST', 'CALIBRATION', 'FATIGUE']);
 
 /** FR-OPEN-10: the Opening-to-Middlegame Bridge lasts 15 moves each (matches BRIDGE_CAP_PLIES in gameService). */
 const BRIDGE_CAP_MOVES = 15;
@@ -174,6 +177,8 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
               firstMove: game.moves.length === 0, msLeft,
             })}
             watch={watchLine(boardFen, game.playerColor) ?? (game.mode === 'ENDGAME' ? null : 'Nothing is attacking you. Get your knight and bishop out.')}
+            hint={GAME_HINTS}
+            hintHidden={COMPETITIVE_MODES.has(game.mode ?? '')}
           />
         </div>
       )}
