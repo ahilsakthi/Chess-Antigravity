@@ -84,7 +84,10 @@ async function timedMove(from, to, white = true) {
   for (let i = 0; i < 30; i++) { if (await page.evaluate(() => !!document.querySelector('cg-board square.move-dest'))) break; await sleep(100); }
   const t0 = Date.now();
   await page.touchscreen.tap(b.x, b.y);
-  const after = await occSquares(); const st = await turnStatus(); const elapsed = Date.now() - t0;
+  // Poll instead of sampling once: the piece animates, so the honest question is "did it arrive on its own square
+  // without waiting for the engine", measured in milliseconds.
+  let after = [], st = '', elapsed = 0;
+  for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(b.key)) break; await sleep(40); }
   return { after, st, elapsed, fromKey: a.key, toKey: b.key };
 }
 async function startGame(colorLabel = 'White') { await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
@@ -96,6 +99,9 @@ await sleep(4000);
 try { const dg = await page.evaluate(async () => { const o = {}; for (const f of ['packs/puzzles.manifest.json', 'packs/puzzles.ndjson.bin']) { try { const r = await fetch('/' + f, { cache: 'no-store' }); const b = await r.arrayBuffer(); o[f] = r.status + ' ' + r.headers.get('content-type') + ' ' + b.byteLength + ' bytes'; } catch (e) { o[f] = 'ERR ' + e.message; } } o.ua = navigator.userAgent; return o; }); report.notes.push('pack fetch diag ' + JSON.stringify(dg)); console.log('DIAG', JSON.stringify(dg)); } catch (e) { console.log('DIAG failed', e.message); }
 for (let i = 0; i < 20 && !(await txt()).trim(); i++) await sleep(1500);
 let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
+// The in-app update gate is a blocking dialog. It must not be up while we test: the build now carries the version under
+// test, so this check catches a regression that would silently cover every screen.
+check('no blocking update dialog on the first screen', !/Update available/i.test(t), t.slice(0, 160));
 check('home shows Chess Instinct + Play first', /Chess Instinct/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
 // Opponent strength control (bug 3): pick a rating, see it on screen, and play a move at that strength.
@@ -104,9 +110,9 @@ const pickedRating = await page.evaluate(() => { const b = [...document.querySel
 await sleep(700);
 const setStrength = async (v) => { await page.evaluate((v) => { const el = document.querySelector('#opponent-elo'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v); await sleep(800); return txt(); };
 const st600 = await setStrength(600); await shot('19-strength-600');
-check('rating control takes 600 and the screen says so', pickedRating && /about 600/.test(st600) && /Opponent rating: 600/.test(st600), (st600.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st600.slice(0, 140));
+check('rating control takes 600 and the screen says so', pickedRating && /about 600/.test(st600) && /Opponent rating:[\s|]*600/.test(st600), (st600.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st600.slice(0, 140));
 const st3000 = await setStrength(3000); await shot('19b-strength-3000');
-check('rating control takes 3000 and the screen says so', /about 3000/.test(st3000) && /Opponent rating: 3000/.test(st3000), (st3000.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st3000.slice(0, 140));
+check('rating control takes 3000 and the screen says so', /about 3000/.test(st3000) && /Opponent rating:[\s|]*3000/.test(st3000), (st3000.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st3000.slice(0, 140));
 // Play one move against the 600 opponent and keep the board after its reply, so the two strengths can be compared.
 await setStrength(600);
 let occAt600 = null;
@@ -133,7 +139,7 @@ while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
       const m = await timedMove('e2', 'e4');
       await shot('05-instant-move');
       check('move shows at once (piece on its new square while the opponent thinks)',
-        m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 800,
+        m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 600,
         `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}`);
       moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m.elapsed, status: m.st }));
       await sleep(3000);

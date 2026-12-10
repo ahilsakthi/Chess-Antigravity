@@ -90,6 +90,15 @@ jobs:
             --bundle-dir app/public/packs --no-sqlite
           ls -l app/public/packs
 
+      - name: Set the app version to the release under test
+        # Without this the debug build reports 0.1.0-dev, the in-app update gate sees the published v1.0.14 as newer and
+        # covers the whole screen with a blocking "Update available" dialog, which broke every check after it on API 29.
+        run: |
+          tag="$QA_RELEASE_TAG"
+          [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::QA_RELEASE_TAG is not vMAJOR.MINOR.PATCH: $tag"; exit 1; }
+          echo "GMF_VERSION_NAME=$tag" >> "$GITHUB_ENV"
+          echo "GMF_VERSION_CODE=$((10#${BASH_REMATCH[1]}*1000000 + 10#${BASH_REMATCH[2]}*1000 + 10#${BASH_REMATCH[3]}))" >> "$GITHUB_ENV"
+
       - name: Web build (Vite)
         run: npx vite build
 
