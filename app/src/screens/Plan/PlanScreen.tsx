@@ -16,6 +16,8 @@ export function PlanScreen() {
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const steps = today.data?.steps ?? [];
+  const doneCount = steps.filter((x) => x.done).length;
 
   return (
     <Screen title="Schedule">
@@ -43,13 +45,18 @@ export function PlanScreen() {
         {today.loading && <Loading />}
         <ErrorNote error={today.error} />
         {today.data?.restDay && <p>Rest day. Light review only.</p>}
+        {/* The same sentence Today shows, from the same source, so the two screens cannot disagree. */}
+        {steps.length > 0 && (
+          <p className="small muted">{doneCount >= steps.length ? 'Today’s training is done' : `${doneCount} of ${steps.length} done today`}</p>
+        )}
         <ol className="steps">
           {today.data?.steps.map((st) => (
             <li key={st.kind} className={st.done ? 'done' : ''}>
               <button type="button" className="list-item" onClick={() => go(st.target)}>
                 <span>{st.done ? '✓ ' : ''}<strong>{st.title.replace(/ \(SRS\)/, '')}</strong></span><span className="small muted">{st.minutes} min</span>
               </button>
-              {!st.done && <button type="button" className="btn btn-small" onClick={() => void s.plans.completeStep(st.kind).then(today.setData)}>Done</button>}
+              {/* "Mark done" is the action. A button that said just "Done" read as a status and contradicted Today. */}
+              {!st.done && <button type="button" className="btn btn-small" onClick={() => void s.plans.completeStep(st.kind).then(today.setData)}>Mark done</button>}
             </li>
           ))}
         </ol>

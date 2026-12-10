@@ -178,14 +178,17 @@ describe('finishing the work ticks the right step', () => {
     expect(complete).toHaveBeenCalledWith('SPARRING');
   });
 
-  it('Plan screen manual Done button still works', async () => {
+  it('Plan screen manual "Mark done" button still works, and the screen states the same count as Today', async () => {
     const s = await calibrated();
     const ui = boot(s);
     ui.tab('Today');
     useNav.getState().go('plan');
-    const done = await screen.findAllByRole('button', { name: 'Done' });
+    expect(await screen.findByText('0 of 4 done today')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull(); // an action, not a status
+    const done = await screen.findAllByRole('button', { name: 'Mark done' });
     fireEvent.click(done[0]!);
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Done' }).length).toBe(done.length - 1));
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Mark done' }).length).toBe(done.length - 1));
     expect((await s.plans.today()).steps.filter((x) => x.done)).toHaveLength(1);
+    expect(await screen.findByText('1 of 4 done today')).toBeTruthy();
   });
 });
