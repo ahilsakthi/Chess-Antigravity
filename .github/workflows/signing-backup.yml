@@ -1,0 +1,61 @@
+# One-off: export the release signing material so the owner can keep a second copy in his own Drive.
+# The repository is public, so this job prints nothing about the secrets: no echo, no cat, no size, no summary.
+# The artifact is the only output, it expires in one day, and the run is deleted straight after the download.
+name: signing-backup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secrets are present (no values printed)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -n "${KS:-}" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "${KSP:-}" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "${KP:-}" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing signing secret(s):$missing"
+            exit 1
+          fi
+          echo "All four signing secrets are present."
+      - name: Write the keystore and the credentials file
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          out="$GITHUB_WORKSPACE/.signing-out"
+          mkdir -p "$out"
+          printf '%s' "$KS" | base64 -d > "$out/release.jks"
+          test -s "$out/release.jks" || { echo "::error::The decoded keystore is empty"; exit 1; }
+          {
+            printf 'Chess Instinct release signing key\n'
+            printf 'keystore file: release.jks\n'
+            printf 'key alias: %s\n' "${KA:-release}"
+            printf 'store password: %s\n' "$KSP"
+            printf 'key password: %s\n' "$KP"
+          } > "$out/signing-credentials.txt"
+          echo "Files written."
+      - name: Upload the backup as a one-day artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-backup
+          path: |
+            .signing-out/release.jks
+            .signing-out/signing-credentials.txt
+          retention-days: 1
