@@ -1,5 +1,5 @@
-// Settings: Lichess sign-in/out, backup & restore (FR-DATA-01/02), delete all data (FR-DATA-03),
-// engine / Lc0 status, preferences, licences & source (Invariant 8).
+// Settings: Lichess sign-in/out, backup & restore (FR-DATA-01/02), themes, delete all data (FR-DATA-03),
+// preferences, licences & source (Invariant 8).
 import { useState } from 'react';
 import { pickFile } from '../../platform/backupShare';
 import { errorText, exportNotice, useAsync, useOnline, type ExportNotice } from '../../ui/hooks';
@@ -14,7 +14,6 @@ export function SettingsScreen() {
   const go = useNav((n) => n.go);
   const setTheme = useUi((u) => u.setTheme);
   const lichess = useAsync(() => s.lichess.status(), []);
-  const engine = useAsync(() => s.settings.engineStatus(), []);
   const prefs = useAsync(() => s.settings.get(), []);
   const lic = useAsync(() => s.settings.licences(), []);
   const activeGame = useAsync(() => s.gameService.getActiveGame(), []);
@@ -81,16 +80,32 @@ export function SettingsScreen() {
         </Card>
       )}
 
-      <Card title="Engine">
-        <p className="small muted">The part that picks and checks the moves.</p>
-        {engine.data ? (
-          <ul className="plain">
-            <li>Main engine: {engine.data.nativeOk ? 'Stockfish, running on this phone ✓' : 'not available'}</li>
-            <li>Backup engine (used only if the main one fails): {engine.data.wasmFallbackActive ? 'in use' : 'standing by'}</li>
-            {engine.data.benchmarkNps && <li className="small muted">Speed: about {Math.round(engine.data.benchmarkNps / 1000)} thousand positions a second · measured {engine.data.measuredAt?.slice(0, 10)}</li>}
-          </ul>
-        ) : <Loading />}
-        <button type="button" className="btn" onClick={() => void act(async () => { await s.training.calibration.runBenchmark(); engine.reload(); return 'Speed test finished.'; })}>Re-run phone speed test</button>
+      <Card title="Preferences">
+        {prefs.data && (
+          <>
+            <label className="field">Theme
+              <select value={prefs.data.theme} onChange={(e) => void update({ theme: e.target.value as AppSettings['theme'] })}>
+                <option value="system">Follow phone</option><option value="light">Light</option><option value="dark">Dark</option>
+              </select>
+            </label>
+            <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default (once you touch a piece you must move it)</label>
+            <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board by default</label>
+            <label className="toggle"><input type="checkbox" checked={prefs.data.keepAwake} onChange={(e) => void update({ keepAwake: e.target.checked })} /> Keep screen awake during games</label>
+            <label className="field">Board
+              <select value={prefs.data.boardTheme} onChange={(e) => void update({ boardTheme: e.target.value as AppSettings['boardTheme'] })}>
+                <option value="classic">Classic brown</option><option value="paper">Paper</option><option value="green">Green</option>
+              </select>
+            </label>
+            <label className="field">Pieces
+              <select value={prefs.data.pieceTheme} onChange={(e) => void update({ pieceTheme: e.target.value as AppSettings['pieceTheme'] })}>
+                <option value="classic">Classic</option><option value="bold">Bold edge</option>
+              </select>
+            </label>
+            <label className="field">Surprise moves in practice: {prefs.data.shockPct}%
+              <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
+            </label>
+          </>
+        )}
       </Card>
 
       <RowLink title="Licences and source code" onClick={() => go('about')} />
