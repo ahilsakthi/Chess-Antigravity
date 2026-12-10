@@ -174,7 +174,8 @@ p, li, .btn, .list-item, .choice { font-size: var(--t-base); }
 
 /* ---- Board and pieces: the learner picks; the default is the board the app has always shown ----
    The squares are drawn with CSS (no image files): one 2x2 tile, repeated to an 8x8 board. */
-cg-board { background-size: 25% 25%; }
+/* Only the themes we draw need the 2x2 tile sizing; the classic board keeps chessground's own image. */
+:root[data-board='paper'] cg-board, :root[data-board='green'] cg-board { background-size: 25% 25%; }
 :root[data-board='paper'] cg-board {
   background-color: #EFE9DE;
   background-image: conic-gradient(from 0deg, #EFE9DE 0 25%, #CBBFA9 0 50%, #EFE9DE 0 75%, #CBBFA9 0);

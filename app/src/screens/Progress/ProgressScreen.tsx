@@ -20,7 +20,7 @@ export function ProgressScreen() {
       {d.data && (
         <>
           <div className="stats stats-3">
-            <Stat label="Rating" value={d.data.cal.provisional ? `${d.data.cal.rating} ±` : d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'provisional' } : {})} />
+            <Stat label="Rating" value={d.data.cal.provisional ? `${d.data.cal.rating} ±` : d.data.cal.rating} {...(d.data.cal.provisional ? { hint: 'not final yet' } : {})} />
             <Stat label="Puzzles" value={d.data.puzzle ?? '—'} />
             <Stat label="How ready" value={d.data.stats ? d.data.stats.readiness === null ? '—' : Math.round(d.data.stats.readiness) : '—'} />
           </div>
