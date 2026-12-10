@@ -1,4 +1,4 @@
-// Post-game review: game list → REVIEW board, autopsy cards (each reportable), Root-Cause chain, opening debrief.
+// Post-game review: game list → REVIEW board, autopsy cards, Root-Cause chain, opening debrief.
 import { useState } from 'react';
 import { errorText, exportNotice, useAsync, useOnline, type ExportNotice } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
@@ -87,7 +87,7 @@ function GameReview({ gameId, onBack }: { gameId: string; onBack(): void }) {
       <h2 className="section-title">Explanations ({rv.autopsies.length})</h2>
       {rv.autopsies.length === 0 && <p className="muted">No slips were found, or the analysis is still running. A slip is a move the engine rates as an inaccuracy (small), a mistake or a blunder (big).</p>}
       {rv.autopsies.map((a) => (
-        <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} onReport={(rep) => s.coach.reportExplanation(rep)} />
+        <AutopsyCard key={a.moveId} output={a.output} san={a.san} ply={a.ply} startingFen={rv.startingFen} moveId={a.moveId} />
       ))}
       {reviewOpen && rv.game.status === 'COMPLETED' && (
         <Card title="Finished reviewing?">

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Color } from '../../shared/types';
 import { applyUci, sanLineToUci } from '../../ui/chess';
-import type { CoachingPause, ExplanationReport, SandboxLine } from '../../ui/services';
+import type { CoachingPause, SandboxLine } from '../../ui/services';
 import { errorText } from '../../ui/hooks';
 import { AutopsyCard } from '../coaching/AutopsyCard';
 import { BoardSurface } from './BoardSurface';
@@ -22,11 +22,10 @@ function buildSandbox(line: SandboxLine): Sandbox {
  * through on a local copy badged READ-ONLY SANDBOX; "Resume live game" returns to the committed position.
  * No control here can change the live game.
  */
-export function CoachingLayer({ pause, orientation, onLoadSandbox, onResumeLive, onReport }: {
+export function CoachingLayer({ pause, orientation, onLoadSandbox, onResumeLive }: {
   pause: CoachingPause; orientation: Color;
   onLoadSandbox?(moveId: string): Promise<SandboxLine>;
   onResumeLive?(): void;
-  onReport?(r: ExplanationReport): Promise<void>;
 }) {
   const [sandbox, setSandbox] = useState<Sandbox | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +57,7 @@ export function CoachingLayer({ pause, orientation, onLoadSandbox, onResumeLive,
             </div>
           </div>
         ) : (
-          <AutopsyCard output={pause.autopsy} moveId={pause.moveId} onReport={onReport} />
+          <AutopsyCard output={pause.autopsy} moveId={pause.moveId} />
         )}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">

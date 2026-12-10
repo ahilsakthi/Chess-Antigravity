@@ -1,4 +1,4 @@
-// Settings: Lichess sign-in/out, backup & restore (FR-DATA-01/02), explanation reports, delete all data (FR-DATA-03),
+// Settings: Lichess sign-in/out, backup & restore (FR-DATA-01/02), delete all data (FR-DATA-03),
 // engine / Lc0 status, preferences, licences & source (Invariant 8).
 import { useState } from 'react';
 import { pickFile } from '../../platform/backupShare';
@@ -17,7 +17,6 @@ export function SettingsScreen() {
   const engine = useAsync(() => s.settings.engineStatus(), []);
   const prefs = useAsync(() => s.settings.get(), []);
   const lic = useAsync(() => s.settings.licences(), []);
-  const reports = useAsync(() => s.coach.pendingReports(), []);
   const activeGame = useAsync(() => s.gameService.getActiveGame(), []);
   const gameLock = useAsync(() => s.lichess.liveGameLock(), []);
   const [msg, setMsg] = useState<ExportNotice | null>(null);
@@ -82,39 +81,6 @@ export function SettingsScreen() {
         </Card>
       )}
 
-      <Card title="Explanation reports">
-        <p className="small">When an explanation looks wrong, report it on the game review screen. Reports waiting to be shared: {reports.data ?? 0}.</p>
-        <button type="button" className="btn" disabled={!reports.data} onClick={() => void act(async () => { const r = await s.files.exportExplanationReports(); reports.reload(); return exportNotice(r, `Shared ${r.count} reports.`); }, 'share')}>{busy === 'share' ? 'Sharing…' : 'Share reports'}</button>
-      </Card>
-
-      <Card title="Preferences">
-        {prefs.data && (
-          <>
-            <label className="field">Theme
-              <select value={prefs.data.theme} onChange={(e) => void update({ theme: e.target.value as AppSettings['theme'] })}>
-                <option value="system">Follow phone</option><option value="light">Light</option><option value="dark">Dark</option>
-              </select>
-            </label>
-            <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default (once you touch a piece you must move it)</label>
-            <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board by default</label>
-            <label className="toggle"><input type="checkbox" checked={prefs.data.keepAwake} onChange={(e) => void update({ keepAwake: e.target.checked })} /> Keep screen awake during games</label>
-            <label className="field">Board
-              <select value={prefs.data.boardTheme} onChange={(e) => void update({ boardTheme: e.target.value as AppSettings['boardTheme'] })}>
-                <option value="classic">Classic brown</option><option value="paper">Paper</option><option value="green">Green</option>
-              </select>
-            </label>
-            <label className="field">Pieces
-              <select value={prefs.data.pieceTheme} onChange={(e) => void update({ pieceTheme: e.target.value as AppSettings['pieceTheme'] })}>
-                <option value="classic">Classic</option><option value="bold">Bold edge</option>
-              </select>
-            </label>
-            <label className="field">Surprise moves in practice: {prefs.data.shockPct}%
-              <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
-            </label>
-          </>
-        )}
-      </Card>
-
       <Card title="Engine">
         <p className="small muted">The part that picks and checks the moves.</p>
         {engine.data ? (
@@ -144,7 +110,7 @@ export function SettingsScreen() {
             }
             clearLocalAppData(); // L-4: every gf.* key
             setTheme('system');
-            lichess.reload(); reports.reload(); activeGame.reload();
+            lichess.reload(); activeGame.reload();
             return 'All data deleted.';
           })} />
       </Card>

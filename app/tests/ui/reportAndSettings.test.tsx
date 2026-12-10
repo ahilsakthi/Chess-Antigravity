@@ -9,17 +9,13 @@ import { renderUi } from './helpers';
 
 beforeEach(() => resetUiStores());
 
-test('"Report this explanation" calls the coach service with the template ids', async () => {
+test('no report entry point is left on the explanation card', async () => {
   const s = createDemoServices();
   const review = await s.gameService.getReview('sample-1');
   const a = review.autopsies[0]!;
-  const onReport = vi.fn(async () => undefined);
-  renderUi(<AutopsyCard output={a.output} moveId={a.moveId} san={a.san} ply={a.ply} onReport={onReport} />, { services: s });
-  fireEvent.click(screen.getByRole('button', { name: /report this explanation/i }));
-  fireEvent.click(screen.getByLabelText(/hard to understand/i));
-  fireEvent.click(screen.getByRole('button', { name: /send report/i }));
-  await waitFor(() => expect(onReport).toHaveBeenCalledWith({ moveId: a.moveId, templateIds: a.output.rendered.template_ids, note: 'Hard to understand' }));
-  expect(await screen.findByText(/report saved/i)).toBeTruthy();
+  renderUi(<AutopsyCard output={a.output} moveId={a.moveId} san={a.san} ply={a.ply} />, { services: s });
+  expect(screen.queryByRole('button', { name: /report/i })).toBeNull();
+  expect(screen.queryByRole('button', { name: /send report/i })).toBeNull();
 });
 
 test('explanations are plain text: no glossary pop-ups or inline definitions (D-25)', async () => {
@@ -30,15 +26,12 @@ test('explanations are plain text: no glossary pop-ups or inline definitions (D-
   expect(document.querySelector('.term-word, .term-def')).toBeNull();
 });
 
-test('Review screen wires the report button to coach.reportExplanation', async () => {
+test('Review screen offers no way to file a report', async () => {
   const s = createDemoServices();
-  const spy = vi.spyOn(s.coach, 'reportExplanation');
   useNav.setState({ route: 'review', params: { gameId: 'sample-1' } });
   renderUi(<ReviewScreen />, { services: s });
-  fireEvent.click(await screen.findByRole('button', { name: /report this explanation/i }));
-  fireEvent.click(screen.getByRole('button', { name: /send report/i }));
-  await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
-  expect(await s.coach.pendingReports()).toBe(1);
+  await screen.findByRole('button', { name: /start|analyse|analyze/i }).catch(() => undefined);
+  expect(screen.queryByRole('button', { name: /report/i })).toBeNull();
 });
 
 test('delete all data requires explicit confirmation', async () => {

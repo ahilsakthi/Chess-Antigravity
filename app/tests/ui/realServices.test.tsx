@@ -68,24 +68,6 @@ describe('Settings on the real services', () => {
     H.dispose();
   }, 60000);
 
-  it('Share reports: reports stay pending until the share is confirmed', async () => {
-    let result: ExportResult = { ok: false, via: 'share', cancelled: true };
-    const { H, sent } = await boot(() => result);
-    await H.services.coach.reportExplanation({ templateIds: ['tpl.a'], note: 'confusing', moveId: 'm1' });
-    renderUi(<SettingsScreen />, { services: H.services });
-    const btn = await screen.findByRole('button', { name: /share reports/i });
-    await waitFor(() => expect((btn as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(btn);
-    expect(await screen.findByText(/not saved/i)).toBeTruthy();
-    expect(await H.services.coach.pendingReports()).toBe(1);
-    result = { ok: true, via: 'share' };
-    fireEvent.click(screen.getByRole('button', { name: /share reports/i }));
-    expect(await screen.findByText(/shared 1 reports/i)).toBeTruthy();
-    expect(await H.services.coach.pendingReports()).toBe(0);
-    expect(new TextDecoder().decode(sent[1]!.bytes)).toMatch(/tpl\.a/);
-    H.dispose();
-  }, 60000);
-
   it('Delete all data: the game in progress is resigned (a loss) only after the warning is confirmed, then everything is wiped', async () => {
     const { H, db } = await boot(() => ({ ok: true, via: 'saveAs' }));
     localStorage.setItem('gf.example', '{"fork":true}');

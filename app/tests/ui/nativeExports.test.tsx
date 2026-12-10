@@ -55,23 +55,6 @@ describe('Settings export buttons go through services.files', () => {
     expect(screen.queryByText(/backup saved|backup ready/i)).toBeNull();
   });
 
-  it('Share reports uses files.exportExplanationReports (not coach.exportReports) and keeps reports when not shared', async () => {
-    const results = [cancelled, { ok: true, via: 'share' } as ExportResult];
-    const s = createDemoServices({ exportFile: async () => results.shift()! });
-    const direct = vi.spyOn(s.coach, 'exportReports');
-    await s.coach.reportExplanation({ templateIds: ['t1'], note: 'unclear' });
-    renderUi(<SettingsScreen />, { services: s });
-    const btn = await screen.findByRole('button', { name: /share reports/i });
-    await waitFor(() => expect((btn as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(btn);
-    expect(await screen.findByText(/not saved/i)).toBeTruthy();
-    expect(await s.coach.pendingReports()).toBe(1); // a cancelled share consumes nothing
-    fireEvent.click(screen.getByRole('button', { name: /share reports/i }));
-    expect(await screen.findByText(/shared 1 reports/i)).toBeTruthy();
-    expect(await s.coach.pendingReports()).toBe(0);
-    expect(direct).not.toHaveBeenCalled();
-  });
-
   it('War Room self-report export uses files.exportSelfReport with the same honesty', async () => {
     const s = createDemoServices({ exportFile: async () => cancelled });
     const spy = vi.spyOn(s.files, 'exportSelfReport');

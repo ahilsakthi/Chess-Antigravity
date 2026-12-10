@@ -168,7 +168,7 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
         onMove={(u) => void onMove(u)} resyncKey={resync} touchMoveStrict={game.touchMoveStrict}
         claimable={active ? game.claimable : []} onClaimDraw={(r) => void onClaim(r)}
         coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => void run(async () => { setGame(await s.gameService.resume(game.id)); setCoaching(null); })}
-        onReport={(r) => s.coach.reportExplanation(r)} />
+        />
       {active && !coaching && !paused && (
         <div data-testid="turn-status">
           <Guidance

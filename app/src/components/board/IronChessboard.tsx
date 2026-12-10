@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ClaimableDraw } from '../../shared/ports';
 import type { BoardArrow, Color, PvLine } from '../../shared/types';
 import { boardMoveToUci, isPromotion, legalDests, turnOf } from '../../ui/chess';
-import type { CoachingPause, ExplanationReport, GameStatus, ReviewAnalysisContext, ReviewView, SandboxLine } from '../../ui/services';
+import type { CoachingPause, GameStatus, ReviewAnalysisContext, ReviewView, SandboxLine } from '../../ui/services';
 import { BlindKeypad } from './BlindKeypad';
 import { BoardSurface } from './BoardSurface';
 import { CoachingLayer } from './CoachingLayer';
@@ -37,7 +37,6 @@ export interface IronChessboardProps {
   coaching?: CoachingPause | null;
   onLoadSandbox?(moveId: string): Promise<SandboxLine>;
   onResumeLive?(): void;
-  onReport?(r: ExplanationReport): Promise<void>;
   // REVIEW
   gameStatus?: GameStatus;
   review?: ReviewView | null;
@@ -76,7 +75,7 @@ export function IronChessboard(props: IronChessboardProps) {
     return (
       <div className="iron-board" data-mode="COACHING">
         <CoachingLayer pause={props.coaching} orientation={orientation} onLoadSandbox={props.onLoadSandbox}
-          onResumeLive={props.onResumeLive} onReport={props.onReport} />
+          onResumeLive={props.onResumeLive} />
       </div>
     );
   }
