@@ -1,6 +1,25 @@
 // H-10: reminder planning (pure) and the local-notifications adapter (fake plugin, no Capacitor).
 import { planReminders, REMINDER_IDS, ALL_REMINDER_IDS } from '../../src/platform/reminderPlan';
-import { createReminderScheduler, type LocalNotificationsLike } from '../../src/platform/reminders';
+import { createReminderScheduler, loadLocalNotificationsPlugin, type LocalNotificationsLike } from '../../src/platform/reminders';
+
+// The Capacitor plugin object is a proxy that throws if anything reads `.then` on it. The JS engine does exactly that on
+// the value an async function resolves with, which is how the shipped build produced
+// `"LocalNotifications.then()" is not implemented on android` and never scheduled a reminder.
+vi.mock('@capacitor/local-notifications', () => {
+  const real = {
+    checkPermissions: async () => ({ display: 'granted' }),
+    requestPermissions: async () => ({ display: 'granted' }),
+    schedule: async () => undefined,
+    cancel: async () => undefined,
+  };
+  const proxy = new Proxy(real, {
+    get(target, key) {
+      if (key === 'then') throw new Error('"LocalNotifications.then()" is not implemented on android');
+      return (target as Record<string | symbol, unknown>)[key];
+    },
+  });
+  return { LocalNotifications: proxy };
+});
 
 const at = (iso: string) => new Date(iso);
 const local = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h, 0, 0, 0);
@@ -90,5 +109,13 @@ describe('createReminderScheduler (adapter)', () => {
     const off = createReminderScheduler({ available: false });
     expect(off.available).toBe(false);
     expect(await off.apply(specs)).toEqual({ permission: 'unavailable', scheduled: 0 });
+  });
+});
+
+describe('the real plugin loader (android proxy)', () => {
+  it('does not read .then on the plugin proxy, so reminders can actually be scheduled', async () => {
+    const plugin = await loadLocalNotificationsPlugin();
+    expect(await plugin.checkPermissions()).toEqual({ display: 'granted' });
+    expect(Object.keys(plugin).sort()).toEqual(['cancel', 'checkPermissions', 'requestPermissions', 'schedule']);
   });
 });

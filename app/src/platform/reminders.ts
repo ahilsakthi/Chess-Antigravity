@@ -30,14 +30,23 @@ export interface ReminderScheduler {
   cancelAll(): Promise<void>;
 }
 
-async function loadPlugin(): Promise<LocalNotificationsLike> {
+export async function loadLocalNotificationsPlugin(): Promise<LocalNotificationsLike> {
   const m = await import('@capacitor/local-notifications');
-  return m.LocalNotifications as unknown as LocalNotificationsLike;
+  const p = m.LocalNotifications as unknown as LocalNotificationsLike;
+  // Hand back a plain wrapper, not the plugin proxy itself. Returning the proxy from an async function makes the engine
+  // read its `then` (to see whether it is a promise), and the Capacitor proxy throws
+  // `"LocalNotifications.then()" is not implemented on android`, which made every reminder silently fail to schedule.
+  return {
+    checkPermissions: () => p.checkPermissions(),
+    requestPermissions: () => p.requestPermissions(),
+    schedule: (o) => p.schedule(o),
+    cancel: (o) => p.cancel(o),
+  };
 }
 
 export function createReminderScheduler(opts: { plugin?: () => Promise<LocalNotificationsLike>; available?: boolean } = {}): ReminderScheduler {
   const available = opts.available ?? hasNativePlugin('LocalNotifications');
-  const plugin = opts.plugin ?? loadPlugin;
+  const plugin = opts.plugin ?? loadLocalNotificationsPlugin;
   if (!available) {
     return { available: false, async apply() { return { permission: 'unavailable', scheduled: 0 }; }, async cancelAll() { /* nothing to cancel off-device */ } };
   }
