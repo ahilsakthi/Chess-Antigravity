@@ -11,7 +11,21 @@ const sh = (c) => { try { return execSync(c, { timeout: 40000, encoding: 'utf8',
 const report = { checks: [], notes: [] };
 const T_START = Date.now();
 // Every line carries the seconds since the script started, so two API levels can be compared on timing, not on impressions.
-const check = (name, ok, detail = '') => { const t = Math.round((Date.now() - T_START) / 1000); report.checks.push({ name, ok: !!ok, detail, atSeconds: t }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail} (+${t}s)`); };
+const check = (name, ok, detail = '') => { const t = Math.round((Date.now() - T_START) / 1000); report.checks.push({ name, ok: !!ok, detail, atSeconds: t }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${detail} (+${t}s)`); assertDeviceAlive(name); };
+// A device that vanishes mid-run used to look like a hung app for an hour. Two failed probes and we stop, naming the
+// check the device disappeared after.
+let deadProbes = 0;
+const assertDeviceAlive = (name) => {
+  const st = (sh('adb get-state') || '').trim();
+  if (/device/.test(st)) { deadProbes = 0; return; }
+  deadProbes += 1;
+  console.log(`DEVICE-GONE probe ${deadProbes}/2 after check: ${name} (adb get-state: ${st || 'no output'})`);
+  if (deadProbes >= 2) {
+    console.log(`FAIL  the emulator disappeared after the check "${name}"; nothing after this point says anything about the app`);
+    try { fs.writeFileSync(`${OUT}/device-gone.txt`, `${new Date().toISOString()} after check: ${name}\n`); } catch {}
+    process.exit(6);
+  }
+};
 let page; const errs = [];
 // Minimal Chrome DevTools Protocol client over the WebView socket (puppeteer cannot list WebView pages, so talk CDP directly).
 import { transformSync } from 'esbuild';

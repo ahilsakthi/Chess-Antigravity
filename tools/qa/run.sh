@@ -25,7 +25,7 @@ adb shell dumpsys package org.grandmasterforge.app | grep -E "versionName|signat
 adb shell cmd package resolve-activity --brief org.grandmasterforge.app | tail -1
 mkdir -p qa-out
 (adb logcat -v time > qa-out/logcat-live.txt 2>&1 &) 
-(while true; do free -m | sed -n 2p; sleep 20; done > qa-out/hostmem.txt 2>&1 &)
+(while true; do date -u +%H:%M:%S >> qa-out/hostmem.txt; free -m | sed -n 1,2p >> qa-out/hostmem.txt; sleep 20; done > /dev/null 2>&1 &)
 # Is the emulator itself starved? One sample every 10 s: pegged at 100% means CPU-bound, idle means a real deadlock.
 (timeout 3600 bash -c 'while true; do date +%H:%M:%S >> qa-out/top.txt; timeout 15 adb shell top -n 1 -b -o PID,USER,%CPU,ARGS 2>/dev/null | head -12 >> qa-out/top.txt; sleep 10; done' &)
 QA_OUT=qa-out node tools/qa/qa.mjs 2>&1 | tee qa-out.log
@@ -37,6 +37,11 @@ crawl_status=${PIPESTATUS[0]}
 
 # Bounded: an unbounded dump on a stalled emulator can eat the rest of the step budget.
 timeout 60 adb logcat -d -t 3000 > qa-out/logcat.txt 2>&1 || echo "logcat dump timed out or failed" >> qa-out/logcat.txt
+
+# Host evidence goes down before any exit gate, so a failed run still says whether qemu was killed or crashed.
+sudo dmesg 2>/dev/null | grep -i -E 'oom|killed process|qemu|segfault|trap' | tail -40 > qa-out/dmesg.txt || true
+ps aux | grep -c qemu-system > qa-out/qemu-alive.txt || true
+free -m > qa-out/host-after.txt 2>&1 || true
 
 # The job must fail when the run did not: a crashed script or any FAIL check is a failed build, not a green one.
 if [ -f qa-out/watchdog.txt ]; then
@@ -59,5 +64,4 @@ if [ "$crawl_status" -ne 0 ] || grep -q '^FAIL' qa-out/crawl.log; then
 fi
 echo "QA: every check passed and every crawled control answered a tap." 
 
-sudo dmesg 2>/dev/null | grep -i -E 'oom|killed process|qemu|segfault' | tail -20 > qa-out/dmesg.txt || true
-ps aux | grep -c qemu-system > qa-out/qemu-alive.txt || true
+

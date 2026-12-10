@@ -37,23 +37,26 @@ jobs:
       # the tap crawl as the failing gate on each image.
       matrix:
         include:
-          # One variable against the run that died: less memory and fewer cores, because the pattern fits a host OOM
-          # killing qemu (no logcat line at all) rather than CPU starvation. Host evidence is captured by run.sh.
+          # Same guest config as the run that died (6144M, 4 cores): the host was never short of memory (8.8 GB available
+          # before the device vanished), so the one variable here is the graphics path.
           - profile: minimum
             api-level: 34
             target: google_apis
-            ram-size: 3072M
-            cores: 2
+            ram-size: 6144M
+            cores: 4
+            gpu: swiftshader_indirect
           - profile: api-35
             api-level: 35
             target: google_apis
             ram-size: 6144M
             cores: 4
+            gpu: host
           - profile: edge-to-edge
             api-level: 36
             target: google_apis
             ram-size: 6144M
             cores: 4
+            gpu: host
     name: instrumented (API ${{ matrix.api-level }}, ${{ matrix.profile }})
     steps:
       - name: Free disk space (the emulator needs about 7 GB for its data partition)
@@ -167,7 +170,7 @@ jobs:
           ram-size: ${{ matrix.ram-size }}
           disk-size: 4096M
           force-avd-creation: false
-          emulator-options: -no-window -gpu host -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot-save
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -cores ${{ matrix.cores }} -noaudio -no-boot-anim -no-snapshot-save
           disable-animations: true
           script: bash tools/qa/run.sh
 
