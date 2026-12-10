@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { ClaimableDraw } from '../../shared/ports';
 import { turnOf } from '../../ui/chess';
-import { errorText, newClientId, useAppLifecycle, useAsync, useKeepAwake } from '../../ui/hooks';
+import { errorText, newClientId, useAppLifecycle, useAsync, useKeepAwake, useNow } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
 import type { CoachingPause, LiveGameView, RouteName, TortureFeedbackView } from '../../ui/services';
@@ -14,8 +14,13 @@ import { Clocks, displayedMs } from '../../components/board/Clocks';
 import { PauseOverlay } from '../../components/board/PauseOverlay';
 import { EngineFallbackBanner } from '../../components/board/EngineFallbackBanner';
 import { ConfirmButton } from '../../components/common/ui';
+import { Guidance, GAME_HINTS } from '../../components/board/Guidance';
+import { endgameGoal, stateLine, watchLine } from '../../domain/guidance';
 import { OnlyMoveSprint } from './OnlyMoveSprint';
 import { gameCountsAsFinished, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
+
+/** A competitive game has no hint control: the weekly test, the level check, the only-move sprint and anything rated. */
+const COMPETITIVE_MODES = new Set(['LINE_TEST', 'CALIBRATION', 'FATIGUE']);
 
 /** FR-OPEN-10: the Opening-to-Middlegame Bridge lasts 15 moves each (matches BRIDGE_CAP_PLIES in gameService). */
 const BRIDGE_CAP_MOVES = 15;
@@ -145,13 +150,19 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
   }, [active, game.clock.runningSince, game.clock.whiteMs, game.clock.blackMs, game.status, game.id, turn, clockTick, s]);
   const isCoaching = game.mode === 'COACHING';
 
+  // A level-named opponent ("hard") belongs in a level label, not where a player's name goes.
+  const levelName = /^(easy|medium|hard|expert|beginner|club)$/i.test(game.opponentName.trim()) ? game.opponentName.trim().toLowerCase() : null;
+  const now = useNow(!!game.clock.runningSince, 1000);
+  const msLeft = displayedMs(game.clock, game.playerColor, turn, now, game.status);
+
   if (sprint) return <div className="live-game"><OnlyMoveSprint onDone={onExit} /></div>;
 
   return (
     <div className="live-game">
       <EngineFallbackBanner active={game.engineFallback || game.engineImpl === 'STOCKFISH_WASM'} />
       {isBridge && <div className="live-head small muted">Move {Math.min(BRIDGE_CAP_MOVES, bridgeMovesDone + (active && turn === game.playerColor ? 1 : 0))} of {BRIDGE_CAP_MOVES}</div>}
-      <Clocks clock={game.clock} turn={turn} playerColor={game.playerColor} status={game.status} opponentName={game.opponentName} />
+      {levelName && <p className="small muted level-line">Level: {levelName}</p>}
+      <Clocks clock={game.clock} turn={turn} playerColor={game.playerColor} status={game.status} opponentName={levelName ? 'Them' : game.opponentName} />
       <IronChessboard mode={isCoaching ? 'COACHING' : 'LIVE'} fen={boardFen} playerColor={game.playerColor}
         interactive={active && !paused && !busy && !coaching} lastMove={boardLast}
         onMove={(u) => void onMove(u)} resyncKey={resync} touchMoveStrict={game.touchMoveStrict}
@@ -159,9 +170,17 @@ export function LiveGame({ initial, onExit }: { initial: LiveGameView; onExit():
         coaching={coaching} onLoadSandbox={(id) => s.coach.sandbox(id)} onResumeLive={() => void run(async () => { setGame(await s.gameService.resume(game.id)); setCoaching(null); })}
         onReport={(r) => s.coach.reportExplanation(r)} />
       {active && !coaching && !paused && (
-        <p className="turn-status" aria-live="polite" data-testid="turn-status">
-          {busy || turnOf(boardFen) !== game.playerColor ? 'Opponent is thinking…' : 'Your move'}
-        </p>
+        <div data-testid="turn-status">
+          <Guidance
+            state={game.mode === 'ENDGAME' ? endgameGoal(boardFen, game.playerColor) : stateLine({
+              fen: boardFen, playerColor: game.playerColor, thinking: busy || turnOf(boardFen) !== game.playerColor,
+              firstMove: game.moves.length === 0, msLeft,
+            })}
+            watch={watchLine(boardFen, game.playerColor) ?? (game.mode === 'ENDGAME' ? null : 'Nothing is attacking you. Get your knight and bishop out.')}
+            hint={GAME_HINTS}
+            hintHidden={COMPETITIVE_MODES.has(game.mode ?? '')}
+          />
+        </div>
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {game.mode === 'ENDGAME' && tb && (

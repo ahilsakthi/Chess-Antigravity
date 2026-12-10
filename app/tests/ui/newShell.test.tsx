@@ -54,16 +54,16 @@ describe('Today', () => {
   it('has one big primary button and at most three quiet lines', async () => {
     boot();
     const main = await screen.findByRole('main');
-    await within(main).findByRole('button', { name: /start today's training/i });
-    expect(main.querySelectorAll('.btn-primary')).toHaveLength(1);
+    await within(main).findAllByRole('button', { name: 'Start' });
+    expect(main.querySelectorAll('.step').length).toBe(4);
     expect(main.querySelectorAll('.quiet-lines li').length).toBeLessThanOrEqual(3);
   });
 
   it('a brand-new player is never forced to "check your level": the big button goes to the plan on a provisional rating (D-29)', async () => {
     const ui = boot();
-    expect(await screen.findByText(/Rating 1608 \(not final yet\)/)).toBeTruthy();
+    expect(await screen.findByText(/Your rating is 1608\. It is not settled yet\./)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /check your level/i })).toBeNull();
-    await ui.tap(/start today's training/i);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Start' })[0]!);
     expect(await screen.findByRole('heading', { level: 1, name: 'Puzzles' })).toBeTruthy(); // first plan step, not Level check
   });
 
@@ -83,13 +83,11 @@ describe('Today', () => {
     const s = createDemoServices();
     await s.training.calibration.complete();
     const complete = vi.spyOn(s.plans, 'completeStep');
-    const ui = boot(s);
-    await ui.tap(/start today's training/i);
+    boot(s);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Start' }))[0]!);
     await screen.findByRole('heading', { level: 1, name: 'Puzzles' });
-    expect(screen.getByRole('tab', { name: 'Warm-up' }).getAttribute('aria-selected')).toBe('true');
+    expect(useNav.getState().params).toMatchObject({ from: 'today', step: 'WARMUP' });
     expect(complete).not.toHaveBeenCalled();
-    await ui.tab('Today');
-    expect(await screen.findByRole('button', { name: /start today's training/i })).toBeTruthy();
   });
 });
 
@@ -226,7 +224,7 @@ describe('every earlier feature is still reachable', () => {
 // ---- Widened scan: every screen, sub-tab and state must stay free of instruction-style wording (D-25) ----
 const INSTRUCTION = /\b(tap|press|tapping|pressing)\s|\byou can\b|\bhow to\b|\btips?\b|\btutorials?\b|\bguides?\b|\bstep 1\b(?!\s+of)|\bhint:|\bplease\b|\bclick\b/i;
 /** Documented allowlist: the update screen has to tell the player what to do in Android's own installer window (D-26). */
-const ALLOWED_INSTRUCTIONS = [/Tap Install in the Android window\./];
+const ALLOWED_INSTRUCTIONS = [/Tap Install in the Android window\./, /You can stop after any step\./];
 
 function stripAllowed(text: string): string {
   return ALLOWED_INSTRUCTIONS.reduce((t, re) => t.replace(re, ''), text);

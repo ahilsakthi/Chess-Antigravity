@@ -184,12 +184,12 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
     const { services, set } = withPack({ status: 'IMPORTING', imported: 400, total: 1000 });
     renderUi(<TacticsScreen />, { services });
     expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/preparing puzzles… 40%/i);
-    expect(screen.queryByText(/puzzle difficulty \d+ · your puzzle rating/i)).toBeNull();
+    expect(screen.queryByText(/puzzle \d+ · you are/i)).toBeNull();
     set({ status: 'IMPORTING', imported: 900, total: 1000 });
     await waitFor(() => expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/90%/));
     set({ status: 'IMPORTED', imported: 1000, total: 1000 });
     await waitFor(() => expect(screen.queryByRole('status', { name: /puzzle pack/i })).toBeNull());
-    expect(await screen.findByText(/your puzzle rating/i)).toBeTruthy();
+    expect(await screen.findByText(/puzzle \d+ · you are/i)).toBeTruthy();
   });
 
   it('tolerates NO_PACK with a clear message and keeps the Mistake Journal usable', async () => {

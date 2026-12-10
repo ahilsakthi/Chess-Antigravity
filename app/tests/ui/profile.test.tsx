@@ -22,11 +22,13 @@ describe('Profile', () => {
       trends: { retention: [], puzzleRating: [{ date: day(35), value: 1500 }, { date: day(0), value: 1560 }], sparringAccuracy: [{ date: day(35), value: 70 }, { date: day(0), value: 62 }], lichessRating: [] },
     } as unknown as WarRoomData;
     render(<ProfileView w={w} rating={1608} />);
-    expect(screen.getByText('Mistakes you repeat')).toBeTruthy();
-    expect(screen.getByText('hanging pieces')).toBeTruthy();
+    expect(screen.getByText('What keeps costing you points')).toBeTruthy();
+    // A stored tag that is not one of the sixteen codes is shown as written, not as a blank row.
+    expect(screen.getByText('Hanging pieces')).toBeTruthy();
+    expect(screen.getByText(/A piece was left where it could be taken/)).toBeTruthy();
     expect(screen.getByText(/Puzzle rating is up/)).toBeTruthy();
     expect(screen.getByText(/Game accuracy is down/)).toBeTruthy();
-    expect(screen.getByText(/weakest part of the game is the endgame/)).toBeTruthy();
-    expect(screen.getByText(/strongest part of the game is the opening/)).toBeTruthy();
+    expect(screen.getByText(/endgame is your weakest part/)).toBeTruthy();
+    expect(screen.getByText(/opening is your strongest part/)).toBeTruthy();
   });
 });

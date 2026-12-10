@@ -109,6 +109,12 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
           {withPlan && <label className="field">Your plan, in one sentence<input value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="e.g. Pressure e5, then castle" /></label>}
         </div>
       )}
+      guidance={<>
+        <p className="guidance-state">{kind === 'ONLY_MOVE' ? 'Find the one move that keeps the game alive.'
+          : kind === 'BLIND' ? 'Work it out in your head, then type the moves.'
+          : 'Play the move you would play in a game.'}</p>
+        <p className="guidance-watch">{blind ? 'The pieces fade after a minute. Say the moves to yourself.' : 'Take your time. Nothing here is timed.'}</p>
+      </>}
       {...(multi
         ? { onStep: (line: string[]) => s.training.middlegame.reply(ex.id, line), onComplete: grade }
         : { onAnswer: (uci: string) => grade([uci]) })}

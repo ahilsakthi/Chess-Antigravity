@@ -1,5 +1,5 @@
 // Today: one big button that picks what to practise (domain/todaySession.ts) and at most three quiet status lines.
-import { pickTodaySession } from '../../domain/todaySession';
+import { STEP_TAB } from '../../domain/todaySession';
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
@@ -20,32 +20,44 @@ export function TodayScreen() {
   if (d.loading && !d.data) return <Screen title="Today"><Loading /></Screen>;
   if (!d.data) return <Screen title="Today"><ErrorNote error={d.error} /></Screen>;
   const { cal, plan, journalDue, openingsDue, tour } = d.data;
-  const pick = pickTodaySession({ restDay: plan.restDay, steps: plan.steps, journalDue, openingsDue });
-  const done = plan.steps.filter((x) => x.done).length;
-  const started = done > 0 && pick.phase === 'PLAN';
 
-  const label = pick.phase === 'PLAN' ? (started ? "Continue today's training" : "Start today's training")
-    : pick.phase === 'REST' ? 'Light practice' : 'Practise more';
-  // The button only opens the work. A step is ticked by the screen that does it, once the work is finished (PM-08,
-  // ui/useStepCompletion.ts); tapping and walking away leaves the plan untouched.
-  const go_ = () => go(pick.route, { ...(pick.tab ? { tab: pick.tab } : {}), from: 'today', ...(pick.stepKind ? { step: pick.stepKind } : {}) });
+  // The four steps are the guided path, so they are the screen: each one says how long it takes and starts itself.
+  const stepGo = (st: (typeof plan.steps)[number]) => go(st.target, {
+    ...(STEP_TAB[st.kind] ? { tab: STEP_TAB[st.kind]! } : {}), from: 'today', step: st.kind,
+  });
+  const nextKind = plan.steps.find((x) => !x.done)?.kind;
 
   const lines: string[] = [];
-  if (!plan.restDay && plan.steps.length > 0) lines.push(done >= plan.steps.length ? 'Today’s training is done' : `${done} of ${plan.steps.length} done today`);
-  if (plan.restDay) lines.push('Rest day');
+  if (plan.restDay) lines.push('Rest day. Take it easy, or practise a little.');
   const due = journalDue + openingsDue;
-  if (due > 0) lines.push(`${due} ${due === 1 ? 'review' : 'reviews'} to do`);
+  if (due > 0) lines.push(`${due === 1 ? 'One thing is' : `${due} things are`} waiting for you.`);
   if (tour) lines.push(`${tour.name} in ${tour.daysLeft} ${tour.daysLeft === 1 ? 'day' : 'days'}`);
-  // At most three quiet lines, but the provisional marker is never the one that gets cut.
-  const shown = cal.provisional ? [...lines.slice(0, 2), `Rating ${cal.rating} (not final yet)`] : lines.slice(0, 3);
+  const shown = cal.provisional ? [...lines.slice(0, 2), `Your rating is ${cal.rating}. It is not settled yet.`] : lines.slice(0, 3);
 
   return (
     <Screen title="Today">
-      <div className="hero">
-        <button type="button" className="btn btn-primary btn-hero" onClick={go_}>{label}</button>
-        <p className="hero-note muted">{`Next: ${pick.title}`}</p>
-      </div>
       <PuzzlePackBanner />
+      {plan.steps.length > 0 && (
+        <>
+          <p className="muted small">Do these in order. You can stop after any step.</p>
+          <ul className="step-list" aria-label="Today's steps">
+            {plan.steps.map((st) => (
+              <li key={st.kind} className={st.done ? 'step done' : 'step'}>
+                <div className="step-text">
+                  <strong>{st.title}</strong>
+                  <span className="small muted">{st.minutes} min{st.done ? ' · done' : st.kind === nextKind ? ' · next' : ''}</span>
+                </div>
+                {st.done
+                  ? <span className="step-done" aria-label={`${st.title} done`}>✓</span>
+                  : <button type="button" className="btn btn-small" onClick={() => stepGo(st)}>Start</button>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {plan.restDay && (
+        <button type="button" className="btn btn-primary" onClick={() => go('tactics', { tab: 'ladder', from: 'today' })}>Practise a little</button>
+      )}
       {shown.length > 0 && <ul className="quiet-lines" aria-label="Status">{shown.map((l) => <li key={l}>{l}</li>)}</ul>}
       {!cal.levelCheckDone && !cal.levelCheckSkipped && (
         <p className="quiet-offer muted small">

@@ -38,12 +38,27 @@ test('a game restored with frozen clocks (app restart) shows the pause overlay',
   expect(screen.getByRole('button', { name: /paused — tap to resume/i })).toBeTruthy();
 });
 
-test('live game screen has no take-back / hint / eval controls and locks navigation', () => {
+test('a casual live game has a Hint but no take-back or eval control, and locks navigation', () => {
   const { s, g } = servicesWithGame({ claimable: [] });
   renderUi(<LiveGame initial={g} onExit={() => undefined} />, { services: s });
-  for (const b of screen.queryAllByRole('button')) expect(`${b.textContent} ${b.getAttribute('aria-label') ?? ''}`).not.toMatch(FORBIDDEN_LIVE_CONTROL);
+  const hint = screen.getByRole('button', { name: 'Hint' });
+  expect(hint).toBeTruthy();
+  // The Hint is the one control the casual game is allowed to add; everything else stays forbidden.
+  for (const b of screen.queryAllByRole('button')) {
+    if (b === hint) continue;
+    expect(`${b.textContent} ${b.getAttribute('aria-label') ?? ''}`).not.toMatch(FORBIDDEN_LIVE_CONTROL);
+  }
   expect(screen.queryByRole('button', { name: /claim draw/i })).toBeNull();
   expect(useNav.getState().locked).toBe(true);
+});
+
+test('a competitive game has no Hint: weekly test, level check, only-move sprint', () => {
+  for (const mode of ['LINE_TEST', 'CALIBRATION', 'FATIGUE'] as const) {
+    const { s, g } = servicesWithGame({ claimable: [], mode });
+    const r = renderUi(<LiveGame initial={g} onExit={() => undefined} />, { services: s });
+    expect(screen.queryByRole('button', { name: 'Hint' })).toBeNull();
+    r.unmount();
+  }
 });
 
 test('draw claim shown when claimable and calls the service', async () => {

@@ -16,7 +16,7 @@ test('five tabs, each reaches its screen', async () => {
   }
 });
 
-test('starting a game hides the bottom navigation; the live screen is board, clocks and resign only', async () => {
+test('starting a game hides the bottom navigation; the live screen is board, clocks, the strip, a hint and resign', async () => {
   render(<App services={createDemoServices()} />);
   fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Play' }));
   const main = screen.getByRole('main');
@@ -24,7 +24,8 @@ test('starting a game hides the bottom navigation; the live screen is board, clo
   fireEvent.click(within(main).getByRole('button', { name: 'Play' }));
   await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull());
   expect(await screen.findByRole('button', { name: /resign/i })).toBeTruthy();
-  expect(screen.queryByText(/take-?backs?|tournament rules|hints?/i)).toBeNull();
+  expect(screen.queryByText(/take-?backs?|tournament rules/i)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Hint' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: /back|settings/i })).toBeNull();
 });
 

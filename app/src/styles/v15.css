@@ -249,3 +249,25 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
    One state line at reading size, one quieter watch line under it. Never more than two. */
 .guidance-state { font-size: var(--t-md); font-weight: 650; color: var(--text); margin: 0; }
 .guidance-watch { font-size: var(--t-sm); color: var(--muted); margin: var(--s1) 0 0; }
+
+/* ---- Today's steps ----
+   The guided path is a list a child can work down: name, length, and a Start button on each row. */
+.step-list { list-style: none; margin: var(--s2) 0 var(--s3); padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.step { display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s3); }
+.step.done { background: var(--surface-2); }
+.step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.step-text strong { font-size: var(--t-md); font-weight: 650; }
+.step-done { color: var(--primary); font-weight: 700; font-size: 20px; padding: 0 var(--s2); }
+
+/* ---- Guidance strip: state line, watch line, hint ----
+   Sits under the board where the dead space used to be. Two lines at most, and the hint is one button. */
+.guidance { margin: var(--s2) 0 0; padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+.hint-row .btn { min-height: 36px; }
+.hint-text { flex: 1 1 100%; margin: 0; }
+.level-line { margin: 0 0 var(--s1); }
+
+/* The gear keeps its word on one line: a long screen subtitle must not break "Settings" in half. */
+.screen-head .icon-btn, .screen-head .icon-btn-label { white-space: nowrap; }
+.screen-head > div { min-width: 0; }
