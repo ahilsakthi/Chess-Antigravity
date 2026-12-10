@@ -98,7 +98,14 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .day { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 6px 2px; border-radius: 8px; background: var(--surface-2); text-align: center; font-size: 0.72rem; overflow-wrap: anywhere; }
 .day .small { font-size: 0.7rem; }
 .day.done { outline: 2px solid var(--ok); }
-.arsenal-row { padding: 6px 0; border-bottom: 1px solid var(--border); }
+/* An opening set row is a button: the whole row is the tap target, not just the name. */
+.arsenal-row { display: block; width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; cursor: pointer; }
+.arsenal-row:active { background: var(--surface-2); }
+.arsenal-row-head { display: flex; align-items: center; gap: 6px; }
+.arsenal-row-head strong { flex: 1 1 auto; min-width: 0; }
+.arsenal-row-note { display: block; }
+.arsenal-row .meter { display: block; }
+.arsenal-go { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 0.85rem; color: var(--muted); }
 
 /* Banners */
 .banner { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); margin: 8px 0; font-size: 0.92rem; }

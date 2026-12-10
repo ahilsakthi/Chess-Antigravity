@@ -13,6 +13,10 @@ mkdir -p qa-out
 QA_OUT=qa-out node tools/qa/qa.mjs 2>&1 | tee qa-out.log
 qa_status=${PIPESTATUS[0]}
 
+# The tap crawl runs as its own process with its own budget: every control on every screen tapped like a thumb.
+QA_OUT=qa-out node tools/qa/crawl.mjs 2>&1 | tee qa-out/crawl.log
+crawl_status=${PIPESTATUS[0]}
+
 # Bounded: an unbounded dump on a stalled emulator can eat the rest of the step budget.
 timeout 60 adb logcat -d -t 3000 > qa-out/logcat.txt 2>&1 || echo "logcat dump timed out or failed" >> qa-out/logcat.txt
 
@@ -26,7 +30,13 @@ fi
 if grep -q '^FAIL' qa-out.log; then
   echo "::error::QA checks failed:"; grep '^FAIL' qa-out.log; exit 1
 fi
-echo "QA: every check passed." 
+if [ -f qa-out/crawl-watchdog.txt ]; then
+  echo "::error::tap crawl was cut short by its own budget; the crawl is incomplete"; exit 4
+fi
+if [ "$crawl_status" -ne 0 ] || grep -q '^FAIL' qa-out/crawl.log; then
+  echo "::error::tap crawl found dead or broken controls:"; grep '^FAIL' qa-out/crawl.log; exit 1
+fi
+echo "QA: every check passed and every crawled control answered a tap." 
 
 sudo dmesg 2>/dev/null | grep -i -E 'oom|killed process|qemu|segfault' | tail -20 > qa-out/dmesg.txt || true
 ps aux | grep -c qemu-system > qa-out/qemu-alive.txt || true

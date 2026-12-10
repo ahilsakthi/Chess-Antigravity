@@ -827,9 +827,9 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
     },
     srs: {
       ...trainingCore.srs,
-      /** Adds the trap warnings of each card's position (FR-OPEN-07). */
-      async buildSession() {
-        const session = await trainingCore.srs.buildSession();
+      /** Adds the trap warnings of each card's position (FR-OPEN-07). `o.repertoireId` drills one set only. */
+      async buildSession(o: { repertoireId?: string } = {}) {
+        const session = await trainingCore.srs.buildSession(o);
         const traps = await listTrapAlerts(db, undefined, session.cards.map((c) => c.nodeId));
         const by = new Map(traps.map((t) => [t.nodeId, t.alerts]));
         return { ...session, cards: session.cards.map((c) => (by.has(c.nodeId) ? { ...c, traps: by.get(c.nodeId)! } : c)) };

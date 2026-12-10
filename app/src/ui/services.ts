@@ -287,7 +287,8 @@ export interface TrainingServices {
     importPgn(arsenalId: string, pgn: string): Promise<ArsenalSummary>;
   };
   srs: {
-    buildSession(): Promise<SrsSession>;
+    /** `repertoireId` drills one opening set; omit it for the mixed session across every set. */
+    buildSession(o?: { repertoireId?: string }): Promise<SrsSession>;
     review(nodeId: string, playedUci: string): Promise<SrsReviewResult>;
   };
   openings: {

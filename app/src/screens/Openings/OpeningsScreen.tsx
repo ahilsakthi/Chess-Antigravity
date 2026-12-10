@@ -9,23 +9,27 @@ import { useNav } from '../../ui/stores';
 import { FINISH_RULES, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
 import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
+import { Icon } from '../../components/common/icons';
 import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
 
 type Tab = 'arsenals' | 'srs' | 'debrief' | 'novelty' | 'scouting';
+/** One opening set the player tapped, so the drill can be scoped to it. */
+interface DrillTarget { id: string; name: string; lineCount: number }
 const ARSENAL_NAME = { CLASSICAL_PRIMARY: 'Main (Classical)', SHARP_MUST_WIN: 'Aggressive (must-win)', BULLETPROOF_SOLID: 'Safe (solid)', SURPRISE_SIDELINE: 'Surprise' } as const;
 const COVERAGE_NAME: Record<Coverage, string> = { WHITE_ALL: 'all first moves', BLACK_VS_E4: 'vs 1.e4', BLACK_VS_D4_C4_NF3: 'vs 1.d4 / 1.c4 / 1.Nf3' };
 
 export function OpeningsScreen() {
   const initial = useNav((n) => n.params.tab) as Tab | undefined;
   const [tab, setTab] = useState<Tab>(initial ?? 'arsenals');
+  const [drill, setDrill] = useState<DrillTarget | null>(null);
   return (
     <Screen title="Openings">
-      <Tabs<Tab> label="Openings sections" value={tab} onChange={setTab} tabs={[
+      <Tabs<Tab> label="Openings sections" value={tab} onChange={(t) => { setDrill(null); setTab(t); }} tabs={[
         { id: 'arsenals', label: 'My openings' }, { id: 'srs', label: 'Practice' }, { id: 'debrief', label: 'After games' },
         { id: 'novelty', label: 'New ideas' }, { id: 'scouting', label: 'Opponent prep' },
       ]} />
-      {tab === 'arsenals' && <Arsenals />}
-      {tab === 'srs' && <SrsSessionView />}
+      {tab === 'arsenals' && <Arsenals onDrill={(a) => { setDrill({ id: a.id, name: a.name, lineCount: a.lineCount }); setTab('srs'); }} />}
+      {tab === 'srs' && <SrsSessionView drill={drill} onClear={() => setDrill(null)} />}
       {tab === 'debrief' && <Debrief />}
       {tab === 'novelty' && <NoveltyLab />}
       {tab === 'scouting' && <Scouting />}
@@ -66,7 +70,7 @@ function AddLines({ arsenals, onAdded }: { arsenals: ArsenalSummary[]; onAdded()
   );
 }
 
-function Arsenals() {
+function Arsenals({ onDrill }: { onDrill(a: ArsenalSummary): void }) {
   const s = useServices();
   const [rev, setRev] = useState(0);
   const list = useAsync(() => s.training.repertoire.list(), [rev]);
@@ -79,7 +83,7 @@ function Arsenals() {
       return (
         <Card key={`${c}-${t}`} title={ARSENAL_NAME[t]}>
           {items.length === 0 && <p className="muted small">No lines in this set yet. Add some in the box at the bottom of this page.</p>}
-          {items.map((a) => <ArsenalRow key={a.id} a={a} />)}
+          {items.map((a) => <ArsenalRow key={a.id} a={a} onOpen={onDrill} />)}
         </Card>
       );
     });
@@ -87,7 +91,7 @@ function Arsenals() {
   return (
     <>
       <ErrorNote error={list.error} />
-      <p className="muted small">Your opening sets. A set is a group of opening lines (the moves you have chosen to play). You practise them in the Practice tab.</p>
+      <p className="muted small">Your opening sets. A set is a group of opening lines (the moves you have chosen to play). Each set opens its own practice session.</p>
       <h2 className="section-title">White</h2>{group('WHITE')}
       <h2 className="section-title">Black</h2>{group('BLACK')}
       <AddLines arsenals={list.data ?? []} onAdded={() => setRev((n) => n + 1)} />
@@ -172,19 +176,24 @@ function ModelGameLinks({ nodeId }: { nodeId: string }) {
   );
 }
 
-function ArsenalRow({ a }: { a: ArsenalSummary }) {
+/** One opening set. This is a real button, so a thumb tap anywhere on the row opens the drill for that set. */
+function ArsenalRow({ a, onOpen }: { a: ArsenalSummary; onOpen(a: ArsenalSummary): void }) {
   return (
-    <div className="arsenal-row">
-      <div><strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span></div>
-      <div className="small muted">{a.lineCount} lines · remembered {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due today</div>
-      <div className="meter" aria-label={`Remembered ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></div>
-    </div>
+    <button type="button" className="arsenal-row" onClick={() => onOpen(a)}
+      aria-label={`${a.dueCount > 0 ? 'Practise' : 'Open'} ${a.name}: ${a.lineCount} lines, ${a.dueCount} due today`}>
+      <span className="arsenal-row-head">
+        <strong>{a.name}</strong> <span className="chip-static">{COVERAGE_NAME[a.coverage]}</span>
+        <span className="arsenal-go" aria-hidden="true">{a.dueCount > 0 ? 'Practise' : 'Open'} <Icon name="chevron" /></span>
+      </span>
+      <span className="small muted arsenal-row-note">{a.lineCount} lines · remembered {a.retentionPct === null ? '—' : `${a.retentionPct}%`} · {a.dueCount} due today</span>
+      <span className="meter" aria-label={`Remembered ${a.retentionPct ?? 0}%`}><span style={{ width: `${a.retentionPct ?? 0}%` }} /></span>
+    </button>
   );
 }
 
-function SrsSessionView() {
+function SrsSessionView({ drill, onClear }: { drill: DrillTarget | null; onClear(): void }) {
   const s = useServices();
-  const sess = useAsync(() => s.training.srs.buildSession(), []);
+  const sess = useAsync(() => s.training.srs.buildSession(drill ? { repertoireId: drill.id } : {}), [drill?.id]);
   const [queue, setQueue] = useState<SrsCard[] | null>(null);
   const [briefed, setBriefed] = useState<Set<string>>(new Set());
   const [bridge, setBridge] = useState<{ fen: string; color: Color } | null>(null);
@@ -200,11 +209,15 @@ function SrsSessionView() {
   const q = queue ?? sess.data.cards;
   const card = q[0];
   if (!card) {
+    const finished = drilled.current > 0;
     return (
-      <Card title="Session complete" tone="ok">
-        <p>All due lines reviewed.</p>
+      <Card title={!drill || finished ? 'Session complete' : `Nothing due in ${drill.name}`} tone="ok">
+        <p>{!drill || finished
+          ? 'All due lines reviewed.'
+          : `${drill.name} has ${drill.lineCount} line${drill.lineCount === 1 ? '' : 's'}, and none of them are due today. They come back when they are due.`}</p>
         {bridge && <button type="button" className="btn" onClick={() => void start({ mode: 'BRIDGE', engineProfile: 'LADDER_CLUB_PLUS', playerColor: bridge.color, timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' }, startingFen: bridge.fen })}>Play on from the end of the line (Bridge)</button>}
-        <button type="button" className="btn" onClick={() => { setQueue(null); sess.reload(); }}>New session</button>
+        {drill && <button type="button" className="btn" onClick={onClear}>Practise all my sets instead</button>}
+        <button type="button" className="btn" onClick={() => { setQueue(null); sess.reload(); }}>{!drill || finished ? 'New session' : 'Check again'}</button>
       </Card>
     );
   }
@@ -225,6 +238,7 @@ function SrsSessionView() {
   return (
     <DrillBoard key={`${card.nodeId}-${seq}`} fen={card.fen} playerColor={card.playerColor}
       header={<>
+        {drill && <p className="small muted">Practising {drill.name}.</p>}
         {card.traps && card.traps.length > 0 && (
           <div className="banner banner-warn" role="note" aria-label="Trap alert">
             <strong>Trap alert:</strong>

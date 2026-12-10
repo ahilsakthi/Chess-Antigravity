@@ -461,21 +461,26 @@ export async function findShockSideline(db: Db, repertoireId: string, fenBeforeS
   return null;
 }
 
-export interface BuildSessionOptions extends ShockDeps { limit?: number; rng?: Rng; nowIso?: string }
+export interface BuildSessionOptions extends ShockDeps { limit?: number; rng?: Rng; nowIso?: string; repertoireId?: string }
 
 /**
  * Due player-move cards across ALL active arsenals, interleaved by settings.arsenal_weights. For each card whose
  * preceding opponent move is in moves 6-14, with probability settings.shock_injection_rate a SHOCK item is
  * inserted before the card (the card itself is still drilled afterwards).
+ *
+ * `repertoireId` scopes the session to one opening set (the set a player tapped on Train > Openings); without it the
+ * session is the mixed one across every active set.
  */
 export async function buildSessionItems(db: Db, time: TimeSource, opts: BuildSessionOptions = {}): Promise<SessionItem[]> {
   const settings = await readSettings(db);
   const now = opts.nowIso ?? time.nowIso();
   const rng = opts.rng ?? Math.random;
+  const onlySet = opts.repertoireId ? ' AND r.id = ?' : '';
+  const params: unknown[] = opts.repertoireId ? [now, opts.repertoireId] : [now];
   const rows = await db.all<RepertoireNodeRow & { arsenal_type: ArsenalType }>(
     `SELECT n.*, r.arsenal_type FROM repertoire_nodes n JOIN repertoires r ON r.id = n.repertoire_id
-     WHERE r.is_active = 1 AND n.is_player_move = 1 AND n.srs_next_review_at <= ?
-     ORDER BY n.srs_next_review_at, n.ply, n.id`, [now]);
+     WHERE r.is_active = 1 AND n.is_player_move = 1 AND n.srs_next_review_at <= ?${onlySet}
+     ORDER BY n.srs_next_review_at, n.ply, n.id`, params);
   const queues: Partial<Record<ArsenalType, RepertoireNodeRow[]>> = {};
   for (const r of rows) (queues[r.arsenal_type] ??= []).push(r);
   const picked = interleaveByWeights(queues as Partial<Record<ArsenalType, (RepertoireNodeRow & { arsenal_type: ArsenalType })[]>>, settings.arsenal_weights, opts.limit ?? DEFAULT_SESSION_LIMIT);

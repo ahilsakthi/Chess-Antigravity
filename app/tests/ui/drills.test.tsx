@@ -60,6 +60,24 @@ describe('screen entry points', () => {
     expect(await screen.findByText(/push it to the study/)).toBeTruthy();
   });
 
+  test('tapping an opening set opens that set\'s drill, and an empty set says why', async () => {
+    const s = createDemoServices({ online: () => true });
+    renderUi(<OpeningsScreen />, { services: s });
+    // The set row is a button, not a div: a thumb tap on the row is what opens the drill on the phone.
+    const row = await screen.findByRole('button', { name: /^Practise Open Games/ });
+    fireEvent.click(row);
+    expect(await screen.findByText(/Before you drill this line/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Got it, start the drill' }));
+    expect(await screen.findByText(/Practising Open Games/)).toBeTruthy();
+    resetUiStores();
+    renderUi(<OpeningsScreen />, { services: createDemoServices({ online: () => true }) });
+    fireEvent.click(await screen.findByRole('button', { name: /^Open Dutch/ }));
+    expect(await screen.findByText(/Nothing due in Dutch/)).toBeTruthy();
+    expect(await screen.findByText(/none of them are due today/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Practise all my sets instead' }));
+    expect(await screen.findByText(/Before you drill this line/)).toBeTruthy();
+  });
+
   test('Middlegame shows structure playbooks and the weekly check; Endgames shows sparring results', async () => {
     renderUi(<MiddlegameScreen />);
     fireEvent.click(screen.getByRole('tab', { name: 'Pawn structures' }));

@@ -273,8 +273,12 @@ check('Openings has no dead-end "No lines here yet"', !/No lines here yet/.test(
 // The exact complaint: "Openings in the train section is not working". Seeded sets are worth nothing if the drill board
 // ignores the player's move, so this starts a real drill and plays one move on it - the app has to answer.
 try {
-  const startedDrill = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /practice|drill/i.test(x.textContent)); if (b) { b.click(); return true; } return false; });
-  await sleep(1500);
+  // The set CARD itself, tapped with a real touch event. The check that used to live here clicked the "Practice" TAB,
+  // so a set card with no tap handler at all still passed. A thumb taps the card, so the harness taps the card.
+  const row = await page.evaluate(() => { const el = document.querySelector('.arsenal-row'); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), tag: el.tagName.toLowerCase() }; });
+  if (row) await page.touchscreen.tap(row.x, row.y);
+  const startedDrill = !!row;
+  await sleep(1800);
   let dt = await txt(); await shot('16b-drill-open');
   const briefed = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /start the drill|got it/i.test(x.textContent)); if (b) { b.click(); return true; } return false; });
   if (briefed) { await sleep(1500); dt = await txt(); }
@@ -283,7 +287,7 @@ try {
   const moved = await randomMove(blackToMove ? 'black' : 'white');
   await sleep(3000);
   const after = await txt(); await shot('16d-drill-after');
-  check('a seeded set opens a drill board', startedDrill && /to play|move \d+/i.test(dt), `started=${startedDrill} ${dt.slice(0, 140)}`);
+  check('tapping an opening set card opens a drill board', startedDrill && row?.tag === 'button' && /to play|move \d+/i.test(dt) && !/Your opening sets/i.test(dt), `row=${row?.tag ?? 'none'} ${dt.slice(0, 140)}`);
   check('a drill move gets an answer from the app', moved && after !== dt, `moved=${moved} before="${dt.slice(0, 70)}" after="${after.slice(0, 70)}"`);
   await click('Train'); await sleep(500);
 } catch (e) { console.log('DRILL STAGE ERROR', String(e.message).slice(0, 200)); await shot('16b-drill-error'); }

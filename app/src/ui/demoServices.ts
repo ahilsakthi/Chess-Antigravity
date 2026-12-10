@@ -471,7 +471,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
         async importPgn(arsenalId) { const a = arsenals.find((x) => x.id === arsenalId)!; a.lineCount += 1; a.version += 1; return { ...a }; },
       },
       srs: {
-        async buildSession() { return { cards: srsCards.map((c) => ({ ...c })), shockPct: settings.shockPct }; },
+        async buildSession(o) { return { cards: srsCards.filter((c) => !o?.repertoireId || c.arsenalId === o.repertoireId).map((c) => ({ ...c })), shockPct: settings.shockPct }; },
         async review(nodeId, playedUci) {
           const ans = srsAnswers.get(nodeId)!;
           const card = srsCards.find((c) => c.nodeId === nodeId)!;

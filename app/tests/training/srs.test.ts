@@ -59,6 +59,25 @@ describe('weighted interleave', () => {
   });
 });
 
+describe('drilling one set (the set card a player taps)', () => {
+  it('repertoireId scopes the session to that set; without it the session is still mixed', async () => {
+    const { db, time, ids } = await setup();
+    await updateSettings(db, time, { shock_injection_rate: 0 });
+    const classical = await createRepertoire(db, ids, time, { name: 'Main (Classical)', color: 'WHITE', coverage: 'WHITE_ALL', arsenalType: 'CLASSICAL_PRIMARY' });
+    await importRepertoirePgn(db, ids, time, classical, '1. e4 e5 2. Nf3 Nc6 3. Bc4 *');
+    const sharp = await createRepertoire(db, ids, time, { name: 'Aggressive', color: 'WHITE', coverage: 'WHITE_ALL', arsenalType: 'SHARP_MUST_WIN' });
+    await importRepertoirePgn(db, ids, time, sharp, '1. d4 d5 2. c4 *');
+    const only = await buildSessionItems(db, time, { repertoireId: classical, limit: 20 });
+    expect(only.length).toBe(3);
+    expect(only.every((i) => i.repertoireId === classical)).toBe(true);
+    const mixed = await buildSessionItems(db, time, { limit: 20 });
+    expect(new Set(mixed.map((i) => i.repertoireId)).size).toBe(2);
+    // A set with nothing due opens empty rather than silently drilling another set's lines.
+    const none = await buildSessionItems(db, time, { repertoireId: 'no-such-set', limit: 20 });
+    expect(none).toEqual([]);
+  });
+});
+
 describe('repertoire import', () => {
   it('builds the tree with player/opponent moves; DB enforces root uniqueness', async () => {
     const { db, time, ids } = await setup();

@@ -1,0 +1,272 @@
+// Tap crawl: walks every screen of the real app (debug build) on the emulator and taps every interactive control with a
+// real touch event, the way a thumb does. A control that swallows the tap is a failure named by screen and label.
+//
+// This exists because the check that was supposed to cover Train > Openings clicked the "Practice" TAB and called it
+// "a seeded set opens a drill board": it never touched the set cards, which had no tap handler at all.
+//
+// Standalone process on purpose: it has its own time budget and its own report, so a crawl that runs long cannot hide
+// the main check run's result and vice versa. It attaches to the same running app over the WebView DevTools socket.
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import { transformSync } from 'esbuild';
+
+const OUT = process.env.QA_OUT || 'qa-out';
+fs.mkdirSync(OUT, { recursive: true });
+const BUDGET_MS = Number(process.env.QA_CRAWL_BUDGET_MIN || 15) * 60 * 1000;
+const MAX_PER_SCREEN = Number(process.env.QA_CRAWL_MAX_PER_SCREEN || 14);
+const T_START = Date.now();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sh = (c) => { try { return execSync(c, { timeout: 40000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
+const results = [];
+const notes = [];
+const consoleErrors = [];
+
+function writeReport(complete, why = '') {
+  const dead = results.filter((r) => r.verdict === 'dead');
+  const crashes = results.filter((r) => r.verdict === 'crash');
+  const skipped = results.filter((r) => r.verdict === 'skipped');
+  const ok = results.filter((r) => r.verdict === 'ok');
+  fs.writeFileSync(`${OUT}/crawl.json`, JSON.stringify({
+    complete, why, budgetMinutes: BUDGET_MS / 60000, generatedAt: new Date().toISOString(),
+    totals: { tapped: ok.length + dead.length, responded: ok.length, dead: dead.length, crashes: crashes.length, skipped: skipped.length },
+    results, notes, consoleErrors,
+  }, null, 2));
+  const lines = [
+    `crawl: ${ok.length} controls responded, ${dead.length} dead, ${crashes.length} crashes, ${skipped.length} skipped${complete ? '' : ' (INCOMPLETE: ' + why + ')'}`,
+    ...dead.map((d) => `FAIL  dead tap: ${d.screen} | ${d.label} | ${d.detail}`),
+    ...crashes.map((d) => `FAIL  crash: ${d.screen} | ${d.label} | ${d.detail}`),
+  ];
+  for (const l of lines) console.log(l);
+  if (complete && !dead.length && !crashes.length) console.log('CRAWL: every control on every crawled screen responded to a tap.');
+}
+
+// A crawl that runs out of budget must never look green.
+setTimeout(() => { writeReport(false, 'budget spent'); fs.writeFileSync(`${OUT}/crawl-watchdog.txt`, new Date().toISOString()); process.exit(3); }, BUDGET_MS + 60000);
+
+// ---------------------------------------------------------------- CDP client (same technique as qa.mjs)
+const lower = (src) => transformSync('(' + src + ')', { target: 'es2017' }).code.trim().replace(/;$/, '');
+class Cdp {
+  constructor(ws) {
+    this.ws = ws; this.id = 0; this.pending = new Map();
+    this.touch = { tap: async (x, y) => { await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(40); await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } };
+    ws.onmessage = (m) => {
+      const d = JSON.parse(m.data);
+      if (d.id && this.pending.has(d.id)) { const { res, rej } = this.pending.get(d.id); this.pending.delete(d.id); d.error ? rej(new Error(d.error.message)) : res(d.result); }
+      else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') consoleErrors.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 200));
+      else if (d.method === 'Runtime.exceptionThrown') consoleErrors.push('PAGEERR ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 200));
+    };
+  }
+  get touchscreen() { return this.touch; }
+  send(method, params = {}) { return new Promise((res, rej) => { const id = ++this.id; this.pending.set(id, { res, rej }); this.ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); rej(new Error('CDP timeout ' + method)); } }, 60000); }); }
+  async evaluate(fn, ...args) {
+    const r = await this.send('Runtime.evaluate', { expression: `(${lower(typeof fn === 'string' ? fn : fn.toString())})(...${JSON.stringify(args)})`, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  }
+  close() { try { this.ws.close(); } catch { /* ignore */ } }
+}
+let page;
+async function attach() {
+  for (let i = 0; i < 40; i++) {
+    const pid = (sh('adb shell pidof org.grandmasterforge.app') || '').trim().split(/\s+/)[0];
+    const all = sh('adb shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g) || [];
+    const sock = all.find((x) => pid && x.endsWith('_' + pid)) || all[all.length - 1];
+    if (sock) {
+      sh(`adb forward tcp:9222 localabstract:${sock}`);
+      try {
+        const list = JSON.parse(sh('curl -s http://127.0.0.1:9222/json'));
+        const t = list.find((x) => x.type === 'page' && /localhost|capacitor/.test(x.url)) || list.find((x) => x.type === 'page');
+        if (t) {
+          const ws = new WebSocket(t.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]+/, 'ws://127.0.0.1:9222'));
+          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('ws error')); });
+          page = new Cdp(ws); await page.send('Runtime.enable'); await page.evaluate(() => document.title); return true;
+        }
+      } catch (e) { if (i % 8 === 0) console.log('attach error', String(e.message).slice(0, 160)); }
+    }
+    await sleep(1500);
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- page helpers
+const txt = () => page.evaluate(() => document.body.innerText.replace(/\n+/g, ' | '));
+const nav = (label) => page.evaluate((l) => { const b = [...document.querySelectorAll('.nav-btn')].find((x) => x.textContent.trim() === l); if (!b) return false; b.click(); return true; }, label);
+const clickLabel = (label) => page.evaluate((l) => { const b = [...document.querySelectorAll('button, a, [role="tab"]')].find((x) => ((x.getAttribute('aria-label') || '').trim() === l || (x.textContent || '').trim() === l) && x.offsetParent !== null); if (!b) return false; b.click(); return true; }, label);
+const clickText = (re) => page.evaluate((src) => { const r = new RegExp(src, 'i'); const b = [...document.querySelectorAll('button, [role="tab"], a, .big-card')].find((x) => r.test((x.textContent || '').trim()) && x.offsetParent !== null); if (!b) return false; b.click(); return true; }, re.source);
+
+/** Every interactive control inside the screen body, in reading order, with a stable-ish label. */
+const enumerate = () => page.evaluate(() => {
+  const SEL = 'button, a[href], [role="button"], [role="tab"], summary, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  const root = document.querySelector('main') || document.body;
+  const out = [];
+  for (const el of root.querySelectorAll(SEL)) {
+    const r = el.getBoundingClientRect();
+    const st = getComputedStyle(el);
+    if (r.width < 8 || r.height < 8 || st.visibility === 'hidden' || st.display === 'none') continue;
+    if (el.disabled || el.getAttribute('aria-hidden') === 'true') continue;
+    if (el.getAttribute('role') === 'tab' && el.getAttribute('aria-selected') === 'true') continue; // already the open tab
+    const label = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+    out.push({ label: label || `<${el.tagName.toLowerCase()}>`, tag: el.tagName.toLowerCase(), cls: String(el.className || '').slice(0, 40), type: el.getAttribute('type') || '' });
+  }
+  return out;
+});
+
+/** Scroll the control with this label into view and return its centre in viewport coordinates. */
+const locate = (label) => page.evaluate((want) => {
+  const SEL = 'button, a[href], [role="button"], [role="tab"], summary, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  const root = document.querySelector('main') || document.body;
+  for (const el of root.querySelectorAll(SEL)) {
+    const lab = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+    if (lab !== want) continue;
+    const r0 = el.getBoundingClientRect();
+    if (r0.width < 8 || r0.height < 8 || getComputedStyle(el).display === 'none') continue;
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) };
+  }
+  return null;
+}, label);
+
+/** What the screen looks like right now: text, route, dialog, focus, control count, form state. */
+const snapshot = () => page.evaluate(() => {
+  const m = document.querySelector('main') || document.body;
+  const dlg = document.querySelector('dialog[open], [role="dialog"], .confirm');
+  const ae = document.activeElement;
+  return {
+    text: (m.innerText || '').replace(/\s+/g, ' ').slice(0, 3000),
+    url: location.pathname + location.search + location.hash,
+    dialog: !!dlg,
+    focus: ae && ae !== document.body ? ae.tagName + '|' + (ae.getAttribute('aria-label') || ae.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50) : '',
+    count: m.querySelectorAll('button, a[href], [role="tab"], input, select, textarea').length,
+    tabs: [...m.querySelectorAll('[role="tab"][aria-selected="true"]')].map((t) => t.textContent.trim()).join(','),
+    form: [...m.querySelectorAll('input, select, textarea')].map((i) => `${i.name || i.id}=${i.type === 'checkbox' || i.type === 'radio' ? i.checked : i.value}`).join('|'),
+  };
+});
+
+const appAlive = async () => {
+  if (!(sh('adb shell pidof org.grandmasterforge.app') || '').trim()) return false;
+  try { await page.evaluate(() => document.readyState); return true; } catch { return false; }
+};
+
+async function relaunch() {
+  sh('adb shell am force-stop org.grandmasterforge.app');
+  await sleep(1000);
+  sh('adb shell monkey -p org.grandmasterforge.app -c android.intent.category.LAUNCHER 1');
+  await sleep(5000);
+  page?.close();
+  return attach();
+}
+
+async function dismiss() {
+  const closed = await page.evaluate(() => {
+    const dlg = document.querySelector('dialog[open], [role="dialog"], .confirm');
+    if (!dlg) return false;
+    const b = [...dlg.querySelectorAll('button')].find((x) => /close|cancel|ok|got it|dismiss|no\b/i.test((x.textContent || '') + (x.getAttribute('aria-label') || '')));
+    if (b) { b.click(); return true; }
+    return false;
+  }).catch(() => false);
+  if (!closed) { try { await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); } catch { /* ignore */ } }
+  await sleep(250);
+}
+
+// Never tapped: these either destroy the player's data or leave the app (system browser / sign-in).
+const SKIP = /delete|remove|reset|erase|wipe|clear all|start over|sign out|log out|uninstall|sign in|sign-in|log in|login|connect to lichess|delete everything/i;
+
+// ---------------------------------------------------------------- screens
+const openOpenings = async () => { await nav('Train'); await sleep(400); await clickText('^Openings'); await sleep(700); };
+const openOpeningsTab = async (tab) => { await openOpenings(); await clickText('^' + tab + '$'); await sleep(700); };
+const SCREENS = [
+  { name: 'Play', open: async () => { await nav('Play'); await sleep(500); } },
+  { name: 'Today', open: async () => { await nav('Today'); await sleep(600); } },
+  { name: 'Train', open: async () => { await nav('Train'); await sleep(500); } },
+  { name: 'Progress', open: async () => { await nav('Progress'); await sleep(800); } },
+  { name: 'Profile', open: async () => { await nav('Profile'); await sleep(800); } },
+  { name: 'Settings', open: async () => { await nav('Today'); await sleep(400); await clickLabel('Settings'); await sleep(700); } },
+  { name: 'Train > Openings (my sets)', open: openOpenings },
+  { name: 'Train > Openings > Practice', open: async () => { await openOpeningsTab('Practice'); } },
+  { name: 'Train > Openings > After games', open: async () => { await openOpeningsTab('After games'); } },
+  { name: 'Train > Openings > New ideas', open: async () => { await openOpeningsTab('New ideas'); } },
+  { name: 'Train > Openings > Opponent prep', open: async () => { await openOpeningsTab('Opponent prep'); } },
+  { name: 'Train > Middlegames', open: async () => { await nav('Train'); await sleep(400); await clickText('^Middlegames'); await sleep(800); } },
+  { name: 'Train > Puzzles', open: async () => { await nav('Train'); await sleep(400); await clickText('^Puzzles'); await sleep(1500); } },
+  { name: 'Train > Endgames', open: async () => { await nav('Train'); await sleep(400); await clickText('^Endgames'); await sleep(800); } },
+  { name: 'Train > Special games', open: async () => { await nav('Train'); await sleep(400); await clickText('^Special games'); await sleep(800); } },
+];
+
+/** Why the screen changed, or '' when the tap did nothing at all. */
+function judge(before, after, label) {
+  if (after.url !== before.url) return 'moved to ' + after.url;
+  if (after.dialog && !before.dialog) return 'opened a dialog';
+  if (after.text !== before.text) return 'the screen text changed';
+  if (after.tabs !== before.tabs) return 'switched to the "' + after.tabs + '" section';
+  if (after.form !== before.form) return 'changed a control value';
+  if (after.count !== before.count) return 'the controls on screen changed';
+  if (after.focus !== before.focus) return 'focused ' + after.focus;
+  return '';
+}
+
+// ---------------------------------------------------------------- the proof Main asked for: a thumb tap on a set card
+async function openingCardTap() {
+  await openOpenings();
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.arsenal-row')].map((e) => e.tagName.toLowerCase()));
+  const inert = rows.length > 0 && rows.some((t) => t !== 'button');
+  if (inert) { console.log(`FAIL  opening set rows are not buttons: ${JSON.stringify(rows)}`); }
+  const first = await page.evaluate(() => {
+    const el = document.querySelector('.arsenal-row');
+    if (!el) return null;
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), label: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
+  });
+  if (!first) { console.log('FAIL  no opening set card found on Train > Openings'); return; }
+  await page.touchscreen.tap(first.x, first.y);
+  await sleep(1500);
+  const t = await txt();
+  const opened = /before you drill this line|nothing due in|to play|move \d+/i.test(t) && !/Your opening sets/i.test(t);
+  console.log(`${opened ? 'PASS' : 'FAIL'}  tapping the opening set card "${first.label}" with a real touch opens the drill (+${Math.round((Date.now() - T_START) / 1000)}s) :: ${t.slice(0, 140)}`);
+  results.push({ screen: 'Train > Openings (my sets)', label: 'set card: ' + first.label, verdict: opened ? 'ok' : 'dead', detail: opened ? 'opened the drill on a real touch tap' : 'a real touch tap on the set card did nothing' });
+  await dismiss();
+}
+
+// ---------------------------------------------------------------- crawl
+async function crawlScreen(sc) {
+  await sc.open();
+  let els = await enumerate();
+  if (!els.length) { notes.push(`${sc.name}: no interactive controls found`); return; }
+  let tapped = 0;
+  for (let i = 0; i < els.length; i++) {
+    if (Date.now() - T_START > BUDGET_MS) { notes.push('budget spent during ' + sc.name); return; }
+    if (tapped >= MAX_PER_SCREEN) { notes.push(`${sc.name}: stopped after ${MAX_PER_SCREEN} taps (${els.length} controls on the screen)`); break; }
+    const label = els[i].label;
+    if (SKIP.test(label)) { results.push({ screen: sc.name, label, verdict: 'skipped', detail: 'destructive or leaves the app, checked by hand instead' }); continue; }
+    await sc.open();
+    const target = await locate(label);
+    if (!target) { results.push({ screen: sc.name, label, verdict: 'gone', detail: 'not on the screen when re-opened' }); continue; }
+    const before = await snapshot();
+    await page.touchscreen.tap(target.x, target.y);
+    await sleep(600);
+    if (!(await appAlive())) {
+      results.push({ screen: sc.name, label, verdict: 'crash', detail: 'the app stopped responding after this tap' });
+      if (!(await relaunch())) { notes.push('the app did not come back after the crash; crawl stopped'); return; }
+      continue;
+    }
+    const after = await snapshot();
+    const why = judge(before, after, label);
+    results.push({ screen: sc.name, label, verdict: why ? 'ok' : 'dead', detail: why || `no visible change: ${target.w}x${target.h} at ${target.x},${target.y}` });
+    tapped++;
+    await dismiss();
+  }
+}
+
+// ---------------------------------------------------------------- main
+if (!(await attach())) { console.log('FAIL  crawl could not attach to the app'); writeReport(false, 'could not attach'); process.exit(1); }
+await openingCardTap();
+for (const sc of SCREENS) {
+  if (Date.now() - T_START > BUDGET_MS) { notes.push('budget spent before ' + sc.name); break; }
+  try { await crawlScreen(sc); } catch (e) { notes.push(`${sc.name}: crawl error ${String(e.message).slice(0, 160)}`); }
+}
+const complete = Date.now() - T_START <= BUDGET_MS && !notes.some((n) => /budget spent/.test(n));
+writeReport(complete, complete ? '' : 'time budget');
+page?.close();
+const bad = results.filter((r) => r.verdict === 'dead' || r.verdict === 'crash');
+process.exit(bad.length || !complete ? 1 : 0);

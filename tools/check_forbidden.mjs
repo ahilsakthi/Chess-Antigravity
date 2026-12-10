@@ -151,7 +151,9 @@ export function aiPackage(spec) {
 
 function urlAllowed(url, allow, protocolRelative = false) {
   const u = url.replace(/^(https?):/i, (m) => m.toLowerCase());
-  const m = /^https?:\/\/([^/?#\u0001]*)/i.exec(u);
+  // ws:/wss: are accepted too, because the on-device QA harness talks to the WebView's DevTools socket on a local host
+  // (tools/qa): the same local-host rule applies, so a remote socket still fails.
+  const m = /^(?:https?|wss?):\/\/([^/?#\u0001]*)/i.exec(u);
   // A protocol-relative //localhost/x.js or //10.0.2.2/x.js is not an explicit local-development URL: it takes the page's scheme
   // and is how a script gets pulled from a LAN host, so only the allowlisted hosts pass.
   if (!protocolRelative && m && LOCAL_HOSTS.has(m[1].toLowerCase().replace(/:\d+$/, ''))) return true;

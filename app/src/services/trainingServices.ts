@@ -57,8 +57,8 @@ export class TrainingServices {
   };
 
   readonly srs = {
-    /** Weighted multi-arsenal session with shock injection; answers are final (no undo). */
-    buildSession: (o: { limit?: number } = {}) =>
+    /** Weighted multi-arsenal session with shock injection; answers are final (no undo). `repertoireId` drills one set. */
+    buildSession: (o: { limit?: number; repertoireId?: string } = {}) =>
       srs.buildSession(this.db, this.ids, this.time, { ...o, explorer: this.explorer, analysis: this.analysis, rng: this.rng }),
     addShockToRepertoire: (shockDrillId: string) => srs.addShockToRepertoire(this.db, this.ids, this.time, shockDrillId),
   };
