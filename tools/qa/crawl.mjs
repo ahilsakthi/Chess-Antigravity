@@ -258,12 +258,19 @@ async function openingCardTap() {
     return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), label: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) };
   });
   if (!first) {
-    // Say which of the two it is: the app really has no set cards (a defect), or the crawl never reached the list (the
-    // harness). One line that names the screen it actually saw stops the next reader chasing the wrong one.
+    // Photograph what is on screen at the moment the row was missing, then ask again. If the row is there on the second
+    // look, the screen changed under the first query and the failure was the harness's timing, not the app's list - which
+    // is exactly the drift the auditor caught between a screenshot of the card and a null query on the same screen.
     const seen = (await txt()).slice(0, 200);
-    const onList = /Your opening sets|No openings to sync yet/i.test(seen);
-    console.log(`${onList ? 'FAIL ' : 'FAIL  harness:'} no opening set card on Train > Openings after waiting 8s :: ${seen}`);
-    results.push({ screen: 'Train > Openings (my sets)', label: 'set card', verdict: onList ? 'dead' : 'wrong-screen', detail: `no .arsenal-row after an 8s wait; screen read: ${seen.slice(0, 140)}` });
+    sh(`adb exec-out screencap -p > ${OUT}/crawl-openings-missing.png`);
+    await sleep(500);
+    const again = await page.evaluate(() => document.querySelectorAll('.arsenal-row').length).catch(() => -1);
+    const seen2 = (await txt()).slice(0, 200);
+    const drift = seen !== seen2;
+    const onList = /Your opening sets|No openings to sync yet/i.test(seen2);
+    const appDefect = onList && again === 0;
+    console.log(`${appDefect ? 'FAIL ' : 'FAIL  harness:'} no opening set card on Train > Openings: rows on the second look=${again} screen changed under the query=${drift} screenshot crawl-openings-missing.png :: ${seen2}`);
+    results.push({ screen: 'Train > Openings (my sets)', label: 'set card', verdict: appDefect ? 'dead' : 'wrong-screen', detail: `rows=${again} on the second look, screen changed under the query=${drift}, crawl-openings-missing.png :: ${seen2.slice(0, 140)}` });
     return;
   }
   await page.touchscreen.tap(first.x, first.y);

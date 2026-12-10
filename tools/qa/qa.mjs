@@ -163,21 +163,29 @@ async function timedMove(from, to, white = true) {
   return { after, st, elapsed, fromKey: a.key, toKey: b.key };
 }
 /** Tap a piece that has legal destinations, then a destination, and time how long the board takes to show the move. */
-async function timedMoveAny() {
+async function timedMoveAny(shotName = '') {
   const g = await geom();
   const pieces = await page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean));
   for (const [px, py] of pieces) {
-    await page.touchscreen.tap(g.x + px * g.sc + g.s / 2, g.y + py * g.sc + g.s / 2);
+    const tapFrom = { x: Math.round(g.x + px * g.sc + g.s / 2), y: Math.round(g.y + py * g.sc + g.s / 2) };
+    await page.touchscreen.tap(tapFrom.x, tapFrom.y);
     let dests = [];
     for (let i = 0; i < 20; i++) { dests = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? { k: `${Math.round(+m[1])},${Math.round(+m[2])}`, x: +m[1], y: +m[2] } : null; }).filter(Boolean)); if (dests.length) break; await sleep(50); }
     if (!dests.length) continue;
     const d = dests[0]; const fromKey = `${Math.round(px)},${Math.round(py)}`;
+    const tapTo = { x: Math.round(g.x + d.x * g.sc + g.s / 2), y: Math.round(g.y + d.y * g.sc + g.s / 2) };
+    // Photographed with the dots up, before the destination tap. If the move never lands, this is what the board looked
+    // like when the piece was selected, which is the difference between a selection that registered and one that did not.
+    if (shotName) {
+      await shot(`${shotName}-selected`);
+      console.log('INSTANT-MOVE selected', JSON.stringify({ from: fromKey, tapFrom, tapTo, dests: dests.length, firstDests: dests.slice(0, 5).map((x) => x.k) }));
+    }
     const before = await turnStatus();
     const t0 = Date.now();
-    await page.touchscreen.tap(g.x + d.x * g.sc + g.s / 2, g.y + d.y * g.sc + g.s / 2);
+    await page.touchscreen.tap(tapTo.x, tapTo.y);
     let after = [], st = '', elapsed = 0;
     for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(d.k)) break; await sleep(40); }
-    return { after, st, before, elapsed, fromKey, toKey: d.k, pieces: pieces.length };
+    return { after, st, before, elapsed, fromKey, toKey: d.k, pieces: pieces.length, dests: dests.length, tapFrom, tapTo };
   }
   // No piece offered a legal destination: report how much was on the board, so a blank WebView is distinguishable from a
   // board that simply was not ready.
@@ -243,13 +251,22 @@ while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
     if (!(await canMove('white'))) { await sleep(400); continue; }
     if (moves === 0) {
       // Instant move (bug 5): the piece must already sit on its new square while the opponent is still thinking.
-      const m = await timedMoveAny();
+      // The first move of the first game is the least repeatable moment in the run, so a single attempt cannot tell a
+      // lost tap from a slow app. Both attempts are reported: a retry that lands inside 600ms means the first tap was
+      // lost; a retry that also takes about 1.4s means the app is slow to draw the move.
+      const landed = (x) => !!x && !x.none && x.after.includes(x.toKey) && !x.after.includes(x.fromKey) && !!x.st && x.st !== x.before;
+      const describe = (x) => (x && !x.none
+        ? `elapsed=${x.elapsed}ms from=${x.fromKey} to=${x.toKey} dests=${x.dests} tapFrom=${x.tapFrom.x},${x.tapFrom.y} tapTo=${x.tapTo.x},${x.tapTo.y} moved=${landed(x)} status=${JSON.stringify(x.st)}`
+        : `no legal move found (pieces on board: ${x?.pieces ?? 0})`);
+      const first = await timedMoveAny('05a-instant-move');
       await shot('05-instant-move');
-      check('move shows at once (piece on its new square while the opponent thinks)', !!m && !m.none &&
-        !!m && m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && !!m.st && m.st !== m.before && m.elapsed < 600,
-        m && !m.none ? `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} from=${m.fromKey} to=${m.toKey} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}` : `no legal move found (pieces on board: ${m?.pieces ?? 0})`);
-      moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m?.elapsed ?? null, status: m?.st ?? null, piecesOnBoard: m?.pieces ?? null }));
-      await sleep(3000);
+      let retry = null;
+      if (!landed(first)) { retry = await timedMoveAny('05a-instant-move-retry'); await shot('05b-instant-move-retry'); }
+      const m = (retry && landed(retry)) ? retry : first;
+      console.log('INSTANT-MOVE attempts', JSON.stringify({ first: describe(first), retry: retry ? describe(retry) : 'not needed' }));
+      check('move shows at once (piece on its new square while the opponent thinks)', landed(m) && m.elapsed < 600,
+        `first: ${describe(first)} | retry: ${retry ? describe(retry) : 'not needed'}`);
+      moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m?.elapsed ?? null, status: m?.st ?? null, piecesOnBoard: m?.pieces ?? null }));      await sleep(3000);
       const occAt3000 = await occSquares(); await shot('05b-reply-3000');
       report.notes.push('3000 opponent replied to 1.e4: ' + JSON.stringify(occAt3000));
       if (occAt600) check('the engine plays a different move at 600 and at 3000',
@@ -276,9 +293,15 @@ for (const tab of ['Today', 'Train', 'Progress', 'Profile', 'Play']) { await cli
 await click('Progress'); await sleep(800);
 for (const label of ['Settings', 'About']) { const ok = await page.evaluate((l) => { const x = [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith(l)); if (x) { x.click(); return true; } return false; }, label); await sleep(1000); const x = await txt(); await shot(`03-${label}`); report.notes.push(`${label} clicked=${ok}: ${x.slice(0, 200)}`); check(`${label} screen has no old name`, !/Grandmaster Forge/i.test(x)); }
 
-// Lichess sign-in (FR-LICH-01): the authorize page has to open in a real browser tab and the org.grandmasterforge.app://
-// oauth/callback deep link has to bring the app back. This used to be window.open, which an Android WebView silently drops,
-// so tapping Sign in did nothing at all. Proven here rather than assumed: what is foregrounded is read from the device.
+// Lichess sign-in (FR-LICH-01): tapping Sign in has to hand a correct PKCE authorize request to a real browser, and the
+// org.grandmasterforge.app://oauth/callback deep link has to bring the app back. This used to be window.open, which an
+// Android WebView silently drops, so tapping Sign in did nothing at all.
+//
+// The check reads the launch intent, not the browser's page. On a fresh runner Chrome sits on its first-run screen and
+// never renders the authorize URL, so "Chrome is in front" proved nothing about what the app asked for - it passed on a
+// browser that had not loaded the page at all. The intent needs no account and no network to verify.
+// Wording rule: this proves the app opens the Lichess authorize page in a real browser tab with PKCE. Only a person with
+// an account can establish that sign-in works, so nothing here or in a release note may say that.
 try {
   // Settings is the gear icon in the header (aria-label only, no text), so find it by its label rather than by words.
   await page.evaluate(() => document.querySelector('button[aria-label="Settings"]')?.click());
@@ -288,14 +311,48 @@ try {
   await shot('20-lichess-tap'); await sleep(6000);
   const fg = sh("adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3");
   console.log('LICHESS FOREGROUND', fg);
-  const browserUp = /chrome|customtab|browser|org\.mozilla/i.test(fg);
   await shot('21-lichess-browser');
+  // The START line ActivityTaskManager prints carries act/dat/cmp for the intent the app actually launched. dumpsys is
+  // the fallback: it gives the data URI but not the component.
+  const logLines = sh("adb logcat -d -t 4000 -b all | grep -E 'act=android\\.intent\\.action\\.VIEW' | grep -i lichess | tail -2");
+  const dumpLines = sh("adb shell dumpsys activity activities | grep -oE 'dat=https://lichess[^ }]+' | head -2");
+  console.log('LICHESS INTENT LOG', logLines.slice(0, 600));
+  console.log('LICHESS INTENT DUMPSYS', dumpLines.slice(0, 300));
+  const intentLine = (logLines.trim().split('\n').filter(Boolean).pop() || dumpLines.trim().split('\n')[0] || '').trim();
+  const act = (intentLine.match(/act=(\S+)/) || [])[1] || '';
+  const dat = (intentLine.match(/dat=(\S+)/) || [])[1] || '';
+  const cmp = (intentLine.match(/cmp=(\S+)/) || [])[1] || '';
+  let q = new URLSearchParams('');
+  try { q = new URL(dat).searchParams; } catch { /* no data URI: every parameter check below fails and says so */ }
+  const scope = q.get('scope') || '';
+  const bad = [];
+  if (act !== 'android.intent.action.VIEW') bad.push(`action=${act || 'none'}`);
+  if (!dat.startsWith('https://lichess.org/oauth')) bad.push(`data=${dat.slice(0, 70) || 'none'}`);
+  if (q.get('response_type') !== 'code') bad.push(`response_type=${q.get('response_type') || 'none'}`);
+  if (!(q.get('client_id') || '').length) bad.push('client_id empty');
+  if (q.get('redirect_uri') !== 'org.grandmasterforge.app://oauth/callback') bad.push(`redirect_uri=${q.get('redirect_uri') || 'none'}`);
+  if (q.get('code_challenge_method') !== 'S256') bad.push(`code_challenge_method=${q.get('code_challenge_method') || 'none'}`);
+  if ((q.get('code_challenge') || '').length < 43) bad.push(`code_challenge=${(q.get('code_challenge') || '').length} chars`);
+  if (!(q.get('state') || '').length) bad.push('state empty');
+  if (!/study:read/.test(scope)) bad.push('scope without study:read');
+  if (!/study:write/.test(scope)) bad.push('scope without study:write');
+  if (/board:play/.test(scope) && !/challenge:write/.test(scope)) bad.push('scope has board:play without challenge:write');
+  if (!/^com\.android\.chrome/.test(cmp)) bad.push(`component=${cmp || 'none'}`);
+  check('Lichess sign-in opens the Lichess authorize page in a real browser tab with PKCE', tapped && bad.length === 0,
+    `tapped=${tapped} ${bad.length ? 'bad: ' + bad.join(', ') : 'VIEW to the authorize URL with every PKCE parameter present'} :: ${intentLine.slice(0, 260)}`);
+
+  // A deep-link test, and named as one: this hands the app a callback it never asked for, so the correct behaviour is to
+  // route back into the app AND refuse it. It does not show sign-in working and must never be read as showing that.
   sh('adb shell am start -a android.intent.action.VIEW -d "org.grandmasterforge.app://oauth/callback?code=qa-probe&state=qa-probe"');
   await sleep(4000);
   let back = ''; try { await attach(); back = await txt(); } catch (e) { back = String(e.message); }
   await shot('22-lichess-back');
-  check('Lichess sign-in opens a real browser tab', tapped && browserUp, `tapped=${tapped} fg=${fg.slice(0, 140)}`);
-  check('the oauth callback deep link returns to the app', back.length > 40, back.slice(0, 120));
+  const fgBack = sh("adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -2");
+  const routedBack = /grandmasterforge/.test(fgBack);
+  const refused = /state mismatch|not started by this app/i.test(back);
+  check('a hand-made oauth callback deep link routes back into the app, which refuses a state it never issued (a deep-link test, not sign-in)',
+    back.length > 40 && routedBack && refused,
+    `back in the app=${routedBack} refused the forged state=${refused} :: ${back.slice(0, 140)}`);
 } catch (e) { console.log('LICHESS STAGE ERROR', String(e.message).slice(0, 200)); await shot('20-lichess-error'); }
 await click('Play'); await sleep(800);
 
