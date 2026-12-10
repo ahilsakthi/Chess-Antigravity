@@ -20,7 +20,7 @@ export function trendChange(points: TrendPoint[], days: number, now = Date.now()
 }
 
 const METRICS: { key: keyof WarRoomData['trends']; label: string; unit: string; digits: number; means: string }[] = [
-  { key: 'lichessRating', label: 'Game rating', unit: '', digits: 0, means: 'How strong your results are. Win rated games to raise it.' },
+  { key: 'lichessRating', label: 'Lichess rating', unit: '', digits: 0, means: 'Your rating on Lichess. Win rated games there to raise it.' },
   { key: 'puzzleRating', label: 'Puzzle rating', unit: '', digits: 0, means: 'How hard a puzzle you can solve. Harder puzzles raise it.' },
   { key: 'sparringAccuracy', label: 'Game accuracy', unit: '%', digits: 0, means: 'How close your moves are to the best move. Fewer blunders raise it.' },
   { key: 'retention', label: 'Remembering lessons', unit: '%', digits: 0, means: 'How much of what you reviewed you still get right. Review on time to keep it up.' },
@@ -55,19 +55,27 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
   for (const k of w.kpis) {
     if (k.current === null || k.target === null) continue;
     const hit = k.better === 'HIGHER' ? k.current >= k.target : k.current <= k.target;
-    const line = `${plainKpi(k.label)}: you average ${k.current}, your target is ${k.target}.`;
+    const line = `${plainKpi(k.id, k.label)}: you average ${k.current}, your target is ${k.target}.`;
     (hit ? positives : negatives).push(hit ? `${line} Hold it there.` : line);
   }
   const top = w.pareto.slice(0, 5); const maxLost = Math.max(1, ...top.map((t) => t.pointsLost));
   if (top[0]) negatives.push(`Most points lost to ${plainTheme(top[0].theme).name.toLowerCase()}: ${top[0].count} times, ${top[0].pointsLost} points. That is the first thing to fix.`);
+  // The readiness number names what is dragging it down, so 54 out of 100 is never just a number.
+  const dragging = w.kpis.filter((k) => {
+    if (k.current === null || k.target === null) return false;
+    return k.better === 'HIGHER' ? k.current < k.target : k.current > k.target;
+  }).slice(0, 3);
   const empty = rows.length === 0 && top.length === 0;
   return (
     <>
       <div className="stats stats-3">
-        <Stat label="Game rating" value={rating ?? '—'} hint="against real players" />
+        <Stat label="Your level" value={rating ?? '—'} hint="from the level check" />
         <Stat label="Readiness score" value={w.readiness === null ? '—' : Math.round(w.readiness)} hint="out of 100" />
         <Stat label="Puzzle rating" value={puzzleRating ?? '—'} hint={puzzleRating === null ? 'none yet' : 'puzzles you solve'} />
       </div>
+      <p className="small muted profile-explain">{dragging.length
+        ? `Readiness is built from ten measures of your training. These are pulling it down: ${dragging.map((k) => plainKpi(k.id, k.label).toLowerCase()).join(', ')}.`
+        : 'Readiness is built from ten measures of your training. Nothing is pulling it down right now.'}</p>
       {puzzleRating === null && <p className="small muted profile-explain">No puzzle rating yet. Solve a few puzzles and this fills in.</p>}
       {empty && <Card><p>Play a few games and solve some puzzles. This page fills in as you train.</p></Card>}
       {rows.length > 0 && (
