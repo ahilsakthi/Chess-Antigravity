@@ -6,7 +6,7 @@ import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
 import type { MiddlegameKind } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
-import { Card, ErrorNote, Loading, Screen, Tabs } from '../../components/common/ui';
+import { Card, EmptyState, ErrorNote, Loading, Screen, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 import { FINISH_RULES, useItemCounter } from '../../ui/useStepCompletion';
 
@@ -85,7 +85,7 @@ function ExerciseRunner({ kind, pillar, blind, fading, withPlan, structure, asse
   if (!list.data) return <ErrorNote error={list.error} />;
   if (assessment && i >= list.data.length && list.data.length > 0) return <Card title="Weekly test done" tone="ok"><p>All exercises finished.</p></Card>;
   const ex = list.data[i % Math.max(1, list.data.length)];
-  if (!ex) return <p className="muted">{kind === 'SOLITAIRE' ? 'No annotated model games are installed yet.' : 'No exercises available yet.'}</p>;
+  if (!ex) return <EmptyState title="Nothing here yet"><p>{kind === 'SOLITAIRE' ? 'The model games come with the app\'s lesson pack.' : 'The exercises come with the app\'s lesson pack.'}</p></EmptyState>;
   if (over) return <Card title="Run over" tone="warn"><p>You found the only move {streak} times in a row.</p><button type="button" className="btn" onClick={() => { setOver(false); setStreak(0); }}>Try again</button></Card>;
   const multi = (ex.requiredMoves ?? 1) > 1;
   const announced = ex.announcedSan ?? [];
@@ -157,7 +157,7 @@ function Chaos() {
     <Card title="Unusual material">
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
-      {list.data?.length === 0 && <p className="muted">No unusual games are available yet.</p>}
+      {list.data?.length === 0 && <EmptyState title="No games like that yet"><p>Games with an unusual opening show up here as you play.</p></EmptyState>}
       {list.data?.map((p) => (
         <button key={p.id} type="button" className="btn btn-block" disabled={busy}
           onClick={() => void start({ mode: 'CHAOS', engineProfile: 'LADDER_CLUB_PLUS', playerColor: p.playerColor, timeControl: { initialSec: 900, incrementSec: 10, preset: '15+10' }, startingFen: p.solveFen ?? p.fen })}>

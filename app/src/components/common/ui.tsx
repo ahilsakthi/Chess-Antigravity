@@ -5,9 +5,9 @@ import { useNav } from '../../ui/stores';
 
 /** Settings is one tap away from every main screen. */
 const ROOT_TITLES = new Set(['Chess Instinct', 'Today', 'Train']);
-function SettingsButton() {
+export function SettingsButton() {
   const go = useNav((n) => n.go);
-  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /></button>;
+  return <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /><span className="icon-btn-label">Settings</span></button>;
 }
 
 export function Screen({ title, subtitle, children, actions }: { title: string; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode }) {
@@ -50,11 +50,32 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
   );
 }
 
-/** Quiet loading state: nothing flashes for fast loads; after a short delay a muted line appears. */
-export function Loading({ what = 'Loading' }: { what?: string }) {
-  // Shown at once (a blank screen after a tap reads as "stuck"): a small spinner plus the word.
+/** Quiet loading state: shown at once (a blank screen after a tap reads as "stuck"), one short plain sentence. */
+export function Loading({ what = 'One moment' }: { what?: string }) {
   return <p className="muted loading-slot loading-row" role="status"><span className="spinner" aria-hidden="true" />{what}…</p>;
 }
+
+/** A grey block the size of the thing being fetched, for waits long enough that the shape helps. */
+export function LoadingBlock({ what = 'One moment', lines = 2 }: { what?: string; lines?: number }) {
+  return (
+    <div role="status">
+      <p className="muted loading-row"><span className="spinner" aria-hidden="true" />{what}…</p>
+      <div aria-hidden="true">
+        {Array.from({ length: lines }, (_, i) => <div key={i} className="skeleton skeleton-line" />)}
+      </div>
+    </div>
+  );
+}
+/** Nothing here yet: say what this screen will hold and what to do next, instead of a bare line of grey text. */
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="empty">
+      <p className="empty-title">{title}</p>
+      {children}
+    </div>
+  );
+}
+
 export function ErrorNote({ error }: { error: string | null }) { return error ? <p className="error" role="alert">{error}</p> : null; }
 
 /** "Lichess features need internet" (§5.2 queue rules, Invariant 6). */

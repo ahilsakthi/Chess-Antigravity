@@ -1,0 +1,173 @@
+/* ============================================================================
+   v15 visual pass, direction "Paper".
+
+   One type scale, one spacing scale, one corner radius, one accent per screen.
+   The sections above are the history of earlier polish passes; this file is the
+   last word and replaces their look. Imported at the end of app/src/main.tsx.
+
+   Paper: warm off-white paper, one deep green for the thing to tap, flat cards,
+   soft 16 px corners, no shadows, no coloured stripes.
+   ========================================================================== */
+
+:root {
+  /* Colour */
+  --bg: #FBF8F3; --surface: #FFFFFF; --surface-2: #F2EDE4; --text: #17191B; --muted: #6B7076; --border: #E3DCD1;
+  --primary: #1F5138; --primary-text: #FFFFFF; --primary-pressed: #17402C; --accent-tint: #E7F0EA;
+  --ok: #1F6B3F; --ok-bg: #E4F0E7; --danger: #A3341F; --bad-bg: #F7E6E1; --warn: #7A5514; --warn-bg: #F6EEDC;
+  --chart: #1F5138; --chart-2: #A3341F; --chart-3: #B07A22; --grid: #DCD5C8;
+
+  /* Shape and spacing: one set, used everywhere */
+  --radius: 16px; --radius-sm: 12px; --pill: 999px; --tap: 48px;
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px;
+
+  /* Type scale */
+  --t-xs: 12px; --t-sm: 14px; --t-base: 16px; --t-md: 17px; --t-lg: 20px; --t-xl: 26px;
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  color-scheme: light;
+}
+
+/* Paper at night: the same warm paper, turned down. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #131512; --surface: #1B1E19; --surface-2: #242820; --text: #F1F0EA; --muted: #A7AEA1; --border: #333A31;
+    --primary: #8FD3A8; --primary-text: #0C1A12; --primary-pressed: #A6E0BC; --accent-tint: #1E2A22;
+    --ok: #8FD3A8; --ok-bg: #1B2A20; --danger: #F09A85; --bad-bg: #33201B; --warn: #E0BE7A; --warn-bg: #332B18;
+    --chart: #8FD3A8; --chart-2: #F09A85; --chart-3: #E0BE7A; --grid: #3A4239;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #131512; --surface: #1B1E19; --surface-2: #242820; --text: #F1F0EA; --muted: #A7AEA1; --border: #333A31;
+  --primary: #8FD3A8; --primary-text: #0C1A12; --primary-pressed: #A6E0BC; --accent-tint: #1E2A22;
+  --ok: #8FD3A8; --ok-bg: #1B2A20; --danger: #F09A85; --bad-bg: #33201B; --warn: #E0BE7A; --warn-bg: #332B18;
+  --chart: #8FD3A8; --chart-2: #F09A85; --chart-3: #E0BE7A; --grid: #3A4239;
+  color-scheme: dark;
+}
+
+/* ---- Frame: background to the very top, content capped to the usable screen ----
+   The page fills the display behind the status bar and the gesture bar. The app is
+   one column that fits the screen exactly; the middle scrolls, the bottom nav sits
+   in the layout instead of floating over it. That removes the old 88 px of padding
+   that let every screen scroll about 90 px past its own content. */
+html, body, #root { height: 100%; }
+body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text); font: var(--t-base)/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+.app { display: flex; flex-direction: column; height: 100%; max-width: 640px; margin: 0 auto;
+  padding: var(--sat) var(--sar) 0 var(--sal); }
+.app-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+  padding: var(--s3) 20px var(--s4); }
+.bottom-nav { position: static; flex: none; }
+
+/* ---- Type: one scale ---- */
+.screen-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s4); }
+.screen-head h1 { font-size: var(--t-xl); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.screen-head p { font-size: var(--t-sm); margin: var(--s1) 0 0; }
+h2, .card-title { font-size: var(--t-lg); font-weight: 650; letter-spacing: -0.01em; margin: 0 0 var(--s2); }
+.section-title { font-size: var(--t-md); font-weight: 650; margin: var(--s4) 0 var(--s2); }
+p, li, .btn, .list-item, .choice { font-size: var(--t-base); }
+.small { font-size: var(--t-sm); }
+.muted.small, .card .muted { font-size: var(--t-sm); }
+.nav-label, .stat-label, .chip-static { font-size: var(--t-xs); }
+.update-gate-body h1 { font-size: var(--t-xl); }
+
+/* ---- Settings says what it does: a gear plus the word ---- */
+.icon-btn { width: auto; height: 44px; border-radius: var(--pill); padding: 0 14px 0 10px; gap: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: var(--t-sm); font-weight: 600; display: inline-flex; align-items: center; cursor: pointer; }
+.icon-btn-label { display: inline; }
+.icon-btn svg { width: 20px; height: 20px; color: var(--muted); }
+.icon-btn:active { background: var(--surface-2); }
+
+/* ---- Buttons: one shape, one weight, no fake depth ---- */
+.btn { border-radius: var(--radius-sm); min-height: var(--tap); padding: 0 20px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.btn.btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); box-shadow: none; }
+.btn.btn-primary:active { background: var(--primary-pressed); transform: none; box-shadow: none; }
+.btn.btn-primary.btn-big, .hero .btn.btn-primary, .btn-hero { min-height: 60px; font-size: 19px; font-weight: 650;
+  border-radius: 14px; box-shadow: none; }
+.btn:disabled { opacity: 0.5; }
+.btn-small { min-height: var(--tap); font-size: var(--t-sm); }
+
+/* Back link: plain text with a chevron, not a pill above the title. */
+.back-link { background: none; border: 0; border-radius: 0; padding: 0 var(--s2) 0 0; margin: 0 0 var(--s2);
+  color: var(--primary); font-size: var(--t-sm); font-weight: 650; min-height: 44px; display: inline-flex; align-items: center; gap: 2px; }
+.back-link svg { width: 18px; height: 18px; }
+
+/* ---- Today: one clear action, quiet lines under it ---- */
+.hero { padding: var(--s2) 0 var(--s4); gap: var(--s2); }
+.hero-note { font-size: var(--t-sm); }
+.quiet-lines { gap: 6px; color: var(--muted); font-size: var(--t-sm); }
+.quiet-offer { font-size: var(--t-sm); line-height: 1.9; margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--border); }
+.link-btn { color: var(--primary); text-decoration: none; font-weight: 650; min-height: 44px; padding: 0 6px; background: none; border: 0; font: inherit; cursor: pointer; }
+
+/* ---- Cards and rows: one border, one radius, no coloured stripe ---- */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 0 0 var(--s3); }
+.card-grid { gap: 12px; }
+.big-card, .row-link { border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+  min-height: 76px; padding: var(--s3) var(--s3) var(--s3) 18px; box-shadow: none; }
+.card-grid > li:nth-child(n) .big-card { border-left: 1px solid var(--border); }
+.big-card strong { font-size: var(--t-md); font-weight: 650; letter-spacing: -0.01em; }
+.big-card .muted, .row-link .muted { font-size: var(--t-sm); }
+.big-card svg, .row-link svg { width: 20px; height: 20px; color: #B6AFA3; }
+.row-list { gap: 12px; margin-top: var(--s4); }
+.row-link { min-height: 64px; padding: var(--s2) var(--s3) var(--s2) 18px; }
+.list-item, .choice { border-radius: var(--radius-sm); }
+.list-item { min-height: 56px; }
+.card-ok, .card-warn, .card-danger { border-radius: var(--radius); }
+
+/* ---- Bottom nav: quiet, one indicator ---- */
+.bottom-nav { border-top: 1px solid var(--border); background: var(--surface); padding-bottom: var(--sab); }
+.nav-btn { position: relative; color: var(--muted); min-height: 60px; gap: 3px; }
+.nav-btn.active { color: var(--primary); font-weight: 700; box-shadow: none; background: none; }
+.nav-btn.active::after { content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--primary); }
+.nav-btn svg { width: 24px; height: 24px; }
+.nav-btn:active { background: var(--surface-2); transform: none; }
+
+/* ---- Tabs and chips: one pill, never clipped ---- */
+.tabs { display: flex; flex-wrap: nowrap; gap: 6px; padding: 0 0 var(--s3); margin: 0; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%); -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { border-radius: var(--pill); border: 1px solid var(--border); background: var(--surface); min-height: 44px;
+  font-size: var(--t-sm); font-weight: 600; color: var(--muted); padding: 0 16px; flex: 0 0 auto; white-space: nowrap; }
+.tab.active, .tab[aria-selected='true'] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 650; }
+.chip { border-radius: var(--pill); min-height: 44px; font-size: var(--t-sm); font-weight: 550; }
+.chip.selected { box-shadow: none; background: var(--accent-tint); border-color: var(--primary); color: var(--primary); font-weight: 650; }
+.choice.selected { box-shadow: none; border-color: var(--primary); background: var(--accent-tint); }
+
+/* ---- Numbers ---- */
+.stat-value, .stats-3 .stat-value { font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.stats-3 .stat { border-radius: var(--radius); padding: var(--s3) var(--s2); }
+
+/* ---- Forms ---- */
+.field input, .field select, .field textarea, .row input, .keypad-entry input { border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface); min-height: var(--tap); }
+.toggle input, .radio input { width: 24px; height: 24px; accent-color: var(--primary); }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+
+/* ---- Board: framed, quiet coordinates ---- */
+.board-frame { border-radius: var(--radius-sm); overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.10); }
+.cg-wrap coords, .cg-wrap coords coord { font-size: 10px; opacity: 0.45; }
+
+/* ---- Waiting: a block that shows the shape of what is coming ---- */
+.loading-slot { min-height: 1.5em; }
+.skeleton { background: var(--surface-2); border-radius: var(--radius-sm); animation: v15-breathe 1.6s ease-in-out infinite; }
+.skeleton-line { height: 14px; margin: 10px 0; }
+.skeleton-card { height: 76px; margin: 12px 0; }
+@keyframes v15-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ---- Empty: says what to do next instead of sitting blank ---- */
+.empty { text-align: center; color: var(--muted); padding: var(--s5) var(--s3); }
+.empty-title { font-size: var(--t-md); font-weight: 650; color: var(--text); margin: 0 0 var(--s1); }
+.empty p { margin: 0 0 var(--s3); font-size: var(--t-sm); }
+
+/* ---- Landscape: short screens keep the action in view ---- */
+@media (max-height: 480px) {
+  .hero { padding: var(--s1) 0 var(--s2); }
+  .screen-head { margin-bottom: var(--s2); min-height: 40px; }
+  .screen-head h1 { font-size: var(--t-lg); }
+  .app-main { padding: var(--s2) 20px var(--s3); }
+  .nav-btn { min-height: 52px; }
+  .bottom-nav { padding-bottom: 0; }
+}

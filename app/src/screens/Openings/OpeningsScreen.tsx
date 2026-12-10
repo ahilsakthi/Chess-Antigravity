@@ -9,7 +9,7 @@ import { useNav } from '../../ui/stores';
 import { FINISH_RULES, useOnceWhen, useStepCompletion } from '../../ui/useStepCompletion';
 import type { ArsenalSummary, Coverage, Dossier, NoveltyJobStatus, SrsCard, StudySyncView } from '../../ui/services';
 import { DrillBoard } from '../../components/board/DrillBoard';
-import { Card, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
+import { Card, EmptyState, ErrorNote, Loading, OfflineBanner, Screen, Tabs } from '../../components/common/ui';
 
 type Tab = 'arsenals' | 'srs' | 'debrief' | 'novelty' | 'scouting';
 const ARSENAL_NAME = { CLASSICAL_PRIMARY: 'Main (Classical)', SHARP_MUST_WIN: 'Aggressive (must-win)', BULLETPROOF_SOLID: 'Safe (solid)', SURPRISE_SIDELINE: 'Surprise' } as const;
@@ -254,7 +254,7 @@ function Debrief() {
     <>
       <Card title="Opening debriefs">
         <p className="small muted">Book means the moves in your opening set.</p>
-        {d.data?.length === 0 && <p className="muted">No games to debrief yet.</p>}
+        {d.data?.length === 0 && <EmptyState title="No games to go over yet"><p>Finish a game and you can go over it here.</p></EmptyState>}
         <ul className="list">
           {d.data?.map((x) => (
             <li key={x.gameId} className="list-static">

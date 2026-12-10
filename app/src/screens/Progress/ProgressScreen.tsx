@@ -3,8 +3,7 @@
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
-import { Loading, RowLink, Screen, Stat } from '../../components/common/ui';
-import { Icon } from '../../components/common/icons';
+import { Loading, RowLink, Screen, SettingsButton, Stat } from '../../components/common/ui';
 import { Day30Card } from '../WarRoom/WarRoomScreen';
 
 export function ProgressScreen() {
@@ -14,9 +13,7 @@ export function ProgressScreen() {
     const [cal, puzzle, stats] = await Promise.all([s.training.calibration.status(), s.training.tactics.rating().catch(() => null), s.analytics.warRoom(90).catch(() => null)]);
     return { cal, puzzle, stats };
   }, []);
-  const gear = (
-    <button type="button" className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="gear" /></button>
-  );
+  const gear = <SettingsButton />;
   return (
     <Screen title="Progress" actions={gear}>
       {d.loading && !d.data && <Loading />}

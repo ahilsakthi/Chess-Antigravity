@@ -5,7 +5,7 @@ import { useAsync, useOnline } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useStartGame } from '../../ui/useStartGame';
 import type { EndgamePosition } from '../../ui/services';
-import { Card, ErrorNote, Loading, OfflineBanner, Screen, Stat, Tabs } from '../../components/common/ui';
+import { Card, EmptyState, ErrorNote, Loading, OfflineBanner, Screen, Stat, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 
 type Tab = 'curriculum' | 'torture' | 'decomposition' | 'sparring';
@@ -46,7 +46,7 @@ function Curriculum() {
     <>
       <ErrorNote error={c.error} />
       <p className="small muted">Exact means the best move in every position here is known for certain, from the tablebase (a computer table of perfect play in positions with few pieces). Checked means the engine checked it.</p>
-      {c.data?.length === 0 && <p className="muted">No lessons are installed yet.</p>}
+      {c.data?.length === 0 && <EmptyState title="No lessons yet"><p>The endgame lessons come with the app's lesson pack. Open Puzzles and download it, then come back.</p></EmptyState>}
       {c.data?.map((p) => (
         <Card key={p.id} title={p.title}>
           <p className="small">{p.goal === 'WIN' ? 'Goal: win' : 'Goal: hold the draw'} · {p.pieces} pieces · <span className="chip-static">{VERIFIED[p.verification]}</span>
@@ -83,7 +83,7 @@ function Decomposition() {
   const s = useServices();
   const d = useAsync(() => s.training.endgames.decompositionNext(), []);
   if (d.loading) return <Loading />;
-  if (!d.data) return <p className="muted">No endgames from your own games yet.</p>;
+  if (!d.data) return <EmptyState title="Nothing from your own games yet"><p>When a game of yours reaches an endgame, it lands here so you can practise it.</p></EmptyState>;
   const st = d.data.step;
   return (
     <Card title={d.data.title}>

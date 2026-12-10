@@ -6,7 +6,7 @@ import { useNav } from '../../ui/stores';
 import type { GameSummary } from '../../ui/services';
 import { IronChessboard } from '../../components/board/IronChessboard';
 import { AutopsyCard } from '../../components/coaching/AutopsyCard';
-import { Card, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
+import { Card, EmptyState, ErrorNote, Loading, OfflineBanner, Screen } from '../../components/common/ui';
 import { OtbImportCard } from './OtbImport';
 import { displayOpponent } from '../../components/common/names';
 import { useStepCompletion } from '../../ui/useStepCompletion';
@@ -26,7 +26,7 @@ export function ReviewScreen() {
     <Screen title="Game history">
       {list.loading && <Loading />}
       <ErrorNote error={list.error} />
-      {list.data?.length === 0 && <p className="muted">No games yet.</p>}
+      {list.data?.length === 0 && <EmptyState title="No games to look at yet"><p>Play a game and it shows up here, ready to look over.</p></EmptyState>}
       <ul className="list">
         {list.data?.map((g) => (
           <li key={g.id}>
