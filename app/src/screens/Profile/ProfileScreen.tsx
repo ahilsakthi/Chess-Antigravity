@@ -55,7 +55,7 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
   for (const k of w.kpis) {
     if (k.current === null || k.target === null) continue;
     const hit = k.better === 'HIGHER' ? k.current >= k.target : k.current <= k.target;
-    const line = `${plainKpi(k.label)}: you average ${k.current}, your target is ${k.target}.`;
+    const line = `${plainKpi(k.id, k.label)}: you average ${k.current}, your target is ${k.target}.`;
     (hit ? positives : negatives).push(hit ? `${line} Hold it there.` : line);
   }
   const top = w.pareto.slice(0, 5); const maxLost = Math.max(1, ...top.map((t) => t.pointsLost));

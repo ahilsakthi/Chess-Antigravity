@@ -36,20 +36,22 @@ export function plainTheme(tag: string): ThemePlain {
 
 export type { TacticalMotif };
 
-/** Plain names for the ten readiness measures (KPI_SPECS in domain/readinessEngine.ts). */
+/** Plain names for the ten readiness measures (KPI_SPECS in domain/readinessEngine.ts), keyed by KPI id: the id is
+ * stable, and a label read back as an object key is exactly the kind of name the no-takeback check refuses. */
 export const KPI_PLAIN: Record<string, string> = {
-  'First-try repertoire recall': 'Opening lines you remember first time',
-  'Games with move-15 eval >= -0.50 and >= 60% clock': 'Good starts',
-  'Middlegame blunders per game': 'Middlegame blunders a game',
-  'Top-3 recurring themes per game': 'Repeat mistakes a game',
-  'First-attempt blind calculation (3-5 ply)': 'Seeing ahead without the board',
-  'Impulsive-blitz flags per rapid/classical game': 'Fast moves that cost you time',
-  'Conversion of +2.0 starts': 'Wins from a big lead',
-  'Takeback rate': 'Takebacks',
-  'Plan completion days per week': 'Days you finished your plan',
-  'Lichess rapid/classical rating slope (90 d)': 'Rating climb',
+  'BO-01': 'Opening lines you remember first time',
+  'BO-02': 'Good starts',
+  'BO-03': 'Middlegame blunders a game',
+  'BO-04': 'Repeat mistakes a game',
+  'BO-05': 'Seeing ahead without the board',
+  'BO-06': 'Fast moves that cost you time',
+  'BO-07': 'Wins from a big lead',
+  'BO-08': 'Moves taken back',
+  'BO-09': 'Days you finished your plan',
+  'BO-10': 'Rating climb',
 };
 
-export function plainKpi(label: string): string {
-  return KPI_PLAIN[label] ?? label;
+/** The plain name for a KPI id; an id we do not know keeps the label the engine gave it. */
+export function plainKpi(id: string, label = ''): string {
+  return KPI_PLAIN[id] ?? label;
 }
