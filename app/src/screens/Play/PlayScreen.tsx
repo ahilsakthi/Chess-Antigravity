@@ -8,6 +8,7 @@ import { BotGame } from './BotGame';
 import { ErrorNote, Loading, Screen } from '../../components/common/ui';
 import { LiveGame } from './LiveGame';
 import { GameOptions, resolveColor, timeControlOf, useAdaptiveOpponent, useGameOptions } from './gameOptions';
+import { MIN_OFFSET, OFFSET_DELTA, START_OFFSET } from '../../domain/adaptiveOpponent';
 
 export function PlayScreen() {
   const s = useServices();
@@ -55,10 +56,10 @@ function GameSetup({ onStarted }: { onStarted(): void }) {
           <button type="button" role="radio" aria-checked={manualElo !== null} className={`chip${manualElo !== null ? ' selected' : ''}`}
             onClick={() => setManualElo(sliderStart(rating))}>Pick a rating</button>
         </div>
+        {/* The rule in numbers, built from the ladder's own constants so the sentence cannot drift from the behaviour. */}
         {manualElo === null ? (
           <p className="small muted">
-            Automatic keeps the opponent a little stronger than you{auto ? `, about ${auto.approxElo} right now` : ''}.
-            It gets stronger when you win and eases off when you lose.
+            {`Automatic plays about ${START_OFFSET} rating points above your own, never closer than ${MIN_OFFSET}: a win raises it ${OFFSET_DELTA.WIN}, a draw ${OFFSET_DELTA.DRAW}, a loss lowers it ${Math.abs(OFFSET_DELTA.LOSS)}${auto ? `, and right now it is about ${auto.approxElo}` : ''}.`}
           </p>
         ) : (
           <>

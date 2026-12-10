@@ -9,6 +9,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
 import { LiveGame, resultText } from '../../src/screens/Play/LiveGame';
 import { PlayScreen } from '../../src/screens/Play/PlayScreen';
+import { MIN_OFFSET, OFFSET_DELTA, START_OFFSET } from '../../src/domain/adaptiveOpponent';
 import { createDemoServices } from '../../src/ui/demoServices';
 import { resetUiStores } from '../../src/ui/stores';
 import { liveGame, renderUi } from './helpers';
@@ -38,6 +39,20 @@ test("a flag fall reads from the player's side, never as a raw code", () => {
   expect(resultText('TIME_FORFEIT', '1-0', 'BLACK')).toBe('You ran out of time');
   expect(resultText('RESIGNATION', '0-1', 'WHITE')).toBe('Resigned');
   expect(resultText('CHECKMATE', '1-0', 'WHITE')).toBe('Checkmate');
+});
+
+test('the Play screen says in numbers how the automatic opponent is chosen', async () => {
+  const s = createDemoServices();
+  renderUi(<PlayScreen />, { services: s });
+  // Ahil's question was "how is it chosen today": the screen has to answer it, not just say "a little stronger".
+  const line = await screen.findByText(/Automatic plays about \d+ rating points above your own/);
+  const text = line.textContent || '';
+  // Built from the ladder's constants, so a change to the ladder changes this sentence and this test with it.
+  expect(text).toContain(`about ${START_OFFSET} rating points above your own`);
+  expect(text).toContain(`never closer than ${MIN_OFFSET}`);
+  expect(text).toContain(`a win raises it ${OFFSET_DELTA.WIN}`);
+  expect(text).toContain(`a draw ${OFFSET_DELTA.DRAW}`);
+  expect(text).toContain(`a loss lowers it ${Math.abs(OFFSET_DELTA.LOSS)}`);
 });
 
 test('the setup screen still calls its options "Game settings"', async () => {
