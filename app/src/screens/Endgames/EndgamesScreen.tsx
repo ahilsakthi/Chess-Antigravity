@@ -83,7 +83,7 @@ function Decomposition() {
   const s = useServices();
   const d = useAsync(() => s.training.endgames.decompositionNext(), []);
   if (d.loading) return <Loading />;
-  if (!d.data) return <EmptyState title="Nothing from your own games yet"><p>When a game of yours reaches an endgame, it lands here so you can practise it.</p></EmptyState>;
+  if (!d.data) return <EmptyState title="Nothing from your own games yet"><p>Endgames from your own games land here after you play one.</p></EmptyState>;
   const st = d.data.step;
   return (
     <Card title={d.data.title}>

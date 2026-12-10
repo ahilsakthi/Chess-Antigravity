@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { errorText, useAsync, useNow, usePuzzlePack } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { DrillBoard } from '../../components/board/DrillBoard';
-import { Card, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
+import { Card, EmptyState, ErrorNote, Loading, Screen, Stat, Tabs } from '../../components/common/ui';
 import { useNav } from '../../ui/stores';
 import { PuzzlePackBanner } from '../../components/common/PuzzlePackBanner';
 import { FINISH_RULES, useItemCounter } from '../../ui/useStepCompletion';
@@ -50,12 +50,18 @@ function PuzzleRunner({ mode, noPack = false, onSubmitted, onEmpty }: { mode: 'L
   // A finished Repeat-rounds cycle has no next puzzle: tell the parent so it can show the cooldown / next round.
   useEffect(() => { if (!pz.loading && !pz.data && !pz.error && mode === 'ROUND') onEmpty?.(); }, [pz.loading, pz.data, pz.error, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pz.loading) return <Loading />;
-  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : <p className="muted">{mode === 'FAILED' ? 'No missed puzzles to redo.' : noPack ? 'No puzzles are ready yet.' : 'No puzzles available yet.'}</p>;
+  if (!pz.data) return pz.error ? <ErrorNote error={pz.error} /> : (
+    <EmptyState title={mode === 'FAILED' ? 'Nothing to redo yet' : noPack ? 'Puzzles are not ready' : 'No puzzles yet'}>
+      <p>{mode === 'FAILED' ? 'Puzzles missed in a game or a lesson land here, ready to try again.'
+        : noPack ? 'Download the puzzle pack to start. It only takes a moment.'
+        : 'Try again in a moment.'}</p>
+    </EmptyState>
+  );
   const p = pz.data;
   return (
     <DrillBoard key={p.id + n} fen={p.fen} playerColor={p.playerColor}
       header={<p className="small muted">Puzzle difficulty {p.rating} · your puzzle rating {rating.data ?? '—'} · {p.playerColor === 'WHITE' ? 'White' : 'Black'} to move
-        {p.moves && p.moves > 1 ? ` · ${p.moves} moves to find (the replies are played for you)` : ''} · ideas: {p.themes.join(', ')}
+        {p.moves && p.moves > 1 ? ` · ${p.moves} moves to find (the replies are played for you)` : ''} · look for: {p.themes.join(', ')}
         {p.blind && <> · <strong>No board to help</strong>: type the whole line; it is marked at the end.</>}</p>}
       onStep={(line) => s.training.tactics.reply(p.id, line, { silent: !!p.blind })}
       onComplete={async (line) => {

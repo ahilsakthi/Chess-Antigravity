@@ -254,7 +254,7 @@ function Debrief() {
     <>
       <Card title="Opening debriefs">
         <p className="small muted">Book means the moves in your opening set.</p>
-        {d.data?.length === 0 && <EmptyState title="No games to go over yet"><p>Finish a game and you can go over it here.</p></EmptyState>}
+        {d.data?.length === 0 && <EmptyState title="No games to go over yet"><p>Finish a game and it lands here, ready to go over.</p></EmptyState>}
         <ul className="list">
           {d.data?.map((x) => (
             <li key={x.gameId} className="list-static">

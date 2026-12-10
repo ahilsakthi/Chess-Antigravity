@@ -197,7 +197,7 @@ describe('puzzle-pack import state on the Tactics screen (C-3)', () => {
     services.training.tactics.nextPuzzle = async () => null;
     renderUi(<TacticsScreen />, { services });
     expect(screen.getByRole('status', { name: /puzzle pack/i }).textContent).toMatch(/no puzzles in this build/i);
-    expect(await screen.findByText(/no puzzles are ready yet/i)).toBeTruthy();
+    expect(await screen.findByText(/puzzles are not ready/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /my mistakes/i }));
     expect(screen.queryByRole('status', { name: /puzzle pack/i })).toBeNull();
   });
