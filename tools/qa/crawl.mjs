@@ -216,6 +216,27 @@ const detectorSnapshot = () => page.evaluate(() => {
   };
 });
 
+/** Is the page still running, or is the crawl reading a screen that stopped updating? A live game whose clock freezes with
+ *  the board and Resign still visible is either a hung WebView or a backgrounded one, and the two need different fixes. */
+const livenessProbe = async () => {
+  try {
+    const r = await page.evaluate(async () => {
+      const t0 = Date.now();
+      const read = () => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160);
+      const a = read();
+      await new Promise((res) => setTimeout(res, 1500));
+      const b = read();
+      return { timerAdvancedMs: Date.now() - t0, visibility: document.visibilityState, hasFocus: document.hasFocus(), textChanged: a !== b, readyState: document.readyState, before: a, after: b };
+    });
+    let focus = '';
+    try { focus = sh('adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -2').replace(/\s+/g, ' ').trim(); } catch { /* device gone: the probe still says what the page did */ }
+    return { ...r, deviceFocus: focus.slice(0, 120) };
+  } catch (e) {
+    // A page that cannot answer a 1.5s evaluate is hung, and that is the finding, not an error to swallow.
+    return { evaluateThrew: String(e.message || e).slice(0, 120) };
+  }
+};
+
 async function leaveGame() {
   for (let i = 0; i < 4; i++) {
     if (!(await liveGame())) return true;
@@ -227,14 +248,22 @@ async function leaveGame() {
     console.log(`LEAVE-GAME: clickText('^Resign$') returned ${clicked}; confirm prompt 400ms later: ${/Resign this game\?/i.test(screenAfterClick)}; screen :: ${screenAfterClick}`);
     if (!clicked) break;
     await sleep(600);
-    await clickText('^Yes, resign$');
+    const yes = await clickText('^Yes, resign$');
     await sleep(1500);
-    await clickText('^Done$');
+    const afterYes = (await txt()).slice(0, 220);
+    const done = await clickText('^Done$');
+    console.log(`LEAVE-GAME: resign=${clicked} yes=${yes} done=${done}; after Yes the screen reads :: ${afterYes}`);
     await sleep(1000);
     await dismiss();
   }
   const out = !(await liveGame());
-  if (!out) console.log('FAIL  harness: could not leave a live game; the crawl would be reading a board as if it were a screen :: detector sees ' + JSON.stringify(await detectorSnapshot()));
+  if (!out) {
+    const live = await livenessProbe();
+    console.log('FAIL  harness: could not leave a live game; the crawl would be reading a board as if it were a screen :: detector sees ' + JSON.stringify(await detectorSnapshot()));
+    console.log('LEAVE-GAME liveness :: ' + JSON.stringify(live));
+    // A frozen clock with a live page is either a busy main thread or a backgrounded app: the CPU says which.
+    try { console.log('LEAVE-GAME cpu :: ' + sh('adb shell top -b -n 1 -m 6 | tail -8').replace(/\s+/g, ' ').trim().slice(0, 400)); } catch { /* device gone */ }
+  }
   return out;
 }
 
