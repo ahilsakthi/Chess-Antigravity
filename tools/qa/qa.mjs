@@ -307,6 +307,16 @@ try {
   await page.evaluate(() => document.querySelector('button[aria-label="Settings"]')?.click());
   await sleep(1500);
   await shot('20a-lichess-settings');
+  // The exact scope the app sends is decided by its own code and its own toggle: app/src/lichess/oauth.ts scopesFor()
+  // returns BASE_SCOPES (study:read study:write) and adds BOT_BRIDGE_SCOPES (board:play challenge:write) only when
+  // realServices sets botBridge from the "Lichess bot sparring" setting. So read the toggle, then assert the string that
+  // follows from it - never a scope guessed here, which would fail every image over a defect that does not exist.
+  const botSparring = await page.evaluate(() => {
+    const l = [...document.querySelectorAll('label')].find((x) => /Lichess bot sparring/i.test(x.textContent || ''));
+    const i = l ? l.querySelector('input[type=checkbox]') : null;
+    return i ? i.checked : null;
+  });
+  const EXPECTED_SCOPE = botSparring === null ? '' : (botSparring ? 'study:read study:write board:play challenge:write' : 'study:read study:write');
   const tapped = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /sign in with lichess/i.test(x.textContent)); if (!b) return false; b.click(); return true; });
   await shot('20-lichess-tap'); await sleep(6000);
   const fg = sh("adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3");
@@ -327,19 +337,20 @@ try {
   const scope = q.get('scope') || '';
   const bad = [];
   if (act !== 'android.intent.action.VIEW') bad.push(`action=${act || 'none'}`);
-  if (!dat.startsWith('https://lichess.org/oauth')) bad.push(`data=${dat.slice(0, 70) || 'none'}`);
+  if (!/^https:\/\/lichess\.org\/oauth/.test(dat)) bad.push(`data=${dat.slice(0, 70) || 'none'}`);
   if (q.get('response_type') !== 'code') bad.push(`response_type=${q.get('response_type') || 'none'}`);
   if (!(q.get('client_id') || '').length) bad.push('client_id empty');
   if (q.get('redirect_uri') !== 'org.grandmasterforge.app://oauth/callback') bad.push(`redirect_uri=${q.get('redirect_uri') || 'none'}`);
   if (q.get('code_challenge_method') !== 'S256') bad.push(`code_challenge_method=${q.get('code_challenge_method') || 'none'}`);
   if ((q.get('code_challenge') || '').length < 43) bad.push(`code_challenge=${(q.get('code_challenge') || '').length} chars`);
   if (!(q.get('state') || '').length) bad.push('state empty');
-  if (!/study:read/.test(scope)) bad.push('scope without study:read');
-  if (!/study:write/.test(scope)) bad.push('scope without study:write');
-  if (/board:play/.test(scope) && !/challenge:write/.test(scope)) bad.push('scope has board:play without challenge:write');
+  // The two strings oauth.ts can build, and only those two. When the toggle was readable, the one it implies is required.
+  const SCOPES_THE_APP_CAN_SEND = ['study:read study:write', 'study:read study:write board:play challenge:write'];
+  if (!SCOPES_THE_APP_CAN_SEND.includes(scope)) bad.push(`scope="${scope}" is not a scope oauth.ts builds`);
+  else if (EXPECTED_SCOPE && scope !== EXPECTED_SCOPE) bad.push(`scope="${scope}" but bot sparring=${botSparring} makes it "${EXPECTED_SCOPE}"`);
   if (!/^com\.android\.chrome/.test(cmp)) bad.push(`component=${cmp || 'none'}`);
   check('Lichess sign-in opens the Lichess authorize page in a real browser tab with PKCE', tapped && bad.length === 0,
-    `tapped=${tapped} ${bad.length ? 'bad: ' + bad.join(', ') : 'VIEW to the authorize URL with every PKCE parameter present'} :: ${intentLine.slice(0, 260)}`);
+    `tapped=${tapped} botSparring=${botSparring} ${bad.length ? 'bad: ' + bad.join(', ') : `VIEW to the authorize URL, scope "${scope}", every PKCE parameter present`} :: ${intentLine.slice(0, 240)}`);
 
   // A deep-link test, and named as one: this hands the app a callback it never asked for, so the correct behaviour is to
   // route back into the app AND refuse it. It does not show sign-in working and must never be read as showing that.
