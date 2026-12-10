@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ProfileView, trendChange } from '../../src/screens/Profile/ProfileScreen';
+import { PersonalBlocks, trendChange } from '../../src/screens/Progress/personalBlocks';
 import type { WarRoomData } from '../../src/ui/services';
 
 const NOW = Date.parse('2026-12-09T00:00:00Z');
@@ -21,7 +21,7 @@ describe('Profile', () => {
       pareto: [{ theme: 'hanging pieces', pointsLost: 120, count: 9 }, { theme: 'missed forks', pointsLost: 40, count: 3 }],
       trends: { retention: [], puzzleRating: [{ date: day(35), value: 1500 }, { date: day(0), value: 1560 }], sparringAccuracy: [{ date: day(35), value: 70 }, { date: day(0), value: 62 }], lichessRating: [] },
     } as unknown as WarRoomData;
-    render(<ProfileView w={w} rating={1608} />);
+    render(<PersonalBlocks w={w} />);
     expect(screen.getByText('What keeps costing you points')).toBeTruthy();
     // A stored tag that is not one of the sixteen codes is shown as written, not as a blank row.
     expect(screen.getByText('Hanging pieces')).toBeTruthy();

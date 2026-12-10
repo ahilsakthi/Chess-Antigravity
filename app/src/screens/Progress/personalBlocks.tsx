@@ -1,8 +1,7 @@
-// Profile: one simple page about YOU. Weekly and monthly trend, what you keep getting wrong, what is going well and what is not.
-// Built only from what the app already measures (rating, puzzle rating, sparring accuracy, retention, lost-points themes, phase strength).
-import { useAsync } from '../../ui/hooks';
-import { useServices } from '../../ui/ServicesContext';
-import { Card, Loading, Screen, Stat } from '../../components/common/ui';
+// The personal blocks that used to live on the Profile tab, now part of Progress: the weekly/monthly trend, the mistakes
+// that keep coming back, and what is going well or needs work. Built only from what the app already measures (rating,
+// puzzle rating, sparring accuracy, retention, lost-points themes, phase strength).
+import { Card } from '../../components/common/ui';
 import type { TrendPoint, WarRoomData } from '../../ui/services';
 import { plainKpi, plainTheme } from '../../domain/themeNames';
 
@@ -21,7 +20,7 @@ export function trendChange(points: TrendPoint[], days: number, now = Date.now()
 
 const METRICS: { key: keyof WarRoomData['trends']; label: string; unit: string; digits: number; means: string }[] = [
   { key: 'lichessRating', label: 'Game rating', unit: '', digits: 0, means: 'How strong your results are. Win rated games to raise it.' },
-  { key: 'puzzleRating', label: 'Puzzle rating', unit: '', digits: 0, means: 'How hard a puzzle you can solve. Harder puzzles raise it.' },
+  { key: 'puzzleRating', label: 'Puzzle rating', unit: '', digits: 0, means: 'The difficulty of the puzzles you solve. Harder puzzles raise it.' },
   { key: 'sparringAccuracy', label: 'Game accuracy', unit: '%', digits: 0, means: 'How close your moves are to the best move. Fewer blunders raise it.' },
   { key: 'retention', label: 'Remembering lessons', unit: '%', digits: 0, means: 'How much of what you reviewed you still get right. Review on time to keep it up.' },
 ];
@@ -37,8 +36,7 @@ function Spark({ points }: { points: TrendPoint[] }) {
   return <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="spark" role="img" aria-label="trend line"><path d={d} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
-export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | null }) {
-  const puzzleRating = w.trends.puzzleRating.length ? Math.round(w.trends.puzzleRating[w.trends.puzzleRating.length - 1]!.value) : null;
+export function PersonalBlocks({ w }: { w: WarRoomData }) {
   const rows = METRICS.map((m) => ({ m, pts: w.trends[m.key], week: trendChange(w.trends[m.key], 7), month: trendChange(w.trends[m.key], 30) })).filter((r) => r.pts.length > 0);
   const positives: string[] = []; const negatives: string[] = [];
   for (const r of rows) {
@@ -63,12 +61,6 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
   const empty = rows.length === 0 && top.length === 0;
   return (
     <>
-      <div className="stats stats-3">
-        <Stat label="Game rating" value={rating ?? '—'} hint="against real players" />
-        <Stat label="Readiness score" value={w.readiness === null ? '—' : Math.round(w.readiness)} hint="out of 100" />
-        <Stat label="Puzzle rating" value={puzzleRating ?? '—'} hint={puzzleRating === null ? 'none yet' : 'puzzles you solve'} />
-      </div>
-      {puzzleRating === null && <p className="small muted profile-explain">No puzzle rating yet. Solve a few puzzles and this fills in.</p>}
       {empty && <Card><p>Play a few games and solve some puzzles. This page fills in as you train.</p></Card>}
       {rows.length > 0 && (
         <Card title="How you are improving">
@@ -119,18 +111,3 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
   );
 }
 
-export function ProfileScreen() {
-  const s = useServices();
-  const d = useAsync(async () => {
-    const [w, cal] = await Promise.all([s.analytics.warRoom(90), s.training.calibration.status().catch(() => null)]);
-    return { w, rating: cal ? cal.rating : null };
-  }, []);
-  return (
-    <Screen title="Profile" subtitle="What is working, and what to fix next">
-      <p className="small muted">This is how you are getting better. Green is good.</p>
-      {d.loading && !d.data && <Loading />}
-      {d.error && !d.data && <Card tone="warn"><p>Your profile could not load. Pull back to another tab and return.</p></Card>}
-      {d.data && <ProfileView w={d.data.w} rating={d.data.rating} />}
-    </Screen>
-  );
-}
