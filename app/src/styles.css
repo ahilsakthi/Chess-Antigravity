@@ -4,6 +4,10 @@
   --primary: #0b3fa8; --primary-text: #ffffff; --danger: #b3261e; --warn: #8a5a00; --warn-bg: #fff3d6; --ok: #1e7b3a; --ok-bg: #e3f4e8;
   --bad-bg: #fde7e5; --chart: #0b3fa8; --chart-2: #b3261e; --chart-3: #c78a00; --grid: #cfc8bd;
   --tap: 48px; --radius: 14px; --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 40px;
+  /* Edge to edge: with viewport-fit=cover the page paints behind the status bar and the gesture bar, so it insets its
+     own content by the system safe area instead. Nothing hides under a bar, and no band is left above the header. */
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -28,8 +32,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--primary); }
 code { font-family: ui-monospace, monospace; font-size: 0.92em; }
 
-.app { display: flex; flex-direction: column; min-height: 100%; max-width: 640px; margin: 0 auto; }
-.app-main { flex: 1; min-width: 0; padding: var(--s3) var(--s3) calc(88px + env(safe-area-inset-bottom)); }
+.app { display: flex; flex-direction: column; min-height: 100%; max-width: 640px; margin: 0 auto; padding: var(--sat) var(--sar) 0 var(--sal); }
+.app-main { flex: 1; min-width: 0; padding: var(--s3) var(--s3) calc(88px + var(--sab)); }
 .screen-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
 .screen-head { align-items: center; margin-bottom: var(--s3); min-height: var(--tap); }
 .screen-head h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
@@ -43,7 +47,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.92em; }
 
 /* Bottom navigation: 4 large tap targets */
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr);
-  background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); z-index: 20; max-width: 640px; margin: 0 auto; }
+  background: var(--surface); border-top: 1px solid var(--border); padding-bottom: var(--sab); z-index: 20; max-width: 640px; margin: 0 auto; }
 .nav-btn { min-height: 64px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 0; color: var(--muted); }
 .nav-btn.active { color: var(--primary); font-weight: 600; }
 .nav-label { font-size: 0.78rem; }
