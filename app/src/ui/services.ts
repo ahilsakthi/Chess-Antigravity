@@ -475,6 +475,10 @@ export interface AppSettings {
   keepAwake: boolean;
   /** Ask for board:play + challenge:write at Lichess sign-in (FR-LICH-09). */
   botSparring: boolean;
+  /** Board squares the learner picked (v15). Default keeps the board the app has always shown. */
+  boardTheme: 'classic' | 'paper' | 'green';
+  /** Piece edge the learner picked (v15). */
+  pieceTheme: 'classic' | 'bold';
 }
 export interface Licence { name: string; licence: string; url?: string; }
 export interface SettingsService {

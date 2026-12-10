@@ -171,3 +171,16 @@ p, li, .btn, .list-item, .choice { font-size: var(--t-base); }
   .nav-btn { min-height: 52px; }
   .bottom-nav { padding-bottom: 0; }
 }
+
+/* ---- Board and pieces: the learner picks; the default is the board the app has always shown ----
+   The squares are drawn with CSS (no image files): one 2x2 tile, repeated to an 8x8 board. */
+cg-board { background-size: 25% 25%; }
+:root[data-board='paper'] cg-board {
+  background-color: #EFE9DE;
+  background-image: conic-gradient(from 0deg, #EFE9DE 0 25%, #CBBFA9 0 50%, #EFE9DE 0 75%, #CBBFA9 0);
+}
+:root[data-board='green'] cg-board {
+  background-color: #EBECD0;
+  background-image: conic-gradient(from 0deg, #EBECD0 0 25%, #739552 0 50%, #EBECD0 0 75%, #739552 0);
+}
+:root[data-pieces='bold'] cg-wrap piece { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)) contrast(1.06); }

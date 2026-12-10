@@ -41,7 +41,8 @@ test('newer version, online, idle: full-screen Update now that cannot be dismiss
   const dlg = await screen.findByRole('alertdialog');
   expect(dlg.textContent).toMatch(/Version v1\.2\.0 · 70 MB/);
   expect(dlg.textContent).not.toMatch(/[#*]/);
-  expect(screen.queryByRole('button', { name: /later|skip|close|not now/i })).toBeNull();
+  // The gate itself offers no way out (the Today screen behind it has its own "Not now", so scope the check to the dialog).
+  expect(within(dlg).queryByRole('button', { name: /later|skip|close|not now/i })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
   await waitFor(() => expect(f.calls).toContain('start'));
   expect(await screen.findByText(/Downloading… 40%/)).toBeTruthy();

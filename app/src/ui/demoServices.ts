@@ -82,7 +82,7 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
 
   const games = new Map<string, StoredGame>();
   const reports: (ExplanationReport & { exported: boolean; at: string })[] = [];
-  let settings: AppSettings = { theme: 'system', touchMoveDefault: false, fadingBoardDefault: false, shockPct: 28, backupReminderWeekly: true, keepAwake: true, botSparring: false };
+  let settings: AppSettings = { theme: 'system', touchMoveDefault: false, fadingBoardDefault: false, shockPct: 28, backupReminderWeekly: true, keepAwake: true, botSparring: false, boardTheme: 'classic', pieceTheme: 'classic' };
   let lichess: LichessStatus = { signedIn: false, username: null, online: online(), lastSyncAt: null };
   let calibration: CalibrationStatus = {
     benchmarkDone: false, assessmentGamesPlayed: 0, assessmentGamesRequired: 4, provisional: true, puzzleTestDone: false, levelCheckDone: false, levelCheckSkipped: false,

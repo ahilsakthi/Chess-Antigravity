@@ -36,6 +36,9 @@ export function SettingsScreen() {
     const next = await s.settings.update(patch);
     prefs.setData(next);
     if (patch.theme) setTheme(patch.theme);
+    // Board and pieces change on the spot: the next board you open uses them.
+    if (patch.boardTheme) document.documentElement.dataset.board = patch.boardTheme;
+    if (patch.pieceTheme) document.documentElement.dataset.pieces = patch.pieceTheme;
   });
 
   return (
@@ -90,6 +93,16 @@ export function SettingsScreen() {
             <label className="toggle"><input type="checkbox" checked={prefs.data.touchMoveDefault} onChange={(e) => void update({ touchMoveDefault: e.target.checked })} /> Touch-move on by default (once you touch a piece you must move it)</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.fadingBoardDefault} onChange={(e) => void update({ fadingBoardDefault: e.target.checked })} /> Fading board by default</label>
             <label className="toggle"><input type="checkbox" checked={prefs.data.keepAwake} onChange={(e) => void update({ keepAwake: e.target.checked })} /> Keep screen awake during games</label>
+            <label className="field">Board
+              <select value={prefs.data.boardTheme} onChange={(e) => void update({ boardTheme: e.target.value as AppSettings['boardTheme'] })}>
+                <option value="classic">Classic brown</option><option value="paper">Paper</option><option value="green">Green</option>
+              </select>
+            </label>
+            <label className="field">Pieces
+              <select value={prefs.data.pieceTheme} onChange={(e) => void update({ pieceTheme: e.target.value as AppSettings['pieceTheme'] })}>
+                <option value="classic">Classic</option><option value="bold">Bold edge</option>
+              </select>
+            </label>
             <label className="field">How often a surprise line appears in opening practice: {prefs.data.shockPct}%
               <input type="range" min={0} max={50} value={prefs.data.shockPct} onChange={(e) => void update({ shockPct: Number(e.target.value) })} />
             </label>
