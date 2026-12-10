@@ -104,6 +104,36 @@ const nav = (label) => page.evaluate((l) => { const b = [...document.querySelect
 const clickLabel = (label) => page.evaluate((l) => { const b = [...document.querySelectorAll('button, a, [role="tab"]')].find((x) => ((x.getAttribute('aria-label') || '').trim() === l || (x.textContent || '').trim() === l) && x.offsetParent !== null); if (!b) return false; b.click(); return true; }, label);
 const clickText = (re) => page.evaluate((src) => { const r = new RegExp(src, 'i'); const b = [...document.querySelectorAll('button, [role="tab"], a, .big-card')].find((x) => r.test((x.textContent || '').trim()) && x.offsetParent !== null); if (!b) return false; b.click(); return true; }, re.source);
 
+/**
+ * Click by text, waiting for the control to be there. A screen that is still painting is not a missing button, and the
+ * Resign control on a just-started game appears a beat after the board does. When nothing matches, say what the DOM
+ * actually holds: a candidate with a box that the search skipped is a search bug, a leaf text with no box is a render
+ * bug, and no candidate at all is a screen that never got the control.
+ */
+const clickTextWaiting = async (re, label, tries = 10, gap = 200) => {
+  let last = { clicked: false };
+  for (let i = 0; i < tries; i++) {
+    last = await page.evaluate((src) => {
+      const r = new RegExp(src, 'i');
+      const sel = 'button, [role="button"], [role="tab"], a, .big-card, .row-link';
+      const box = (x) => { const b = x.getBoundingClientRect(); return { at: `${Math.round(b.x)},${Math.round(b.y)}`, size: `${Math.round(b.width)}x${Math.round(b.height)}`, w: b.width, h: b.height }; };
+      const all = [...document.querySelectorAll(sel)];
+      const hit = all.find((x) => r.test((x.textContent || '').trim()) && box(x).w > 0 && box(x).h > 0);
+      if (hit) { const b = box(hit); hit.click(); return { clicked: true, tag: hit.tagName.toLowerCase(), at: b.at, size: b.size }; }
+      const describe = (x) => { const b = box(x); return { tag: x.tagName.toLowerCase(), cls: String(x.className || '').slice(0, 30), at: b.at, size: b.size, offsetParentNull: x.offsetParent === null }; };
+      return {
+        clicked: false,
+        candidates: all.filter((x) => r.test((x.textContent || '').trim())).slice(0, 3).map(describe),
+        textLeaves: [...document.querySelectorAll('*')].filter((x) => x.children.length === 0 && r.test((x.textContent || '').trim())).slice(0, 3).map(describe),
+      };
+    }, re.source);
+    if (last.clicked) { if (i > 0) console.log(`LEAVE-GAME: ${label} took ${i * gap}ms to appear`); return last; }
+    await sleep(gap);
+  }
+  console.log(`LEAVE-GAME: no control matched ${label} after ${tries} tries :: ${JSON.stringify(last).slice(0, 420)}`);
+  return last;
+};
+
 /** Every interactive control inside the screen body, in reading order, with a stable-ish label. */
 const enumerate = () => page.evaluate(() => {
   const SEL = 'button, a[href], [role="button"], [role="tab"], summary, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -242,17 +272,17 @@ async function leaveGame() {
     if (!(await liveGame())) return true;
     // The fork that matters: a button that was not found is the crawl's problem, a button that was found and ignored is the
     // app's. Print both halves of it rather than a bare "could not leave".
-    const clicked = await clickText('^Resign$');
+    const clicked = await clickTextWaiting('^Resign$', 'Resign');
     await sleep(400);
     const screenAfterClick = (await txt()).slice(0, 240);
-    console.log(`LEAVE-GAME: clickText('^Resign$') returned ${clicked}; confirm prompt 400ms later: ${/Resign this game\?/i.test(screenAfterClick)}; screen :: ${screenAfterClick}`);
-    if (!clicked) break;
+    console.log(`LEAVE-GAME: Resign click ${JSON.stringify(clicked)}; confirm prompt 400ms later: ${/Resign this game\?/i.test(screenAfterClick)}; screen :: ${screenAfterClick}`);
+    if (!clicked.clicked) break;
     await sleep(600);
-    const yes = await clickText('^Yes, resign$');
+    const yes = await clickTextWaiting('^Yes, resign$', 'Yes, resign', 6);
     await sleep(1500);
     const afterYes = (await txt()).slice(0, 220);
-    const done = await clickText('^Done$');
-    console.log(`LEAVE-GAME: resign=${clicked} yes=${yes} done=${done}; after Yes the screen reads :: ${afterYes}`);
+    const done = await clickTextWaiting('^Done$', 'Done', 4);
+    console.log(`LEAVE-GAME: resign=${clicked.clicked} yes=${yes.clicked} done=${done.clicked}; after Yes the screen reads :: ${afterYes}`);
     await sleep(1000);
     await dismiss();
   }
