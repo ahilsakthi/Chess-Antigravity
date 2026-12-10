@@ -54,7 +54,7 @@ function demoAutopsy(fenBefore: string, playedUci: string, replyLine: string[], 
     factSheet: {
       error_tier: tier, win_prob_drop: tier === 'BLUNDER' ? 24 : tier === 'MISTAKE' ? 14 : 8,
       played_move_san: playedSan, best_move_san: bestSan, is_near_equal: false, alternative_moves_san: [],
-      tactical_motifs_allowed: ['hanging piece'], positional_laws_broken: ['king safety'],
+      tactical_motifs_allowed: ['HANGING_PIECE'], positional_laws_broken: ['KING_SHELTER_WEAKENED'],
       opponent_threat_before_move: null, refutation_line_san: refSan, best_line_san: [bestSan],
       board_arrows: [
         ...(replyLine[0] ? [{ orig: replyLine[0].slice(0, 2), dest: replyLine[0].slice(2, 4), brush: 'red' as const }] : []),
@@ -695,8 +695,9 @@ export function createDemoServices(opts: DemoOptions = {}): AppServices {
             { phase: 'OPENING', quiet: 82, sharp: 64 }, { phase: 'MIDDLEGAME', quiet: 71, sharp: 52 }, { phase: 'ENDGAME', quiet: 77, sharp: null },
           ],
           pareto: [
-            { theme: 'Hanging pieces', pointsLost: 14.5, count: 9 }, { theme: 'Missed forks', pointsLost: 8.2, count: 6 },
-            { theme: 'King safety', pointsLost: 6.1, count: 4 }, { theme: 'Bad trades', pointsLost: 3.4, count: 3 }, { theme: 'Back rank', pointsLost: 2.0, count: 1 },
+            // The demo uses the app's real vocabulary (featureExtractor.ts), so a demo profile shows what a real one shows.
+            { theme: 'HANGING_PIECE', pointsLost: 14.5, count: 9 }, { theme: 'FORK', pointsLost: 8.2, count: 6 },
+            { theme: 'KING_SHELTER_WEAKENED', pointsLost: 6.1, count: 4 }, { theme: 'PIN', pointsLost: 3.4, count: 3 }, { theme: 'BACK_RANK_WEAKNESS', pointsLost: 2.0, count: 1 },
           ],
           openingRadar: [
             { eco: 'C50', name: 'Italian', evalAt15: -0.9 }, { eco: 'B12', name: 'Caro-Kann Advance', evalAt15: -0.6 },

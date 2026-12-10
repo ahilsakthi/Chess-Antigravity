@@ -68,12 +68,6 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
         <Stat label="Readiness score" value={w.readiness === null ? '—' : Math.round(w.readiness)} hint="out of 100" />
         <Stat label="Puzzle rating" value={puzzleRating ?? '—'} hint={puzzleRating === null ? 'none yet' : 'puzzles you solve'} />
       </div>
-      <p className="small muted profile-explain">{rating === null
-        ? 'Play a rated game and your game rating appears here.'
-        : 'Your game rating says how strong your results are against real players. Play rated games to move it.'}</p>
-      <p className="small muted profile-explain">{w.readiness === null
-        ? 'Your readiness score appears once you have trained a little. It is built from your habits, not from one game.'
-        : 'Readiness is out of 100 and built from your training habits. When it drops, the list below names the habit that slipped.'}</p>
       {puzzleRating === null && <p className="small muted profile-explain">No puzzle rating yet. Solve a few puzzles and this fills in.</p>}
       {empty && <Card><p>Play a few games and solve some puzzles. This page fills in as you train.</p></Card>}
       {rows.length > 0 && (
@@ -108,7 +102,7 @@ export function ProfileView({ w, rating }: { w: WarRoomData; rating: number | nu
             {top.map((t) => { const p = plainTheme(t.theme); return (
               <li key={t.theme}>
                 <div className="pb-head"><span>{p.name}</span><span className="muted small">{t.count === 1 ? 'once' : `${t.count} times`}</span></div>
-                <p className="small muted">{p.watch}</p>
+                {p.watch && <p className="small muted">{p.watch}</p>}
                 <div className="pb-track"><div className="pb-fill" style={{ width: `${Math.max(6, (t.pointsLost / maxLost) * 100)}%` }} /></div>
               </li>
             ); })}

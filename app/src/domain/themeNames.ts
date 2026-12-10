@@ -30,7 +30,8 @@ export function plainTheme(tag: string): ThemePlain {
   const hit = THEME_PLAIN[tag.toUpperCase()] ?? BY_NAME[tag.trim().toLowerCase()];
   if (hit) return hit;
   const words = tag.replace(/[_-]+/g, ' ').trim().toLowerCase();
-  return { name: words ? words.charAt(0).toUpperCase() + words.slice(1) : 'This mistake', watch: 'This one came back more than once. Slow down and check it before you move.' };
+  // Outside the fixed vocabulary there is nothing true to say about this tag beyond its name, so the row says nothing.
+  return { name: words ? words.charAt(0).toUpperCase() + words.slice(1) : 'This mistake', watch: '' };
 }
 
 export type { TacticalMotif };
