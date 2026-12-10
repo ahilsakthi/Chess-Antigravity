@@ -114,6 +114,8 @@ export interface RealServicesDeps {
   benchmarkOptions?: Omit<BenchmarkOptions, 'time'>;
   /** Kick off background analysis of pending games at start-up (default true). */
   analyseOnStart?: boolean;
+  /** Tests that build their own repertoire set this false; a real install always seeds the eight default opening sets. */
+  seedDefaultSets?: boolean;
   /** Where the bundled puzzle pack is read from (C-3). Omitted ⇒ no first-run import. */
   puzzlePack?: { source: PackSource; batchRows?: number; yieldMs?: number; startDelayMs?: number };
   /** Local notifications for tournament / weekly-backup reminders (H-10). Omitted ⇒ no reminders. */
@@ -202,6 +204,7 @@ export async function createRealServices(deps: RealServicesDeps): Promise<RealSe
   // FR-OPEN-01: the eight default opening sets, with lines, on a fresh install. Idempotent, so it never touches a set the
   // player already has. Runs after the content seed because the opening briefings are attached from it below.
   const seedArsenals = async (d: Db) => {
+    if (deps.seedDefaultSets === false) return;
     try { await ensureDefaultArsenals(d, ids, time); } catch { /* the Openings screen still works with whatever exists */ }
     try { await attachOpeningBriefings(d); } catch { /* briefings are a nicety, never a start-up failure */ }
   };

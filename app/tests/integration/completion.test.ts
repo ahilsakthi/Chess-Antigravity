@@ -44,7 +44,7 @@ async function make(eng: UciEngine, opts: { online?: boolean; http?: MockHttp; s
   const deps: RealServicesDeps = {
     db, engine: new EngineBridge({ wasm: async () => eng }), secrets, time, ids: seqIds(`c${Math.random().toString(36).slice(2, 6)}`),
     http, connectivity: { isOnline: async () => online }, openBytes: (b) => openSqlJsDb(b),
-    timers: { setInterval: () => 1, clearInterval: () => undefined }, analyseOnStart: false,
+    timers: { setInterval: () => 1, clearInterval: () => undefined }, analyseOnStart: false, seedDefaultSets: false,
     ...(opts.stream ? { stream: opts.stream } : {}),
   };
   const H = await createRealServices(deps);

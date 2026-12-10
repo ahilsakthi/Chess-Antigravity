@@ -170,7 +170,10 @@ describe('real services: full on-device flow', () => {
       expect(tbRows).toBeGreaterThan(0);
       expect(curriculum.some((p) => p.verification === 'TABLEBASE')).toBe(true);
     }
-    expect(await s.training.openings.lineTestOptions()).toEqual([]); // no repertoire yet
+    // A fresh install is no longer empty here: the eight default sets ship with the app (the "four empty sets" bug).
+    const seededLines = await s.training.openings.lineTestOptions();
+    expect(seededLines.length).toBeGreaterThan(0);
+    expect(seededLines.every((l) => l.name.length > 0 && l.playerColor === 'WHITE' || l.playerColor === 'BLACK')).toBe(true);
     await expect(s.training.openings.noveltyScan('C50')).rejects.toThrow(/Sign in with Lichess/); // online but signed out
     expect(await s.training.endgames.decompositionNext()).toBeNull();
     const pdf = await s.analytics.selfReport('pdf');

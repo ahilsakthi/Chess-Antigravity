@@ -74,7 +74,7 @@ describe('integration round 2 (real services)', () => {
     const deps: RealServicesDeps = {
       db, engine: o.engine ?? new EngineBridge({ wasm: async () => eng }), secrets, time: clock, scheduler: clock, ids: seqIds(`r${Math.random().toString(36).slice(2, 6)}`),
       http, connectivity: { isOnline: async () => true }, openBytes: (b) => openSqlJsDb(b),
-      timers: { setInterval: () => 1, clearInterval: () => undefined }, analyseOnStart: false, maintenanceOnStart: false, ...rest,
+      timers: { setInterval: () => 1, clearInterval: () => undefined }, analyseOnStart: false, seedDefaultSets: false, maintenanceOnStart: false, ...rest,
     };
     const H = await createRealServices(deps);
     return { H, s: H.services, db, clock, http, secrets };
