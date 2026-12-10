@@ -191,6 +191,23 @@ const liveGame = () => page.evaluate(() => {
 });
 
 /** Leave a live game the way a player does - resign, confirm, Done - so the next screen opens on the real app. */
+/** Everything the live-game detector looks at, printed at the moment it fires. The detector is a guess about the screen;
+ *  when the guess is wrong this is the only way to see why without a second run spent on the wrong theory. */
+const detectorSnapshot = () => page.evaluate(() => {
+  const box = (el) => { if (!el) return ''; const r = el.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`; };
+  const shown = (el) => { if (!el || el.offsetParent === null) return false; const r = el.getBoundingClientRect(); return r.width > 40 && r.height > 40; };
+  const boards = [...document.querySelectorAll('cg-board')];
+  const resigns = [...document.querySelectorAll('button')].filter((b) => /^resign$/i.test((b.textContent || '').trim()));
+  return {
+    boards: boards.length, boardShown: boards.map(shown), boardBox: boards.map(box),
+    resigns: resigns.length, resignShown: resigns.map(shown), resignText: resigns.map((b) => b.textContent.trim()), resignBox: resigns.map(box),
+    turnStrip: !!document.querySelector('[data-testid=turn-status]'), resultCard: !!document.querySelector('[aria-label="Game result"]'),
+    headings: [...document.querySelectorAll('h1,h2,h3')].map((h) => (h.textContent || '').trim()).filter(Boolean).slice(0, 4),
+    nav: [...document.querySelectorAll('nav.bottom-nav button')].map((b) => b.textContent.trim()),
+    text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
+  };
+});
+
 async function leaveGame() {
   for (let i = 0; i < 4; i++) {
     if (!(await liveGame())) return true;
@@ -203,7 +220,7 @@ async function leaveGame() {
     await dismiss();
   }
   const out = !(await liveGame());
-  if (!out) console.log('FAIL  harness: could not leave a live game; the crawl would be reading a board as if it were a screen');
+  if (!out) console.log('FAIL  harness: could not leave a live game; the crawl would be reading a board as if it were a screen :: detector sees ' + JSON.stringify(await detectorSnapshot()));
   return out;
 }
 

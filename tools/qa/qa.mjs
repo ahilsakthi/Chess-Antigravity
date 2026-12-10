@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const OUT = process.env.QA_OUT || 'qa-out'; fs.mkdirSync(OUT, { recursive: true });
 // A truncated run must never look green: the watchdog writes what it has, leaves a marker, and exits non-zero so run.sh
 // fails the job. 15 minutes, because the budgets now have to add up to less than the step: boot 8 + script 15 + crawl 10.
-setTimeout(() => { console.log('WATCHDOG: stopping after 15 min so the evidence is uploaded'); try { fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); fs.writeFileSync(`${OUT}/watchdog.txt`, new Date().toISOString()); } catch {} process.exit(3); }, Number(process.env.QA_WATCHDOG_MIN || 15) * 60 * 1000);
+setTimeout(() => { console.log(`WATCHDOG: stopping after ${Number(process.env.QA_WATCHDOG_MIN || 20)} min so the evidence is uploaded`); try { fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); fs.writeFileSync(`${OUT}/watchdog.txt`, new Date().toISOString()); } catch {} process.exit(3); }, Number(process.env.QA_WATCHDOG_MIN || 20) * 60 * 1000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { timeout: 40000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const report = { checks: [], notes: [] };
@@ -293,9 +293,15 @@ check('game 1 starts', await startGame('White')); await shot('04-game-start');
 // requiring either of them to have moved, so on run 48530518923 it passed while the 3000 board was still the untouched
 // start position: "different" was true for the wrong reason.
 const occStart = await occSquares();
+// API 34 and 35 play a long game, not a slow one: run 48552142383 played 407 moves in 265s with the app responsive
+// (0.65s a move) and simply ran out of a 4-minute loop. They get 8 minutes; API 36 finished the same check in 160 moves
+// and 139s, so it keeps 4. If a game cannot finish in 8 minutes on 34 or 35, that is an app finding, not a budget one.
+const apiLevel = Number(sh('adb shell getprop ro.build.version.sdk').trim()) || 0;
+const GAME1_BUDGET_MIN = apiLevel === 34 || apiLevel === 35 ? 8 : 4;
+report.notes.push(`API ${apiLevel}: game 1 budget ${GAME1_BUDGET_MIN} min`);
 const t0 = Date.now(); let moves = 0, ended = false;
 let hangs = 0;
-while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
+while (Date.now() - t0 < GAME1_BUDGET_MIN * 60 * 1000 && hangs < 2) {
   try {
     if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
     // My turn is a board fact, not a sentence: one of my pieces must offer legal destinations.
