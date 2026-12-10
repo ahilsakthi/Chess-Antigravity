@@ -152,7 +152,9 @@ jobs:
           ram-size: ${{ matrix.ram-size }}
           disk-size: 4096M
           force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -cores 2 -noaudio -no-boot-anim -no-snapshot-save
+          # Give the image room: 4 cores and host GPU. The software rasteriser on 2 cores is the suspected cause of the
+          # API 34 stall at the first engine boot; top is sampled every 10 s into qa-out/top.txt to prove which it is.
+          emulator-options: -no-window -gpu host -cores 4 -noaudio -no-boot-anim -no-snapshot-save
           disable-animations: true
           script: bash tools/qa/run.sh
 
