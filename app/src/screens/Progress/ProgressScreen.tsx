@@ -1,10 +1,12 @@
-// Progress: where you stand (rating, puzzles, readiness), then game history, detailed stats, schedule and level check.
-// Settings sit behind the small gear icon; About & licences are reached from Settings.
+// Progress: where you stand (rating, puzzles, readiness), the way into game history, detailed stats, schedule and level
+// check, then how you are improving, what keeps costing you points, and what is working or needs work. The Profile tab is
+// gone: everything it held lives here now. Settings sit behind the small gear icon.
 import { useAsync } from '../../ui/hooks';
 import { useServices } from '../../ui/ServicesContext';
 import { useNav } from '../../ui/stores';
 import { Loading, RowLink, Screen, SettingsButton, Stat } from '../../components/common/ui';
 import { Day30Card } from '../WarRoom/WarRoomScreen';
+import { PersonalBlocks } from './personalBlocks';
 
 export function ProgressScreen() {
   const s = useServices();
@@ -33,6 +35,7 @@ export function ProgressScreen() {
         <RowLink title="Schedule" note="Today’s steps, week and tournament" onClick={() => go('plan')} />
         <RowLink title="Level check" note="Optional, about 15 minutes" onClick={() => go('calibration')} />
       </div>
+      {d.data?.stats && <PersonalBlocks w={d.data.stats} />}
     </Screen>
   );
 }
