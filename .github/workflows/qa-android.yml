@@ -16,6 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # The release under test: the QA APK is built with this versionName/versionCode so the in-app update gate does not
+  # cover the screen with a blocking dialog. Bump this with each release being verified.
+  QA_RELEASE_TAG: v1.0.14
   NODE_VERSION: '22.20.0'
   JAVA_VERSION: '21'
   ANDROID_PLATFORM: 'platforms;android-36'
