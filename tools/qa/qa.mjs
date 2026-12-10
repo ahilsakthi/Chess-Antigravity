@@ -73,6 +73,20 @@ async function randomMove(color) {
   }
   return false;
 }
+const occSquares = () => page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : null; }).filter(Boolean));
+const turnStatus = () => page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent || '');
+/** Play one move and measure how long the board took to show it, so "the piece moves at once" is a number, not an impression. */
+async function timedMove(from, to, white = true) {
+  const g = await geom();
+  const pt = (k) => { let f = 'abcdefgh'.indexOf(k[0]), r = +k[1] - 1; if (!white) { f = 7 - f; r = 7 - r; } return { key: `${Math.round(f * g.s + g.s / 2)},${Math.round((7 - r) * g.s + g.s / 2)}`, x: g.x + f * g.s + g.s / 2, y: g.y + (7 - r) * g.s + g.s / 2 }; };
+  const a = pt(from), b = pt(to);
+  await page.touchscreen.tap(a.x, a.y);
+  for (let i = 0; i < 30; i++) { if (await page.evaluate(() => !!document.querySelector('cg-board square.move-dest'))) break; await sleep(100); }
+  const t0 = Date.now();
+  await page.touchscreen.tap(b.x, b.y);
+  const after = await occSquares(); const st = await turnStatus(); const elapsed = Date.now() - t0;
+  return { after, st, elapsed, fromKey: a.key, toKey: b.key };
+}
 async function startGame(colorLabel = 'White') { await click(colorLabel); await click('Play', 'hero'); return waitText(/Your move|Opponent is thinking/, 30000); }
 
 sh('adb logcat -c');
@@ -84,8 +98,27 @@ for (let i = 0; i < 20 && !(await txt()).trim(); i++) await sleep(1500);
 let t = await txt(); await shot('01-home'); console.log(t.slice(0, 300));
 check('home shows Chess Instinct + Play first', /Chess Instinct/.test(t) && /Play/.test(t));
 check('no old name on screen', !/Grandmaster|Forge/i.test(t));
+// Opponent strength control (bug 3): pick a rating, see it on screen, and play a move at that strength.
+await click('Play'); await sleep(700);
+const pickedRating = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Pick a rating'); if (!b) return false; b.click(); return true; });
+await sleep(700);
+const setStrength = async (v) => { await page.evaluate((v) => { const el = document.querySelector('#opponent-elo'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v); await sleep(800); return txt(); };
+const st600 = await setStrength(600); await shot('19-strength-600');
+check('rating control takes 600 and the screen says so', pickedRating && /about 600/.test(st600) && /Opponent rating: 600/.test(st600), (st600.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st600.slice(0, 140));
+const st3000 = await setStrength(3000); await shot('19b-strength-3000');
+check('rating control takes 3000 and the screen says so', /about 3000/.test(st3000) && /Opponent rating: 3000/.test(st3000), (st3000.match(/Opponent strength: about \d+|Opponent rating: \d+/g) || []).join(' / ') || st3000.slice(0, 140));
+// Play one move against the 600 opponent and keep the board after its reply, so the two strengths can be compared.
+await setStrength(600);
+let occAt600 = null;
+if (await startGame('White')) {
+  await sleep(2000); await timedMove('e2', 'e4'); await sleep(3000);
+  occAt600 = await occSquares(); await shot('19c-reply-600');
+  report.notes.push('600 opponent replied to 1.e4: ' + JSON.stringify(occAt600));
+  await click('Resign'); await sleep(500); await click('Yes, resign'); await sleep(2000); await click('Done'); await sleep(1500);
+} else { check('a game at 600 starts', false, 'Play did not start at 600'); }
+await setStrength(3000);
 // Game 1 runs first on purpose: the long crawl below can starve a slow CI emulator, and a full game is the key proof.
-// Game 1: random-ish player (White) against the engine until a result
+// Game 1: random-ish player (White) against the engine at 3000 until a result
 check('game 1 starts', await startGame('White')); await shot('04-game-start');
 const t0 = Date.now(); let moves = 0, ended = false;
 let hangs = 0;
@@ -95,6 +128,21 @@ while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
     const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
     const mine = s ? s === 'Your move' : /Your move/.test(await txt());
     if (!mine) { await sleep(400); continue; }
+    if (moves === 0) {
+      // Instant move (bug 5): the piece must already sit on its new square while the opponent is still thinking.
+      const m = await timedMove('e2', 'e4');
+      await shot('05-instant-move');
+      check('move shows at once (piece on its new square while the opponent thinks)',
+        m.after.includes(m.toKey) && !m.after.includes(m.fromKey) && /thinking/i.test(m.st) && m.elapsed < 800,
+        `elapsed=${m.elapsed}ms status=${JSON.stringify(m.st)} fromEmpty=${!m.after.includes(m.fromKey)} toFilled=${m.after.includes(m.toKey)}`);
+      moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m.elapsed, status: m.st }));
+      await sleep(3000);
+      const occAt3000 = await occSquares(); await shot('05b-reply-3000');
+      report.notes.push('3000 opponent replied to 1.e4: ' + JSON.stringify(occAt3000));
+      check('the engine plays a different move at 600 and at 3000', !!occAt600 && JSON.stringify(occAt600) !== JSON.stringify(occAt3000),
+        occAt600 ? `600=${occAt600.length} pieces, 3000=${occAt3000.length} pieces` : 'no 600 game to compare');
+      continue;
+    }
     if (await randomMove('white')) moves++; if (moves === 8) await shot('05-midgame');
   } catch (e) {
     hangs++; console.log('GAME-LOOP ERROR', String(e.message).slice(0, 200), 'moves', moves);
