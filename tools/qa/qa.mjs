@@ -56,14 +56,18 @@ const waitText = async (re, ms = 20000) => { const t0 = Date.now(); while (Date.
 const geom = () => page.$eval('cg-board', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, s: r.width / 8, sc: r.width / e.offsetWidth }; });
 async function sendMove(from, to, white = true) {
   const g = await geom(); const xy = (k) => { let f = 'abcdefgh'.indexOf(k[0]), r = +k[1] - 1; if (!white) { f = 7 - f; r = 7 - r; } return [g.x + f * g.s + g.s / 2, g.y + (7 - r) * g.s + g.s / 2]; };
-  await page.touchscreen.tap(...xy(from)); await sleep(200); await page.touchscreen.tap(...xy(to));
+  await page.touchscreen.tap(...xy(from));
+  // Wait for the app to paint the legal destinations instead of guessing a fixed delay; the low-end emulator is slow.
+  for (let i = 0; i < 30; i++) { if (await page.evaluate(() => !!document.querySelector('cg-board square.move-dest'))) break; await sleep(100); }
+  await page.touchscreen.tap(...xy(to));
 }
 async function randomMove(color) {
   const g = await geom();
   const own = await page.evaluate((c) => [...document.querySelectorAll(`cg-board piece.${c}`)].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean), color);
   for (const [px, py] of own.sort(() => Math.random() - 0.5)) {
-    await page.touchscreen.tap(g.x + px * g.sc + g.s / 2, g.y + py * g.sc + g.s / 2); await sleep(120);
-    const d = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean));
+    await page.touchscreen.tap(g.x + px * g.sc + g.s / 2, g.y + py * g.sc + g.s / 2);
+    let d = [];
+    for (let i = 0; i < 20; i++) { d = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean)); if (d.length) break; await sleep(100); }
     if (d.length) { const [dx, dy] = d[Math.floor(Math.random() * d.length)]; await page.touchscreen.tap(g.x + dx * g.sc + g.s / 2, g.y + dy * g.sc + g.s / 2); await sleep(300);
       await page.evaluate(() => { const b = [...document.querySelectorAll('button,piece')].find((e) => /queen/i.test(e.getAttribute('aria-label') || '')); b?.click(); }); return true; }
   }
@@ -89,7 +93,8 @@ while (Date.now() - t0 < 7 * 60 * 1000 && hangs < 2) {
   try {
     if (await page.evaluate(() => !!document.querySelector('[aria-label="Game result"]'))) { ended = true; break; }
     const s = await page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent);
-    if (s !== 'Your move') { await sleep(400); continue; }
+    const mine = s ? s === 'Your move' : /Your move/.test(await txt());
+    if (!mine) { await sleep(400); continue; }
     if (await randomMove('white')) moves++; if (moves === 8) await shot('05-midgame');
   } catch (e) {
     hangs++; console.log('GAME-LOOP ERROR', String(e.message).slice(0, 200), 'moves', moves);
@@ -111,8 +116,10 @@ for (const label of ['Settings', 'About']) { const ok = await page.evaluate((l) 
 // oauth/callback deep link has to bring the app back. This used to be window.open, which an Android WebView silently drops,
 // so tapping Sign in did nothing at all. Proven here rather than assumed: what is foregrounded is read from the device.
 try {
-  await page.evaluate(() => [...document.querySelectorAll('button,a')].find((b) => b.textContent.trim().startsWith('Settings'))?.click());
-  await sleep(1200);
+  // Settings is the gear icon in the header (aria-label only, no text), so find it by its label rather than by words.
+  await page.evaluate(() => document.querySelector('button[aria-label="Settings"]')?.click());
+  await sleep(1500);
+  await shot('20a-lichess-settings');
   const tapped = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /sign in with lichess/i.test(x.textContent)); if (!b) return false; b.click(); return true; });
   await shot('20-lichess-tap'); await sleep(6000);
   const fg = sh("adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3");
@@ -169,6 +176,24 @@ const openedOpenings = await page.evaluate(() => { const b = [...document.queryS
 let ot = await txt(); await shot('16-openings');
 check('Openings opens and explains itself', openedOpenings && /Your opening sets/.test(ot) && /Add lines/.test(ot), ot.slice(0, 160));
 check('Openings has no dead-end "No lines here yet"', !/No lines here yet/.test(ot));
+
+// The exact complaint: "Openings in the train section is not working". Seeded sets are worth nothing if the drill board
+// ignores the player's move, so this starts a real drill and plays one move on it - the app has to answer.
+try {
+  const startedDrill = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /practice|drill/i.test(x.textContent)); if (b) { b.click(); return true; } return false; });
+  await sleep(1500);
+  let dt = await txt(); await shot('16b-drill-open');
+  const briefed = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /start the drill|got it/i.test(x.textContent)); if (b) { b.click(); return true; } return false; });
+  if (briefed) { await sleep(1500); dt = await txt(); }
+  await shot('16c-drill-board');
+  const blackToMove = /Black to play/i.test(dt);
+  const moved = await randomMove(blackToMove ? 'black' : 'white');
+  await sleep(3000);
+  const after = await txt(); await shot('16d-drill-after');
+  check('a seeded set opens a drill board', startedDrill && /to play|move \d+/i.test(dt), `started=${startedDrill} ${dt.slice(0, 140)}`);
+  check('a drill move gets an answer from the app', moved && after !== dt, `moved=${moved} before="${dt.slice(0, 70)}" after="${after.slice(0, 70)}"`);
+  await click('Train'); await sleep(500);
+} catch (e) { console.log('DRILL STAGE ERROR', String(e.message).slice(0, 200)); await shot('16b-drill-error'); }
 await click('Train'); await sleep(800);
 await page.evaluate(() => [...document.querySelectorAll('.big-card')].find((x) => x.textContent.includes('Puzzles'))?.click()); await sleep(1500);
 let pt = ''; for (let i = 0; i < 90; i++) { pt = await txt(); if (!/Preparing|Importing|Loading/i.test(pt)) break; await sleep(1000); } await sleep(1500); pt = await txt(); await shot('17-puzzles');
@@ -193,7 +218,7 @@ async function crawl(prefix, tabs = ['Today', 'Train', 'Progress', 'Profile'], d
       const key = `${tab}>${label}`; if (seen.has(key)) continue; seen.add(key);
       await click(tab); await sleep(500);
       const clicked = await page.evaluate((l) => { const b = [...document.querySelectorAll('main button, main summary, main [role=tab], main [role=radio]')].find((x) => x.textContent.trim().replace(/\s+/g, ' ') === l); if (b) { b.click(); return true; } return false; }, label);
-      if (!clicked) continue; await sleep(1100);
+      if (!clicked) continue; console.log('CRAWL', key); await sleep(1100);
       const x = await txt(); const safe = key.replace(/[^a-z0-9]+/gi, '_').slice(0, 50); await shot(`crawl-${prefix}-${safe}`);
       const bad = x.match(BAD); const hasBoard = /Your move|Opponent is thinking/.test(x);
       report.notes.push(`crawl ${prefix} ${key}: ${x.slice(0, 140)}${bad ? '  <<< ' + bad[0] : ''}`);
@@ -251,8 +276,16 @@ check('flag fall ends game with plain wording', ok3, r3.match(/(You lost|You won
 
 const log = sh('adb logcat -d -s AndroidRuntime:E ActivityManager:E');
 check('no Android crash in logcat', !/FATAL EXCEPTION/.test(log));
-report.consoleErrors = errs.slice(0, 20); check('no JS errors', errs.length === 0, errs.slice(0, 3).join(' || '));
+// Capacitor's own SystemBars plugin (8.6.2) logs "Error injecting safe area CSS" when it runs before the DOM exists.
+// It is upstream, and the app reads env(safe-area-inset-*) rather than those variables, so it cannot change layout here.
+// Keep it visible in the notes but do not let an upstream bridge message fail our run.
+const bridgeNoise = /Error injecting safe area CSS/;
+const appErrs = errs.filter((e) => !bridgeNoise.test(e));
+const noise = errs.filter((e) => bridgeNoise.test(e));
+if (noise.length) report.notes.push('capacitor bridge errors (upstream SystemBars, not app code): ' + noise.slice(0, 2).join(' || '));
+report.consoleErrors = appErrs.slice(0, 20); check('no JS errors', appErrs.length === 0, appErrs.slice(0, 3).join(' || '));
 fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
 fs.writeFileSync(`${OUT}/logcat-tail.txt`, sh('adb logcat -d -t 400'));
 const failed = report.checks.filter((c) => !c.ok); console.log(`\n${report.checks.length - failed.length}/${report.checks.length} checks passed`);
-page?.close(); process.exit(0);
+for (const c of failed) console.log(`FAILED: ${c.name}${c.detail ? ' - ' + String(c.detail).slice(0, 200) : ''}`);
+page?.close(); process.exit(failed.length ? 1 : 0);
