@@ -147,30 +147,55 @@ const canMove = async (color = 'white') => {
 };
 const occSquares = () => page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : null; }).filter(Boolean));
 const turnStatus = () => page.evaluate(() => document.querySelector('[data-testid=turn-status]')?.textContent || '');
+const destKeys = () => page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : null; }).filter(Boolean));
+/** Wait for the destination dots to belong to the piece we just tapped. A leftover selection from an earlier check
+ *  (chessground only clears a selection on a second tap of the same square when dragging is disabled) otherwise reads
+ *  as "this piece has destinations" and the destination tap lands on a square with nothing selected. */
+const selectedKey = () => page.evaluate(() => { const e = document.querySelector('cg-board square.selected'); if (!e) return ''; const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? `${Math.round(+m[1])},${Math.round(+m[2])}` : ''; });
+async function waitDestsChanged(beforeKeys, expectKey) {
+  const b = new Set(beforeKeys);
+  for (let i = 0; i < 30; i++) {
+    // expectKey is the square we tapped: chessground marks exactly one square .selected, so requiring it here means the
+    // dots being read belong to the board under the tap and not to a selection left over from an earlier probe.
+    const sel = expectKey ? await selectedKey() : '';
+    const now = await destKeys();
+    if (now.length && (!expectKey || sel === expectKey) && (b.size === 0 || now.some((k) => !b.has(k)))) return now;
+    await sleep(100);
+  }
+  return [];
+}
 /** Play one move and measure how long the board took to show it, so "the piece moves at once" is a number, not an impression. */
 async function timedMove(from, to, white = true) {
   const g = await geom();
-  const pt = (k) => { let f = 'abcdefgh'.indexOf(k[0]), r = +k[1] - 1; if (!white) { f = 7 - f; r = 7 - r; } return { key: `${Math.round(f * g.s + g.s / 2)},${Math.round((7 - r) * g.s + g.s / 2)}`, x: g.x + f * g.s + g.s / 2, y: g.y + (7 - r) * g.s + g.s / 2 }; };
+  const pt = (k) => { let f = 'abcdefgh'.indexOf(k[0]), r = +k[1] - 1; if (!white) { f = 7 - f; r = 7 - r; } // key is the square's top-left offset, the same form occSquares reads off a piece's transform, so "did the piece
+    // land on that square" is a string comparison of like with like; x/y are the tap point in the middle of the square.
+    return { key: `${Math.round(f * g.s)},${Math.round((7 - r) * g.s)}`, x: g.x + f * g.s + g.s / 2, y: g.y + (7 - r) * g.s + g.s / 2 }; };
   const a = pt(from), b = pt(to);
+  const before = await turnStatus();
+  const stale = await destKeys();
   await page.touchscreen.tap(a.x, a.y);
-  for (let i = 0; i < 30; i++) { if (await page.evaluate(() => !!document.querySelector('cg-board square.move-dest'))) break; await sleep(100); }
+  const dests = await waitDestsChanged(stale, a.key);
+  // No dots means the tap did not select that piece, so there is nothing to move: report it instead of tapping a
+  // destination that would land on an empty square and read as "the app ignored the move".
+  if (!dests.length) return { after: await occSquares(), st: await turnStatus(), before, elapsed: 0, fromKey: a.key, toKey: b.key, dests: 0, noSelection: true, tapFrom: { x: Math.round(a.x), y: Math.round(a.y) }, tapTo: { x: Math.round(b.x), y: Math.round(b.y) } };
   const t0 = Date.now();
   await page.touchscreen.tap(b.x, b.y);
   // Poll instead of sampling once: the piece animates, so the honest question is "did it arrive on its own square
   // without waiting for the engine", measured in milliseconds.
   let after = [], st = '', elapsed = 0;
   for (let i = 0; i < 25; i++) { after = await occSquares(); st = await turnStatus(); elapsed = Date.now() - t0; if (after.includes(b.key)) break; await sleep(40); }
-  return { after, st, elapsed, fromKey: a.key, toKey: b.key };
+  return { after, st, before, elapsed, fromKey: a.key, toKey: b.key, dests: dests.length, tapFrom: { x: Math.round(a.x), y: Math.round(a.y) }, tapTo: { x: Math.round(b.x), y: Math.round(b.y) } };
 }
 /** Tap a piece that has legal destinations, then a destination, and time how long the board takes to show the move. */
-async function timedMoveAny(shotName = '') {
+async function timedMoveAny(shotName = '', color = 'white') {
   const g = await geom();
-  const pieces = await page.evaluate(() => [...document.querySelectorAll('cg-board piece')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean));
+  const pieces = await page.evaluate((c) => [...document.querySelectorAll(`cg-board piece.${c}`)].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? [+m[1], +m[2]] : null; }).filter(Boolean), color);
   for (const [px, py] of pieces) {
     const tapFrom = { x: Math.round(g.x + px * g.sc + g.s / 2), y: Math.round(g.y + py * g.sc + g.s / 2) };
+    const stale = await destKeys();
     await page.touchscreen.tap(tapFrom.x, tapFrom.y);
-    let dests = [];
-    for (let i = 0; i < 20; i++) { dests = await page.evaluate(() => [...document.querySelectorAll('cg-board square.move-dest')].map((e) => { const m = e.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/); return m ? { k: `${Math.round(+m[1])},${Math.round(+m[2])}`, x: +m[1], y: +m[2] } : null; }).filter(Boolean)); if (dests.length) break; await sleep(50); }
+    const fresh = await waitDestsChanged(stale);
+    const dests = fresh.map((k) => { const [x, y] = k.split(',').map(Number); return { k, x, y }; });
     if (!dests.length) continue;
     const d = dests[0]; const fromKey = `${Math.round(px)},${Math.round(py)}`;
     const tapTo = { x: Math.round(g.x + d.x * g.sc + g.s / 2), y: Math.round(g.y + d.y * g.sc + g.s / 2) };
@@ -227,7 +252,16 @@ if (skip600) { report.notes.push('600-strength game skipped (QA_SKIP_600_GAME=1)
 else {
 await setStrength(600);
 if (await startGame('White')) {
-  await sleep(2000); await timedMove('e2', 'e4'); await sleep(3000);
+  await sleep(2000);
+  // The comparison below is only worth making if both boards actually moved, so the 600 game's move is proved here
+  // first. It uses the same fixed-squares helper as the instant-move check: the old "tap whatever piece comes first"
+  // path never played a move, which is how a board that had not moved got compared to another that had not moved.
+  const m600 = await timedMove('e2', 'e4');
+  const moved600 = m600.after.includes(m600.toKey) && !m600.after.includes(m600.fromKey);
+  report.notes.push('600 game first move e2-e4: ' + JSON.stringify({ moved: moved600, elapsed: m600.elapsed, dests: m600.dests, noSelection: !!m600.noSelection }));
+  check('the 600-strength game accepts the first move e2-e4', moved600,
+    `moved=${moved600} elapsed=${m600.elapsed}ms dests=${m600.dests} tapFrom=${m600.tapFrom.x},${m600.tapFrom.y} tapTo=${m600.tapTo.x},${m600.tapTo.y} status=${JSON.stringify(m600.st)}`);
+  await sleep(3000);
   occAt600 = await occSquares(); await shot('19c-reply-600');
   report.notes.push('600 opponent replied to 1.e4: ' + JSON.stringify(occAt600));
   await click('Resign'); await sleep(500); await click('Yes, resign'); await sleep(2000); await click('Done'); await sleep(1500);
@@ -258,10 +292,14 @@ while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
       const describe = (x) => (x && !x.none
         ? `elapsed=${x.elapsed}ms from=${x.fromKey} to=${x.toKey} dests=${x.dests} tapFrom=${x.tapFrom.x},${x.tapFrom.y} tapTo=${x.tapTo.x},${x.tapTo.y} moved=${landed(x)} status=${JSON.stringify(x.st)}`
         : `no legal move found (pieces on board: ${x?.pieces ?? 0})`);
-      const first = await timedMoveAny('05a-instant-move');
+      // Fixed squares on purpose: the first move of a white game is e2-e4, and a helper that taps "whichever piece
+      // comes first" taps the a8 corner and then reads the dots canMove left behind (see waitDestsChanged), so on run
+      // 48547284284 both attempts reported from=0,0 dests=2 with the board untouched: the check was measuring a stale
+      // selection, not the app's first move.
+      const first = await timedMove('e2', 'e4');
       await shot('05-instant-move');
       let retry = null;
-      if (!landed(first)) { retry = await timedMoveAny('05a-instant-move-retry'); await shot('05b-instant-move-retry'); }
+      if (!landed(first)) { retry = await timedMove('e2', 'e4'); await shot('05b-instant-move-retry'); }
       const m = (retry && landed(retry)) ? retry : first;
       console.log('INSTANT-MOVE attempts', JSON.stringify({ first: describe(first), retry: retry ? describe(retry) : 'not needed' }));
       check('move shows at once (piece on its new square while the opponent thinks)', landed(m) && m.elapsed < 600,
@@ -269,10 +307,14 @@ while (Date.now() - t0 < 4 * 60 * 1000 && hangs < 2) {
       moves++; report.notes.push('instant move at 3000: ' + JSON.stringify({ elapsed: m?.elapsed ?? null, status: m?.st ?? null, piecesOnBoard: m?.pieces ?? null }));      await sleep(3000);
       const occAt3000 = await occSquares(); await shot('05b-reply-3000');
       report.notes.push('3000 opponent replied to 1.e4: ' + JSON.stringify(occAt3000));
+      // A position that never changed cannot be "different": both boards must have left the start position before the
+      // comparison says anything about the two strengths.
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       if (occAt600) check('the engine plays a different move at 600 and at 3000',
-        JSON.stringify(occAt3000) !== JSON.stringify(occStart) && JSON.stringify(occAt600) !== JSON.stringify(occAt3000),
+        !same(occAt3000, occStart) && !same(occAt600, occStart) && !same(occAt600, occAt3000),
         `start=${occStart.length} pieces, 600=${occAt600.length} pieces, 3000=${occAt3000.length} pieces` +
-        (JSON.stringify(occAt3000) === JSON.stringify(occStart) ? ' - the 3000 board never moved off the start position' : ''));
+        (same(occAt600, occStart) ? ' - the 600 board never moved off the start position' : '') +
+        (same(occAt3000, occStart) ? ' - the 3000 board never moved off the start position' : ''));
       else report.notes.push('600-vs-3000 comparison not run (no 600 game)');
       continue;
     }
@@ -316,44 +358,37 @@ try {
     const i = l ? l.querySelector('input[type=checkbox]') : null;
     return i ? i.checked : null;
   });
-  const EXPECTED_SCOPE = botSparring === null ? '' : (botSparring ? 'study:read study:write board:play challenge:write' : 'study:read study:write');
+  // The scope string the app would send follows from this toggle, and is asserted by the oauth unit test.
   const tapped = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /sign in with lichess/i.test(x.textContent)); if (!b) return false; b.click(); return true; });
   await shot('20-lichess-tap'); await sleep(6000);
   const fg = sh("adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3");
   console.log('LICHESS FOREGROUND', fg);
   await shot('21-lichess-browser');
-  // The START line ActivityTaskManager prints carries act/dat/cmp for the intent the app actually launched. dumpsys is
-  // the fallback: it gives the data URI but not the component.
+  // What a device can prove here: the app asked Android to VIEW the Lichess authorize page in a real browser. It cannot
+  // prove the URL's contents - logcat abbreviates a long data URI to "https://lichess.org/..." and no dump is guaranteed
+  // to hand the query back - so response_type, client_id, redirect_uri, the S256 challenge and the scopes are asserted in
+  // the unit test of buildAuthorizeUrl (app/tests/lichess/oauth.test.ts). The dumps are still logged, so a full URI, when
+  // one appears, is on the record.
   const logLines = sh("adb logcat -d -t 4000 -b all | grep -E 'act=android\\.intent\\.action\\.VIEW' | grep -i lichess | tail -2");
-  // The whole intent line, not just its data field: dumpsys prints "Intent { act=... dat=... flg=... cmp=... }" for the
-  // top task, so act, dat and cmp come from one source and the check means the same thing whichever source it read.
-  // Grepping only dat= left act and cmp empty and reported "action=none, component=none" for a tap that worked.
-  const dumpLines = sh("adb shell dumpsys activity activities | grep 'act=android.intent.action.VIEW' | grep -i lichess | head -1");
+  const dumpLines = sh("adb shell dumpsys activity activities | grep -i lichess | head -4");
+  const recentLines = sh("adb shell dumpsys activity recents | grep -i lichess | head -4");
   console.log('LICHESS INTENT LOG', logLines.slice(0, 600));
-  console.log('LICHESS INTENT DUMPSYS', dumpLines.slice(0, 300));
-  const intentLine = (logLines.trim().split('\n').filter(Boolean).pop() || dumpLines.trim().split('\n')[0] || '').trim();
-  const act = (intentLine.match(/act=(\S+)/) || [])[1] || '';
-  const dat = (intentLine.match(/dat=(\S+)/) || [])[1] || '';
-  const cmp = (intentLine.match(/cmp=(\S+)/) || [])[1] || '';
-  let q = new URLSearchParams('');
-  try { q = new URL(dat).searchParams; } catch { /* no data URI: every parameter check below fails and says so */ }
-  const scope = q.get('scope') || '';
+  console.log('LICHESS INTENT DUMPSYS', dumpLines.slice(0, 400));
+  console.log('LICHESS INTENT RECENTS', recentLines.slice(0, 400));
+  const all = [logLines, dumpLines, recentLines].join('\n');
+  const intentLine = (logLines.trim().split('\n').filter(Boolean).pop() || dumpLines.trim().split('\n')[0] || recentLines.trim().split('\n')[0] || '').trim();
+  const act = (all.match(/act=(\S+)/) || [])[1] || '';
+  const cmp = (all.match(/cmp=([^\s}]+)/) || [])[1] || '';
+  const dat = (all.match(/dat=(\S+)/) || [])[1] || '';
+  const fullUri = (all.match(/https:\/\/lichess\.org\/oauth\?[^\s}]*response_type=code[^\s}]*/g) || []).sort((a, b) => b.length - a.length)[0] || '';
   const bad = [];
   if (act !== 'android.intent.action.VIEW') bad.push(`action=${act || 'none'}`);
-  if (!/^https:\/\/lichess\.org\/oauth/.test(dat)) bad.push(`data=${dat.slice(0, 70) || 'none'}`);
-  if (q.get('response_type') !== 'code') bad.push(`response_type=${q.get('response_type') || 'none'}`);
-  if (!(q.get('client_id') || '').length) bad.push('client_id empty');
-  if (q.get('redirect_uri') !== 'org.grandmasterforge.app://oauth/callback') bad.push(`redirect_uri=${q.get('redirect_uri') || 'none'}`);
-  if (q.get('code_challenge_method') !== 'S256') bad.push(`code_challenge_method=${q.get('code_challenge_method') || 'none'}`);
-  if ((q.get('code_challenge') || '').length < 43) bad.push(`code_challenge=${(q.get('code_challenge') || '').length} chars`);
-  if (!(q.get('state') || '').length) bad.push('state empty');
-  // The two strings oauth.ts can build, and only those two. When the toggle was readable, the one it implies is required.
-  const SCOPES_THE_APP_CAN_SEND = ['study:read study:write', 'study:read study:write board:play challenge:write'];
-  if (!SCOPES_THE_APP_CAN_SEND.includes(scope)) bad.push(`scope="${scope}" is not a scope oauth.ts builds`);
-  else if (EXPECTED_SCOPE && scope !== EXPECTED_SCOPE) bad.push(`scope="${scope}" but bot sparring=${botSparring} makes it "${EXPECTED_SCOPE}"`);
-  if (!/^com\.android\.chrome/.test(cmp)) bad.push(`component=${cmp || 'none'}`);
-  check('Lichess sign-in opens the Lichess authorize page in a real browser tab with PKCE', tapped && bad.length === 0,
-    `tapped=${tapped} botSparring=${botSparring} ${bad.length ? 'bad: ' + bad.join(', ') : `VIEW to the authorize URL, scope "${scope}", every PKCE parameter present`} :: ${intentLine.slice(0, 240)}`);
+  if (!/^com\.android\.chrome/.test(cmp)) bad.push(`component=${cmp || 'none'} is not a browser`);
+  if (!/lichess\.org/.test(dat)) bad.push(`data=${dat.slice(0, 70) || 'none'}`);
+  check('Lichess sign-in opens the Lichess authorize page in a real browser tab', tapped && bad.length === 0,
+    `tapped=${tapped} botSparring=${botSparring} ${bad.length ? 'bad: ' + bad.join(', ') : `VIEW of ${dat.slice(0, 60)} to ${cmp}`}` +
+    (fullUri ? ` :: full URL read back, ${fullUri.length} chars, contents asserted by the oauth unit test` : ' :: logcat abbreviated the data URI; the URL contents are asserted in app/tests/lichess/oauth.test.ts') +
+    ` :: ${intentLine.slice(0, 200)}`);
 
   // A deep-link test, and named as one: this hands the app a callback it never asked for, so the correct behaviour is to
   // route back into the app AND refuse it. It does not show sign-in working and must never be read as showing that.

@@ -54,6 +54,11 @@ describe('PKCE (FR-LICH-01)', () => {
     expect(u.searchParams.get('scope')).toBe('study:read study:write');
     expect(u.searchParams.get('state')).toBe(state);
     expect(u.searchParams.get('client_id')).toBe(CONFIG.clientId);
+    // The four things the on-device check cannot prove, because Android abbreviates the data URI in logcat and no device
+    // dump is guaranteed to hand the query back: the grant type, where the callback goes, and a real PKCE challenge.
+    expect(u.searchParams.get('response_type')).toBe('code');
+    expect(u.searchParams.get('redirect_uri')).toBe(CONFIG.redirectUri);
+    expect((u.searchParams.get('code_challenge') || '').length).toBeGreaterThanOrEqual(43);
     const pending = JSON.parse((await secrets.get(LICHESS_OAUTH_PENDING_KEY))!) as { verifier: string };
     expect(u.searchParams.get('code_challenge')).toBe(await codeChallengeS256(pending.verifier));
   });
