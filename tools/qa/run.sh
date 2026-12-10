@@ -85,8 +85,11 @@ free -m > qa-out/host-after.txt 2>&1 || true
 # A GitHub annotation is a single line, so a FAIL line printed on the next line never reaches it. These put the first
 # few FAIL lines inside the annotation itself, which is the only thing a person reading the run page sees.
 fail_summary() { # $1 = log file
+  # One line, joined by "; ", because an ::error:: command ends at the end of its own line: anything printed after it
+  # never joins the message. 400 characters a line keeps the detector snapshot readable, and it is the part that says
+  # which screen the crawl was on.
   [ -f "$1" ] || return 0
-  grep '^FAIL' "$1" 2>/dev/null | head -3 | sed 's/^FAIL  *//' | cut -c1-200 | paste -sd ' | ' - 2>/dev/null
+  grep '^FAIL' "$1" 2>/dev/null | head -2 | sed 's/^FAIL  *//' | cut -c1-400 | paste -sd '; ' - 2>/dev/null
 }
 fail_count() { # $1 = log file
   [ -f "$1" ] || { echo 0; return 0; }
