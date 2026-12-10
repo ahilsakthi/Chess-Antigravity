@@ -18,11 +18,11 @@ export function trendChange(points: TrendPoint[], days: number, now = Date.now()
   return { latest: latest.value, delta: latest.value - before.value };
 }
 
-const METRICS: { key: keyof WarRoomData['trends']; label: string; unit: string; digits: number; means: string }[] = [
-  { key: 'lichessRating', label: 'Game rating', unit: '', digits: 0, means: 'How strong your results are. Win rated games to raise it.' },
-  { key: 'puzzleRating', label: 'Puzzle rating', unit: '', digits: 0, means: 'The difficulty of the puzzles you solve. Harder puzzles raise it.' },
-  { key: 'sparringAccuracy', label: 'Game accuracy', unit: '%', digits: 0, means: 'How close your moves are to the best move. Fewer blunders raise it.' },
-  { key: 'retention', label: 'Remembering lessons', unit: '%', digits: 0, means: 'How much of what you reviewed you still get right. Review on time to keep it up.' },
+const METRICS: { key: keyof WarRoomData['trends']; label: string; unit: string; digits: number }[] = [
+  { key: 'lichessRating', label: 'Game rating', unit: '', digits: 0 },
+  { key: 'puzzleRating', label: 'Puzzle rating', unit: '', digits: 0 },
+  { key: 'sparringAccuracy', label: 'Game accuracy', unit: '%', digits: 0 },
+  { key: 'retention', label: 'Remembering lessons', unit: '%', digits: 0 },
 ];
 const PHASE_NAME = { OPENING: 'the opening', MIDDLEGAME: 'the middlegame', ENDGAME: 'the endgame' } as const;
 const fmt = (n: number, d: number) => n.toFixed(d);
@@ -37,7 +37,10 @@ function Spark({ points }: { points: TrendPoint[] }) {
 }
 
 export function PersonalBlocks({ w }: { w: WarRoomData }) {
-  const rows = METRICS.map((m) => ({ m, pts: w.trends[m.key], week: trendChange(w.trends[m.key], 7), month: trendChange(w.trends[m.key], 30) })).filter((r) => r.pts.length > 0);
+  // A measure earns a line when it has moved this month, or when there is not enough history yet to say either way.
+  // A flat measure with a month of data is noise, so it is left out rather than padded with a sentence about itself.
+  const rows = METRICS.map((m) => ({ m, pts: w.trends[m.key], week: trendChange(w.trends[m.key], 7), month: trendChange(w.trends[m.key], 30) }))
+    .filter((r) => r.pts.length > 0 && (r.pts.length < 2 || (r.month !== null && r.month.delta !== 0)));
   const positives: string[] = []; const negatives: string[] = [];
   for (const r of rows) {
     const c = r.month ?? r.week; if (!c || Math.abs(c.delta) < 0.5) continue;
@@ -64,12 +67,11 @@ export function PersonalBlocks({ w }: { w: WarRoomData }) {
       {empty && <Card><p>Play a few games and solve some puzzles. This page fills in as you train.</p></Card>}
       {rows.length > 0 && (
         <Card title="How you are improving">
-          <p className="small muted">One line per measure of your play. Green means it moved your way this month.</p>
+          <p className="small muted">Only the measures that moved this month. Green means it moved your way.</p>
           <ul className="profile-trends">
             {rows.map((r) => (
               <li key={r.m.key}>
                 <div className="pt-head"><strong>{r.m.label}</strong><span className="muted">{r.pts.length ? `${fmt(r.pts[r.pts.length - 1]!.value, r.m.digits)}${r.m.unit}` : ''}</span></div>
-                <p className="small muted">{r.m.means}</p>
                 <Spark points={r.pts} />
                 <div className="pt-delta">
                   {r.month ? (

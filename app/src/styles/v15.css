@@ -281,3 +281,6 @@ input[type='range']:focus-visible::-webkit-slider-thumb { outline: 3px solid var
 .rv-verdict { font-size: var(--t-sm); color: var(--muted); }
 .rv-verdict.bad { color: var(--error, #b3261e); font-weight: 650; }
 .rv-better { margin: var(--s1) 0 0; }
+
+/* A Train card that only reports state, with nothing behind it to open. */
+.big-card-flat { cursor: default; }
