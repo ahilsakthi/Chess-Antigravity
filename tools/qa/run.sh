@@ -30,6 +30,9 @@ fi
 if grep -q '^FAIL' qa-out.log; then
   echo "::error::QA checks failed:"; grep '^FAIL' qa-out.log; exit 1
 fi
+if [ ! -f qa-out/crawl.json ]; then
+  echo "::error::the tap crawl produced no report; a crawl that did not run is not a pass"; exit 4
+fi
 if [ -f qa-out/crawl-watchdog.txt ]; then
   echo "::error::tap crawl was cut short by its own budget; the crawl is incomplete"; exit 4
 fi

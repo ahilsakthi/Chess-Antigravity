@@ -18,8 +18,10 @@ concurrency:
 env:
   # The release under test: the QA APK is built with this versionName/versionCode so the in-app update gate does not
   # cover the screen with a blocking dialog. Bump this with each release being verified.
-  QA_RELEASE_TAG: v1.0.14
-  QA_SKIP_600_GAME: '1'
+  # Every image in the matrix runs the tap crawl (tools/qa/crawl.mjs) and the crawl is a failing gate: a screen whose
+  # control swallows a tap fails the job by name. A cancelled or timed-out job fails too, so a run that never started
+  # can never be mistaken for a pass.
+  QA_RELEASE_TAG: v1.0.15
   NODE_VERSION: '22.20.0'
   JAVA_VERSION: '21'
   ANDROID_PLATFORM: 'platforms;android-36'
@@ -31,10 +33,16 @@ jobs:
     timeout-minutes: 75
     strategy:
       fail-fast: false
-      # Targeted diagnostic run: API 34 alone, with the 600-strength game skipped (QA_SKIP_600_GAME). Restore the full
-      # matrix (29 low-end, 36 edge-to-edge, 34 high-end) before the next release verification.
       matrix:
         include:
+          - profile: low-end
+            api-level: 29
+            target: default
+            ram-size: 4096M
+          - profile: edge-to-edge
+            api-level: 36
+            target: google_apis
+            ram-size: 6144M
           - profile: high-end
             api-level: 34
             target: google_apis
@@ -152,9 +160,7 @@ jobs:
           ram-size: ${{ matrix.ram-size }}
           disk-size: 4096M
           force-avd-creation: false
-          # Give the image room: 4 cores and host GPU. The software rasteriser on 2 cores is the suspected cause of the
-          # API 34 stall at the first engine boot; top is sampled every 10 s into qa-out/top.txt to prove which it is.
-          emulator-options: -no-window -gpu host -cores 4 -noaudio -no-boot-anim -no-snapshot-save
+          emulator-options: -no-window -gpu swiftshader_indirect -cores 2 -noaudio -no-boot-anim -no-snapshot-save
           disable-animations: true
           script: bash tools/qa/run.sh
 
